@@ -356,28 +356,24 @@ Qdrant indexing script.
 
 ## What's next
 
-Not promises, just what's on the list — open an issue if you want to pick
-one of these up (see `CONTRIBUTING.md`):
+The site is maintained: it follows the BSI catalog and keeps its
+dependencies current. New features are added when there is a concrete
+need, so please open an issue and describe yours (see `CONTRIBUTING.md`).
 
-- Better theme browsing: the BSI tags are on every control as pills, in
-  search as a "Thema" filter, and collected on `/grundschutzpp/themen/`.
-  They cover only 470 of the 1,000 controls, so a richer view (per-theme
-  pages, filters on the catalog pages) would mostly expose that gap
-- The requirement package for a target object category as a file (CSV, JSON,
-  Markdown) under a stable address, and as a shareable link with the selection
-  (the export page already reads `?ziel=` and `?praktik=`), so tickets, wikis and
-  other tools can fetch "the package for web servers" directly
-- An OSCAL explainer page — what it is, and why a German agency adopted a
-  NIST-originated format instead of building its own
-- A sheet in the Excel export that maps the old Kompendium requirements to
-  the new ones, once the BSI's mapping file is no longer marked as a draft
-- The Excel checks (`scripts/xlsx/`) in CI. They need the ECMA schema and
-  `exceljs`, which is why they are not there yet
-- The English side is hand-written pages for foreign companies operating
-  in Germany (home, about, legal pages, "operating in Germany"). The
-  catalog itself, the comparison, the export, the changelog and the findings
-  register are German-only; a real English translation of the catalog is
-  not started
+Currently on the list, without promises:
+
+- Comparison pages: look into mappings that point to requirements which
+  are not in the current catalog
+- A shorter way from an old Kompendium module to an export of its
+  successor requirements
+- A sheet in the Excel export mapping old to new requirements, once the
+  BSI's mapping file is no longer marked as a draft
+
+On request: requirement packages per target object category as files under
+stable addresses.
+
+Not planned for now: an English translation of the catalog. The English
+pages are hand-written for foreign companies operating in Germany.
 
 ## License
 
