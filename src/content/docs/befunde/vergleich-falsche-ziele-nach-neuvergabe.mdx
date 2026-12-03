@@ -54,10 +54,31 @@ prüfen Sie diese Zuordnungen bitte erneut.**
 
 ## Wie es dazu kam
 
-Die Mapping-Datei nennt zu jedem Ziel neben der ID eine `oscal_uuid`. Sie
-entspricht der Eigenschaft `alt-identifier` der Anforderung im Katalog. Diese
-zweite Kennung haben wir nicht ausgewertet. Unsere Prüfungen rechneten selbst
-über die ID und konnten den Fehler deshalb nicht finden.
+Diese Aufarbeitung fragt nicht, wer den Fehler gemacht hat, sondern warum er
+entstehen und so lange unbemerkt bleiben konnte.
+
+### Verlauf
+
+| Datum | Was geschah |
+|---|---|
+| 29.09.2026 | Vorgänger-Angaben und Vergleichsseiten entstehen. Verknüpft wird über die ID; die UUID in der Mapping-Datei bleibt unbeachtet. Schon damals waren IDs gegenüber der Datei verschoben. |
+| 28.10.2026 | Beim Änderungsprotokoll halten wir im Code fest, die UUIDs änderten sich bei jedem Stand. Diese Annahme war zu pauschal. |
+| 30.10.2026 | Uns fällt auf, dass manche Ziel-IDs im Katalog fehlen. Wir kennzeichnen sie als „nicht im aktuellen Katalog“ und schreiben einen Test dafür. Nach der Ursache fragen wir nicht. |
+| 23.11.2026 | Nach einem neuen Katalogstand wächst die Zahl dieser Zeilen von 56 auf 93. Wir notieren das als offenen Punkt und untersuchen es nicht. |
+| 03.12.2026 | Bei der Untersuchung der 93 Zeilen vergleichen wir erstmals die UUIDs und finden die 118 falschen Zeilen. Korrektur am selben Tag. |
+
+### Ursachen
+
+1. **Eine ungeprüfte Annahme:** Wir haben die ID als dauerhafte Kennung
+   behandelt. Das haben wir nie an der Katalog-Historie nachgesehen.
+2. **Die Prüfungen teilten die Annahme:** Unsere Tests rechneten auf einem
+   zweiten Weg nach, aber ebenfalls über die ID. Ein zweiter Weg schützt nicht,
+   wenn er auf derselben Voraussetzung steht.
+3. **Das Symptom behandelt statt die Ursache:** Fehlende IDs waren der sichtbare
+   Hinweis. Wir haben sie beschriftet und nicht gefragt, wohin sie verschwunden
+   sind und ob die übrigen noch dasselbe bedeuten.
+4. **Falsches sah richtig aus:** Eine neu vergebene ID ergibt einen gültigen Link
+   mit einem plausiblen Titel. Kein Build und keine Linkprüfung schlägt an.
 
 ## Nachprüfen
 
@@ -67,12 +88,25 @@ Stand-der-Technik-Bibliothek, Commit `14dfc44`.
 
 ## Was daraus folgte
 
-- Die Ziele werden jetzt über die UUID zugeordnet. Wo sich dadurch die ID
-  ändert, steht die ID aus dem Mapping dabei.
-- Ein Ziel, dessen UUID der Katalog nicht kennt, wird nicht verlinkt.
+Behoben:
+
+- Die Ziele werden über die UUID zugeordnet. Wo sich dadurch die ID ändert, steht
+  die ID aus dem Mapping dabei.
+- Ein Ziel, dessen UUID der Katalog nicht kennt, wird nicht verlinkt. Fehlen
+  viele, bricht die Erzeugung der Seiten ab.
 - Ein neuer Test rechnet jede Zeile unabhängig vom Generator über die UUID nach.
+  Er wurde zuerst gegen den fehlerhaften Stand ausgeführt und schlug dort an.
+
+Was wir daraus für die Arbeit mitnehmen:
+
+- Bei fremden Daten zuerst klären, welche Kennung dauerhaft ist, und das an der
+  Historie nachsehen.
+- Bei einer Gegenrechnung fragen, welche Annahme beide Wege teilen.
+- Eine Auffälligkeit erst kennzeichnen, wenn die Ursache verstanden ist, oder die
+  offene Frage mit einem Termin festhalten.
 
 ## Grenzen
 
 Dass die UUID dauerhaft dieselbe Anforderung bezeichnet, haben wir an den
-Katalogständen geprüft, aber keine Zusage des BSI dazu gefunden.
+Katalogständen geprüft, aber keine Zusage des BSI dazu gefunden. Wie viele Zeilen
+an früheren Tagen falsch waren, haben wir nicht für jeden Stand nachgezählt.
