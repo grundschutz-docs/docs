@@ -23,6 +23,22 @@ No hand-typed figures about the catalog: they come from the generator and are ch
 Legal and BSI statements need a primary source (BSIG, BSI FAQ, EU text); the BSI standard 300-1 is under the BSI terms
 of use, not under CC BY-SA (see the licence line in `Footer.astro`).
 
+## Identifiers and cross-checks
+
+Lessons from the wrong mapping targets (see the finding
+`befunde/vergleich-falsche-ziele-nach-neuvergabe.mdx`):
+
+- Before joining external data, find out which identifier is permanent and check it against the history of the
+  source. Never assume a readable ID is stable. BSI requirement IDs have been reassigned: link requirements by
+  UUID (`oscal_uuid` in the mapping, `alt-identifier` in the catalog). The `rag` repository does the same in
+  `export.py`; change both together.
+- For a second-path check, name the assumption both paths share. A recount that relies on the same identifier
+  proves nothing about that identifier.
+- Do not just label an anomaly (a missing ID, a count that jumps). Find the cause first, or record the open
+  question with a date to return to it.
+- If the generator stops because mapping UUIDs disappeared or moved, review the requirements it names before
+  extending `MAPPING_UUID_BEKANNT_FEHLEND` or deleting `src/data/mapping-uuids.json`.
+
 ## Before you call something done
 
 1. `rm -rf dist && pnpm run build`, then check the exit code and that the log contains "All internal links are valid".
