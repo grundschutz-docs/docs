@@ -19,6 +19,7 @@ changes"):
 import csv
 import difflib
 import functools
+import hashlib
 import json
 import os
 import re
@@ -451,6 +452,9 @@ def render_tags_prop(control, tags_by_id):
 # ungeklaert = {(alt, ID im Mapping)}, deren UUID der Katalog nicht (mehr) kennt.
 MAPPING_ZIELE = {"umnummeriert": {}, "ungeklaert": set()}
 MAPPING_KORREKTUR_DATUM = "3. Dezember 2026"
+# Ziel-UUIDs der Mapping-Datei, von denen bekannt ist, dass der Katalog sie nicht hat (UUID: ID im Mapping).
+# Jede weitere bricht den Lauf ab. Erst nach Pruefung ergaenzen.
+MAPPING_UUID_BEKANNT_FEHLEND = {"b7831de9-e3ff-4c82-b6d0-75a90f3f50df": "VRB.1.2"}
 
 
 def resolve_mapping_targets(mapping_data, catalog):
@@ -467,27 +471,74 @@ def resolve_mapping_targets(mapping_data, catalog):
                 nach_uuid[prop["value"]] = control["id"]
     MAPPING_ZIELE["umnummeriert"].clear()
     MAPPING_ZIELE["ungeklaert"].clear()
-    gesamt = 0
+    neu_fehlend = {}
     for group in mapping_data["mapping-collection"]["mappings"]:
         for m in group.get("maps", []):
             sources, targets = m.get("sources") or [], m.get("targets") or []
             if not sources or not targets or not targets[0].get("id-ref"):
                 continue
-            gesamt += 1
             old_id, im_mapping = sources[0].get("id-ref"), targets[0]["id-ref"]
             uuid = next((p["value"] for p in targets[0].get("props", []) if p.get("name") == "oscal_uuid"), None)
             heute = nach_uuid.get(uuid)
             if heute is None:
                 MAPPING_ZIELE["ungeklaert"].add((old_id, im_mapping))
+                if uuid not in MAPPING_UUID_BEKANNT_FEHLEND:
+                    neu_fehlend[uuid] = im_mapping
             elif heute != im_mapping:
                 MAPPING_ZIELE["umnummeriert"][(old_id, heute)] = im_mapping
                 targets[0]["id-ref"] = heute
-    # Viele ungeklaerte Ziele hiessen: das BSI hat die UUIDs neu erzeugt oder die Dateien passen nicht
-    # zueinander. Dann lieber abbrechen als Seiten ohne Zuordnungen veroeffentlichen.
-    if len(MAPPING_ZIELE["ungeklaert"]) > gesamt * 0.1:
+    if neu_fehlend:
+        liste = ", ".join(f"{i} ({u})" for u, i in sorted(neu_fehlend.items(), key=lambda kv: kv[1])[:10])
         raise SystemExit(
-            f"Mapping: {len(MAPPING_ZIELE['ungeklaert'])} von {gesamt} Zielen ohne passende UUID im Katalog"
+            f"Mapping: {len(neu_fehlend)} Ziel-UUIDs stehen neu nicht mehr im Katalog: {liste}\n"
+            "Pruefen, was mit diesen Anforderungen passiert ist, dann MAPPING_UUID_BEKANNT_FEHLEND ergaenzen."
         )
+
+
+def mapping_fingerabdruecke(mapping_data, catalog):
+    """UUID jedes Mapping-Ziels -> Fingerabdruck aus Titel und Anforderungstext.
+
+    Parameter-Platzhalter enthalten die ID und werden entfernt, sonst aenderte schon eine
+    Umnummerierung den Fingerabdruck.
+    """
+    ziele = {
+        p["value"]
+        for group in mapping_data["mapping-collection"]["mappings"]
+        for m in group.get("maps", [])
+        for t in m.get("targets", [])[:1]
+        for p in t.get("props", [])
+        if p.get("name") == "oscal_uuid"
+    }
+    alle = {}
+    for control in collect_controls(catalog):
+        uuid = next((p["value"] for p in control.get("props", []) if p.get("name") == "alt-identifier"), None)
+        text = " ".join(p.get("prose", "") for p in control.get("parts", []) if p.get("name") == "statement")
+        inhalt = control.get("title", "") + "\n" + re.sub(r"\{\{.*?\}\}", "", text)
+        alle[uuid] = hashlib.sha256(inhalt.encode("utf-8")).hexdigest()[:16]
+    return {u: alle[u] for u in sorted(ziele) if u in alle}, alle
+
+
+def check_mapping_uuids(mapping_data, catalog, stand_datei):
+    """Bricht ab, wenn der Inhalt eines Mapping-Ziels jetzt unter einer anderen UUID steht.
+
+    Dann bezeichnete die UUID nicht mehr dieselbe Anforderung, und die Seiten zeigten gueltig
+    aussehende, falsche Ziele. Verglichen wird mit dem zuletzt eingecheckten Stand (stand_datei),
+    der nur nach bestandener Pruefung neu geschrieben wird.
+    """
+    ziele, alle = mapping_fingerabdruecke(mapping_data, catalog)
+    if stand_datei.exists():
+        vorher = json.loads(stand_datei.read_text())
+        heute = {}
+        for uuid, abdruck in alle.items():
+            heute.setdefault(abdruck, set()).add(uuid)
+        gewandert = sorted(u for u, abdruck in vorher.items() if heute.get(abdruck) and u not in heute[abdruck])
+        if gewandert:
+            raise SystemExit(
+                f"Mapping: der Inhalt von {len(gewandert)} Zielen steht jetzt unter einer anderen UUID: "
+                f"{', '.join(gewandert[:10])}\nZuordnung pruefen; erst danach {stand_datei.name} loeschen "
+                "und neu erzeugen."
+            )
+    stand_datei.write_text(json.dumps(ziele, indent="\t") + "\n")
 
 
 def build_predecessor_index(mapping_data):
@@ -4881,6 +4932,7 @@ def main():
     TARGETS.update(load_targets())
     mapping_data = json.loads(MAPPING_FILE.read_text())
     resolve_mapping_targets(mapping_data, catalog)
+    check_mapping_uuids(mapping_data, catalog, DATA_OUT_DIR / "mapping-uuids.json")
     read_mapping_info(mapping_data)
     predecessor_index = build_predecessor_index(mapping_data)
     bausteine_data = json.loads(BAUSTEINE_LINKS_FILE.read_text())

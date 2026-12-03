@@ -92,8 +92,10 @@ Behoben:
 
 - Die Ziele werden über die UUID zugeordnet. Wo sich dadurch die ID ändert, steht
   die ID aus dem Mapping dabei.
-- Ein Ziel, dessen UUID der Katalog nicht kennt, wird nicht verlinkt. Fehlen
-  viele, bricht die Erzeugung der Seiten ab.
+- Ein Ziel, dessen UUID der Katalog nicht kennt, wird nicht verlinkt.
+- Verschwindet eine weitere Ziel-UUID aus dem Katalog, oder steht derselbe Titel
+  und Anforderungstext plötzlich unter einer anderen UUID, bricht die Erzeugung
+  der Seiten ab. Dann prüft ein Mensch, bevor etwas veröffentlicht wird.
 - Ein neuer Test rechnet jede Zeile unabhängig vom Generator über die UUID nach.
   Er wurde zuerst gegen den fehlerhaften Stand ausgeführt und schlug dort an.
 
@@ -108,5 +110,7 @@ Was wir daraus für die Arbeit mitnehmen:
 ## Grenzen
 
 Dass die UUID dauerhaft dieselbe Anforderung bezeichnet, haben wir an den
-Katalogständen geprüft, aber keine Zusage des BSI dazu gefunden. Wie viele Zeilen
+Katalogständen geprüft, aber keine Zusage des BSI dazu gefunden. Die Prüfung
+erkennt nicht, wenn sich UUID und Wortlaut gleichzeitig ändern, ohne dass die
+alte UUID verschwindet. Wie viele Zeilen
 an früheren Tagen falsch waren, haben wir nicht für jeden Stand nachgezählt.

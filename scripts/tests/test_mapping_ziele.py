@@ -7,9 +7,11 @@ UUID: oscal_uuid im Mapping, alt-identifier im Katalog.
 Verglichen werden zwei unabhaengige Quellen: die geschriebenen Seiten und eine eigene Nachrechnung aus
 Mapping-Datei und Katalog (ohne Code des Generators).
 """
+import importlib.util
 import json
 import os
 import re
+import tempfile
 import unittest
 from collections import Counter
 from pathlib import Path
@@ -76,6 +78,52 @@ class MappingZiele(unittest.TestCase):
                 for alt in re.findall(r'oldId: "([^"]+)"', block):
                     ist[(cid, alt)] += 1
         self.assertEqual(ist, soll, f"zu viel {list(ist - soll)[:5]}, fehlt {list(soll - ist)[:5]}")
+
+
+class UuidWechsel(unittest.TestCase):
+    """Gegentests: Der Generator bricht ab, wenn sich UUIDs aendern."""
+
+    @classmethod
+    def setUpClass(cls):
+        pfad = Path(__file__).resolve().parent.parent / "generate_docs.py"
+        spec = importlib.util.spec_from_file_location("generate_docs", pfad)
+        cls.g = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.g)
+
+    def setUp(self):
+        self.katalog = json.loads(Path(os.environ["GRUNDSCHUTZPP_CATALOG"]).read_text())["catalog"]
+        self.mapping = json.loads(Path(os.environ["GRUNDSCHUTZPP_MAPPING"]).read_text())
+        ziele, _ = self.g.mapping_fingerabdruecke(self.mapping, self.katalog)
+        self.zwei = [
+            p for c in self.g.collect_controls(self.katalog) for p in c.get("props", [])
+            if p["name"] == "alt-identifier" and p["value"] in ziele
+        ][:2]
+        ordner = tempfile.TemporaryDirectory()
+        self.addCleanup(ordner.cleanup)
+        self.stand = Path(ordner.name) / "mapping-uuids.json"
+        self.g.check_mapping_uuids(self.mapping, self.katalog, self.stand)
+
+    def test_unveraendert_laeuft_durch(self):
+        self.g.check_mapping_uuids(self.mapping, self.katalog, self.stand)
+        self.g.resolve_mapping_targets(self.mapping, self.katalog)
+
+    def test_neue_uuid_bricht_ab(self):
+        self.zwei[0]["value"] = "00000000-0000-0000-0000-000000000000"
+        with self.assertRaisesRegex(SystemExit, "neu nicht mehr im Katalog"):
+            self.g.resolve_mapping_targets(self.mapping, self.katalog)
+
+    def test_vertauschte_uuids_brechen_ab_und_der_stand_bleibt(self):
+        vorher = self.stand.read_text()
+        a, b = self.zwei
+        a["value"], b["value"] = b["value"], a["value"]
+        with self.assertRaisesRegex(SystemExit, "unter einer anderen UUID"):
+            self.g.check_mapping_uuids(self.mapping, self.katalog, self.stand)
+        self.assertEqual(self.stand.read_text(), vorher)
+
+    def test_stand_ist_eingecheckt_und_aktuell(self):
+        datei = DOCS.parent.parent / "data" / "mapping-uuids.json"
+        ziele, _ = self.g.mapping_fingerabdruecke(self.mapping, self.katalog)
+        self.assertEqual(json.loads(datei.read_text()), ziele)
 
 
 if __name__ == "__main__":
