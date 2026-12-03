@@ -1,0 +1,82 @@
+"""Vergleichsseiten und "Vorgaenger"-Angaben zeigen auf die Anforderung, die das Mapping meint.
+
+Das BSI hat nach Erstellung der Mapping-Datei IDs neu vergeben. Bis 2026-12-03 verknuepfte der
+Generator ueber die ID und zeigte deshalb in Teilen auf eine andere Anforderung. Massgeblich ist die
+UUID: oscal_uuid im Mapping, alt-identifier im Katalog.
+
+Verglichen werden zwei unabhaengige Quellen: die geschriebenen Seiten und eine eigene Nachrechnung aus
+Mapping-Datei und Katalog (ohne Code des Generators).
+"""
+import json
+import os
+import re
+import unittest
+from collections import Counter
+from pathlib import Path
+
+DOCS = Path(__file__).resolve().parent.parent.parent / "src" / "content" / "docs"
+ZEILE = re.compile(r'<tr><td><(?:a|span) class="old-id"[^>]*>([^<]+)<.*?<(?:a|span) class="new-id"[^>]*>([^<]+)<(.*?)</tr>', re.S)
+
+
+def anforderungen(knoten):
+    for c in knoten.get("controls", []):
+        yield c
+        yield from anforderungen(c)
+    for g in knoten.get("groups", []):
+        yield from anforderungen(g)
+
+
+class MappingZiele(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if not os.environ.get("GRUNDSCHUTZPP_CATALOG"):
+            raise RuntimeError("GRUNDSCHUTZPP_CATALOG nicht gesetzt")
+        katalog = json.loads(Path(os.environ["GRUNDSCHUTZPP_CATALOG"]).read_text())["catalog"]
+        nach_uuid = {
+            p["value"]: c["id"] for c in anforderungen(katalog) for p in c.get("props", []) if p["name"] == "alt-identifier"
+        }
+        mapping = json.loads(Path(os.environ["GRUNDSCHUTZPP_MAPPING"]).read_text())
+        # (alte ID, ID auf der Seite, ID im Mapping, im Katalog gefunden)
+        cls.erwartet = []
+        for gruppe in mapping["mapping-collection"]["mappings"]:
+            for m in gruppe.get("maps", []):
+                quelle, ziel = m.get("sources") or [{}], m.get("targets") or [{}]
+                if not (m.get("relationship") and quelle[0].get("id-ref") and ziel[0].get("id-ref")):
+                    continue
+                uuid = next((p["value"] for p in ziel[0].get("props", []) if p["name"] == "oscal_uuid"), None)
+                im_mapping = ziel[0]["id-ref"]
+                cls.erwartet.append((quelle[0]["id-ref"], nach_uuid.get(uuid, im_mapping), im_mapping, uuid in nach_uuid))
+        cls.zeilen = [m.groups() for s in sorted((DOCS / "vergleich").glob("*.mdx")) for m in ZEILE.finditer(s.read_text(encoding="utf-8"))]
+
+    def test_gegenprobe_es_gibt_umnummerierte_ziele(self):
+        self.assertGreater(sum(neu != alt for _, neu, alt, _ in self.erwartet), 0)
+
+    def test_jede_zeile_zeigt_auf_die_gemeinte_anforderung(self):
+        soll = Counter((a, n) for a, n, _, _ in self.erwartet)
+        ist = Counter((a, n) for a, n, _ in self.zeilen)
+        self.assertEqual(sum((ist - soll).values()), 0, f"falsch, z. B. {list(ist - soll)[:5]}")
+        self.assertEqual(ist, soll)
+
+    def test_abweichende_und_fehlende_ziele_sind_ausgewiesen(self):
+        gezeigt = {(a, n): rest for a, n, rest in self.zeilen}
+        for alt, neu, im_mapping, gefunden in self.erwartet:
+            rest = gezeigt.get((alt, neu), "")
+            if not gefunden:
+                self.assertIn("nicht im aktuellen Katalog", rest, f"{alt} -> {neu}")
+                self.assertNotIn("href=\"/grundschutzpp/", rest, f"{alt} -> {neu}")
+            elif neu != im_mapping:
+                self.assertIn(f"im Mapping: {im_mapping}<", rest, f"{alt} -> {neu}")
+
+    def test_vorgaenger_im_katalog(self):
+        soll = Counter((n, a) for a, n, _, gefunden in self.erwartet if gefunden)
+        ist = Counter()
+        for seite in (DOCS / "grundschutzpp").rglob("*.mdx"):
+            teile = re.split(r'^#{2,6} .*\{#([A-Z]+\.[0-9.]+)\}$', seite.read_text(encoding="utf-8"), flags=re.M)
+            for cid, block in zip(teile[1::2], teile[2::2]):
+                for alt in re.findall(r'oldId: "([^"]+)"', block):
+                    ist[(cid, alt)] += 1
+        self.assertEqual(ist, soll, f"zu viel {list(ist - soll)[:5]}, fehlt {list(soll - ist)[:5]}")
+
+
+if __name__ == "__main__":
+    unittest.main()

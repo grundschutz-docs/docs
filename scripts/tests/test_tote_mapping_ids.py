@@ -1,6 +1,7 @@
 """Vergleichsseiten: Ziel-IDs des BSI-Mappings, die im Katalog nicht stehen, sind gekennzeichnet.
 
-Die Mapping-Datei des BSI (Entwurf, Stand 21.07.2026) nennt Ziel-IDs, die der Katalog nicht hat. Der
+Massgeblich ist die UUID des Ziels, nicht die ID (siehe test_mapping_ziele.py).
+Die Mapping-Datei des BSI (Entwurf, Stand 21.07.2026) nennt Ziele, die der Katalog nicht hat. Der
 Generator schrieb sie stillschweigend als reinen Text ohne Link und ohne Titel, obwohl die Uebersicht
 "mit Link direkt dorthin" verspricht. Jetzt steht dabei, dass die ID nicht im Katalog steht, mit Link auf
 den Befund.
@@ -20,12 +21,12 @@ BADGE = "nicht im aktuellen Katalog"
 SPAN = re.compile(r'<span class="new-id">([^<]+)</span>(.{0,260})', re.S)
 
 
-def katalog_ids(knoten):
+def katalog_uuids(knoten):
     for c in knoten.get("controls", []):
-        yield c["id"]
-        yield from katalog_ids(c)
+        yield from (p["value"] for p in c.get("props", []) if p["name"] == "alt-identifier")
+        yield from katalog_uuids(c)
     for g in knoten.get("groups", []):
-        yield from katalog_ids(g)
+        yield from katalog_uuids(g)
 
 
 class ToteMappingIds(unittest.TestCase):
@@ -33,15 +34,16 @@ class ToteMappingIds(unittest.TestCase):
     def setUpClass(cls):
         if not os.environ.get("GRUNDSCHUTZPP_CATALOG"):
             raise RuntimeError("GRUNDSCHUTZPP_CATALOG nicht gesetzt")
-        ids = set(katalog_ids(json.loads(Path(os.environ["GRUNDSCHUTZPP_CATALOG"]).read_text())["catalog"]))
+        uuids = set(katalog_uuids(json.loads(Path(os.environ["GRUNDSCHUTZPP_CATALOG"]).read_text())["catalog"]))
         mapping = json.loads(Path(os.environ["GRUNDSCHUTZPP_MAPPING"]).read_text())
         ziele = set()
         for gruppe in mapping["mapping-collection"]["mappings"]:
             for m in gruppe.get("maps", []):
                 quelle, ziel = m.get("sources") or [{}], m.get("targets") or [{}]
-                if m.get("relationship") and quelle[0].get("id-ref") and ziel[0].get("id-ref"):
+                uuid = next((p["value"] for p in ziel[0].get("props", []) if p["name"] == "oscal_uuid"), None)
+                if m.get("relationship") and quelle[0].get("id-ref") and ziel[0].get("id-ref") and uuid not in uuids:
                     ziele.add(ziel[0]["id-ref"])
-        cls.erwartet = ziele - ids
+        cls.erwartet = ziele
         cls.vorkommen = []  # (Seite, ID, Text danach)
         for seite in sorted(VERGLEICH.glob("*.mdx")):
             for m in SPAN.finditer(seite.read_text(encoding="utf-8")):
@@ -49,7 +51,7 @@ class ToteMappingIds(unittest.TestCase):
 
     def test_es_gibt_tote_ids_und_sie_stehen_auf_den_seiten(self):
         # Gegenprobe: ohne tote IDs im Mapping bewiese der Test nichts.
-        self.assertGreater(len(self.erwartet), 5)
+        self.assertGreater(len(self.erwartet), 0)
         self.assertEqual({v[1] for v in self.vorkommen}, self.erwartet)
 
     def test_jede_tote_id_ist_gekennzeichnet(self):

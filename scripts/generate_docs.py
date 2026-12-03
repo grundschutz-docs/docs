@@ -447,6 +447,49 @@ def render_tags_prop(control, tags_by_id):
     return "[" + ", ".join(items) + "]"
 
 
+# Ziel-IDs des Mappings, nach resolve_mapping_targets(): umnummeriert[(alt, heutige ID)] = ID im Mapping;
+# ungeklaert = {(alt, ID im Mapping)}, deren UUID der Katalog nicht (mehr) kennt.
+MAPPING_ZIELE = {"umnummeriert": {}, "ungeklaert": set()}
+MAPPING_KORREKTUR_DATUM = "3. Dezember 2026"
+
+
+def resolve_mapping_targets(mapping_data, catalog):
+    """Ordnet jedes Mapping-Ziel ueber die UUID der heutigen Katalog-ID zu.
+
+    Das BSI hat nach Erstellung der Mapping-Datei IDs neu vergeben: dieselbe ID kann heute eine andere
+    Anforderung bezeichnen. Massgeblich ist deshalb oscal_uuid (= alt-identifier im Katalog), nie die
+    ID allein. Aendert die Ziel-IDs in mapping_data an Ort und Stelle.
+    """
+    nach_uuid = {}
+    for control in collect_controls(catalog):
+        for prop in control.get("props", []):
+            if prop.get("name") == "alt-identifier":
+                nach_uuid[prop["value"]] = control["id"]
+    MAPPING_ZIELE["umnummeriert"].clear()
+    MAPPING_ZIELE["ungeklaert"].clear()
+    gesamt = 0
+    for group in mapping_data["mapping-collection"]["mappings"]:
+        for m in group.get("maps", []):
+            sources, targets = m.get("sources") or [], m.get("targets") or []
+            if not sources or not targets or not targets[0].get("id-ref"):
+                continue
+            gesamt += 1
+            old_id, im_mapping = sources[0].get("id-ref"), targets[0]["id-ref"]
+            uuid = next((p["value"] for p in targets[0].get("props", []) if p.get("name") == "oscal_uuid"), None)
+            heute = nach_uuid.get(uuid)
+            if heute is None:
+                MAPPING_ZIELE["ungeklaert"].add((old_id, im_mapping))
+            elif heute != im_mapping:
+                MAPPING_ZIELE["umnummeriert"][(old_id, heute)] = im_mapping
+                targets[0]["id-ref"] = heute
+    # Viele ungeklaerte Ziele hiessen: das BSI hat die UUIDs neu erzeugt oder die Dateien passen nicht
+    # zueinander. Dann lieber abbrechen als Seiten ohne Zuordnungen veroeffentlichen.
+    if len(MAPPING_ZIELE["ungeklaert"]) > gesamt * 0.1:
+        raise SystemExit(
+            f"Mapping: {len(MAPPING_ZIELE['ungeklaert'])} von {gesamt} Zielen ohne passende UUID im Katalog"
+        )
+
+
 def build_predecessor_index(mapping_data):
     index = {}
     for group in mapping_data["mapping-collection"]["mappings"]:
@@ -458,7 +501,7 @@ def build_predecessor_index(mapping_data):
                 continue
             old_id = sources[0].get("id-ref")
             new_id = targets[0].get("id-ref")
-            if not old_id or not new_id:
+            if not old_id or not new_id or (old_id, new_id) in MAPPING_ZIELE["ungeklaert"]:
                 continue
             index.setdefault(new_id, []).append((old_id, rel))
     return index
@@ -748,10 +791,11 @@ def build_control_index(catalog):
     return index
 
 
-def control_link(control_id, control_index):
+def control_link(control_id, control_index, old_id=None):
     """Link auf das Control selbst (Gruppenseite + Anker), mit Titel als Text."""
     entry = control_index.get(control_id)
-    if not entry:
+    # Ungeklaert: auch dann nicht verlinken, wenn die ID heute wieder vergeben ist.
+    if not entry or (old_id, control_id) in MAPPING_ZIELE["ungeklaert"]:
         # Das Mapping des BSI (Entwurf) nennt Ziel-IDs, die der Katalog nicht hat. Ohne diese Zeile
         # stand die ID als reiner Text ohne Link da, obwohl die Uebersicht "mit Link" verspricht.
         return (
@@ -762,6 +806,9 @@ def control_link(control_id, control_index):
     href = f"/grundschutzpp/{entry['slug']}/#{control_id}"
     title = entry["title"]
     suffix = f" <span class=\"new-title\">{title}</span>" if title else ""
+    im_mapping = MAPPING_ZIELE["umnummeriert"].get((old_id, control_id))
+    if im_mapping:
+        suffix += f' <span class="zeile-zusatz">im Mapping: {im_mapping}</span>'
     return f'<a class="new-id" href="{href}">{control_id}</a>{suffix}'
 
 
@@ -2678,6 +2725,19 @@ def render_mapping_note(entries):
     return f'<p class="mapping-note">{text}</p>\n\n'
 
 
+def render_korrektur_note(entries):
+    """Hinweis auf Seiten mit Zielen, deren ID sich seit der Mapping-Datei geaendert hat."""
+    if not any((old, new) in MAPPING_ZIELE["umnummeriert"] for old, _rel, new in entries):
+        return ""
+    return (
+        f'<p class="mapping-note"><strong>Korrektur vom {MAPPING_KORREKTUR_DATUM}:</strong> Das BSI hat nach '
+        "Erstellung der Mapping-Datei Anforderungs-IDs neu vergeben. Die Ziele werden jetzt über die in der "
+        "Datei genannte UUID zugeordnet; wo sich dadurch die ID ändert, steht die ID aus dem Mapping dabei. "
+        "Bis dahin zeigte diese Seite in solchen Fällen auf eine falsche Anforderung oder ohne Link auf "
+        "eine alte ID.</p>\n\n"
+    )
+
+
 def render_mapping_notice(by_baustein, baustein_links, total):
     """Ausfuehrlicher Hinweis auf /vergleich/: was die Datei ueber sich selbst sagt."""
     if not MAPPING_INFO["draft"]:
@@ -2751,6 +2811,7 @@ def render_baustein_page(baustein_id, entries, baustein_links, control_index, gr
         "[Status & Zeitplan](/grundschutzpp/zeitplan/)." + pdf_sentence + "\n",
         "\n",
         render_mapping_note(entries),
+        render_korrektur_note(entries),
         render_baustein_summary(entries, group_titles),
         "\n",
         '<div class="vergleich-section not-content">\n',
@@ -2782,7 +2843,7 @@ def render_baustein_page(baustein_id, entries, baustein_links, control_index, gr
         lines.append(
             f"<tr><td>{old_cell}</td>"
             f"<td>{badge}</td>"
-            f"<td>{control_link(new_id, control_index)}</td></tr>\n"
+            f"<td>{control_link(new_id, control_index, old_id)}</td></tr>\n"
         )
     lines += [
         "</tbody>\n",
@@ -3521,6 +3582,7 @@ def render_vergleich_index(by_baustein, baustein_links):
         "siehe [unten](#ohne-zuordnung)).\n",
         "\n",
         render_mapping_notice(by_baustein, baustein_links, total),
+        render_korrektur_note([e for entries in by_baustein.values() for e in entries]),
         "## So gehst du vor\n",
         "\n",
         "1. Suche unten deinen Baustein, z. B. `OPS.1.1.5`, oder tippe die ID ins Filterfeld unten.\n",
@@ -3744,7 +3806,7 @@ def changelog_load(top, rel, commit):
 
 
 def strip_internal(node):
-    # Die internen UUIDs ("alt-identifier") aendern sich bei jedem Stand: kein Inhalt.
+    # Die internen UUIDs ("alt-identifier") sind Verwaltungsangaben, kein Inhalt der Anforderung.
     if isinstance(node, dict):
         return {
             k: strip_internal([p for p in v if p.get("name") != "alt-identifier"] if k == "props" else v)
@@ -4501,13 +4563,15 @@ def handwritten_catalog_facts(catalog, mapping_data, stats):
 
     pentest = [c for c in controls if "penetrationstest" in eintrag(c)]
 
-    # Anforderungen, auf die das Mapping des BSI zeigt UND die es im Katalog gibt.
+    # Anforderungen, auf die das Mapping des BSI zeigt UND die es im Katalog gibt (ueber die UUID).
+    id_je_uuid = {p["value"]: c["id"] for c in controls for p in c.get("props", []) if p.get("name") == "alt-identifier"}
     mit_vorgaenger = set()
     for gruppe in mapping_data["mapping-collection"]["mappings"]:
         for m in gruppe.get("maps", []):
             quelle, ziel = m.get("sources") or [{}], m.get("targets") or [{}]
-            if m.get("relationship") and quelle[0].get("id-ref") and ziel[0].get("id-ref") in ids:
-                mit_vorgaenger.add(ziel[0]["id-ref"])
+            uuid = next((p["value"] for p in ziel[0].get("props", []) if p.get("name") == "oscal_uuid"), None)
+            if m.get("relationship") and quelle[0].get("id-ref") and uuid in id_je_uuid:
+                mit_vorgaenger.add(id_je_uuid[uuid])
 
     def tiefe(name):
         n = 1
@@ -4816,6 +4880,7 @@ def main():
     tags_by_id = load_tags()
     TARGETS.update(load_targets())
     mapping_data = json.loads(MAPPING_FILE.read_text())
+    resolve_mapping_targets(mapping_data, catalog)
     read_mapping_info(mapping_data)
     predecessor_index = build_predecessor_index(mapping_data)
     bausteine_data = json.loads(BAUSTEINE_LINKS_FILE.read_text())

@@ -44,11 +44,20 @@ class Vergleichsbeschreibungen(unittest.TestCase):
         if not os.environ.get("GRUNDSCHUTZPP_MAPPING"):
             raise RuntimeError("GRUNDSCHUTZPP_MAPPING nicht gesetzt")
         mapping = json.loads(Path(os.environ["GRUNDSCHUTZPP_MAPPING"]).read_text())
+        # Ziele zaehlen nach der UUID, nicht nach der ID im Mapping (siehe test_mapping_ziele.py)
+        katalog = json.loads(Path(os.environ["GRUNDSCHUTZPP_CATALOG"]).read_text())["catalog"]
+        nach_uuid, offen = {}, [katalog]
+        while offen:
+            k = offen.pop()
+            offen += k.get("groups", []) + k.get("controls", [])
+            nach_uuid.update({p["value"]: k["id"] for p in k.get("props", []) if p["name"] == "alt-identifier"})
         felder = {}  # alter Baustein -> neue ID -> Themenfeld
         for gruppe in mapping["mapping-collection"]["mappings"]:
             for m in gruppe.get("maps", []):
                 quelle, ziel = m.get("sources") or [{}], m.get("targets") or [{}]
                 alt, neu = quelle[0].get("id-ref"), ziel[0].get("id-ref")
+                uuid = next((p["value"] for p in ziel[0].get("props", []) if p["name"] == "oscal_uuid"), None)
+                neu = nach_uuid.get(uuid, neu)
                 b = re.match(r"^([A-Z]+(?:\.[0-9]+)+)\.A", alt or "")
                 if m.get("relationship") and b and neu:
                     felder.setdefault(b.group(1), set()).add(neu)
