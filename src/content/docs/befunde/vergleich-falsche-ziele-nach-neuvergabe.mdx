@@ -1,0 +1,78 @@
+---
+title: Vergleichsseiten zeigten in 118 Zeilen auf die falsche Anforderung
+description: Ein eigener Fehler — wir haben das BSI-Mapping über die Anforderungs-ID verknüpft statt über die UUID. IDs wurden seit Erstellung der Datei neu vergeben.
+befund:
+  typ: fakt
+  status: behoben
+  gefunden: 2026-12-03
+  behoben: 2026-12-03
+  betrifft: []
+  quelle: scripts/generate_docs.py (resolve_mapping_targets())
+  meldung:
+    kanal: Eigener Fehler, behoben im selben Repository
+    datum: 2026-12-03
+---
+
+import BefundMeta from '../../../components/BefundMeta.astro';
+
+<BefundMeta
+	typ="fakt"
+	status="behoben"
+	gefunden={new Date('2026-12-03')}
+	behoben={new Date('2026-12-03')}
+	betrifft={[]}
+	quelle="scripts/generate_docs.py (resolve_mapping_targets())"
+	meldung={{ kanal: 'Eigener Fehler, behoben im selben Repository', datum: new Date('2026-12-03') }}
+/>
+
+## Befund
+
+Die [Vergleichsseiten](/vergleich/) ordnen Anforderungen des alten Kompendiums
+denen von Grundschutz++ zu. Grundlage ist die Mapping-Datei des BSI. Wir haben
+jedes Ziel über seine ID im Katalog gesucht, zum Beispiel `GC.5.1.1`. Seit die
+Datei erstellt wurde, sind im Katalog aber IDs verschoben und neu vergeben
+worden: Dieselbe ID kann heute eine andere Anforderung bezeichnen.
+
+Von 1185 Zuordnungen waren deshalb am 3. Dezember 2026:
+
+- **118 falsch:** Link und Titel gehörten zu einer anderen Anforderung. Betroffen
+  waren 44 Baustein-Seiten.
+- **77 ohne Link:** Die Anforderung gibt es, aber unter einer neuen ID. Die Seite
+  schrieb „nicht im aktuellen Katalog“.
+- **16 richtig als fehlend gekennzeichnet:** Das Ziel `VRB.1.2` steht nicht mehr
+  im Katalog.
+
+Beispiel: Mit `GC.5.1.1` meint das Mapping „Festlegung der Geschäftsprozesse“
+(heute `GC.7.1.1`). Unsere Seite zeigte „Festlegung einer Sicherheitsstrategie“.
+
+Dieselbe Verknüpfung steckte in der Angabe „Vorgänger im alten Kompendium“ auf
+den Katalogseiten (bei 37 Anforderungen stand ein Vorgänger, der zu einer anderen
+gehört) und damit auch in den Dateien unter [Export](/export/).
+
+**Wenn Sie nach den Vergleichsseiten oder einem früheren Export gearbeitet haben,
+prüfen Sie diese Zuordnungen bitte erneut.**
+
+## Wie es dazu kam
+
+Die Mapping-Datei nennt zu jedem Ziel neben der ID eine `oscal_uuid`. Sie
+entspricht der Eigenschaft `alt-identifier` der Anforderung im Katalog. Diese
+zweite Kennung haben wir nicht ausgewertet. Unsere Prüfungen rechneten selbst
+über die ID und konnten den Fehler deshalb nicht finden.
+
+## Nachprüfen
+
+In der Mapping-Datei beim Ziel `oscal_uuid` ablesen und im Anwenderkatalog die
+Anforderung mit demselben `alt-identifier` suchen. Stand der Zählung:
+Stand-der-Technik-Bibliothek, Commit `14dfc44`.
+
+## Was daraus folgte
+
+- Die Ziele werden jetzt über die UUID zugeordnet. Wo sich dadurch die ID
+  ändert, steht die ID aus dem Mapping dabei.
+- Ein Ziel, dessen UUID der Katalog nicht kennt, wird nicht verlinkt.
+- Ein neuer Test rechnet jede Zeile unabhängig vom Generator über die UUID nach.
+
+## Grenzen
+
+Dass die UUID dauerhaft dieselbe Anforderung bezeichnet, haben wir an den
+Katalogständen geprüft, aber keine Zusage des BSI dazu gefunden.

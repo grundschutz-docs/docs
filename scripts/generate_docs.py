@@ -2734,7 +2734,7 @@ def render_korrektur_note(entries):
         "Erstellung der Mapping-Datei Anforderungs-IDs neu vergeben. Die Ziele werden jetzt über die in der "
         "Datei genannte UUID zugeordnet; wo sich dadurch die ID ändert, steht die ID aus dem Mapping dabei. "
         "Bis dahin zeigte diese Seite in solchen Fällen auf eine falsche Anforderung oder ohne Link auf "
-        "eine alte ID.</p>\n\n"
+        "eine alte ID. <a href=\"/befunde/vergleich-falsche-ziele-nach-neuvergabe/\">Mehr dazu</a>.</p>\n\n"
     )
 
 
