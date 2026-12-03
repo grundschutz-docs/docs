@@ -7,6 +7,8 @@
 
 # Grundschutz++ Docs
 
+[What's on the site](#whats-on-the-site) · [Getting started](#getting-started) · [Self-hosting](#self-hosting) · [Development](DEVELOPMENT.md) · [Contributing](#contributing) · [License](#license)
+
 The BSI ships its Grundschutz++ security catalog as a 92,000-line OSCAL JSON
 file — built for SSP-generation tooling, unreadable by a human who just
 wants to know what a control requires. This project turns that same JSON
@@ -45,72 +47,19 @@ Informationstechnik (BSI).
 
 ## What's on the site
 
-The UI is German; the catalog text is the BSI's German original and is not
-translated.
+The UI is German; the catalog text is the BSI's German original and is not translated.
 
-- **Catalog** (`/grundschutzpp/`) — every requirement, one page per practice,
-  with obligation level, security level, effort, base threats and target
-  object categories inline, and the BSI's topic tags (`/grundschutzpp/themen/`)
-- **Roles** (`/rollen/geschaeftsfuehrung/`, `/rollen/isb/`, `/rollen/devs/`) —
-  entry pages for management, ISB and developers
-- **Comparison** (`/vergleich/`) — old Kompendium requirement ↔ new
-  requirement, from the BSI's mapping file
-- **Methodology** (`/methodik/`) — the BSI Standard 300-1 in five steps, as
-  an own summary
-- **Status & timeline** (`/grundschutzpp/zeitplan/`) — the BSI's milestones
-- **Target object categories** (`/zielobjekte/`) — one page per category of the
-  BSI hierarchy (39): the requirements that apply directly, and those inherited
-  from the categories above (STM.2.1.4.1), with the BSI's synonyms and examples
-  to find a category by the word you use for your system
-- **Links between requirements** — under the labels of each requirement: the prerequisite(s) the catalog names
-  (`required`), what it is a prerequisite for, and related requirements (`related`, both directions), each with a link
-  (see adr/0015). The catalog gives no order of implementation; the pages don't suggest one.
-- **Threats** (`/gefaehrdungen/`) — one page per elementary threat (G 0.x) with the BSI definition verbatim
-  (with source), the requirements the catalog assigns to it, and a split by practice and modal verb; the
-  "Gefährdungen" pill on each requirement links there. The pages say that the assignment is not a risk assessment
-  (see adr/0014).
-- **Documents** (`/dokumente/`) — the 62 document types the catalog names in
-  `documentation`, grouped by the BSI category, with the BSI description
-  verbatim (with source) and the requirements that name each type; the
-  requirement pages carry a "Dokumentiert in" pill, and each target-object
-  page lists the documents its requirements name. The pages say that this is
-  not evidence: `result` is the subject of the requirement
-- **Export** (`/export/`) — the requirements as an Excel file or CSV, as a checklist
-  (Markdown or formatted, for tickets and wikis), and every selection has an address
-  (`?ziel=Webserver,Cloud-Dienste`), where a value that no longer exists is reported
-  instead of silently widening the selection,
-  filterable by practice, obligation level, security level, effort and target
-  object category (the categories above a chosen one are included, as the
-  catalog requires in STM.2.1.4.1), with columns for tracking the implementation status
-  (status, "Bewertet am" = the date of your own assessment, owner, deadline, note), the
-  prerequisites the catalog names ("Voraussetzungen", IDs only), a sheet **"Festlegungen"**
-  (one row per parameter the catalog leaves to the organisation, e.g. "regelmäßig": 224
-  parameters in 211 requirements, with empty columns for your value, approval and date; the
-  sheet proposes no values) and an overview of the documents the catalog names. The Excel
-  file is built in the browser; nothing is sent to a server
-- **ID check** (`/id-check/`) — paste or load a list of requirement IDs (or the export CSV with
-  its "Bewertet am" column) and see which of them the BSI changed since a date, or since your own
-  assessment date per row. It runs in the browser: the only request fetches the change data
-  (`/aenderungen/ids.json`), nothing you enter is sent. It reports what changed, not whether it
-  matters to you
-- **Last changed** — a line under the labels of each requirement the BSI changed since the
-  changelog starts ("Zuletzt geändert: date (fields)"), added in the browser from the same data
-- **Short links** — `/GC.5.1.1` redirects to the requirement (nginx, `docker/nginx.conf`; they
-  don't work in `astro dev`/`astro preview`), and a "Kurzlink" button next to each requirement's
-  labels copies ID, title, catalog version and the link
-- **What this site is — and is not** (`/grenzen/`) — scope and limits in one page, with the links
-  for ideas, needs and errors (issue templates `idea_need`, `catalog_finding`, `site_bug`)
-- **Changelog** (`/aenderungen/`) — what changed in the catalog between two
-  published versions, as a diff (old and new wording, changed words
-  highlighted). Built from the git history of the BSI repository; it
-  describes, it doesn't rate. Subscribe via RSS: `/aenderungen/feed.xml`
-  (one item per published version that changed something; IDs, titles and
-  counts, never the changed wording)
-- **Findings** (`/befunde/`) — a public register of inconsistencies found in
-  the catalog, and of this site's own mistakes. RSS: `/befunde/feed.xml` (new
-  findings, and when one was reported or fixed; the fix date is a required field)
-- **Data for language models** (`/rag/`) — the catalog as JSONL, see
-  [Related](#related)
+| Area | What you get |
+|---|---|
+| [Catalog](https://grundschutz-docs.de/grundschutzpp/) | every requirement with a permalink, obligation level, security level, effort, threats and target objects |
+| [Comparison](https://grundschutz-docs.de/vergleich/) | old Kompendium requirement next to its successor, from the BSI's mapping file |
+| [Target objects](https://grundschutz-docs.de/zielobjekte/), [documents](https://grundschutz-docs.de/dokumente/), [threats](https://grundschutz-docs.de/gefaehrdungen/) | the catalog seen from your systems, your documents and the elementary threats |
+| [Export](https://grundschutz-docs.de/export/) | Excel, CSV or checklist for the selection you need |
+| [Changelog](https://grundschutz-docs.de/aenderungen/) and [ID check](https://grundschutz-docs.de/id-check/) | what the BSI changed, also for your own list of IDs |
+| [Methodology](https://grundschutz-docs.de/methodik/), [timeline](https://grundschutz-docs.de/grundschutzpp/zeitplan/), roles | BSI Standard 300-1 in five steps, milestones, entry pages for management, ISB and developers |
+| [Findings](https://grundschutz-docs.de/befunde/) | inconsistencies in the catalog and this site's own mistakes, in public |
+
+Every feature in detail: [DEVELOPMENT.md](DEVELOPMENT.md#features-in-detail).
 
 ## Why this exists
 
@@ -199,144 +148,10 @@ The short links (`/GC.5.1.1`) are a `map` plus one `location` in `docker/nginx.c
 practice. `scripts/tests/test_nginx.py` starts a real nginx and checks every practice of the catalog,
 so a practice the BSI adds turns the test red until the map has it.
 
-## How the docs are generated
+## Development
 
-The pages under `src/content/docs/grundschutzpp/` are generated, not
-hand-written. `scripts/generate_docs.py` reads the BSI's
-`Grundschutz++-resolved_catalog.json` (OSCAL) and renders Starlight MDX
-from it — MDX rather than plain markdown so the generated pages can use
-real components (`ControlMeta` for the obligation/level/effort pills,
-`PdcaCycle`, the filter inputs) instead of bold-text metadata. It needs
-`python3` and nothing from PyPI (standard library only), plus `git` for the
-changelog.
-
-Locally, it expects a `Grundschutz-PlusPlus` checkout of
-[`BSI-Bund/Stand-der-Technik-Bibliothek`](https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek)
-as a sibling directory. Make it a full clone, not a shallow one: the
-changelog compares the published versions, so it needs the history.
-
-```sh
-cd Grundschutz-PlusPlus && git pull
-python3 ../Grundschutz-Docs/scripts/generate_docs.py
-cd ../Grundschutz-Docs && pnpm run build
-```
-
-What a run writes:
-
-- the pages under `src/content/docs/` `grundschutzpp/`, `rollen/`,
-  `vergleich/`, `zielobjekte/`, `dokumente/` and `gefaehrdungen/`. Edit those in `scripts/generate_docs.py`, never in the
-  `.mdx` — the next run overwrites them. `DESCRIPTION_OVERRIDES` there keeps
-  a few shortened meta descriptions for search results
-- `src/data/*.json` — the figures for the homepage and timeline, the
-  baustein lookup, and `changelog.json`
-- `public/downloads/` — the CSV files (all requirements and one per practice),
-  the JSON the export page filters from, and `LIZENZ.txt`
-
-**The changelog is incremental.** `changelog.json` has one entry per BSI
-commit that changed the catalog. A run only computes commits that are not in
-the file yet. Without git history (shallow clone, no git repository) it says
-so and leaves the file alone. The oldest version covered is 27 July 2026;
-before that the catalog lived at a different path in the BSI repository.
-
-**The generator refuses to write something wrong.** After a run it checks the
-numbers on the pages (`check_invariants()`), the export files
-(`check_export()`), the target object pages (`check_zielobjekte()`), the document
-pages (`check_dokumente()`), the threat pages (`check_gefaehrdungen()`), the links between requirements (`check_zusammenhang()`) and the changelog (`check_changelog()`) against the source,
-each recomputed by a second path that does not reuse the code that produced the
-value (for the changelog it reads the same git history, but flattens the whole
-tree instead of picking fields). The rule and the incident behind it are in `CONTRIBUTING.md`
-("Numbers on the site"). One more check is not about numbers: `check_sync_paths()` fails the
-run if the generator writes into a folder that the daily sync PR would not pick up.
-
-Instead of the sibling checkout, the generator can read its inputs from files you name
-(the sync workflow does this): `GRUNDSCHUTZPP_CATALOG`, `GRUNDSCHUTZPP_BASETHREATS`,
-`GRUNDSCHUTZPP_MAPPING`, `GRUNDSCHUTZPP_TAGS`, `GRUNDSCHUTZPP_TARGETS` and
-`GRUNDSCHUTZPP_DOCUMENTATION`. The variables are listed in `.github/workflows/sync-catalog.yml`.
-
-Each run also writes `src/data/upstream.json`: the newest BSI commit that changed one of those six
-input files (not the head of the BSI repository, which moves for unrelated reasons). The workflow
-`.github/workflows/generated.yml` checks out exactly that commit on every push and pull request, runs
-the generator and fails if anything differs from what is committed, including files that are missing
-from the commit. That catches a hand edit of a generated page, a generator change nobody re-ran and an
-overwritten `upstream.json` before the next daily sync would silently undo them. If it fails, run the
-generator against the commit it names and commit the result.
-
-In CI, `.github/workflows/sync-catalog.yml` runs on a daily schedule,
-checks the upstream catalog out directly (with its full history, without file
-contents, they are loaded on demand), regenerates everything above, and opens a
-pull request if anything changed — review the diff before merging (see
-CONTRIBUTING.md). `.github/workflows/ci.yml` runs a production build on
-every push and pull request.
-
-### The Excel export
-
-The export page builds the Excel file in the browser with a small writer of
-its own (`src/lib/xlsx/`, on top of `fflate`) instead of a general-purpose
-library: the export needs a handful of features (several sheets, frozen rows,
-autofilter, dropdowns, hyperlinks), and a general-purpose library would have
-brought about 175 transitive packages. The writer is only loaded when
-the button is clicked.
-
-Excel is strict about the order of XML elements and answers a mistake with
-"repair this file" and no hint what is wrong. `scripts/xlsx/verify.py`
-checks a file four independent ways (the ECMA-376 schema, package
-consistency, a read-back with `exceljs`, and LibreOffice), and
-`scripts/xlsx/compare.py` compares every cell with the CSV the generator
-wrote. Both need things that are not in this repository (the schema,
-`exceljs`); the header of `verify.py` says where to get them. They run by
-hand, not in CI.
-
-## Tests
-
-```bash
-pnpm build                                                          # some tests read the built site (dist/)
-python3 -m unittest discover -s scripts/tests -p "test_*.py"
-node --experimental-strip-types --test scripts/tests/id-check.test.mjs   # the ID check's rules
-```
-
-Tests that read `dist/` skip when it is missing. Others need the BSI catalog and its documentation files
-(`GRUNDSCHUTZPP_CATALOG` and the other variables of the generator), `nginx` in the `PATH`, or `exceljs`
-(`XLSX_ORACLE_DIR`); without them they fail with a message saying what is missing, so they never pass silently.
-
-## Project structure
-
-```
-.
-├── adr/                       # architecture decisions, with the reasoning
-├── docker/nginx.conf          # web server config for the image
-├── Dockerfile                 # build with Node, serve with nginx
-├── docker-compose.yml         # generic self-hosting template
-├── public/downloads/          # generated — CSV, JSON and license text of the export
-├── scripts/
-│   ├── generate_docs.py       # OSCAL catalog → MDX, data files, export, changelog
-│   └── xlsx/                  # checks for the Excel files (run by hand)
-├── src/
-│   ├── components/            # ControlMeta, PdcaCycle, ExportTabelle, IdCheck, Kurzlink, ZuletztGeaendert, Aenderungsprotokoll, Befund*, filters, header/hero overrides
-│   ├── data/                  # generated — landing, status, bausteine, changelog (JSON)
-│   ├── lib/                   # id-check.ts (the ID check's rules), anforderung-dom.ts, feed.ts, export helpers
-│   ├── lib/xlsx/              # the Excel writer used by the export page
-│   ├── content/docs/
-│   │   ├── grundschutzpp/     # generated — the catalog, one page per practice
-│   │   ├── rollen/            # generated — entry pages per role
-│   │   ├── vergleich/         # generated — one page per old↔new mapping
-│   │   ├── zielobjekte/       # generated — one page per target object category (see adr/0011)
-│   │   ├── dokumente/         # generated — one page per document type (see adr/0012)
-│   │   ├── gefaehrdungen/     # generated — one page per elementary threat (see adr/0014)
-│   │   ├── befunde/           # the findings register (see adr/0009)
-│   │   ├── en/                # hand-written English pages (not a catalog translation)
-│   │   ├── index.mdx          # homepage
-│   │   ├── methodik.mdx       # summary of BSI Standard 300-1
-│   │   ├── export.mdx         # the export page
-│   │   ├── aenderungen.mdx    # the changelog page
-│   │   ├── rag.mdx            # the catalog as data for language models
-│   │   ├── ueber.mdx          # about
-│   │   ├── impressum.mdx      # legal notice template (see adr/0003)
-│   │   └── datenschutz.mdx    # privacy policy template
-│   └── styles/custom.css      # OKLCH palette, light + dark
-├── .github/workflows/         # ci.yml (build), sync-catalog.yml (daily catalog PR)
-├── astro.config.mjs           # site title, sidebar, i18n, Starlight plugins
-└── .env                       # SITE_NAME, operator data (see .env.example)
-```
+How the pages are generated and checked, the Excel export, tests and project structure are in
+[DEVELOPMENT.md](DEVELOPMENT.md). Architecture decisions with their reasoning are in [`adr/`](adr/README.md).
 
 ## Contributing
 
@@ -362,8 +177,6 @@ need, so please open an issue and describe yours (see `CONTRIBUTING.md`).
 
 Currently on the list, without promises:
 
-- Comparison pages: look into mappings that point to requirements which
-  are not in the current catalog
 - A shorter way from an old Kompendium module to an export of its
   successor requirements
 - A sheet in the Excel export mapping old to new requirements, once the

@@ -1,6 +1,6 @@
 # Project rules
 
-Read `README.md` ("How the docs are generated") and `CONTRIBUTING.md` before changing content. What matters most:
+Read `DEVELOPMENT.md` ("How the docs are generated") and `CONTRIBUTING.md` before changing content. What matters most:
 
 ## Generated files: never edit by hand
 
