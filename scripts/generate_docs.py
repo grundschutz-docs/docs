@@ -3765,7 +3765,7 @@ def render_source_block(src, praktik_id=None):
         f"{src['version'] or '—'}, {doc}"
         "Anforderung <em>&lt;ID&gt;</em> — wobei die ID die Kennung neben "
         "der jeweiligen Überschrift ist, etwa <code>GC.5.1.1</code>. "
-        "Sie bleibt stabil, auch wenn das BSI eine Formulierung ändert.</p>\n"
+        "Das BSI hat IDs schon neu vergeben. Zum Zitat gehören deshalb Titel und Katalogstand.</p>\n"
         "<p><strong>Kurzlink:</strong> "
         f"<code>{EXPORT_SITE_URL.split('://', 1)[-1]}/GC.5.1.1</code> führt direkt zur Anforderung, "
         "für Tickets, Wikis und Audit-Dokumente. Der Knopf „Kurzlink“ bei den Kennzeichen jeder Anforderung "
