@@ -17,7 +17,7 @@ const axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'
 
 // Je ein Vertreter jedes Seitentyps, dazu alle Seiten mit eigenem Bauteil.
 const PAGES = [
-	'/', '/en/', '/export/', '/methodik/', '/en/methodik/', '/rag/', '/ueber/', '/aenderungen/',
+	'/', '/en/', '/export/', '/methodik/', '/en/methodik/', '/rag/', '/ueber/', '/aenderungen/', '/neu/', '/en/neu/',
 	'/rollen/geschaeftsfuehrung/', '/rollen/isb/', '/rollen/devs/',
 	'/grundschutzpp/zeitplan/', '/grundschutzpp/stm/', '/grundschutzpp/gc/', '/grundschutzpp/konf/', '/grundschutzpp/themen/',
 	'/zielobjekte/', '/zielobjekte/webserver/', '/dokumente/', '/dokumente/detektionskonzept/',

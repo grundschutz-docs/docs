@@ -64,7 +64,7 @@ const BSI_CATALOG = 'https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek';
 		</nav>
 		<nav aria-labelledby="footer-project">
 			<p class="col-title" id="footer-project">{isEnglish ? 'Project' : 'Projekt'}</p>
-			<a href="/neu/">{isEnglish ? 'New & useful (German)' : 'Neu & nützlich'}</a>
+			<a href={`${legalPrefix}/neu/`}>{isEnglish ? 'New & useful' : 'Neu & nützlich'}</a>
 			<a href={`${legalPrefix}/ueber/`}>{isEnglish ? 'About this site' : 'Über diese Seite'}</a>
 			<a href={`${legalPrefix}/grenzen/`}>{isEnglish ? 'What this site is, and is not' : 'Was diese Seite ist – und was nicht'}</a>
 			<a href="/barrierefreiheit/">{isEnglish ? 'Accessibility (German)' : 'Barrierefreiheit'}</a>

@@ -238,7 +238,7 @@ export default defineConfig({
 				},
 			],
 			sidebar: [
-				{ label: 'Neu & nützlich', translations: { en: 'New & useful (German)' }, slug: 'neu' },
+				{ label: 'Neu & nützlich', translations: { en: 'New & useful' }, slug: 'neu' },
 				{
 					label: 'Rollen',
 					collapsed: true,
