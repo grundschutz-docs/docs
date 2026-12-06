@@ -184,6 +184,9 @@ class NginxAuslieferung(unittest.TestCase):
             "/BES.7.4.12": "/grundschutzpp/bes/#BES.7.4.12",
             "/KONF.1.2.3.4": "/grundschutzpp/konf/#KONF.1.2.3.4",
             "/GC.5": "/grundschutzpp/gc/#GC.5",  # Gruppen-Ueberschrift hat denselben Anker-Aufbau
+            "/gc.5.1.1": "/grundschutzpp/gc/#GC.5.1.1",
+            "/Gc.5.1.1/": "/grundschutzpp/gc/#GC.5.1.1",
+            "/konf.1.2.3.4": "/grundschutzpp/konf/#KONF.1.2.3.4",
         }
         for pfad, ziel in faelle.items():
             with self.subTest(pfad=pfad):
@@ -201,10 +204,12 @@ class NginxAuslieferung(unittest.TestCase):
                 status, headers, _ = self.get(f"/{p['id']}.1.1")
                 self.assertEqual(status, 302)
                 self.assertEqual(headers.get("location"), f"/grundschutzpp/{p['id'].lower()}/#{p['id']}.1.1")
+                _, klein, _ = self.get(f"/{p['id'].lower()}.1.1")
+                self.assertEqual(klein.get("location"), headers.get("location"))
 
     def test_kurzlink_unbekannte_praefixe_bleiben_404(self):
-        # Kein Weiterleiten auf eine Seite, die es nicht gibt; Kleinschreibung gilt nicht (IDs sind gross).
-        for pfad in ("/XYZ.1.1", "/gc.5.1.1", "/GC", "/GC.", "/GC.a.b", "/GC.5.1.1.x"):
+        # Kein Weiterleiten auf eine Seite, die es nicht gibt.
+        for pfad in ("/XYZ.1.1", "/xyz.1.1", "/GC", "/GC.", "/GC.a.b", "/GC.5.1.1.x"):
             with self.subTest(pfad=pfad):
                 status, _, _ = self.get(pfad)
                 self.assertEqual(status, 404, pfad)

@@ -3769,7 +3769,7 @@ def render_source_block(src, praktik_id=None):
         "<p><strong>Kurzlink:</strong> "
         f"<code>{EXPORT_SITE_URL.split('://', 1)[-1]}/GC.5.1.1</code> führt direkt zur Anforderung, "
         "für Tickets, Wikis und Audit-Dokumente. Der Knopf „Kurzlink“ bei den Kennzeichen jeder Anforderung "
-        "kopiert ihn mit Titel und Katalogstand. Die ID muss groß geschrieben sein.</p>\n"
+        "kopiert ihn mit Titel und Katalogstand.</p>\n"
         "</details>\n"
         + ("<KennzeichenLegende />\n" if praktik_id else "")
         + "</div>\n\n"
