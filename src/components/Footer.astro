@@ -7,6 +7,10 @@ import Kurzlink from './Kurzlink.astro';
 import ScrollBereiche from './ScrollBereiche.astro';
 import TocFolgt from './TocFolgt.astro';
 import ExterneLinks from './ExterneLinks.astro';
+import { feedbackUrl } from '../lib/feedback.ts';
+
+// Ohne FEEDBACK_URL gibt es keinen Verweis auf ein Rückmeldeformular (siehe src/lib/feedback.ts).
+const hasFeedback = feedbackUrl() !== null;
 
 const isEnglish = Astro.currentLocale === 'en';
 const legalPrefix = isEnglish ? '/en' : '';
@@ -67,6 +71,7 @@ const BSI_CATALOG = 'https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek';
 		<nav aria-labelledby="footer-project">
 			<p class="col-title" id="footer-project">{isEnglish ? 'Project' : 'Projekt'}</p>
 			<a href={`${legalPrefix}/neu/`}>{isEnglish ? 'New & useful' : 'Neu & nützlich'}</a>
+			{hasFeedback && <a href="/was-fehlt-dir/">{isEnglish ? 'What is missing? (German)' : 'Was fehlt dir?'}</a>}
 			<a href={`${legalPrefix}/ueber/`}>{isEnglish ? 'About this site' : 'Über diese Seite'}</a>
 			<a href={`${legalPrefix}/grenzen/`}>{isEnglish ? 'What this site is, and is not' : 'Was diese Seite ist – und was nicht'}</a>
 			<a href="/barrierefreiheit/">{isEnglish ? 'Accessibility (German)' : 'Barrierefreiheit'}</a>

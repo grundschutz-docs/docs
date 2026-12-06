@@ -110,6 +110,11 @@ const PLAUSIBLE_DOMAIN = process.env.PLAUSIBLE_DOMAIN?.trim() || new URL(SITE_UR
 // Original-Betreibers zu verifizieren versucht.
 const GOOGLE_SITE_VERIFICATION = process.env.GOOGLE_SITE_VERIFICATION?.trim();
 
+// Rückmeldeformular: Ohne FEEDBACK_URL gibt es in Seitenleiste und Footer keinen Verweis darauf, ein
+// Fork zeigt also nie auf den Dienst des Original-Betreibers. Hier nur, ob die Variable gesetzt ist; ob
+// der Wert eine zulässige Adresse ist, prüft src/lib/feedback.ts beim Bauen der Seite und des Footers.
+const FEEDBACK_AKTIV = Boolean(process.env.FEEDBACK_URL?.trim());
+
 export default defineConfig({
 	site: SITE_URL,
 	markdown: {
@@ -239,6 +244,9 @@ export default defineConfig({
 			],
 			sidebar: [
 				{ label: 'Neu & nützlich', translations: { en: 'New & useful' }, slug: 'neu' },
+				...(FEEDBACK_AKTIV
+					? [{ label: 'Was fehlt dir?', translations: { en: 'What is missing? (German)' }, slug: 'was-fehlt-dir' }]
+					: []),
 				{
 					label: 'Rollen',
 					collapsed: true,
@@ -344,6 +352,8 @@ export default defineConfig({
 			},
 			filter: (page) => {
 				const path = new URL(page).pathname;
+				// Ohne Formular zeigt die Seite nur, dass keines eingerichtet ist: nicht in die Suchmaschine.
+				if (path === '/was-fehlt-dir/' && !FEEDBACK_AKTIV) return false;
 				if (!path.startsWith('/en/') && path !== '/en') return true;
 				const slug = path.replace(/^\/en\/?/, '').replace(/\/$/, '');
 				return TRANSLATED_EN_SLUGS.has(slug);
