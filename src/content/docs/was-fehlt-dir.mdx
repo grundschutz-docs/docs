@@ -1,6 +1,6 @@
 ---
 title: Was fehlt dir?
-description: Etwas vermisst, einen Fehler gefunden oder eine Idee? Melde es ohne Konto und ohne GitHub. Die E-Mail-Adresse ist freiwillig.
+description: Fehler gefunden, etwas vermisst oder eine Idee? Sag es in einer Minute, ohne Konto und ohne GitHub. Die E-Mail-Adresse ist freiwillig.
 ---
 
 import { LinkButton } from '@astrojs/starlight/components';
@@ -10,8 +10,8 @@ export const formular = feedbackUrl();
 
 <span data-pagefind-meta="section:Projekt"></span>
 
-Wenn dir auf dieser Seite etwas fehlt, etwas nicht stimmt oder du eine Idee hast, kannst du es hier melden, ohne Konto,
-ohne Namen und ohne GitHub.
+Arbeitest du mit Grundschutz++, und auf dieser Seite fehlt etwas, stimmt etwas nicht oder ist etwas unklar? Sag es hier.
+Du brauchst kein Konto und kein GitHub, und es dauert eine Minute.
 
 {formular ? (
 	<LinkButton href={formular} icon="external" variant="primary">Zum Formular</LinkButton>
@@ -19,24 +19,39 @@ ohne Namen und ohne GitHub.
 	<p><strong>Auf dieser Installation ist kein Rückmeldeformular eingerichtet.</strong> Fehler und Ideen lassen sich als <a href="https://github.com/grundschutz-docs/docs/issues">Issue auf GitHub</a> melden.</p>
 )}
 
-## So funktioniert es
+Das Formular öffnet sich in der Sprache deines Browsers, auf Deutsch oder Englisch.
 
-- Du wählst, was du loswerden willst: eine Rückmeldung, eine Idee, einen Wunsch oder eine Frage.
-- Du schreibst deinen Text. Du kannst angeben, um welchen Abschnitt es geht.
-- Eine E-Mail-Adresse ist freiwillig. Gib sie nur an, wenn du eine Antwort möchtest.
-- Vor dem Absenden zeigt das Formular unter „Was wird gesendet?“, was übertragen wird.
+## Was du melden kannst
 
-## Bitte beachten
+Das Formular hat vier Einstiege:
 
-- Schreib bitte nichts über andere Personen und keine sensiblen Angaben, etwa zur Gesundheit.
-- Nachrichten werden nicht veröffentlicht.
-- Eine Antwort ist nur mit E-Mail-Adresse möglich und nicht garantiert.
-- Nachrichten werden nach drei Monaten automatisch gelöscht. Was dabei gespeichert wird, steht in der
+- **Feedback geben:** Was dir aufgefallen ist, etwa ein Fehler, ein falscher Link oder eine Anforderung an der falschen Stelle.
+- **Idee teilen:** Was man neu machen könnte, etwa eine Ansicht, ein Werkzeug oder eine Spalte im Export.
+- **Etwas wünschen:** Was dir noch fehlt, etwa ein Dokumenttyp, ein Zielobjekt oder eine Auswertung.
+- **Frage stellen:** Was unklar ist, auf dieser Seite oder im Katalog.
+
+Eine E-Mail-Adresse ist freiwillig. Gib sie nur an, wenn du eine Antwort möchtest. Vor dem Absenden zeigt das
+Formular unter „Was wird gesendet?“, was übertragen wird.
+
+## Was mit deiner Nachricht passiert
+
+- Sie wird nicht veröffentlicht.
+- Eine Antwort bekommst du nur, wenn du eine E-Mail-Adresse angibst, und auch dann ist sie nicht garantiert.
+- Betrifft sie den Katalog des BSI selbst, wird geprüft, ob sie in das [Register der Befunde](/befunde/) gehört. Dort
+  steht nie, wer sie geschickt hat.
+- Nach drei Monaten wird sie automatisch gelöscht. Was gespeichert wird, steht in der
   [Datenschutzerklärung](/datenschutz/).
+
+## Bitte nicht
+
+- Nichts über andere Personen und keine sensiblen Angaben, etwa zur Gesundheit.
+- Keine vertraulichen Angaben aus deiner Organisation.
+- Keine Sicherheitslücken dieser Seite. Die meldest du vertraulich, wie es die
+  [Sicherheitsrichtlinie](https://github.com/grundschutz-docs/docs/blob/main/SECURITY.md) beschreibt.
 
 ## Lieber öffentlich?
 
-Fehler und Ideen kannst du auch als [Issue auf GitHub](https://github.com/grundschutz-docs/docs/issues) melden. Das ist
-öffentlich und braucht ein GitHub-Konto, dafür können andere mitlesen und ergänzen.
+Fehler und Ideen kannst du auch als [Issue auf GitHub](https://github.com/grundschutz-docs/docs/issues) melden. Das
+braucht ein GitHub-Konto und ist öffentlich, dafür können andere mitlesen und ergänzen.
 
 Wo diese Seite aufhört und was sie nicht leistet, steht unter [Was diese Seite ist – und was nicht](/grenzen/).

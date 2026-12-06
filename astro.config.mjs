@@ -245,7 +245,7 @@ export default defineConfig({
 			sidebar: [
 				{ label: 'Neu & nützlich', translations: { en: 'New & useful' }, slug: 'neu' },
 				...(FEEDBACK_AKTIV
-					? [{ label: 'Was fehlt dir?', translations: { en: 'What is missing? (German)' }, slug: 'was-fehlt-dir' }]
+					? [{ label: 'Was fehlt dir?', translations: { en: 'What is missing?' }, slug: 'was-fehlt-dir' }]
 					: []),
 				{
 					label: 'Rollen',
@@ -353,7 +353,7 @@ export default defineConfig({
 			filter: (page) => {
 				const path = new URL(page).pathname;
 				// Ohne Formular zeigt die Seite nur, dass keines eingerichtet ist: nicht in die Suchmaschine.
-				if (path === '/was-fehlt-dir/' && !FEEDBACK_AKTIV) return false;
+				if ((path === '/was-fehlt-dir/' || path === '/en/was-fehlt-dir/') && !FEEDBACK_AKTIV) return false;
 				if (!path.startsWith('/en/') && path !== '/en') return true;
 				const slug = path.replace(/^\/en\/?/, '').replace(/\/$/, '');
 				return TRANSLATED_EN_SLUGS.has(slug);
