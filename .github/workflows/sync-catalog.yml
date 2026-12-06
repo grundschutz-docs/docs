@@ -70,8 +70,8 @@ jobs:
           # (contents + pull requests, this repository only, expires after 90 days). The fallback
           # keeps the sync working, without CI on the PR, if the secret is missing or expired.
           token: ${{ secrets.SYNC_PR_TOKEN || secrets.GITHUB_TOKEN }}
-          commit-message: 'Sync generated docs with upstream Grundschutz++ catalog'
-          title: 'Sync: upstream Grundschutz++ catalog changed'
+          commit-message: 'chore(sync): update docs from the upstream catalog'
+          title: 'chore(sync): update docs from the upstream catalog'
           body: |
             The BSI's `Grundschutz++-resolved_catalog.json` changed upstream.
             This PR regenerates the docs from the new version.
