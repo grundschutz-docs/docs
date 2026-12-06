@@ -40,6 +40,24 @@ something that turns out not to fit or is already half-solved elsewhere.
   external services, CDN dependencies, or heavy client frameworks need a
   real justification, not a default yes.
 
+## Commits
+
+Run `sh scripts/setup-git.sh` once per clone. It enables the hooks in `.githooks/`
+and the commit message template.
+
+Commit messages and pull request titles follow
+[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
+`<type>(<scope>): <summary>`, in English.
+
+- **Types:** `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `build`, `ci`, `chore`, `revert`.
+- **Scope** (optional): for example `generator`, `befunde`, `ueber`, `nginx`, `sync`.
+- **Summary:** imperative, starting lowercase, no full stop, at most 72 characters.
+- **No AI attribution lines** such as `Co-Authored-By` or "generated with".
+
+CI checks every commit of a pull request and its title; Dependabot is exempt.
+The `pre-push` hook checks author and committer against the maintainer's identity.
+As a contributor, push to your fork with `STANDARDS_ALLOW_FOREIGN=1 git push`.
+
 ## Numbers on the site
 
 Any figure the site states about the catalog — "1000 requirements", "149 of
