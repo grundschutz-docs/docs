@@ -36,6 +36,7 @@ jobs:
       # instead of skipping, so a runner change cannot turn them into no-ops.
       - name: Tests on the built site
         run: |
+          python3 -B scripts/tests/test_neu_sync.py
           python3 -B scripts/tests/test_pagefind_en.py
           python3 -B scripts/tests/test_en_links.py
           python3 -B scripts/tests/test_markup.py
