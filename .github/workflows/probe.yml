@@ -1,0 +1,45 @@
+name: Probe
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: All IDs against the production image, with counter-checks
+        run: |
+          set -eu
+          image=$(grep -o 'nginxinc/nginx-unprivileged:[^ ]*' Dockerfile docker/Dockerfile 2>/dev/null | head -1 | sed 's/^[^:]*Dockerfile://')
+          echo "image: $image"
+          rc=0
+          port=18080
+          for v in new:docker/nginx.conf:pass old:probe/alt.conf:fail naive:probe/naiv.conf:fail; do
+            IFS=: read -r name conf expect <<< "$v"
+            port=$((port + 1))
+            echo "===== $name (expected: $expect)"
+            docker run -d --name "$name" -p "127.0.0.1:$port:8080" \
+              -v "$PWD/$conf:/etc/nginx/conf.d/default.conf:ro" \
+              -v "$PWD/docker/security-headers.conf:/etc/nginx/snippets/security-headers.conf:ro" "$image"
+            sleep 3
+            docker exec "$name" nginx -v
+            docker exec "$name" nginx -t
+            python3 -B probe/probe.py "$port" "$expect" || { echo "UNEXPECTED: $name"; rc=1; }
+          done
+          exit $rc
+      - name: test_nginx.py must fail with the old and the naive config
+        run: |
+          set -u
+          sudo apt-get update -qq && sudo apt-get install -y -qq nginx-light >/dev/null
+          cp docker/nginx.conf probe/neu.conf
+          rc=0
+          python3 -B scripts/tests/test_nginx.py || { echo "UNEXPECTED: new config fails"; rc=1; }
+          for c in alt naiv; do
+            cp "probe/$c.conf" docker/nginx.conf
+            echo "===== test_nginx.py with $c"
+            if python3 -B scripts/tests/test_nginx.py > out.txt 2>&1; then echo "UNEXPECTED: test passed with $c"; rc=1; fi
+            grep -E '^(Ran|OK|FAILED)' out.txt
+            grep -E '^(FAIL|ERROR):' out.txt | sort | uniq -c | head
+          done
+          cp probe/neu.conf docker/nginx.conf
+          exit $rc
