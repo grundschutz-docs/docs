@@ -1,0 +1,42 @@
+---
+title: Was fehlt dir?
+description: Etwas vermisst, einen Fehler gefunden oder eine Idee? Melde es ohne Konto und ohne GitHub. Die E-Mail-Adresse ist freiwillig.
+---
+
+import { LinkButton } from '@astrojs/starlight/components';
+import { feedbackUrl } from '../../lib/feedback.ts';
+
+export const formular = feedbackUrl();
+
+<span data-pagefind-meta="section:Projekt"></span>
+
+Wenn dir auf dieser Seite etwas fehlt, etwas nicht stimmt oder du eine Idee hast, kannst du es hier melden, ohne Konto,
+ohne Namen und ohne GitHub.
+
+{formular ? (
+	<LinkButton href={formular} icon="external" variant="primary">Zum Formular</LinkButton>
+) : (
+	<p><strong>Auf dieser Installation ist kein Rückmeldeformular eingerichtet.</strong> Fehler und Ideen lassen sich als <a href="https://github.com/grundschutz-docs/docs/issues">Issue auf GitHub</a> melden.</p>
+)}
+
+## So funktioniert es
+
+- Du wählst, was du loswerden willst: eine Rückmeldung, eine Idee, einen Wunsch oder eine Frage.
+- Du schreibst deinen Text. Du kannst angeben, um welchen Abschnitt es geht.
+- Eine E-Mail-Adresse ist freiwillig. Gib sie nur an, wenn du eine Antwort möchtest.
+- Vor dem Absenden zeigt das Formular unter „Was wird gesendet?“, was übertragen wird.
+
+## Bitte beachten
+
+- Schreib bitte nichts über andere Personen und keine sensiblen Angaben, etwa zur Gesundheit.
+- Nachrichten werden nicht veröffentlicht.
+- Eine Antwort ist nur mit E-Mail-Adresse möglich und nicht garantiert.
+- Nachrichten werden nach drei Monaten automatisch gelöscht. Was dabei gespeichert wird, steht in der
+  [Datenschutzerklärung](/datenschutz/).
+
+## Lieber öffentlich?
+
+Fehler und Ideen kannst du auch als [Issue auf GitHub](https://github.com/grundschutz-docs/docs/issues) melden. Das ist
+öffentlich und braucht ein GitHub-Konto, dafür können andere mitlesen und ergänzen.
+
+Wo diese Seite aufhört und was sie nicht leistet, steht unter [Was diese Seite ist – und was nicht](/grenzen/).
