@@ -3,6 +3,8 @@ title: Was fehlt dir?
 description: Fehler gefunden, etwas vermisst oder eine Idee? Sag es in einer Minute, ohne Konto und ohne GitHub. Die E-Mail-Adresse ist freiwillig.
 ---
 
+import Rueckmeldung from '../../components/Rueckmeldung.astro';
+
 import { LinkButton } from '@astrojs/starlight/components';
 import { feedbackUrl } from '../../lib/feedback.ts';
 
@@ -55,3 +57,5 @@ Fehler und Ideen kannst du auch als [Issue auf GitHub](https://github.com/grunds
 braucht ein GitHub-Konto und ist öffentlich, dafür können andere mitlesen und ergänzen.
 
 Wo diese Seite aufhört und was sie nicht leistet, steht unter [Was diese Seite ist – und was nicht](/grenzen/).
+
+<Rueckmeldung />
