@@ -19,7 +19,8 @@ Hosted-Version inhaltlich zueinander verhalten sollen — nicht nur
 technisch (getrennte Repos), sondern für Nutzer:innen sichtbar: Was
 bekommt man womit, und was nicht? Ohne diese Klärung droht entweder ein
 OSS-Repo, das nur als Teaser für die Hosted-Version dient (schlecht für
-Vertrauen/Transparenz, siehe `OPS.1.1.5_Kritikpunkte.md` Punkt 5 zu
+Vertrauen/Transparenz, siehe `OPS.1.1.5_Kritikpunkte.md` (private
+Arbeitsnotiz, nicht Teil des Repositories) Punkt 5 zu
 "claims openness, delivers less"), oder eine Hosted-Version ohne klaren
 Mehrwert-Grund.
 

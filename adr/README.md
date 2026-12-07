@@ -14,7 +14,7 @@ im Status, die frühere verweist zurück.
 | [0006](0006-vergleichsseite-alt-neu.md) | Vergleichsseite alt↔neu und Quick-Nav | angenommen |
 | [0007](0007-rollenbasierte-einstiegsseiten.md) | Rollenbasierte Einstiegsseiten | angenommen |
 | [0008](0008-aufloesung-des-oss-hosted-splits.md) | Ein Repo, alles MIT | angenommen (ersetzt 0001, 0002; ein Punkt durch 0010 korrigiert) |
-| [0009](0009-befunde-als-eigener-inhaltstyp.md) | Befunde als eigener Inhaltstyp | im Dokument noch „vorgeschlagen", die Befunde-Seiten sind live: Status nachziehen |
+| [0009](0009-befunde-als-eigener-inhaltstyp.md) | Befunde als eigener Inhaltstyp | angenommen |
 | [0010](0010-lizenz-fuer-eigene-texte.md) | Eigene Texte unter CC BY | angenommen |
 | [0011](0011-seite-je-zielobjektkategorie.md) | Eine Seite je Zielobjektkategorie | angenommen |
 | [0012](0012-dokumenten-landkarte.md) | Dokumenten-Landkarte | angenommen |

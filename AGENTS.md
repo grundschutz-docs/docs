@@ -62,8 +62,9 @@ for 7:1, see the comments in `src/styles/custom.css`. Wide tables and code block
 
 ## Git
 
-Commit messages in English, no AI attribution trailer. Daily sync PRs from the bot get no CI run; review the diff and
-run build plus tests locally before merging.
+Commit messages in English, no AI attribution trailer. A sync PR without a CI run means that `SYNC_PR_TOKEN` is
+missing or expired (see `sync-catalog.yml`). Tell the maintainer and do not bypass the required checks. Read the diff
+before merging either way.
 
 ## Development
 

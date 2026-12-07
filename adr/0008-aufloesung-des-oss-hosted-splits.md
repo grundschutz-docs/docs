@@ -108,7 +108,8 @@ Filter-Komponenten) lag im Repo, das niemand öffnen kann.
 - Das öffentliche Repo zeigt die tatsächliche Arbeit statt einer
   reduzierten Variante davon.
 - Kein Widerspruch mehr zur eigenen Kritik an BSIs Kommunikation
-  („claims openness, delivers less", `OPS.1.1.5_Kritikpunkte.md` Punkt 5).
+  („claims openness, delivers less", `OPS.1.1.5_Kritikpunkte.md` Punkt 5,
+  private Arbeitsnotiz, nicht Teil des Repositories).
   Die Transparenz-Verpflichtung aus `HOSTED.md` wird damit gegenstandslos
   und die Datei entfernt — es gibt nichts mehr offenzulegen.
 - Die Sync-Checkliste aus `SYNC.md` wandert nach `CONTRIBUTING.md` und

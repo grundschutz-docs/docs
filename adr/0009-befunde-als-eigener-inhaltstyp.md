@@ -2,7 +2,7 @@
 
 ## Status
 
-Vorgeschlagen
+Angenommen
 
 ## Datum
 
@@ -155,3 +155,4 @@ Die Einschätzung wirkt fester, als sie ist, und der Defekt wird zur Meinung.
 | Datum      | Änderung | Von          |
 |------------|----------|--------------|
 | 2026-10-01 | Erstellt | giordano137  |
+| 2026-12-07 | Status auf „Angenommen“ nachgezogen, das Register ist veröffentlicht | giordano137  |
