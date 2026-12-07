@@ -12,7 +12,7 @@
 The BSI ships its Grundschutz++ security catalog as a 92,000-line OSCAL JSON
 file — built for SSP-generation tooling, unreadable by a human who just
 wants to know what a control requires. This project turns that same JSON
-into a site you'd actually want to read: full-text search, one permalink
+into a site you'd actually want to read: full-text search, one link
 per control, security level / effort / base threats / target object
 categories shown inline, a side-by-side mapping to the old
 IT-Grundschutz-Kompendium control it replaces, entry pages per role, a
@@ -51,7 +51,7 @@ The UI is German; the catalog text is the BSI's German original and is not trans
 
 | Area | What you get |
 |---|---|
-| [Catalog](https://grundschutz-docs.de/grundschutzpp/) | every requirement with a permalink, obligation level, security level, effort, threats and target objects |
+| [Catalog](https://grundschutz-docs.de/grundschutzpp/) | every requirement with its own link, obligation level, security level, effort, threats and target objects |
 | [Comparison](https://grundschutz-docs.de/vergleich/) | old Kompendium requirement next to its successor, from the BSI's mapping file |
 | [Target objects](https://grundschutz-docs.de/zielobjekte/), [documents](https://grundschutz-docs.de/dokumente/), [threats](https://grundschutz-docs.de/gefaehrdungen/) | the catalog seen from your systems, your documents and the elementary threats |
 | [Export](https://grundschutz-docs.de/export/) | Excel, CSV or checklist for the selection you need |
@@ -66,7 +66,7 @@ Every feature in detail: [DEVELOPMENT.md](DEVELOPMENT.md#features-in-detail).
 There's already a community-built viewer for the catalog with more visual
 firepower than this site aims for — graphs, diagrams. This one is going
 for something different: a clean, modern reading experience — searchable,
-permalinked, comfortable to sit down with. The BSI's catalog content stays
+linkable, comfortable to sit down with. The BSI's catalog content stays
 CC BY-SA, exactly as licensed; the code here is MIT.
 
 Past that, the pilot catalog is JSON-first by design — built for tooling

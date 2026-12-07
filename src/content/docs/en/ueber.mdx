@@ -66,11 +66,12 @@ to the BSI catalog, a script regenerates them; a daily CI run checks
 the source and opens a pull request on any difference. There's no
 one-time snapshot quietly going stale.
 
-The generator aborts rather than silently writing something wrong: it
-checks after every run whether the figures on the pages match the
-source — whether every requirement has an anchor, whether the mappings
-are complete, whether the homepage's catalog figures are correct. If
-something's off, there's no new page.
+After every run the generator checks whether the figures on the pages
+match the source — whether every requirement has an anchor, whether the
+mappings are complete, whether the homepage's catalog figures are
+correct. If any of that is off, there's no new page. It does not catch
+every mistake: this site's own are listed in the [findings](/befunde/)
+(German) too.
 
 When I read the pull requests: GitHub emails me, immediately. Otherwise
 I'm around almost daily, every few days at the latest. That's not a
@@ -83,7 +84,7 @@ What changes in the catalog itself is recorded in the [changelog](/aenderungen/)
 
 ## If I stop
 
-Whether temporarily or for good, the site is built so it doesn't
+Whether temporarily or for good, the site is built so its content doesn't
 disappear with me:
 
 - **The content is reconstructible.** The catalog pages are generated
@@ -95,6 +96,9 @@ disappear with me:
 - **The operator details are configurable.** Name, address, and contact
   come from a gitignored `.env`, not from the repository. Whoever takes
   over the site enters their own and doesn't inherit anyone else's.
+- **The address is not secured.** Domain and hosting depend on me. If they
+  end, links and short links to grundschutz-docs.de lead nowhere, even if
+  someone else continues the site at a new address.
 
 **Co-maintainers are explicitly welcome — discussion counts as much as
 code.** The subject has plenty of cross-references and real room for
@@ -112,14 +116,14 @@ would be a poor look if I didn't hold my own to the same standard.
 
 There's already a tool that renders the OSCAL catalog visually, with
 more display options (graphs, diagrams) than this site aims for. This
-site pursues a different goal: calm, searchable reading with permanent
-links.
+site pursues a different goal: calm, searchable reading with a link for
+every requirement.
 
 ## Linking to and citing requirements
 
 Every requirement has a **short link**: just put the ID after `grundschutz-docs.de/`, for example
 `grundschutz-docs.de/GC.5.1.1`. It goes straight to the requirement, without needing to know its practice. It is meant
-for tickets, wikis and audit documents where a long address is a nuisance. The "Kurzlink" button next to each
+for tickets and wikis where a long address is a nuisance. The "Kurzlink" button next to each
 requirement's labels copies it together with the ID, title and catalog version. The BSI has
 reassigned IDs before. An older short link may then lead to a different requirement, or only to the practice page. The catalog
 pages are in German.

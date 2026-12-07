@@ -59,11 +59,11 @@ am BSI-Katalog erzeugt ein Skript sie neu; ein täglicher CI-Durchlauf prüft
 die Quelle und öffnet bei Abweichungen einen Pull Request. Es gibt also keinen
 einmalig übertragenen Stand, der langsam veraltet.
 
-Der Generator bricht ab, statt stillschweigend etwas Falsches zu schreiben:
-Er prüft nach jedem Lauf, ob die Zahlen auf den Seiten zur Quelle passen — ob
-jede Anforderung einen Anker hat, ob die Zuordnungen vollständig sind, ob die
-Angaben auf der Startseite zum Katalog stimmen. Stimmt etwas nicht, gibt es
-keine neue Seite.
+Der Generator prüft nach jedem Lauf, ob die Zahlen auf den Seiten zur Quelle
+passen — ob jede Anforderung einen Anker hat, ob die Zuordnungen vollständig
+sind, ob die Angaben auf der Startseite zum Katalog stimmen. Stimmt etwas davon
+nicht, gibt es keine neue Seite. Jeden Fehler fängt das nicht: Auch die eigenen
+stehen in den [Befunden](/befunde/).
 
 Wann ich die Pull Requests lese: Schickt GitHub mir eine Mail, sofort. Sonst
 bin ich fast täglich dort unterwegs, spätestens alle paar Tage. Eine feste
@@ -75,8 +75,8 @@ Was sich dabei am Katalog selbst ändert, hält das [Änderungsprotokoll](/aende
 
 ## Wenn ich aufhöre
 
-Ob vorübergehend oder endgültig — die Seite ist so gebaut, dass sie nicht mit
-mir verschwindet:
+Ob vorübergehend oder endgültig — die Seite ist so gebaut, dass ihr Inhalt nicht
+mit mir verschwindet:
 
 - **Der Inhalt ist rekonstruierbar.** Die Katalogseiten werden aus der
   öffentlichen BSI-Quelle erzeugt. Wer das Repo klont und den Generator laufen
@@ -86,6 +86,9 @@ mir verschwindet:
 - **Die Betreiberangaben sind konfigurierbar.** Name, Anschrift und Kontakt
   kommen aus einer gitignorierten `.env`, nicht aus dem Repository. Wer die
   Seite übernimmt, trägt seine eigenen ein und erbt keine fremden.
+- **Die Adresse ist nicht gesichert.** Domain und Hosting hängen an mir. Enden
+  sie, führen Links und Kurzlinks auf grundschutz-docs.de ins Leere, auch wenn
+  jemand anderes die Seite unter neuer Adresse weiterführt.
 
 **Mitmaintainer sind ausdrücklich willkommen — Diskussion zählt genauso wie
 Code.** Das Thema hat viele Querverweise und echten Interpretationsspielraum;
@@ -105,13 +108,13 @@ würde.
 Es gibt bereits ein Werkzeug, das den OSCAL-Katalog visuell aufbereitet —
 mit mehr Darstellungsmöglichkeiten (Graphen, Diagramme) als diese Seite
 anstrebt. Diese Seite verfolgt ein anderes Ziel: ruhiges, durchsuchbares
-Lesen mit dauerhaften Links.
+Lesen mit einem Link je Anforderung.
 
 ## Anforderungen verlinken und zitieren
 
 Jede Anforderung hat einen **Kurzlink**: Hinter `grundschutz-docs.de/` steht einfach die ID, zum Beispiel
 `grundschutz-docs.de/GC.5.1.1`. Er führt direkt zu der Anforderung, ohne dass man die Praktik kennen muss. Das ist für
-Tickets, Wikis und Audit-Dokumente gedacht, in denen eine lange Adresse stört. Bei den Kennzeichen jeder Anforderung
+Tickets und Wikis gedacht, in denen eine lange Adresse stört. Bei den Kennzeichen jeder Anforderung
 kopiert der Knopf „Kurzlink“ ihn zusammen mit ID, Titel und Katalogstand. Das BSI
 hat IDs schon neu vergeben. Ein älterer Kurzlink kann dann zu einer anderen Anforderung führen oder nur noch zur
 Praktik.
