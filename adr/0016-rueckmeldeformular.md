@@ -2,7 +2,7 @@
 
 ## Status
 
-Angenommen. Die Seite und ihre Verweise sind gebaut und geprüft, der Dienst ist noch nicht live.
+Angenommen. Die Seite, ihre Verweise und das eingebettete Widget sind gebaut und geprüft, der Dienst ist noch nicht live.
 
 ## Datum
 
@@ -75,8 +75,11 @@ liegen zwischen 5 und 25 Aufrufen. Ob überhaupt jemand schreibt, ist offen, des
 - Die Formularseite des Dienstes wählt ihre Sprache nach dem Browser, nicht nach der Seite, von der man kommt. Das
   eingebettete Widget folgt der Sprache der Seite. Bis der Dienst einen Sprachparameter kennt, sagt der Seitentext,
   dass sich das Formular in der Sprache des Browsers öffnet.
-- Für die feste Kopie braucht der Dienst ein Attribut, mit dem das Widget die Adresse des Dienstes erfährt, und die
-  Lizenz des Widgets (Apache-2.0) muss zu den Lizenzen dieses Repositories passen. Beides ist offen.
+- Die feste Kopie liegt in `src/vendor/leaveword/` (Version v0.1.0, Hash in `VERSION`, `LICENSE` und `NOTICE` daneben;
+  Apache-2.0 verlangt, dass beides mit der Weitergabe geht). Der Dienst hat dafür das Attribut `server` bekommen, die
+  Komponente `Rueckmeldung.astro` setzt es immer, aus `FEEDBACK_URL`. Die Form-ID kommt aus `FEEDBACK_FORM`, weil die
+  Schnittstelle nur die ID kennt. Ein Update der Kopie ist ein bewusster Schritt: neues Tag, neuer Hash in `VERSION`,
+  der Test `test_feedback_widget.py` prüft beides.
 
 ## Belege und Grenzen
 
