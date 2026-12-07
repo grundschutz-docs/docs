@@ -19,7 +19,8 @@ recompute by a second path (`check_*()` functions); do not weaken a check to mak
 
 ## Numbers and legal statements
 
-No hand-typed figures about the catalog: they come from the generator and are checked by `test_handwritten_numbers.py`.
+Figures about the catalog come from the generator. A figure typed into a hand-written page needs an entry in
+`handwritten_claims()` in the generator; without one nothing checks it. `test_handwritten_numbers.py` tests that check.
 Legal and BSI statements need a primary source (BSIG, BSI FAQ, EU text); the BSI standard 300-1 is under the BSI terms
 of use, not under CC BY-SA (see the licence line in `Footer.astro`).
 

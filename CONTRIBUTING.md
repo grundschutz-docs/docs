@@ -61,12 +61,14 @@ As a contributor, push to your fork with `STANDARDS_ALLOW_FOREIGN=1 git push`.
 ## Numbers on the site
 
 Any figure the site states about the catalog — "1000 requirements", "149 of
-them are MUSS", the per-practice counts, the stats on the homepage — must be
+them are MUSS", the per-practice counts, the stats on the homepage — should be
 **generated from the catalog and checked by `check_invariants()`,
 `check_export()`, `check_zielobjekte()`, `check_dokumente()`, `check_gefaehrdungen()`, `check_zusammenhang()` or `check_changelog()`**
-in `scripts/generate_docs.py`. Never hand-write one, and never add a new figure
-without a check alongside it. A wrong number is worse than a missing one:
-nothing about it looks broken.
+in `scripts/generate_docs.py`. If a hand-written page has to state a figure, add
+it to `handwritten_claims()` there. That list is the only thing that checks such
+figures: a new sentence that is not in it goes unnoticed. Never add a figure
+without a check. A wrong number is worse than a missing one: nothing about it
+looks broken.
 
 The rule that check has to follow, and the reason it exists:
 
