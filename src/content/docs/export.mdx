@@ -28,6 +28,8 @@ head:
       {"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://grundschutz-docs.de/downloads/grundschutzpp-anforderungen.json"}]}
 ---
 
+import Rueckmeldung from '../../components/Rueckmeldung.astro';
+
 import ExportTabelle from '../../components/ExportTabelle.astro';
 
 <span data-pagefind-meta="section:Werkzeug"></span>
@@ -182,3 +184,5 @@ offizielles Angebot des BSI und keine Rechtsberatung.
 Öffne die Datei per Doppelklick. Falls alle Spalten in einer stehen oder Umlaute
 falsch erscheinen, nutze in Excel „Daten → Aus Text/CSV“ und wähle als
 Dateiursprung UTF-8 und als Trennzeichen Semikolon.
+
+<Rueckmeldung />

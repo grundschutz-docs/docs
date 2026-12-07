@@ -18,6 +18,8 @@ jobs:
       # The page "Was fehlt dir?" and the links to it exist only with an address. It is set here so
       # that the build, the accessibility test and test_feedback.py all see the page as it will be live.
       FEEDBACK_URL: https://feedback.example.org/f/ci
+      # The embedded widget (Stufe 1 in adr/0016) needs the form ID as well; test_feedback_widget.py reads both.
+      FEEDBACK_FORM: ci-form-id
     steps:
       - uses: actions/checkout@v7
 
@@ -61,6 +63,7 @@ jobs:
           python3 -B scripts/tests/test_lighthouse_melden.py
           python3 -B scripts/tests/test_startseite_beispiellink.py
           python3 -B scripts/tests/test_feedback.py
+          python3 -B scripts/tests/test_feedback_widget.py
 
       # These read src/lib/*.ts directly; Node 22 needs the flag to strip the types.
       - name: TypeScript library tests (ID check, export query and checklist)
