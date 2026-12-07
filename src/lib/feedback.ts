@@ -8,7 +8,7 @@
  */
 
 /** Hosts, für die ohne Verschlüsselung gearbeitet werden darf (lokale Vorschau). */
-const LOKAL = new Set(['localhost', '127.0.0.1', '[::1]']);
+const LOKAL = new Set(['localhost']);
 
 /**
  * Prüft den Wert und gibt die Adresse zurück, oder null, wenn kein Formular eingerichtet ist.
@@ -36,4 +36,29 @@ export function parseFeedbackUrl(value: string | undefined): string | null {
 /** Die Adresse aus der Umgebung, oder null. */
 export function feedbackUrl(): string | null {
 	return parseFeedbackUrl(process.env.FEEDBACK_URL);
+}
+
+/**
+ * Die Form-ID des Formulars (Umgebungsvariable FEEDBACK_FORM). Die Schnittstelle des Dienstes kennt nur die ID,
+ * nicht den Namen der Formularseite. Eine ID besteht aus Buchstaben, Ziffern, Bindestrich und Unterstrich.
+ * Null heißt: kein Widget auf den Seiten.
+ */
+export function parseFeedbackForm(value: string | undefined): string | null {
+	const text = value?.trim();
+	if (!text) return null;
+	if (!/^[A-Za-z0-9_-]{1,100}$/.test(text)) {
+		throw new Error(`FEEDBACK_FORM ist keine gültige Form-ID: ${text}`);
+	}
+	return text;
+}
+
+/**
+ * Was das eingebettete Widget braucht: die Herkunft des Dienstes (ohne Pfad) und die Form-ID.
+ * Beides muss gesetzt sein, sonst null. Ohne FEEDBACK_URL gibt es auch mit Form-ID kein Widget.
+ */
+export function feedbackWidget(): { server: string; form: string } | null {
+	const url = feedbackUrl();
+	const form = parseFeedbackForm(process.env.FEEDBACK_FORM);
+	if (!url || !form) return null;
+	return { server: new URL(url).origin, form };
 }
