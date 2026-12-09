@@ -2859,7 +2859,7 @@ def render_mapping_notice(by_baustein, baustein_links, total):
     if MAPPING_INFO["teil"]:
         parts.append(
             " Das BSI nennt sie ein „Teilmapping“, das nach eigener Angabe „noch keinen Anspruch auf "
-            "Vollständigkeit“ erhebt: Auch bei Bausteinen mit Zuordnungen nennt sie nicht für jede alte Anforderung ein Ziel."
+            "Vollständigkeit“ erhebt. Auch bei Bausteinen mit Zuordnungen nennt die Datei nicht für jede alte Anforderung ein Ziel."
         )
     if n_default:
         parts.append(
@@ -2955,7 +2955,7 @@ def render_baustein_page(baustein_id, entries, baustein_links, control_index, gr
         "[Alle Bausteine im Überblick](/vergleich/)\n",
         "\n",
         "Der alte Anforderungstext steht hier bewusst nicht, nur die Zuordnung "
-        "nach der offiziellen BSI-Mapping-Datei "
+        "nach der Mapping-Datei des BSI "
         "(siehe [ADR-0005](https://github.com/grundschutz-docs/docs/blob/main/adr/0005-vorgaenger-anforderung-alt-neu.md)).\n",
     ]
     return "".join(lines)
@@ -3663,7 +3663,7 @@ def render_vergleich_index(by_baustein, baustein_links):
     lines = [
         "---\n",
         f"title: {yaml_quote('Vergleich: Altes Kompendium ↔ Grundschutz++')}\n",
-        f"description: {yaml_quote(f'Für {len(by_baustein)} Bausteine des IT-Grundschutz-Kompendiums (Edition 2023) die Nachfolge-Anforderungen im Grundschutz++-Katalog – {total} Zuordnungen aus der offiziellen BSI-Mapping-Datei.')}\n",
+        f"description: {yaml_quote(f'Für {len(by_baustein)} Bausteine des IT-Grundschutz-Kompendiums (Edition 2023) die Nachfolge-Anforderungen im Grundschutz++-Katalog – {total} Zuordnungen aus der Mapping-Datei des BSI (Entwurf).')}\n",
         "---\n",
         "\n",
         VERGLEICH_FILTER_IMPORT,
