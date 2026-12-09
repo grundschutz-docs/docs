@@ -2,7 +2,7 @@
 
 Das BSI hat nach Erstellung der Mapping-Datei IDs neu vergeben. Bis 2026-12-03 verknuepfte der
 Generator ueber die ID und zeigte deshalb in Teilen auf eine andere Anforderung. Massgeblich ist die
-UUID: oscal_uuid im Mapping, alt-identifier im Katalog.
+UUID: alt-identifier in Mapping und Katalog.
 
 Verglichen werden zwei unabhaengige Quellen: die geschriebenen Seiten und eine eigene Nachrechnung aus
 Mapping-Datei und Katalog (ohne Code des Generators).
@@ -45,13 +45,14 @@ class MappingZiele(unittest.TestCase):
                 quelle, ziel = m.get("sources") or [{}], m.get("targets") or [{}]
                 if not (m.get("relationship") and quelle[0].get("id-ref") and ziel[0].get("id-ref")):
                     continue
-                uuid = next((p["value"] for p in ziel[0].get("props", []) if p["name"] == "oscal_uuid"), None)
+                uuid = next((p["value"] for p in ziel[0].get("props", []) if p["name"] == "alt-identifier"), None)
                 im_mapping = ziel[0]["id-ref"]
                 cls.erwartet.append((quelle[0]["id-ref"], nach_uuid.get(uuid, im_mapping), im_mapping, uuid in nach_uuid))
         cls.zeilen = [m.groups() for s in sorted((DOCS / "vergleich").glob("*.mdx")) for m in ZEILE.finditer(s.read_text(encoding="utf-8"))]
 
-    def test_gegenprobe_es_gibt_umnummerierte_ziele(self):
-        self.assertGreater(sum(neu != alt for _, neu, alt, _ in self.erwartet), 0)
+    def test_gegenprobe_es_gibt_ziele_mit_uuid(self):
+        # Ohne gefundene UUIDs verglichen die Tests darunter nur IDs mit sich selbst.
+        self.assertGreater(sum(gefunden for *_, gefunden in self.erwartet), 0.9 * len(self.erwartet))
 
     def test_jede_zeile_zeigt_auf_die_gemeinte_anforderung(self):
         soll = Counter((a, n) for a, n, _, _ in self.erwartet)
@@ -103,13 +104,39 @@ class UuidWechsel(unittest.TestCase):
         self.stand = Path(ordner.name) / "mapping-uuids.json"
         self.g.check_mapping_uuids(self.mapping, self.katalog, self.stand)
 
+    def ziele(self):
+        return [m["targets"][0] for g in self.mapping["mapping-collection"]["mappings"] for m in g["maps"]]
+
+    def test_alte_id_im_mapping_wird_ueber_die_uuid_korrigiert(self):
+        ziel = next(t for t in self.ziele() if self.g.ziel_uuid(t))
+        richtig = ziel["id-ref"]
+        ziel["id-ref"] = "ALT.0.0"
+        self.g.resolve_mapping_targets(self.mapping, self.katalog)
+        self.assertEqual(ziel["id-ref"], richtig)
+
+    def test_umbenannte_eigenschaft_bricht_mit_voller_anzahl_ab(self):
+        ziele = self.ziele()
+        for t in ziele:
+            for p in t.get("props", []):
+                p["name"] = "anders"
+        anzahl = len({t["id-ref"] for t in ziele} - self.g.MAPPING_ZIEL_OHNE_UUID)
+        self.assertGreater(anzahl, 1)
+        with self.assertRaisesRegex(SystemExit, f"Mapping: {anzahl} Ziele lassen sich nicht"):
+            self.g.resolve_mapping_targets(self.mapping, self.katalog)
+
+    def test_ziel_ohne_uuid_ausserhalb_der_liste_bricht_ab(self):
+        ziel = next(t for t in self.ziele() if self.g.ziel_uuid(t))
+        del ziel["props"]
+        with self.assertRaisesRegex(SystemExit, "1 Ziele lassen sich nicht"):
+            self.g.resolve_mapping_targets(self.mapping, self.katalog)
+
     def test_unveraendert_laeuft_durch(self):
         self.g.check_mapping_uuids(self.mapping, self.katalog, self.stand)
         self.g.resolve_mapping_targets(self.mapping, self.katalog)
 
     def test_neue_uuid_bricht_ab(self):
         self.zwei[0]["value"] = "00000000-0000-0000-0000-000000000000"
-        with self.assertRaisesRegex(SystemExit, "neu nicht mehr im Katalog"):
+        with self.assertRaisesRegex(SystemExit, "lassen sich nicht ueber die UUID zuordnen"):
             self.g.resolve_mapping_targets(self.mapping, self.katalog)
 
     def test_vertauschte_uuids_brechen_ab_und_der_stand_bleibt(self):
@@ -119,6 +146,23 @@ class UuidWechsel(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "unter einer anderen UUID"):
             self.g.check_mapping_uuids(self.mapping, self.katalog, self.stand)
         self.assertEqual(self.stand.read_text(), vorher)
+
+    def test_entwurf_auch_ueber_review_status(self):
+        sammlung = self.mapping["mapping-collection"]
+        for g in sammlung["mappings"]:
+            g["status"] = "complete"
+        sammlung["provenance"]["status"] = "complete"
+        sammlung["metadata"]["props"] = [{"name": "review-status", "value": "draft"}]
+        self.g.read_mapping_info(self.mapping)
+        self.assertTrue(self.g.MAPPING_INFO["draft"])
+        self.assertEqual(self.g.MAPPING_INFO["merkmal"], "review-status: draft")
+        sammlung["metadata"]["props"] = []
+        self.g.read_mapping_info(self.mapping)
+        self.assertFalse(self.g.MAPPING_INFO["draft"])
+
+    def test_vergleich_nennt_die_frueher_falschen_ziele(self):
+        index = (DOCS / "vergleich" / "index.mdx").read_text(encoding="utf-8")
+        self.assertIn('href="/befunde/vergleich-falsche-ziele-nach-neuvergabe/"', index)
 
     def test_stand_ist_eingecheckt_und_aktuell(self):
         datei = DOCS.parent.parent / "data" / "mapping-uuids.json"

@@ -449,20 +449,28 @@ def render_tags_prop(control, tags_by_id):
 
 
 # Ziel-IDs des Mappings, nach resolve_mapping_targets(): umnummeriert[(alt, heutige ID)] = ID im Mapping;
-# ungeklaert = {(alt, ID im Mapping)}, deren UUID der Katalog nicht (mehr) kennt.
+# ungeklaert = {(alt, ID im Mapping)} ohne UUID oder mit einer UUID, die der Katalog nicht kennt.
 MAPPING_ZIELE = {"umnummeriert": {}, "ungeklaert": set()}
 MAPPING_KORREKTUR_DATUM = "3. Dezember 2026"
-# Ziel-UUIDs der Mapping-Datei, von denen bekannt ist, dass der Katalog sie nicht hat (UUID: ID im Mapping).
-# Jede weitere bricht den Lauf ab. Erst nach Pruefung ergaenzen.
-MAPPING_UUID_BEKANNT_FEHLEND = {"b7831de9-e3ff-4c82-b6d0-75a90f3f50df": "VRB.1.2"}
+# Ziel-IDs, die die Mapping-Datei ohne UUID nennt und die der Katalog nicht hat. Jedes andere Ziel, das
+# sich nicht ueber die UUID zuordnen laesst, bricht den Lauf ab. Erst nach Pruefung ergaenzen.
+MAPPING_ZIEL_OHNE_UUID = {"VRB.1.2"}
+
+
+def ziel_uuid(target):
+    """UUID eines Mapping-Ziels; wie im Katalog heisst die Eigenschaft alt-identifier.
+
+    Bis zur Mapping-Datei gsmap-oscal-export-v1 hiess sie oscal_uuid.
+    """
+    return next((p["value"] for p in target.get("props", []) if p.get("name") == "alt-identifier"), None)
 
 
 def resolve_mapping_targets(mapping_data, catalog):
     """Ordnet jedes Mapping-Ziel ueber die UUID der heutigen Katalog-ID zu.
 
     Das BSI hat nach Erstellung der Mapping-Datei IDs neu vergeben: dieselbe ID kann heute eine andere
-    Anforderung bezeichnen. Massgeblich ist deshalb oscal_uuid (= alt-identifier im Katalog), nie die
-    ID allein. Aendert die Ziel-IDs in mapping_data an Ort und Stelle.
+    Anforderung bezeichnen. Massgeblich ist deshalb die UUID (alt-identifier in Mapping und Katalog), nie
+    die ID allein. Aendert die Ziel-IDs in mapping_data an Ort und Stelle.
     """
     nach_uuid = {}
     for control in collect_controls(catalog):
@@ -471,27 +479,30 @@ def resolve_mapping_targets(mapping_data, catalog):
                 nach_uuid[prop["value"]] = control["id"]
     MAPPING_ZIELE["umnummeriert"].clear()
     MAPPING_ZIELE["ungeklaert"].clear()
-    neu_fehlend = {}
+    nicht_zuordenbar = set()  # (ID im Mapping, UUID oder "ohne UUID")
+    katalog_ids = set(nach_uuid.values())
     for group in mapping_data["mapping-collection"]["mappings"]:
         for m in group.get("maps", []):
             sources, targets = m.get("sources") or [], m.get("targets") or []
             if not sources or not targets or not targets[0].get("id-ref"):
                 continue
             old_id, im_mapping = sources[0].get("id-ref"), targets[0]["id-ref"]
-            uuid = next((p["value"] for p in targets[0].get("props", []) if p.get("name") == "oscal_uuid"), None)
+            uuid = ziel_uuid(targets[0])
             heute = nach_uuid.get(uuid)
             if heute is None:
                 MAPPING_ZIELE["ungeklaert"].add((old_id, im_mapping))
-                if uuid not in MAPPING_UUID_BEKANNT_FEHLEND:
-                    neu_fehlend[uuid] = im_mapping
+                bekannt = uuid is None and im_mapping in MAPPING_ZIEL_OHNE_UUID and im_mapping not in katalog_ids
+                if not bekannt:
+                    nicht_zuordenbar.add((im_mapping, uuid or "ohne UUID"))
             elif heute != im_mapping:
                 MAPPING_ZIELE["umnummeriert"][(old_id, heute)] = im_mapping
                 targets[0]["id-ref"] = heute
-    if neu_fehlend:
-        liste = ", ".join(f"{i} ({u})" for u, i in sorted(neu_fehlend.items(), key=lambda kv: kv[1])[:10])
+    if nicht_zuordenbar:
+        liste = ", ".join(f"{i} ({u})" for i, u in sorted(nicht_zuordenbar)[:10])
         raise SystemExit(
-            f"Mapping: {len(neu_fehlend)} Ziel-UUIDs stehen neu nicht mehr im Katalog: {liste}\n"
-            "Pruefen, was mit diesen Anforderungen passiert ist, dann MAPPING_UUID_BEKANNT_FEHLEND ergaenzen."
+            f"Mapping: {len(nicht_zuordenbar)} Ziele lassen sich nicht ueber die UUID zuordnen: {liste}\n"
+            "Pruefen, ob sich das Format der Mapping-Datei geaendert hat und was mit diesen Anforderungen "
+            "passiert ist."
         )
 
 
@@ -502,12 +513,11 @@ def mapping_fingerabdruecke(mapping_data, catalog):
     Umnummerierung den Fingerabdruck.
     """
     ziele = {
-        p["value"]
+        ziel_uuid(t)
         for group in mapping_data["mapping-collection"]["mappings"]
         for m in group.get("maps", [])
         for t in m.get("targets", [])[:1]
-        for p in t.get("props", [])
-        if p.get("name") == "oscal_uuid"
+        if ziel_uuid(t)
     }
     alle = {}
     for control in collect_controls(catalog):
@@ -1618,7 +1628,9 @@ def check_export(catalog):
     # nicht -- ohne diese Unterscheidung kaemen 160 Gruppen-IDs dazu.
     raw_ids = set(re.findall(r'"id": "([A-Z]+(?:\.[0-9]+)+)",\s*"class":', raw))
     raw_rows = raw.count('"name": "modal_verb"')
-    raw_muss = len(re.findall(r'"name": "modal_verb",\s*"ns": "[^"]*",\s*"value": "MUSS"', raw))
+    # Je Eigenschafts-Objekt, unabhaengig von der Reihenfolge der Schluessel: Das BSI schreibt "value" seit
+    # dem Katalog vom 4.12.2026 vor "ns".
+    raw_muss = sum('"value": "MUSS"' in o for o in re.findall(r'\{[^{}]*"name": "modal_verb"[^{}]*\}', raw))
     raw_targets = raw.count('"name": "target_object_categories"')
     raw_documented = raw.count('"name": "documentation"')
     raw_results = raw.count('"name": "result"')
@@ -2046,6 +2058,8 @@ def check_invariants(catalog, control_index, muss_controls, by_baustein):
     # Baustein-Seiten muessen genau die markierten Zuordnungen sein, und die Zahl
     # im Hinweis auf /vergleich/ muss dazu passen. Fehlt der Hinweis bei einer
     # Entwurfsdatei, brechen wir ab: dann steht die Seite wieder ohne Offenlegung da.
+    if "/befunde/vergleich-falsche-ziele-nach-neuvergabe/" not in index_text:
+        problems.append("/vergleich/: Hinweis auf die frueher falschen Ziele fehlt")
     if MAPPING_INFO["draft"]:
         sterne = sum(p.read_text().count('data-defaulted="true"') for p in VERGLEICH_OUT_DIR.glob("*.mdx") if p.name != "index.mdx")
         if sterne != len(MAPPING_INFO["defaulted"]):
@@ -2053,8 +2067,13 @@ def check_invariants(catalog, control_index, muss_controls, by_baustein):
                 f"{sterne} Sternchen auf den Baustein-Seiten, aber "
                 f"{len(MAPPING_INFO['defaulted'])} als Standardwert markierte Zuordnungen"
             )
-        if f"bei {len(MAPPING_INFO['defaulted'])} der {expected_rows} Zuordnungen" not in index_text:
-            problems.append("/vergleich/: Hinweis zur Mapping-Datei nennt falsche Zahlen oder fehlt")
+        n_default = len(MAPPING_INFO["defaulted"])
+        if f'id="{MAPPING_NOTE_ANCHOR}"' not in index_text:
+            problems.append("/vergleich/: Hinweis zur Mapping-Datei fehlt")
+        if n_default and f"bei {n_default} der {expected_rows} Zuordnungen" not in index_text:
+            problems.append("/vergleich/: Hinweis zur Mapping-Datei nennt falsche Zahlen")
+        if not n_default and ("Standardwert" in index_text or "nicht einzeln bewertet" in index_text):
+            problems.append("/vergleich/: Hinweis spricht von Standardwerten, die Datei markiert keine")
         ohne_note = sum(1 for p in VERGLEICH_OUT_DIR.glob("*.mdx") if p.name != "index.mdx" and 'class="mapping-note"' not in p.read_text())
         if ohne_note:
             problems.append(f"{ohne_note} Baustein-Seiten ohne Hinweis auf den Entwurfsstatus")
@@ -2550,7 +2569,7 @@ def render_devs_page(themenfelder, groups_by_id):
 # (read_mapping_info). Die Vergleichsseiten legen offen, dass das BSI die Datei
 # als Entwurf kennzeichnet -- der Hinweis entfaellt von selbst, sobald dort
 # kein "draft" mehr steht.
-MAPPING_INFO = {"draft": False, "stand": "", "defaulted": set(), "defaulted_types": set()}
+MAPPING_INFO = {"draft": False, "merkmal": "", "stand": "", "defaulted": set(), "defaulted_types": set()}
 
 
 def de_date(iso):
@@ -2562,14 +2581,20 @@ def de_date(iso):
 def read_mapping_info(mapping_data):
     """Status, Stand und als Standardwert markierte Zuordnungen der Mapping-Datei.
 
-    Quelle: provenance.status bzw. status je Gruppe ("draft"), metadata.
-    last-modified, und die Eigenschaft relationship_defaulted je Zuordnung.
+    Quelle: provenance.status bzw. status je Gruppe ("draft") oder die
+    Metadaten-Eigenschaft review-status (seit gsmap-oscal-export-v2), metadata.
+    last-modified, und die Eigenschaft relationship_defaulted je Zuordnung (in
+    v1 vorhanden, in v2 nicht mehr).
     Wie das BSI die Eigenschaft meint, steht im Repo nirgends; die Seiten
     sagen das und nennen nur, was in der Datei steht.
     """
     coll = mapping_data["mapping-collection"]
     status = {g.get("status") for g in coll.get("mappings", [])}
     status.add((coll.get("provenance") or {}).get("status"))
+    review = any(
+        p.get("name") == "review-status" and p.get("value") == "draft"
+        for p in (coll.get("metadata") or {}).get("props", [])
+    )
     defaulted, types = set(), set()
     for group in coll.get("mappings", []):
         for m in group.get("maps", []):
@@ -2579,7 +2604,9 @@ def read_mapping_info(mapping_data):
                 defaulted.add((src, tgt))
                 types.add(m.get("relationship"))
     MAPPING_INFO.update(
-        draft="draft" in status,
+        draft="draft" in status or review,
+        # Was auf /vergleich/ als Beleg zitiert wird.
+        merkmal="status: draft" if "draft" in status else "review-status: draft",
         stand=de_date(((coll.get("metadata") or {}).get("last-modified") or "")[:10]),
         defaulted=defaulted,
         defaulted_types=types,
@@ -2789,6 +2816,19 @@ def render_korrektur_note(entries):
     )
 
 
+def render_frueher_note():
+    """Dauerhafter Hinweis auf /vergleich/ zu den falschen Zielen bis zum MAPPING_KORREKTUR_DATUM.
+
+    Er bleibt, auch wenn die Mapping-Datei inzwischen die heutigen IDs nennt und kein Ziel mehr abweicht.
+    """
+    return (
+        f'<p class="mapping-note"><strong>Zu früheren Ständen:</strong> Bis zum {MAPPING_KORREKTUR_DATUM} '
+        "verwiesen die Vergleichsseiten in Teilen auf falsche Anforderungen. Wenn du vorher damit "
+        "gearbeitet hast, prüfe diese Zuordnungen bitte erneut. "
+        '<a href="/befunde/vergleich-falsche-ziele-nach-neuvergabe/">Mehr dazu</a>.</p>\n\n'
+    )
+
+
 def render_mapping_notice(by_baustein, baustein_links, total):
     """Ausfuehrlicher Hinweis auf /vergleich/: was die Datei ueber sich selbst sagt."""
     if not MAPPING_INFO["draft"]:
@@ -2798,7 +2838,7 @@ def render_mapping_notice(by_baustein, baustein_links, total):
     ohne = len(baustein_links) - len(by_baustein)
     parts = [
         "Das BSI kennzeichnet die Mapping-Datei in ihren Metadaten als Entwurf "
-        "(<code>status: draft</code>"
+        f"(<code>{MAPPING_INFO['merkmal']}</code>"
         + (f", Stand {stand}" if stand else "")
         + f"). Für {ohne} der {len(baustein_links)} Bausteine enthält sie keine Zuordnung"
     ]
@@ -2814,11 +2854,13 @@ def render_mapping_notice(by_baustein, baustein_links, total):
             )
             + "). Auf den Baustein-Seiten sind diese Zeilen mit * gekennzeichnet"
         )
-    parts.append(
-        ". Wir lesen das so, dass der Typ dort nicht einzeln bewertet wurde; eine "
-        "Beschreibung der Eigenschaft haben wir beim BSI nicht gefunden. Wir geben "
-        "die Datei so wieder, wie das BSI sie veröffentlicht hat, und haben sie nicht korrigiert."
-    )
+    parts.append(".")
+    if n_default:
+        parts.append(
+            " Wir lesen das so, dass der Typ dort nicht einzeln bewertet wurde; eine "
+            "Beschreibung der Eigenschaft haben wir beim BSI nicht gefunden."
+        )
+    parts.append(" Wir geben die Datei so wieder, wie das BSI sie veröffentlicht hat, und haben sie nicht korrigiert.")
     return (
         f'<aside class="mapping-notice" id="{MAPPING_NOTE_ANCHOR}" aria-label="Stand der Mapping-Datei">\n'
         "<strong>Stand der Mapping-Datei</strong>\n"
@@ -3633,7 +3675,7 @@ def render_vergleich_index(by_baustein, baustein_links):
         "siehe [unten](#ohne-zuordnung)).\n",
         "\n",
         render_mapping_notice(by_baustein, baustein_links, total),
-        render_korrektur_note([e for entries in by_baustein.values() for e in entries]),
+        render_korrektur_note([e for entries in by_baustein.values() for e in entries]) or render_frueher_note(),
         "## So gehst du vor\n",
         "\n",
         "1. Suche unten deinen Baustein, z. B. `OPS.1.1.5`, oder tippe die ID ins Filterfeld unten.\n",
@@ -4620,7 +4662,7 @@ def handwritten_catalog_facts(catalog, mapping_data, stats):
     for gruppe in mapping_data["mapping-collection"]["mappings"]:
         for m in gruppe.get("maps", []):
             quelle, ziel = m.get("sources") or [{}], m.get("targets") or [{}]
-            uuid = next((p["value"] for p in ziel[0].get("props", []) if p.get("name") == "oscal_uuid"), None)
+            uuid = ziel_uuid(ziel[0])
             if m.get("relationship") and quelle[0].get("id-ref") and uuid in id_je_uuid:
                 mit_vorgaenger.add(id_je_uuid[uuid])
 
