@@ -1,6 +1,6 @@
 ---
 title: Die Mapping-Datei des BSI ist als Entwurf gekennzeichnet und lässt 17 Bausteine aus
-description: Die Zuordnung altes Kompendium → Grundschutz++ trägt in ihren Metadaten status "draft"; 17 von 111 Bausteinen fehlen, bei 156 Zuordnungen ist der Beziehungstyp als Standardwert markiert. Angefragt beim BSI.
+description: Die Zuordnung altes Kompendium → Grundschutz++ trägt in ihren Metadaten status "draft"; 17 von 111 Bausteinen fehlen, im Oktober waren 156 Beziehungstypen als Standardwert markiert. Angefragt beim BSI.
 befund:
   typ: fakt
   status: gemeldet
@@ -29,7 +29,30 @@ Anforderungen von Grundschutz++ zuordnet. Beim genauen Lesen der Datei fielen
 drei Dinge auf, die für den Umgang mit den Zuordnungen wichtig sind. Dieser
 Befund beschreibt, was in der Datei steht. Er bewertet das BSI nicht.
 
-## Befund
+## Nachtrag vom 9. Dezember 2026
+
+Am 8. Dezember 2026 hat das BSI eine neue Fassung der Datei veröffentlicht
+(Commit `c770407`, eigener Stand 1. Dezember 2026). Der Befund unten
+beschreibt die Fassung davor. Für die neue gilt:
+
+- **Sie ist weiter ein Entwurf.** Beide Zuordnungsgruppen tragen
+  `status: draft`, die Metadaten `review-status: draft`. Unter `provenance`
+  steht jetzt `not-complete`.
+- **Sie heißt jetzt „Teilmapping“** und erhebt nach ihrer eigenen Beschreibung
+  „noch keinen Anspruch auf Vollständigkeit“. Sie führt selbst auf, wofür sie
+  keine Zuordnung nennt. Das betrifft auch alle 94 Bausteine, die in ihr
+  vorkommen. 17 Bausteine fehlen weiterhin ganz.
+- **Die Eigenschaft `relationship_defaulted` gibt es nicht mehr.** Die 156
+  betroffenen Zuordnungen stehen unverändert mit „überschneidet sich mit“ in
+  der Datei. Ob ihr Typ inzwischen bewertet wurde, sagt sie nicht. Die
+  Vergleichsseiten kennzeichnen diese Zeilen deshalb nicht mehr.
+- **Die Zuordnungen selbst sind gleich geblieben.** Quellen, Ziele und
+  Beziehungstypen aller 1185 Einträge entsprechen der vorigen Fassung.
+
+Auf unsere Nachfrage vom 19. Oktober haben wir bis zum 9. Dezember 2026 keine
+Antwort erhalten.
+
+## Befund (Stand 18. Oktober 2026)
 
 1. **Die Datei kennzeichnet sich selbst als Entwurf.** In den Metadaten steht
    `status: draft`, bei beiden Zuordnungsgruppen ebenfalls. Dazu
@@ -51,6 +74,7 @@ Befund beschreibt, was in der Datei steht. Er bewertet das BSI nicht.
 
 Mit einem Klon der Stand-der-Technik-Bibliothek und `jq`, Stand der
 Bibliothek zum Zeitpunkt der Prüfung: Commit `a128311` vom 1. Oktober 2026.
+Die Befehle gelten für diesen Commit, nicht für die Fassung aus dem Nachtrag.
 
 ```sh
 F=control_layer/Mappings/IT-GS2023-zu-GSpp/ITGS-to-GS++-mapping_collection.json
@@ -86,7 +110,7 @@ korrekt und kein Fehler. Der Fehler lag bei uns: Die Seite nannte die Datei
 
 - Die Seite [Vergleich](/vergleich/#stand-der-mapping-datei) und jede
   Baustein-Seite weisen den Entwurfsstatus jetzt aus. Die 156 Zeilen mit
-  Standardwert tragen am Beziehungsbadge einen Stern, die 17 Bausteine ohne
+  Standardwert trugen bis zur neuen Fassung am Beziehungsbadge einen Stern, die 17 Bausteine ohne
   Zuordnung stehen in einer eigenen Liste, und die Suche antwortet für sie
   mit einer Erklärung statt zu schweigen.
 - Der Hinweis wird aus den Metadaten der Datei erzeugt. Steht dort kein
@@ -105,4 +129,4 @@ korrekt und kein Fehler. Der Fehler lag bei uns: Die Seite nannte die Datei
   (27.–29. Oktober 2026) nicht geändert. Am 30. Oktober 2026 (Commit `c3f3785`) war
   sie byte-gleich mit dem Stand vom 23. Oktober, die letzte Änderung im
   BSI-Repository war am 27. Juli 2026 (Umstrukturierung des Repositorys), ihr
-  eigener Stand der 21. Juli 2026. Ändert sie sich, wird dieser Befund aktualisiert.
+  eigener Stand der 21. Juli 2026. Zur Änderung vom 8. Dezember siehe den Nachtrag.

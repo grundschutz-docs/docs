@@ -2569,7 +2569,7 @@ def render_devs_page(themenfelder, groups_by_id):
 # (read_mapping_info). Die Vergleichsseiten legen offen, dass das BSI die Datei
 # als Entwurf kennzeichnet -- der Hinweis entfaellt von selbst, sobald dort
 # kein "draft" mehr steht.
-MAPPING_INFO = {"draft": False, "merkmal": "", "stand": "", "defaulted": set(), "defaulted_types": set()}
+MAPPING_INFO = {"draft": False, "merkmal": "", "stand": "", "teil": False, "defaulted": set(), "defaulted_types": set()}
 
 
 def de_date(iso):
@@ -2607,6 +2607,7 @@ def read_mapping_info(mapping_data):
         draft="draft" in status or review,
         # Was auf /vergleich/ als Beleg zitiert wird.
         merkmal="status: draft" if "draft" in status else "review-status: draft",
+        teil=((coll.get("metadata") or {}).get("title") or "").startswith("Teilmapping"),
         stand=de_date(((coll.get("metadata") or {}).get("last-modified") or "")[:10]),
         defaulted=defaulted,
         defaulted_types=types,
@@ -2855,6 +2856,11 @@ def render_mapping_notice(by_baustein, baustein_links, total):
             + "). Auf den Baustein-Seiten sind diese Zeilen mit * gekennzeichnet"
         )
     parts.append(".")
+    if MAPPING_INFO["teil"]:
+        parts.append(
+            " Das BSI nennt sie ein „Teilmapping“, das nach eigener Angabe „noch keinen Anspruch auf "
+            "Vollständigkeit“ erhebt: Auch bei Bausteinen mit Zuordnungen nennt sie nicht für jede alte Anforderung ein Ziel."
+        )
     if n_default:
         parts.append(
             " Wir lesen das so, dass der Typ dort nicht einzeln bewertet wurde; eine "
@@ -3679,8 +3685,8 @@ def render_vergleich_index(by_baustein, baustein_links):
         "## So gehst du vor\n",
         "\n",
         "1. Suche unten deinen Baustein, z. B. `OPS.1.1.5`, oder tippe die ID ins Filterfeld unten.\n",
-        "2. Auf der Baustein-Seite siehst du je alter Anforderung die passende neue "
-        "Anforderung im Katalog, mit Link direkt dorthin.\n",
+        "2. Auf der Baustein-Seite siehst du die Zuordnungen, die das BSI nennt: alte und neue "
+        "Anforderung, mit Link in den Katalog. Nicht jede alte Anforderung kommt vor.\n",
         "3. Der Beziehungstyp sagt, wie genau die beiden zusammenpassen:\n",
         "\n",
         *legend,
