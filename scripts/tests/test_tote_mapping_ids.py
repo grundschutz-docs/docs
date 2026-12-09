@@ -1,7 +1,7 @@
 """Vergleichsseiten: Ziel-IDs des BSI-Mappings, die im Katalog nicht stehen, sind gekennzeichnet.
 
 Massgeblich ist die UUID des Ziels, nicht die ID (siehe test_mapping_ziele.py).
-Die Mapping-Datei des BSI (Entwurf, Stand 21.07.2026) nennt Ziele, die der Katalog nicht hat. Der
+Die Mapping-Datei des BSI (Entwurf) nennt Ziele, die der Katalog nicht hat. Der
 Generator schrieb sie stillschweigend als reinen Text ohne Link und ohne Titel, obwohl die Uebersicht
 "mit Link direkt dorthin" verspricht. Jetzt steht dabei, dass die ID nicht im Katalog steht, mit Link auf
 den Befund.
@@ -40,7 +40,7 @@ class ToteMappingIds(unittest.TestCase):
         for gruppe in mapping["mapping-collection"]["mappings"]:
             for m in gruppe.get("maps", []):
                 quelle, ziel = m.get("sources") or [{}], m.get("targets") or [{}]
-                uuid = next((p["value"] for p in ziel[0].get("props", []) if p["name"] == "oscal_uuid"), None)
+                uuid = next((p["value"] for p in ziel[0].get("props", []) if p["name"] == "alt-identifier"), None)
                 if m.get("relationship") and quelle[0].get("id-ref") and ziel[0].get("id-ref") and uuid not in uuids:
                     ziele.add(ziel[0]["id-ref"])
         cls.erwartet = ziele

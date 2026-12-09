@@ -1,6 +1,79 @@
 {
  "eintraege": [
   {
+   "commit": "c770407b9fe32bc3115ee390ab764b8a1a73a85a",
+   "veroeffentlicht": "2026-12-08T09:33:32Z",
+   "vorgaenger": "93fbe8319db7995bb03924beacfa9e933f3a2498",
+   "katalog_version": "2026-12-04T02:58:12.236022+00:00",
+   "neu": [],
+   "entfernt": [],
+   "aenderungen": [
+    {
+     "id": "GC.1.1",
+     "titel": "Errichtung und Aufrechterhaltung eines ISMS",
+     "praktik": "GC",
+     "felder": [
+      {
+       "feld": "anforderung",
+       "name": "Anforderung",
+       "alt": "Governance und Compliance MUSS Verfahren und Regelungen zur Errichtung und Aufrechterhaltung eines ISMS nach [BSI Grundschutz++] verankern.",
+       "neu": "Governance und Compliance MUSS Verfahren und Regelungen zur Errichtung und Aufrechterhaltung eines ISMS nach [einem anerkannten Standard] verankern.",
+       "diff": [
+        [
+         "=",
+         "Governance und Compliance MUSS Verfahren und Regelungen zur Errichtung und Aufrechterhaltung eines ISMS nach "
+        ],
+        [
+         "-",
+         "[BSI Grundschutz++]"
+        ],
+        [
+         "+",
+         "[einem anerkannten Standard]"
+        ],
+        [
+         "=",
+         " verankern."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "NOT.1.1.4",
+     "titel": "Business Continuity Management System",
+     "praktik": "NOT",
+     "felder": [
+      {
+       "feld": "anforderung",
+       "name": "Anforderung",
+       "alt": "Notfallplanung KANN ein [Reaktiv-, Aufbau- oder Standard-]BCMS nach [BSI-Standard 200-4] verankern.",
+       "neu": "Notfallplanung KANN ein [Reaktiv-, Aufbau- oder Standard-]BCMS nach [einem anerkannten BCM-Standard] verankern.",
+       "diff": [
+        [
+         "=",
+         "Notfallplanung KANN ein [Reaktiv-, Aufbau- oder Standard-]BCMS nach "
+        ],
+        [
+         "-",
+         "[BSI-Standard 200-4]"
+        ],
+        [
+         "+",
+         "[einem anerkannten BCM-Standard]"
+        ],
+        [
+         "=",
+         " verankern."
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "technische_aenderungen": []
+  },
+  {
    "commit": "93fbe8319db7995bb03924beacfa9e933f3a2498",
    "veroeffentlicht": "2026-11-23T14:52:31Z",
    "vorgaenger": "10f3c22898a4b15eb95fa228d78654cff32208e4",
@@ -8200,7 +8273,7 @@
   "veroeffentlicht": "2026-07-27T17:04:57+02:00"
  },
  "stand": {
-  "commit": "93fbe8319db7995bb03924beacfa9e933f3a2498",
-  "veroeffentlicht": "2026-11-23T14:52:31Z"
+  "commit": "c770407b9fe32bc3115ee390ab764b8a1a73a85a",
+  "veroeffentlicht": "2026-12-08T09:33:32Z"
  }
 }

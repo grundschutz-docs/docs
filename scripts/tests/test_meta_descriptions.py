@@ -56,7 +56,7 @@ class Vergleichsbeschreibungen(unittest.TestCase):
             for m in gruppe.get("maps", []):
                 quelle, ziel = m.get("sources") or [{}], m.get("targets") or [{}]
                 alt, neu = quelle[0].get("id-ref"), ziel[0].get("id-ref")
-                uuid = next((p["value"] for p in ziel[0].get("props", []) if p["name"] == "oscal_uuid"), None)
+                uuid = next((p["value"] for p in ziel[0].get("props", []) if p["name"] == "alt-identifier"), None)
                 neu = nach_uuid.get(uuid, neu)
                 b = re.match(r"^([A-Z]+(?:\.[0-9]+)+)\.A", alt or "")
                 if m.get("relationship") and b and neu:
