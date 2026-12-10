@@ -68,7 +68,7 @@ jobs:
       - name: nginx config test
         run: |
           sudo apt-get update
-          sudo apt-get install -y nginx-light
+          sudo apt-get install -y nginx
           python3 -B scripts/tests/test_nginx.py
 
       # Playwright and axe-core are pinned and kept out of package.json and the
