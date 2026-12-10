@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { antworte, leseId } from '../../src/lib/id-suche.ts';
 
 const daten = {
-	neu: { 'BES.7.4.12': ['bes', 'Titel', 'MUSS'] },
+	neu: { 'BES.7.4.12': ['bes', 'Titel', 'MUSS'], 'DEV.2.2': ['dev', 'T', ''], 'DEV.10.1': ['dev', 'T', ''] },
 	alt: { 'APP.1.1.A3': { 1: ['DEV.2.2'], 2: [], 10: ['DEV.10.1', 'DEV.2.2'] }, 'APP.1.1.A6': { 1: [] } },
 	bausteine: { 'APP.1.1': 'app-1-1', 'APP.9': '' },
 };
@@ -44,4 +44,15 @@ test('nicht gefuehrt, und Baustein ohne Seite', () => {
 	assert.match(frage('APP.1.1.A1').text, /nicht geführt/);
 	assert.match(frage('APP.1.1.A3-UA.9').text, /nicht geführt/);
 	assert.equal(frage('APP.9.A1')?.href, '/vergleich/#ohne-zuordnung');
+});
+
+test('fuehrende Nullen aendern nichts an der Antwort', () => {
+	assert.deepEqual(frage('APP.1.1.A03'), frage('APP.1.1.A3'));
+	assert.deepEqual(frage('app 01.01 a03 ua 01'), frage('APP.1.1.A3-UA.1'));
+	assert.deepEqual(frage('BES.07.04.012'), frage('BES.7.4.12'));
+});
+
+test('ein Ziel, das der Katalog nicht hat, ist als solches benannt', () => {
+	const d = { ...daten, neu: { 'DEV.2.2': ['dev', 'T', 'MUSS'] }, alt: { 'APP.1.1.A3': { 1: ['DEV.2.2', 'VRB.1.2'] } } };
+	assert.equal(antworte(d, leseId('APP.1.1.A3-UA.1')).text, 'Ziel laut BSI-Mapping: DEV.2.2, VRB.1.2 (nicht im Katalog)');
 });

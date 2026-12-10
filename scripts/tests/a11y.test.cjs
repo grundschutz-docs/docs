@@ -47,7 +47,7 @@ const STATES = [
 	['Suche mit Wortvorschlag', '/', async (page) => {
 		await page.click('site-search button');
 		await page.fill('site-search pagefind-input input', 'Passwrt');
-		await page.waitForSelector('#gs-woerter:not([hidden])');
+		await page.waitForSelector('#gs-woerter button');
 	}],
 	['Suche mit Anforderungs-ID', '/', async (page) => {
 		await page.click('site-search button');

@@ -29,11 +29,12 @@ export function leseId(eingabe: string): Eingabe | undefined {
 	const s = eingabe.trim().toUpperCase();
 	const alt = ALT.exec(s);
 	if (alt) {
-		const baustein = [alt[1], ...alt[2].match(/\d+/g)!].join('.');
-		return { art: 'alt', baustein, anforderung: `${baustein}.A${alt[3]}`, teil: alt[4] };
+		const baustein = [alt[1], ...alt[2].match(/\d+/g)!.map(Number)].join('.');
+		// Number(): "A02" ist A2. Sonst hiesse es faelschlich, die Anforderung werde nicht gefuehrt.
+		return { art: 'alt', baustein, anforderung: `${baustein}.A${Number(alt[3])}`, teil: alt[4] && String(Number(alt[4])) };
 	}
 	const neu = NEU.exec(s);
-	if (neu && !SCHICHTEN.includes(neu[1])) return { art: 'neu', id: `${neu[1]}.${neu[2].match(/\d+/g)!.join('.')}` };
+	if (neu && !SCHICHTEN.includes(neu[1])) return { art: 'neu', id: `${neu[1]}.${neu[2].match(/\d+/g)!.map(Number).join('.')}` };
 	return undefined;
 }
 
@@ -52,17 +53,19 @@ export function antworte(daten: IdDaten, e: Eingabe): Antwort | undefined {
 	const name = e.teil ? `${e.anforderung}-UA.${e.teil}` : e.anforderung;
 	const art = e.teil ? 'alte Teilanforderung' : 'alte Anforderung';
 	const antwort = (text: string): Antwort => ({ bereich: 'Vergleich', titel: `${name} (${art})`, text, href });
+	// Das Mapping nennt auch Ziele, die der Katalog nicht hat; die Vergleichsseiten kennzeichnen sie.
+	const benenne = (ziele: string[]) => liste(ziele.map((z) => (daten.neu[z] ? z : `${z} (nicht im Katalog)`)));
 	const teile = daten.alt[e.anforderung];
 	if (!teile || (e.teil && !teile[e.teil])) {
 		return antwort('Im BSI-Mapping nicht geführt, zum Beispiel weil sie im Kompendium entfallen ist.');
 	}
 	if (e.teil) {
 		const ziele = teile[e.teil];
-		return antwort(ziele.length ? `Ziel laut BSI-Mapping: ${liste(ziele)}` : 'Das BSI-Mapping nennt kein Ziel.');
+		return antwort(ziele.length ? `Ziel laut BSI-Mapping: ${benenne(ziele)}` : 'Das BSI-Mapping nennt kein Ziel.');
 	}
 	const alle = Object.values(teile);
 	const mit = alle.filter((z) => z.length);
 	if (!mit.length) return antwort(`Das BSI-Mapping nennt kein Ziel (${alle.length} ${alle.length === 1 ? 'Teilanforderung' : 'Teilanforderungen'}).`);
 	const ziele = [...new Set(mit.flat())].sort((a, b) => a.localeCompare(b, 'de', { numeric: true }));
-	return antwort(`Ziel für ${mit.length} von ${alle.length} Teilanforderungen: ${liste(ziele)}`);
+	return antwort(`Ziel für ${mit.length} von ${alle.length} Teilanforderungen: ${benenne(ziele)}`);
 }

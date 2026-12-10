@@ -50,6 +50,8 @@ class NginxAuslieferung(unittest.TestCase):
         (site / "pagefind" / "index" / "de_3b60196.pf_index").write_text("x")
         (site / "aenderungen").mkdir()
         (site / "aenderungen" / "ids.json").write_text("{}")
+        (site / "suche").mkdir()
+        (site / "suche" / "ids.json").write_text("{}")
         (site / "404.html").write_text("<!doctype html><title>404</title>Seite nicht gefunden")
         (site / "en" / "404").mkdir(parents=True)
         (site / "en" / "404" / "index.html").write_text("<!doctype html><title>404</title>Page not found")
@@ -252,7 +254,7 @@ class NginxAuslieferung(unittest.TestCase):
         # Pagefind: Dateien mit Hash im Namen lange, der Rest mit festem Namen nur mit Nachfrage.
         _, headers, _ = self.get("/pagefind/index/de_3b60196.pf_index")
         self.assertIn("immutable", headers.get("cache-control", ""))
-        for pfad in ("/pagefind/p.json", "/downloads/anforderungen.csv", "/downloads/anforderungen.json", "/aenderungen/ids.json"):
+        for pfad in ("/pagefind/p.json", "/downloads/anforderungen.csv", "/downloads/anforderungen.json", "/aenderungen/ids.json", "/suche/ids.json"):
             with self.subTest(pfad=pfad):
                 _, headers, _ = self.get(pfad)
                 self.assertEqual(headers.get("cache-control"), "no-cache", pfad)

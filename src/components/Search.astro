@@ -127,7 +127,7 @@ const resultTemplate = `
 							)}
 							{/* Direktantwort bei einer Anforderungs-ID, alt oder neu (src/lib/id-suche.ts). */}
 							{!isEnglish && (
-								<ul class="gs-direct" id="gs-id" aria-label="Direkt zur Anforderung" data-quelle={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/suche/ids.json`}>
+								<ul class="gs-direct" id="gs-id" aria-live="polite" aria-label="Direkt zur Anforderung" data-quelle={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/suche/ids.json`}>
 									<li class="gs-result" hidden>
 										<div class="gs-result-card">
 											<span class="gs-result-type" data-section="Anforderung">Anforderung</span>
@@ -144,6 +144,7 @@ const resultTemplate = `
 								<ul
 									class="gs-direct"
 									id="gs-direct"
+									aria-live="polite"
 									aria-label="Direkt zum Baustein"
 									data-bausteine={JSON.stringify(bausteine.map((b) => [b.id, b.title, b.slug]))}
 								>
@@ -160,7 +161,7 @@ const resultTemplate = `
 							)}
 							{/* Eine Zeile mit anderen Woertern (src/lib/vorschlaege.ts). */}
 							{!isEnglish && (
-								<p class="gs-woerter" id="gs-woerter" aria-live="polite" data-quelle={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/suche/woerter.json`} hidden>
+								<p class="gs-woerter" id="gs-woerter" aria-live="polite" data-quelle={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/suche/woerter.json`}>
 									<span class="gs-woerter-label"></span>
 								</p>
 							)}
@@ -413,7 +414,7 @@ const resultTemplate = `
 			}));
 		let warte: ReturnType<typeof setTimeout>;
 		const verberge = () => {
-			zeile.hidden = true;
+			label.textContent = '';
 			zeile.querySelectorAll('button').forEach((b) => b.remove());
 		};
 		wrap.addEventListener('input', (event) => {
@@ -448,10 +449,22 @@ const resultTemplate = `
 					});
 					zeile.append(b);
 				}
-				zeile.hidden = false;
 			}, 300);
 		});
 	}
+</script>
+
+<script>
+	// "esc" und "Loeschen" leeren das Feld ohne input-Ereignis. Ohne das blieben Antwort und Vorschlaege
+	// stehen, und Enter oeffnete die alte Antwort.
+	const suche = document.getElementById('gs-search');
+	const nachLeeren = () =>
+		setTimeout(() => {
+			const feld = suche?.querySelector<HTMLInputElement>('input');
+			if (feld && !feld.value) feld.dispatchEvent(new Event('input', { bubbles: true }));
+		});
+	suche?.addEventListener('keydown', (e) => e.key === 'Escape' && nachLeeren(), true);
+	suche?.addEventListener('click', (e) => (e.target as Element).closest('.pf-input-clear') && nachLeeren(), true);
 </script>
 
 <script>
@@ -812,8 +825,13 @@ const resultTemplate = `
 			font-size: var(--sl-text-xs);
 			color: var(--sl-color-gray-2);
 		}
-		.gs-woerter[hidden] {
-			display: none;
+		/* Leer bleibt sie im Dokument (aria-live wird sonst oft nicht angesagt), nimmt aber keinen Platz. */
+		.gs-woerter:not(:has(button)) {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
 		}
 
 		.gs-direct {

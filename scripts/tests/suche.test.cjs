@@ -87,7 +87,7 @@ const VORSCHLAEGE = [
 	for (const [eingabe, wort] of VORSCHLAEGE) {
 		const page = await oeffne(eingabe);
 		await page.waitForTimeout(1500);
-		const woerter = await page.locator('#gs-woerter:visible button').allTextContents();
+		const woerter = await page.locator('#gs-woerter button').allTextContents();
 		const ok = wort ? woerter.includes(wort) : woerter.length === 0;
 		if (!ok) fehler++;
 		console.log(`${ok ? 'ok    ' : 'FEHLER'} Vorschlag ${eingabe.padEnd(18)} ${ok ? '' : `erwartet ${wort || 'nichts'}, ist ${woerter}`}`);
@@ -112,6 +112,22 @@ const VORSCHLAEGE = [
 			const ist = taste === 'Enter' ? seite.url().replace(/^https?:\/\/[^/]+/, '') : await seite.evaluate(() => document.activeElement.getAttribute('href'));
 			if (ist !== ziel) fehler++;
 			console.log(`${ist === ziel ? 'ok    ' : 'FEHLER'} ${taste} bei ${eingabe} ${ist === ziel ? '' : ist}`);
+			await seite.close();
+		}
+	}
+	// Nach "esc" oder "Loeschen" bleibt keine alte Antwort stehen, und Enter fuehrt nirgends hin.
+	for (const weg of ['Escape', 'Löschen']) {
+		for (const eingabe of ['BES.7.4.12', 'OPS.1.1.5', 'Passwrt']) {
+			const seite = await oeffne(eingabe);
+			await seite.waitForTimeout(1500);
+			if (weg === 'Escape') await seite.keyboard.press('Escape');
+			else await seite.locator('site-search .pf-input-clear').click();
+			await seite.waitForTimeout(800);
+			// "esc" kann den Dialog schliessen: wieder oeffnen, sonst ist zwangslaeufig nichts sichtbar.
+			if (!(await seite.locator('site-search dialog[open]').count())) await seite.click('site-search button');
+			const rest = await seite.locator('site-search .gs-direct > li:visible, #gs-woerter button:visible').count();
+			if (rest) fehler++;
+			console.log(`${rest ? 'FEHLER' : 'ok    '} ${weg} nach ${eingabe}`);
 			await seite.close();
 		}
 	}
