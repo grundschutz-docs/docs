@@ -1,0 +1,87 @@
+---
+title: Die Vergleichsseiten zählten Teilanforderungen als Anforderungen
+description: Ein eigener Fehler — die Vergleichsseiten nannten die Teilanforderungen des BSI-Mappings „alte Anforderungen“. Die Abdeckung wirkte dadurch größer, als sie ist.
+befund:
+  typ: fakt
+  status: behoben
+  gefunden: 2026-12-10
+  behoben: 2026-12-10
+  betrifft: []
+  quelle: scripts/generate_docs.py (baustein_lead())
+  meldung:
+    kanal: Eigener Fehler, behoben im selben Repository
+    datum: 2026-12-10
+---
+
+import BefundMeta from '../../../components/BefundMeta.astro';
+
+<BefundMeta
+	typ="fakt"
+	status="behoben"
+	gefunden={new Date('2026-12-10')}
+	behoben={new Date('2026-12-10')}
+	betrifft={[]}
+	quelle="scripts/generate_docs.py (baustein_lead())"
+	meldung={{ kanal: 'Eigener Fehler, behoben im selben Repository', datum: new Date('2026-12-10') }}
+/>
+
+## Befund
+
+Die Mapping-Datei des BSI ordnet nicht ganze Anforderungen des Kompendiums zu,
+sondern **Teilanforderungen**, eine je Modalverb (MUSS, SOLLTE …). In der Datei
+heißen sie zum Beispiel `APP.1.1.A3-UA.1`. Die [Vergleichsseiten](/vergleich/)
+haben diese Einheiten „alte Anforderungen“ genannt und auch so gezählt.
+
+Beispiel [APP.1.1](/vergleich/app-1-1/): Dort stand, das Mapping verbinde
+**15 alte Anforderungen** des Bausteins. Es sind 15 von 45 Teilanforderungen.
+Sie gehören zu 7 von 11 Anforderungen.
+
+Über alle Baustein-Seiten waren es 824 Teilanforderungen aus 510 Anforderungen.
+Das Kompendium hat 6642 Teilanforderungen in 1835 gültigen Anforderungen
+(Stand der Mapping-Datei: Stand-der-Technik-Bibliothek, Commit `c770407`).
+
+## Auswirkung
+
+Die Zuordnungen in den Tabellen waren richtig: Sie nannten die IDs aus der Datei
+samt Ziel. Falsch waren die Bezeichnung und damit der Eindruck, wie viel eines
+Bausteins zugeordnet ist. Welche Teilanforderungen kein Ziel haben, zeigten die
+Seiten nicht.
+
+**Wenn Sie nach den Vergleichsseiten geplant haben, prüfen Sie bitte, ob eine
+alte Anforderung wirklich vollständig zugeordnet ist.** Der Abschnitt
+[„Im BSI-Mapping ohne Ziel“](/vergleich/app-1-1/#ohne-ziel) auf jeder
+Baustein-Seite listet jetzt, was fehlt.
+
+## Wie es dazu kam
+
+| Datum | Was geschah |
+|---|---|
+| 29.09.2026 | Die Vergleichsseiten führen die IDs mit `-UA` unter „Alte Anforderung“. |
+| 18.10.2026 | Jede Baustein-Seite beginnt mit einem Satz, der diese IDs als „alte Anforderungen“ zählt. |
+| 10.12.2026 | Beim Auswerten der Lückenlisten des BSI fällt auf, dass die Zahlen nicht zu den Anforderungen passen. Korrektur am selben Tag. |
+
+Die Endung `-UA.1` stand in jeder Zeile, wir haben nicht nachgesehen, was sie
+zählt. Die Gegenrechnungen im Generator zählten dieselben IDs: Sie prüften die
+Zahl, nicht die Einheit.
+
+## Nachprüfen
+
+Im IT-Grundschutz-Kompendium Edition 2023 eine Anforderung aufschlagen und die
+Modalverben zählen. `APP.1.1.A3` hat vier, die Mapping-Datei kennt dazu
+`APP.1.1.A3-UA.1` bis `-UA.4`.
+
+## Was daraus folgte
+
+- Die Baustein-Seiten nennen die Teilanforderungen und die Gesamtzahl und listen
+  die ohne Ziel.
+- Die Seitenerzeugung bricht ab, wenn die Mapping-Datei andere Summen nennt als
+  das Kompendium 2023.
+- Ein Test liest die fertigen Seiten zurück und rechnet nach.
+
+## Grenzen
+
+Dass die Zählung `-UA` den Modalverben entspricht, haben wir je Anforderung an
+der Anzahl geprüft, nicht Satz für Satz am Wortlaut. Eine Erklärung der Endung
+durch das BSI haben wir nicht gefunden. Die Beschreibungen der Baustein-Seiten
+für Suchmaschinen sagen weiter „Nachfolger von“, auch wenn nur wenige
+Teilanforderungen eines Bausteins ein Ziel haben.
