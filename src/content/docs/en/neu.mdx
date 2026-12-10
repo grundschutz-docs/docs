@@ -3,6 +3,7 @@ title: New & useful
 description: What is new on grundschutz-docs.de and what the site can do, from short links and the Excel export to the change log. The catalog and most tools are in German.
 ---
 
+import { feedbackUrl } from '../../../lib/feedback.ts';
 import Rueckmeldung from '../../../components/Rueckmeldung.astro';
 
 <span data-pagefind-meta="section:Tools"></span>
@@ -74,6 +75,8 @@ The catalog as [data for language models](/en/rag/).
 
 ## Is something missing?
 
+{feedbackUrl() && <p>Tell us <a href="/en/was-fehlt-dir/">without an account</a>, or use the form right below.</p>}
+
 Where the site stops and how to report ideas or mistakes is described under [What this site is – and is not](/en/grenzen/).
 
-<Rueckmeldung mitUeberschrift={false} />
+<Rueckmeldung />

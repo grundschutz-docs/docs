@@ -4,6 +4,8 @@ description: Wofür grundschutz-docs.de gedacht ist, wo die Seite aufhört und w
 template: splash
 ---
 
+import { feedbackUrl } from '../../lib/feedback.ts';
+
 ## Was diese Seite ist
 
 Eine **lesbare, nachgerechnete Aufbereitung des Grundschutz++-Katalogs** des BSI. Sie beantwortet vier Fragen:
@@ -29,6 +31,12 @@ Mehr dazu, wer die Seite macht und wie sie aktuell bleibt, steht unter [Über di
 ## Was fehlt dir?
 
 Die Seite wird nach dem gebaut, was gebraucht wird. Wenn dir etwas fehlt, sag es:
+
+{feedbackUrl() && (
+	<p><a href="/was-fehlt-dir/"><strong>Ohne Konto schreiben</strong></a>: Das Formular auf dieser Seite braucht weder GitHub noch Anmeldung.</p>
+)}
+
+{feedbackUrl() && <p>Lieber öffentlich, mit GitHub-Konto:</p>}
 
 - [**Idee oder Bedarf melden**](https://github.com/grundschutz-docs/docs/issues/new?template=idea_need.yml): Was würdest du brauchen, und für welche Arbeit?
 - [**Fehler im Katalog melden**](https://github.com/grundschutz-docs/docs/issues/new?template=catalog_finding.yml): Ein Widerspruch, eine Lücke oder eine falsche Angabe im BSI-Katalog.
