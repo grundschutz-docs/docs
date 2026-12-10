@@ -44,6 +44,11 @@ const STATES = [
 		await page.click('site-search button');
 		await page.waitForSelector('site-search dialog[open]');
 	}],
+	['Suche mit Anforderungs-ID', '/', async (page) => {
+		await page.click('site-search button');
+		await page.fill('site-search pagefind-input input', 'GC.5.1.1');
+		await page.waitForSelector('#gs-id li:not([hidden])');
+	}],
 ];
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'application/javascript', '.svg': 'image/svg+xml', '.json': 'application/json', '.woff2': 'font/woff2' };
 

@@ -841,6 +841,36 @@ def write_bausteine_data(by_baustein, baustein_links):
     return data
 
 
+def write_alte_anforderungen(all_mappings):
+    """Je alter Teilanforderung ihre Ziele laut Mapping, fuer die Direktantwort der Suche.
+
+    Eine leere Liste heisst: die Datei nennt kein Ziel. Quelle fuer die Menge der Teilanforderungen
+    ist LUECKEN (read_mapping_luecken), damit auch die ohne Ziel und die Bausteine ohne Seite dabei sind.
+    """
+    ziele = {}
+    for alt_id, _rel, neu_id in all_mappings:
+        ziele.setdefault(alt_id, set()).add(neu_id)
+    data = {}
+    for teil_ids in LUECKEN["alle"].values():
+        for teil_id in teil_ids:
+            data.setdefault(anforderung_von(teil_id), {})[teil_id.rsplit(".", 1)[1]] = sorted(
+                ziele.get(teil_id, ()), key=natural_id_key
+            )
+    data = {
+        a: {n: data[a][n] for n in sorted(data[a], key=int)} for a in sorted(data, key=natural_id_key)
+    }
+    teile = sum(len(t) for t in data.values())
+    mit_ziel = sum(1 for t in data.values() for z in t.values() if z)
+    if (len(data), teile, mit_ziel) != (KOMPENDIUM_ANFORDERUNGEN, KOMPENDIUM_TEILANFORDERUNGEN, len(ziele)):
+        raise SystemExit(
+            f"alte-anforderungen.json: {len(data)} Anforderungen, {teile} Teilanforderungen, {mit_ziel} mit "
+            f"Ziel; erwartet {KOMPENDIUM_ANFORDERUNGEN}, {KOMPENDIUM_TEILANFORDERUNGEN}, {len(ziele)}"
+        )
+    (DATA_OUT_DIR / "alte-anforderungen.json").write_text(
+        json.dumps(data, separators=(",", ":"), ensure_ascii=False) + "\n"
+    )
+
+
 def build_control_index(catalog):
     """control-id -> {slug, title} der Gruppenseite, auf der das Control steht.
 
@@ -5300,6 +5330,7 @@ def main():
     )
     write_status_data()
     write_bausteine_data(by_baustein, baustein_links)
+    write_alte_anforderungen(all_mappings)
     changelog_stats = update_changelog(CATALOG_FILE, basethreats_by_id)
     upstream_commit = update_upstream_stand()
     export_stats = write_export_data(

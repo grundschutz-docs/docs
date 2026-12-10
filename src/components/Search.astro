@@ -125,6 +125,39 @@ const resultTemplate = `
 							) : (
 								<pagefind-input placeholder="Anforderung, ID oder Thema suchen" autofocus />
 							)}
+							{/* Direktantwort bei einer Anforderungs-ID, alt oder neu (src/lib/id-suche.ts). */}
+							{!isEnglish && (
+								<ul class="gs-direct" id="gs-id" aria-label="Direkt zur Anforderung" data-quelle={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/suche/ids.json`}>
+									<li class="gs-result" hidden>
+										<div class="gs-result-card">
+											<span class="gs-result-type" data-section="Anforderung">Anforderung</span>
+											<span class="gs-result-pflicht" data-pflicht="" hidden></span>
+											<p class="gs-result-title">
+												<a class="gs-result-link" href="/grundschutzpp/"></a>
+											</p>
+											<p class="gs-result-excerpt"></p>
+										</div>
+									</li>
+								</ul>
+							)}
+							{!isEnglish && (
+								<ul
+									class="gs-direct"
+									id="gs-direct"
+									aria-label="Direkt zum Baustein"
+									data-bausteine={JSON.stringify(bausteine.map((b) => [b.id, b.title, b.slug]))}
+								>
+									<li class="gs-result" hidden>
+										<div class="gs-result-card">
+											<span class="gs-result-type" data-section="Vergleich">Vergleich</span>
+											<p class="gs-result-title">
+												<a class="gs-result-link" href="/vergleich/"></a>
+											</p>
+											<p class="gs-result-excerpt">Nachfolge in Grundschutz++ ansehen</p>
+										</div>
+									</li>
+								</ul>
+							)}
 							{isEnglish ? (
 								<pagefind-summary default-message="Search for a requirement, an ID (e.g. GC.5.1.1), or a topic (e.g. NIS2). Most of the catalog is still German-only." />
 							) : (
@@ -165,24 +198,6 @@ const resultTemplate = `
 							    gescopte CSS greift; das Script unten fuellt ihn. Ein einziger Eintrag
 							    statt 94 versteckter: die waeren 41 KB mehr auf jeder Seite. Nur
 							    deutsch: die Vergleichsseiten gibt es nicht auf Englisch. */}
-							{!isEnglish && (
-								<ul
-									class="gs-direct"
-									id="gs-direct"
-									aria-label="Direkt zum Baustein"
-									data-bausteine={JSON.stringify(bausteine.map((b) => [b.id, b.title, b.slug]))}
-								>
-									<li class="gs-result" hidden>
-										<div class="gs-result-card">
-											<span class="gs-result-type" data-section="Vergleich">Vergleich</span>
-											<p class="gs-result-title">
-												<a class="gs-result-link" href="/vergleich/"></a>
-											</p>
-											<p class="gs-result-excerpt">Nachfolge in Grundschutz++ ansehen</p>
-										</div>
-									</li>
-								</ul>
-							)}
 							<pagefind-results set:html={`<script type="text/pagefind-template">${resultTemplate}<\/script>`} />
 							<pagefind-keyboard-hints />
 						</div>
@@ -321,6 +336,57 @@ const resultTemplate = `
 						: 'Keine Zuordnung im BSI-Mapping, Erklärung ansehen';
 				}
 			}
+		});
+	}
+</script>
+
+<script>
+	import { antworte, leseId, type IdDaten } from '../lib/id-suche';
+
+	const wrap = document.getElementById('gs-search');
+	const liste = document.getElementById('gs-id');
+	const item = liste?.querySelector<HTMLLIElement>('li');
+	const link = item?.querySelector<HTMLAnchorElement>('a');
+	const bereich = item?.querySelector<HTMLElement>('.gs-result-type');
+	const pflicht = item?.querySelector<HTMLElement>('.gs-result-pflicht');
+	const text = item?.querySelector<HTMLElement>('.gs-result-excerpt');
+	if (wrap && liste && item && link && bereich && pflicht && text) {
+		let daten: Promise<IdDaten> | undefined;
+		// Erst laden, wenn jemand eine ID tippt. Ohne die Datei bleibt die normale Suche.
+		const lade = () =>
+			(daten ??= fetch(liste.dataset.quelle!).then((r) => {
+				if (!r.ok) throw new Error(String(r.status));
+				return r.json() as Promise<IdDaten>;
+			}));
+		let zuletzt = '';
+		wrap.addEventListener('input', async (event) => {
+			const target = event.target;
+			if (!(target instanceof HTMLInputElement)) return;
+			zuletzt = target.value;
+			const eingabe = leseId(zuletzt);
+			if (!eingabe) {
+				item.hidden = true;
+				return;
+			}
+			const wert = zuletzt;
+			let antwort;
+			try {
+				antwort = antworte(await lade(), eingabe);
+			} catch {
+				daten = undefined;
+			}
+			// Inzwischen weitergetippt: die Antwort passt nicht mehr.
+			if (wert !== zuletzt) return;
+			item.hidden = !antwort;
+			if (!antwort) return;
+			bereich.textContent = antwort.bereich;
+			bereich.dataset.section = antwort.bereich;
+			pflicht.hidden = !antwort.pflicht;
+			pflicht.textContent = antwort.pflicht ?? '';
+			pflicht.dataset.pflicht = antwort.pflicht ?? '';
+			link.href = antwort.href;
+			link.textContent = antwort.titel;
+			text.textContent = antwort.text;
 		});
 	}
 </script>
@@ -669,6 +735,11 @@ const resultTemplate = `
 			list-style: none;
 			margin: 0 0 0.75rem;
 			padding: 0;
+		}
+		/* Steht eine Direktantwort da, ist sie die Antwort: "Keine Ergebnisse" darunter waere falsch
+		   verstanden, und nach Pflicht oder Thema laesst sich eine ID nicht sinnvoll filtern. */
+		.gs-search:has(.gs-direct > li:not([hidden])) :is(pagefind-summary, pagefind-filter-pane) {
+			display: none;
 		}
 		.gs-direct > [hidden] {
 			display: none;

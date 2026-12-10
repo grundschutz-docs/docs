@@ -1,0 +1,70 @@
+// Typische Eingaben in der Suche und der Treffer, der als erster sichtbar sein muss.
+//
+// Aufruf:
+//   NODE_PATH=<ordner mit playwright>/node_modules node scripts/tests/suche.test.cjs [dist]
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const dist = path.resolve(process.argv[2] ?? 'dist');
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'application/javascript', '.json': 'application/json', '.wasm': 'application/wasm' };
+
+// [Eingabe, Anfang der Adresse des ersten Treffers]
+const FAELLE = [
+	// neue IDs
+	['BES.7.4.12', '/grundschutzpp/bes/#BES.7.4.12'],
+	['GC.5.1.1', '/grundschutzpp/gc/#GC.5.1.1'],
+	['gc.5.1.1', '/grundschutzpp/gc/#GC.5.1.1'],
+	['gc 5.1.1', '/grundschutzpp/gc/#GC.5.1.1'],
+	['stm.2.1.4.1', '/grundschutzpp/stm/#STM.2.1.4.1'],
+	// alte Anforderungen und Teilanforderungen
+	['APP.1.1.A6', '/vergleich/app-1-1/'],
+	['app 1.1 a3', '/vergleich/app-1-1/'],
+	['APP.1.1.A3-UA.1', '/vergleich/app-1-1/'],
+	['SYS.1.1.A1', '/vergleich/sys-1-1/'],
+	// alte Bausteine, Schreibweisen aus der Search Console
+	['OPS.1.1.5', '/vergleich/ops-1-1-5/'],
+	['ops 1.1.5', '/vergleich/ops-1-1-5/'],
+	['app7', '/vergleich/app-7/'],
+	['der 4', '/vergleich/der-4/'],
+	['isms.1', '/vergleich/isms-1/'],
+	// Sachbegriffe: Pagefind darf dadurch nicht schlechter werden
+	['Passwort', '/grundschutzpp/ber/'],
+	['Firewall', '/dokumente/firewallregeln/'],
+	['Inventar', '/dokumente/inventar-informationen/'],
+];
+
+(async () => {
+	const server = http.createServer((req, res) => {
+		let file = path.join(dist, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+		if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+		if (!fs.existsSync(file)) return void res.writeHead(404).end();
+		res.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream' }).end(fs.readFileSync(file));
+	});
+	await new Promise((resolve) => server.listen(0, resolve));
+	const browser = await chromium.launch();
+	let fehler = 0;
+	for (const [eingabe, erwartet] of FAELLE) {
+		const page = await browser.newPage();
+		await page.goto(`http://127.0.0.1:${server.address().port}/`);
+		await page.click('site-search button');
+		await page.waitForSelector('site-search dialog[open]');
+		await page.locator('site-search pagefind-input input').fill(eingabe);
+		const erster = page.locator('site-search dialog .gs-result-link:visible').first();
+		let ist = '';
+		for (let i = 0; i < 40; i++) {
+			ist = (await erster.getAttribute('href', { timeout: 500 }).catch(() => '')) ?? '';
+			if (ist.startsWith(erwartet)) break;
+			await page.waitForTimeout(250);
+		}
+		const ok = ist.startsWith(erwartet);
+		if (!ok) fehler++;
+		console.log(`${ok ? 'ok    ' : 'FEHLER'} ${eingabe.padEnd(18)} ${ok ? '' : `erwartet ${erwartet}, ist ${ist}`}`);
+		await page.close();
+	}
+	await browser.close();
+	server.close();
+	console.log(`${FAELLE.length - fehler} von ${FAELLE.length}`);
+	process.exit(fehler ? 1 : 0);
+})();
