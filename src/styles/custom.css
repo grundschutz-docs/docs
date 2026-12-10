@@ -21,6 +21,23 @@ h6,
 }
 
 /*
+ * Schmale Handys: Bei 20px braucht der Titel 200px und wurde bis 375px Fensterbreite
+ * abgeschnitten. Zwei Stufen in rem, damit die Schriftgroesse des Browsers weiter gilt.
+ * Gemessen am 2026-12-10 bei 280 bis 414px.
+ */
+@media (max-width: 23.49em) {
+	.site-title {
+		font-size: 1rem;
+	}
+}
+
+@media (max-width: 21.24em) {
+	.site-title {
+		font-size: 0.875rem;
+	}
+}
+
+/*
  * Warme Palette in OKLCH (deckt automatisch den P3-Farbraum ab, wo der
  * Browser es unterstützt — kein separates color(display-p3 …) nötig).
  * Wir überschreiben nur Starlights Basis-Tokens (white/black/gray-1..7,
