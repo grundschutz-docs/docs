@@ -11,7 +11,8 @@ const { chromium } = require('playwright');
 
 const dist = path.resolve(process.argv[2] ?? 'dist');
 const CASES = [
-	['/export/', ['.export-form', '.export-result']],
+	// .rueckmeldung gibt es nur mit FEEDBACK_URL und FEEDBACK_FORM (in der CI gesetzt).
+	['/export/', ['.export-form', '.export-result', ...(process.env.FEEDBACK_URL && process.env.FEEDBACK_FORM ? ['.rueckmeldung'] : [])]],
 	['/vergleich/', ['.vergleich-search']],
 ];
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'application/javascript', '.svg': 'image/svg+xml', '.json': 'application/json', '.woff2': 'font/woff2' };

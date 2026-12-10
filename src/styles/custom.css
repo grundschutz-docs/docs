@@ -541,7 +541,8 @@ site-search dialog::backdrop {
 	   Spezifität gegen diesen Block gewännen. */
 	main .export-form,
 	main .export-result,
-	main .vergleich-search {
+	main .vergleich-search,
+	main .rueckmeldung {
 		display: none;
 	}
 

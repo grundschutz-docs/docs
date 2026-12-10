@@ -3,10 +3,10 @@
 Gelesen wird der Build in dist/ (vorher `pnpm build`, mit derselben Umgebung wie dieser Test). Ohne Build wird der
 Test übersprungen.
 
-Mit FEEDBACK_URL und FEEDBACK_FORM: auf den acht Seiten der Stufe 1 steht genau ein <leave-word> mit der Form-ID und
+Mit FEEDBACK_URL und FEEDBACK_FORM: auf den Seiten der Stufe 1 steht genau ein <leave-word> mit der Form-ID und
 dem Attribut `server` (die Herkunft des Dienstes, ohne Pfad), das Skript kommt von dieser Seite (nicht vom Dienst) und
 ist byteweise die Kopie aus src/vendor/leaveword/. Auf anderen Seiten (Startseite, Katalog) steht es nicht.
-Ohne eine der beiden Variablen: auf keiner Seite ein Widget und kein Skript, auch keine Überschrift.
+Ohne eine der beiden Variablen: auf keiner Seite ein Widget und kein Skript, auch kein Rahmen.
 """
 import hashlib
 import os
@@ -24,14 +24,14 @@ HERKUNFT = re.match(r"https?://[^/]+", URL).group(0) if URL else ""
 MIT_WIDGET = [
     "was-fehlt-dir/index.html",
     "export/index.html",
-    "ueber/index.html",
-    "aenderungen/index.html",
     "neu/index.html",
     "en/was-fehlt-dir/index.html",
-    "en/ueber/index.html",
     "en/neu/index.html",
 ]
-OHNE_WIDGET = ["index.html", "en/index.html", "grundschutzpp/gc/index.html", "grenzen/index.html", "datenschutz/index.html"]
+OHNE_WIDGET = [
+    "index.html", "en/index.html", "grundschutzpp/gc/index.html", "grenzen/index.html", "datenschutz/index.html",
+    "ueber/index.html", "en/ueber/index.html", "aenderungen/index.html",
+]
 ELEMENT = re.compile(r"<leave-word\b[^>]*>")
 
 
@@ -75,7 +75,7 @@ class EingebettetesWidget(unittest.TestCase):
             with self.subTest(seite=seite):
                 html = lies(seite)
                 self.assertEqual(ELEMENT.findall(html), [])
-                self.assertNotIn("rueckmeldung-titel", html)
+                self.assertNotIn('class="rueckmeldung', html)
 
 
 class FesteKopie(unittest.TestCase):
