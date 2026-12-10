@@ -46,6 +46,15 @@ class BannerPhase(unittest.TestCase):
         beschreibung = f"{luecken[0]} bis {luecken[-1]} ({len(luecken)} Tage)" if luecken else ""
         self.assertEqual(luecken, [], f"Banner springt auf '{AUFFANG}' oder bleibt leer: {beschreibung}")
 
+    def test_early_adopter_erst_wenn_das_erste_quartal_vorbei_ist(self):
+        # Das BSI nennt fuer den Beginn nur "1. Quartal 2027". Der Banner darf die Phase nicht vorher ausrufen.
+        self.assertNotEqual(self.g.banner_phase(date(2027, 1, 1))[2], "Early-Adopter-Phase")
+        self.assertNotEqual(self.g.banner_phase(date(2027, 3, 31))[2], "Early-Adopter-Phase")
+        self.assertEqual(self.g.banner_phase(date(2027, 4, 1))[2], "Early-Adopter-Phase")
+        # Auch die Zeitleiste darf sie vorher nicht als "läuft" zeigen (render_timeline nimmt den Beginn).
+        beginn = next(e[0] for e in self.g.TIMELINE if e[2] == "Early-Adopter-Phase")
+        self.assertGreaterEqual(beginn, date(2027, 4, 1))
+
     def test_nach_2027_bleibt_der_auffang_eintrag(self):
         # Die Gegenseite: ab 2028 ist der Auffang-Eintrag gewollt, und er traegt weiter ein "Ende nicht festgelegt".
         phase = self.g.banner_phase(date(2028, 6, 1))

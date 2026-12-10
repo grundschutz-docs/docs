@@ -122,7 +122,7 @@ BSI_MEILENSTEINE_URL = (
     "Standards-und-Zertifizierung/Grundschutz-in-der-Informationssicherheit/"
     "Grundschutz-Plus-Plus/grundschutz-plus-plus_node.html"
 )
-BSI_MEILENSTEINE_STAND = "30.10.2026"
+BSI_MEILENSTEINE_STAND = "10.12.2026"
 TIMELINE = [
     (
         date(2026, 4, 1), date(2026, 8, 31),
@@ -148,22 +148,22 @@ TIMELINE = [
     ),
     (
         # Schliesst die Luecke zwischen dem Ende der it-sa-Phase (29.10.) und dem Beginn der
-        # Early-Adopter-Phase (01.01.2027), in der der Banner sonst auf den Auffang-Eintrag
+        # naechsten Phase (01.01.2027), in der der Banner sonst auf den Auffang-Eintrag
         # "Uebergangszeit" sprang. Der Beginn am 30.10. ist kein BSI-Datum, sondern der Tag
         # nach der it-sa; die Bezeichnung beschreibt, sie ist kein Begriff des BSI.
         date(2026, 10, 30), date(2026, 12, 31),
         "Phase nach der Veröffentlichung von BSI-Standard 300-1",
-        "Das BSI hat die Methodik am 26.10.2026 als BSI-Standard 300-1 veröffentlicht. Schulungskonzepte und ein Anwendungsbeispiel sollen bis Dezember 2026 folgen.",
+        "Das BSI hat die Methodik am 26.10.2026 als BSI-Standard 300-1 veröffentlicht. Schulungskonzepte und ein Anwendungsbeispiel hat das BSI für Dezember 2026 angekündigt.",
         "phase after the publication of BSI Standard 300-1",
-        "The BSI published the methodology as BSI Standard 300-1 on 26 October 2026. Training concepts and a worked example are planned for 30 November and December 2026.",
+        "The BSI published the methodology as BSI Standard 300-1 on 26 October 2026. The BSI has announced training concepts and a worked example for December 2026.",
         None, True,
     ),
     (
-        date(2026, 11, 30), date(2026, 12, 31),
+        date(2026, 12, 1), date(2026, 12, 31),
         "Schulungskonzepte und Anwendungsbeispiel",
-        "Zum 30.11.2026 sollen Schulungskonzepte für GS++-Praktiker und -Berater erscheinen, im Dezember 2026 ein Anwendungsbeispiel anhand der fiktiven Beispielbehörde „BDIT“.",
-        "training concepts and worked example", "Planned by the BSI for 30 November and December 2026.",
-        "30.11. / 12.2026", False,
+        "Das BSI hat Schulungskonzepte für GS++-Praktiker und -Berater für Mitte Dezember 2026 angekündigt und für Dezember 2026 ein Anwendungsbeispiel anhand der fiktiven Beispielbehörde „BDIT“.",
+        "training concepts and worked example", "Announced by the BSI for mid-December and December 2026.",
+        "12.2026", False,
     ),
     (
         date(2027, 1, 1), None,
@@ -173,7 +173,17 @@ TIMELINE = [
         "ab 01.01.2027", False,
     ),
     (
-        date(2027, 1, 1), date(2027, 12, 31),
+        # Das BSI datiert den Beginn der Early-Adopter-Phase nur auf das 1. Quartal 2027. Bis dessen Ende
+        # steht deshalb diese beschreibende Phase im Banner (kein Begriff des BSI).
+        date(2027, 1, 1), date(2027, 3, 31),
+        "Phase nach dem Beginn der Zertifizierbarkeit",
+        "Laut Meilensteinplan des BSI ist Grundschutz++ seit dem 01.01.2027 zertifizierbar. Die Early-Adopter-Phase soll im 1. Quartal 2027 beginnen.",
+        "phase after certification opens",
+        "According to the BSI's milestone plan, Grundschutz++ has been certifiable since 1 January 2027. The early-adopter phase is due to start in the first quarter of 2027.",
+        None, True,
+    ),
+    (
+        date(2027, 4, 1), date(2027, 12, 31),
         "Early-Adopter-Phase",
         "Anwender setzen die erste anwendbare Version der Methodik ein. Im 1. Quartal startet außerdem die Fortbildung zum GS++-Berater und -Auditteamleiter für bereits zertifizierte Personen.",
         "early-adopter phase", "Early adopters apply the first usable version of the methodology.",
