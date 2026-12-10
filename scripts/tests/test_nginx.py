@@ -67,6 +67,7 @@ class NginxAuslieferung(unittest.TestCase):
         conf = (ROOT / "docker" / "nginx.conf").read_text()
         conf = re.sub(r"listen\s+8080;", f"listen 127.0.0.1:{cls.port};", conf)
         conf = re.sub(r"root\s+/usr/share/nginx/html;", f"root {site};", conf)
+        conf = conf.replace("/var/log/nginx/access.log", str(cls.tmp / "access.log"))
         (cls.tmp / "site.conf").write_text(conf)
         # nginx loest das relative include der Konfiguration gegen den Ordner der Hauptdatei auf,
         # im Image ist das /etc/nginx.
@@ -118,6 +119,17 @@ class NginxAuslieferung(unittest.TestCase):
         self.assertTrue(headers["content-type"].startswith("text/plain"), headers["content-type"])
         self.assertEqual(headers.get("x-content-type-options"), "nosniff")
         self.assertIn(b"Contact:", body)
+
+    def test_zugriffsprotokoll_ohne_adresse_und_browserkennung(self):
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        conn.request("GET", "/?protokoll", headers={"X-Forwarded-For": "203.0.113.7", "User-Agent": "Kennung-X", "Referer": "https://quelle.example/"})
+        conn.getresponse().read()
+        conn.close()
+        time.sleep(0.2)
+        zeilen = [z for z in (self.tmp / "access.log").read_text().splitlines() if "?protokoll" in z]
+        self.assertEqual(len(zeilen), 1, zeilen)
+        for verboten in ("203.0.113.7", "127.0.0.1", "Kennung-X", "quelle.example"):
+            self.assertNotIn(verboten, zeilen[0])
 
     def test_konfiguration_ohne_warnung(self):
         self.assertEqual(self.test.returncode, 0, self.test.stderr)
