@@ -6,22 +6,23 @@ description: Fehler gefunden, etwas vermisst oder eine Idee? Sag es in einer Min
 import Rueckmeldung from '../../components/Rueckmeldung.astro';
 
 import { LinkButton } from '@astrojs/starlight/components';
-import { feedbackUrl } from '../../lib/feedback.ts';
+import { feedbackUrl, feedbackWidget } from '../../lib/feedback.ts';
 
 export const formular = feedbackUrl();
+export const widget = feedbackWidget();
 
 <span data-pagefind-meta="section:Projekt"></span>
 
 Arbeitest du mit Grundschutz++, und auf dieser Seite fehlt etwas, stimmt etwas nicht oder ist etwas unklar? Sag es hier.
 Du brauchst kein Konto und kein GitHub, und es dauert eine Minute.
 
-{formular ? (
-	<LinkButton href={formular} icon="external" variant="primary">Zum Formular</LinkButton>
+{widget ? (
+	<Rueckmeldung />
+) : formular ? (
+	<LinkButton href={formular + "?lang=de"} icon="external" variant="primary">Zum Formular</LinkButton>
 ) : (
 	<p><strong>Auf dieser Installation ist kein Rückmeldeformular eingerichtet.</strong> Fehler und Ideen lassen sich als <a href="https://github.com/grundschutz-docs/docs/issues">Issue auf GitHub</a> melden.</p>
 )}
-
-Das Formular öffnet sich in der Sprache deines Browsers, auf Deutsch oder Englisch.
 
 ## Was du melden kannst
 
@@ -57,5 +58,3 @@ Fehler und Ideen kannst du auch als [Issue auf GitHub](https://github.com/grunds
 braucht ein GitHub-Konto und ist öffentlich, dafür können andere mitlesen und ergänzen.
 
 Wo diese Seite aufhört und was sie nicht leistet, steht unter [Was diese Seite ist – und was nicht](/grenzen/).
-
-<Rueckmeldung />

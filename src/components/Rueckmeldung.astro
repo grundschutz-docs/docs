@@ -12,19 +12,12 @@ import { feedbackWidget } from '../lib/feedback.ts';
 // Die Datei landet auch ohne Widget als nicht verlinkte Datei im Build (Vite gibt statische Importe immer aus).
 import widgetUrl from '../vendor/leaveword/widget.js?url';
 
-// Auf /neu/ steht die Überschrift "Fehlt dir etwas?" schon im Text, dort ohne zweite.
-const { mitUeberschrift = true } = Astro.props;
 const widget = feedbackWidget();
 const isEnglish = Astro.currentLocale === 'en';
 ---
 
 {widget && (
-	<section
-		class="rueckmeldung"
-		aria-labelledby={mitUeberschrift ? 'rueckmeldung-titel' : undefined}
-		aria-label={mitUeberschrift ? undefined : (isEnglish ? 'Feedback form' : 'Rückmeldeformular')}
-	>
-		{mitUeberschrift && <h2 id="rueckmeldung-titel">{isEnglish ? 'Is something missing?' : 'Fehlt dir etwas?'}</h2>}
+	<section class="rueckmeldung" aria-label={isEnglish ? 'Feedback form' : 'Rückmeldeformular'}>
 		<leave-word form={widget.form} server={widget.server}></leave-word>
 		<script type="module" src={widgetUrl}></script>
 	</section>

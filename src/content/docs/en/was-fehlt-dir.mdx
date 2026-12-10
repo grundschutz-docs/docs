@@ -6,22 +6,25 @@ description: Found a mistake, miss something or have an idea? Tell us in a minut
 import Rueckmeldung from '../../../components/Rueckmeldung.astro';
 
 import { LinkButton } from '@astrojs/starlight/components';
-import { feedbackUrl } from '../../../lib/feedback.ts';
+import { feedbackUrl, feedbackWidget } from '../../../lib/feedback.ts';
 
 export const form = feedbackUrl();
+export const widget = feedbackWidget();
 
 <span data-pagefind-meta="section:Project"></span>
 
 Do you work with Grundschutz++, and something on this site is missing, wrong or unclear? Tell us here. You need no
 account and no GitHub, and it takes a minute.
 
-{form ? (
-	<LinkButton href={form} icon="external" variant="primary">Open the form</LinkButton>
+{widget ? (
+	<Rueckmeldung />
+) : form ? (
+	<LinkButton href={form + "?lang=en"} icon="external" variant="primary">Open the form</LinkButton>
 ) : (
 	<p><strong>No feedback form is set up on this installation.</strong> You can report mistakes and ideas as an <a href="https://github.com/grundschutz-docs/docs/issues">issue on GitHub</a>.</p>
 )}
 
-The form opens in the language of your browser, German or English. You can write in either.
+You can write in German or English.
 
 ## What you can send
 
@@ -57,5 +60,3 @@ You can also open an [issue on GitHub](https://github.com/grundschutz-docs/docs/
 is public, but others can read along and add to it.
 
 Where this site stops and what it does not do is described under [What this site is – and is not](/en/grenzen/).
-
-<Rueckmeldung />
