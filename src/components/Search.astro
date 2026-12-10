@@ -158,6 +158,12 @@ const resultTemplate = `
 									</li>
 								</ul>
 							)}
+							{/* Eine Zeile mit anderen Woertern (src/lib/vorschlaege.ts). */}
+							{!isEnglish && (
+								<p class="gs-woerter" id="gs-woerter" aria-live="polite" data-quelle={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/suche/woerter.json`} hidden>
+									<span class="gs-woerter-label"></span>
+								</p>
+							)}
 							{isEnglish ? (
 								<pagefind-summary default-message="Search for a requirement, an ID (e.g. GC.5.1.1), or a topic (e.g. NIS2). Most of the catalog is still German-only." />
 							) : (
@@ -387,6 +393,63 @@ const resultTemplate = `
 			link.href = antwort.href;
 			link.textContent = antwort.titel;
 			text.textContent = antwort.text;
+		});
+	}
+</script>
+
+<script>
+	import { istWort, schlageVor, type Wortliste } from '../lib/vorschlaege';
+
+	const wrap = document.getElementById('gs-search');
+	const zeile = document.getElementById('gs-woerter');
+	const label = zeile?.querySelector<HTMLElement>('.gs-woerter-label');
+	if (wrap && zeile && label) {
+		const BESCHRIFTUNG = { synonym: 'Auch:', zusammensetzung: 'Auch in:', tippfehler: 'Meintest du:' };
+		let liste: Promise<Wortliste> | undefined;
+		const lade = () =>
+			(liste ??= fetch(zeile.dataset.quelle!).then((r) => {
+				if (!r.ok) throw new Error(String(r.status));
+				return r.json() as Promise<Wortliste>;
+			}));
+		let warte: ReturnType<typeof setTimeout>;
+		const verberge = () => {
+			zeile.hidden = true;
+			zeile.querySelectorAll('button').forEach((b) => b.remove());
+		};
+		wrap.addEventListener('input', (event) => {
+			const target = event.target;
+			if (!(target instanceof HTMLInputElement)) return;
+			clearTimeout(warte);
+			verberge();
+			const wert = target.value;
+			if (!istWort(wert)) return;
+			// Erst wenn die Eingabe kurz ruht: waehrend des Tippens waere jeder Wortanfang ein "Tippfehler".
+			warte = setTimeout(async () => {
+				let v;
+				try {
+					v = schlageVor(await lade(), wert);
+				} catch {
+					liste = undefined;
+				}
+				if (!v || target.value !== wert) return;
+				verberge();
+				label.textContent = BESCHRIFTUNG[v.art];
+				for (const wort of v.woerter) {
+					const b = document.createElement('button');
+					b.type = 'button';
+					b.className = 'gs-chip';
+					b.textContent = wort;
+					b.addEventListener('click', (e) => {
+						// Sonst schliesst der Klick ausserhalb den Dialog: der Knopf ist dann schon entfernt.
+						e.stopPropagation();
+						target.value = wort;
+						target.dispatchEvent(new Event('input', { bubbles: true }));
+						target.focus();
+					});
+					zeile.append(b);
+				}
+				zeile.hidden = false;
+			}, 300);
 		});
 	}
 </script>
@@ -719,6 +782,20 @@ const resultTemplate = `
 			flex-wrap: wrap;
 			align-items: center;
 			gap: 0.5rem;
+		}
+
+		/* Eine Zeile mit anderen Woertern zur Eingabe; gray-2, weil gray-3 auf dem Dialoggrund zu schwach ist. */
+		.gs-woerter {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 0.5rem;
+			margin: 0;
+			font-size: var(--sl-text-xs);
+			color: var(--sl-color-gray-2);
+		}
+		.gs-woerter[hidden] {
+			display: none;
 		}
 
 		.gs-direct {

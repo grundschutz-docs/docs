@@ -35,6 +35,17 @@ const FAELLE = [
 	['Inventar', '/dokumente/inventar-informationen/'],
 ];
 
+// [Eingabe, Wort, das als Vorschlag angeboten werden muss ('' = gar keine Zeile)]
+const VORSCHLAEGE = [
+	['Kennwort', 'Passwort'],
+	['Homeoffice', 'Häuslicher Arbeitsplatz'],
+	['Konzept', 'Datensicherungskonzept'],
+	['Passwrt', 'Passwort'],
+	['Verschlüsslung', 'Verschlüsselung'],
+	['qwertzuiop', ''],
+	['BES.7.4.12', ''],
+];
+
 (async () => {
 	const server = http.createServer((req, res) => {
 		let file = path.join(dist, decodeURIComponent(new URL(req.url, 'http://x').pathname));
@@ -66,8 +77,40 @@ const FAELLE = [
 		console.log(`${ok ? 'ok    ' : 'FEHLER'} ${eingabe.padEnd(18)} ${ok ? '' : `erwartet ${erwartet}, ist ${ist}${karte && rest ? ', Zaehler oder Filter sichtbar' : ''}`}`);
 		await page.close();
 	}
+	const oeffne = async (eingabe) => {
+		const page = await browser.newPage();
+		await page.goto(`http://127.0.0.1:${server.address().port}/`);
+		await page.click('site-search button');
+		await page.locator('site-search pagefind-input input').fill(eingabe);
+		return page;
+	};
+	for (const [eingabe, wort] of VORSCHLAEGE) {
+		const page = await oeffne(eingabe);
+		await page.waitForTimeout(1500);
+		const woerter = await page.locator('#gs-woerter:visible button').allTextContents();
+		const ok = wort ? woerter.includes(wort) : woerter.length === 0;
+		if (!ok) fehler++;
+		console.log(`${ok ? 'ok    ' : 'FEHLER'} Vorschlag ${eingabe.padEnd(18)} ${ok ? '' : `erwartet ${wort || 'nichts'}, ist ${woerter}`}`);
+		await page.close();
+	}
+	// Ein Klick auf den Vorschlag sucht danach, und der Dialog bleibt offen.
+	const page = await oeffne('Passwrt');
+	await page.locator('#gs-woerter button', { hasText: 'Passwort' }).first().click();
+	await page.waitForTimeout(1500);
+	const feld = await page.locator('site-search pagefind-input input').inputValue();
+	const offen = await page.locator('site-search dialog[open]').count();
+	if (feld !== 'Passwort' || !offen) fehler++;
+	console.log(`${feld === 'Passwort' && offen ? 'ok    ' : 'FEHLER'} Klick auf Vorschlag ${feld} ${offen}`);
+	await page.close();
+	// Jedes Ziel eines Synonyms steht auf den Seiten, sonst fuehrt der Vorschlag ins Leere.
+	const liste = fs.readFileSync(path.join(dist, 'suche/woerter.json'), 'utf8').toLowerCase();
+	const quelle = fs.readFileSync(path.join(__dirname, '../../src/lib/vorschlaege.ts'), 'utf8');
+	const ziele = [...quelle.split('SYNONYME')[1].split('};')[0].matchAll(/: '([^']+)'/g)].map((m) => m[1]);
+	const fehlend = ziele.flatMap((z) => z.split(' ')).filter((w) => !liste.includes(`"${w.toLowerCase()}`));
+	if (!ziele.length || fehlend.length) fehler++;
+	console.log(`${ziele.length && !fehlend.length ? 'ok    ' : 'FEHLER'} Synonymziele auf den Seiten ${fehlend}`);
 	await browser.close();
 	server.close();
-	console.log(`${FAELLE.length - fehler} von ${FAELLE.length}`);
+	console.log(`${fehler} Fehler`);
 	process.exit(fehler ? 1 : 0);
 })();
