@@ -536,9 +536,9 @@ const resultTemplate = `
 		   geerbte (groessere) Schriftgroesse liess das wie einen
 		   uebergrossen Button statt einen "Abbrechen"-Link wirken
 		   (Feedback: "etwas klobig"). */
+		/* Eigene Zeile ueber dem Suchfeld. Vorher lag der Knopf absolut ueber dem Feld und damit auf
+		   "Loeschen": der freigehaltene Platz griff nicht, weil Pagefinds CSS ihn ueberstimmte. */
 		button[data-close-modal] {
-			position: absolute;
-			z-index: 1;
 			align-items: center;
 			align-self: flex-end;
 			height: auto;
@@ -551,20 +551,7 @@ const resultTemplate = `
 			color: var(--sl-color-text-accent);
 		}
 
-		/* "Abbrechen" ist position:absolute, oben rechts im Dialog -- ohne
-		   reservierten Platz legt es sich direkt ueber das Eingabefeld
-		   (beobachtet: "...oder Thema su[Abbrechen]"). --gs-cancel-space
-		   spiegelt das Original-Suchfeld-Verhalten (dort ueber
-		   --sl-search-cancel-space geloest), hier auf das neue
-		   pagefind-input uebertragen, da das nicht mehr dieselbe Klasse hat. */
-		.dialog-frame {
-			--gs-cancel-space: 5rem;
-		}
-
 		@media (min-width: 50rem) {
-			.dialog-frame {
-				--gs-cancel-space: 0px;
-			}
 			dialog {
 				margin: 4rem auto auto;
 				border-radius: 0.5rem;
@@ -623,11 +610,6 @@ const resultTemplate = `
 
 		.gs-search pagefind-input {
 			display: block;
-			/* --gs-cancel-space reserviert Platz fuer den mobilen
-			   "Abbrechen"-Button (position:absolute, oben rechts im Dialog) --
-			   ohne das legt der sich ueber das Eingabefeld, siehe
-			   .dialog-frame weiter oben. */
-			width: calc(100% - var(--gs-cancel-space, 0px));
 		}
 
 		.gs-search pagefind-summary {
