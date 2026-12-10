@@ -3,6 +3,7 @@ title: Neu & nützlich
 description: Was auf grundschutz-docs.de neu dazugekommen ist und was die Seite kann, von Kurzlinks und Excel-Export bis zum Änderungsprotokoll.
 ---
 
+import { feedbackUrl } from '../../lib/feedback.ts';
 import Rueckmeldung from '../../components/Rueckmeldung.astro';
 
 <span data-pagefind-meta="section:Werkzeuge"></span>
@@ -73,6 +74,8 @@ Der Katalog als [Daten für Sprachmodelle](/rag/).
 
 ## Fehlt dir etwas?
 
+{feedbackUrl() && <p>Schreib es <a href="/was-fehlt-dir/">ohne Konto</a> oder gleich unten ins Formular.</p>}
+
 Wo die Seite aufhört und wie du Ideen oder Fehler meldest, steht unter [Was diese Seite ist – und was nicht](/grenzen/).
 
-<Rueckmeldung mitUeberschrift={false} />
+<Rueckmeldung />

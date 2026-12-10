@@ -5,6 +5,7 @@ template: splash
 ---
 
 import OperatorDetails from '../../../components/OperatorDetails.astro';
+import { feedbackUrl } from '../../../lib/feedback.ts';
 import TemplateNotice from '../../../components/TemplateNotice.astro';
 
 export const hostingEn = process.env.OPERATOR_HOSTING_EN?.trim();
@@ -20,6 +21,12 @@ export const authorityEn = process.env.OPERATOR_AUTHORITY_EN?.trim();
 export const authorityDe = process.env.OPERATOR_AUTHORITY?.trim();
 export const authority =
 	authorityEn || authorityDe || '[Enter the responsible state data protection authority.]';
+
+export const logsEn = process.env.OPERATOR_LOGS_EN?.trim();
+export const logsDe = process.env.OPERATOR_LOGS?.trim();
+export const logs = logsEn || logsDe || 'Log files are deleted automatically once the retention period configured at the hosting provider expires.';
+export const form = feedbackUrl();
+export const formHost = form ? new URL(form).host : null;
 
 <TemplateNotice>
 	The operator details below are still placeholders. Also adjust this
@@ -55,7 +62,10 @@ When you access this website, the web server automatically records technical acc
 - referring URL (referrer)
 - browser type and operating system
 
-This data is used exclusively to ensure the secure and stable operation of the website (detecting faults and abuse) and is not combined with other data sources. The legal basis is Art. 6(1)(f) GDPR (legitimate interest in secure operation). Log files are deleted automatically once the retention period configured at the hosting provider expires.
+This data is used exclusively to ensure the secure and stable operation of the website (detecting faults and abuse) and is not combined with other data sources. The legal basis is Art. 6(1)(f) GDPR (legitimate interest in secure operation). {logs}
+{!logsEn && logsDe && (
+	<em> (German — not yet translated. Set <code>OPERATOR_LOGS_EN</code> in <code>.env</code> to replace this.)</em>
+)}
 
 ## 4. Cookies and tracking
 
@@ -92,4 +102,14 @@ You have the right to lodge a complaint with a data protection supervisory autho
 {authority}
 {!authorityEn && authorityDe && (
 	<em> (German — not yet translated. Set <code>OPERATOR_AUTHORITY_EN</code> in <code>.env</code> to replace this.)</em>
+)}
+
+{form && (
+<>
+<h2 id="feedback-form">Feedback form</h2>
+<p>On some pages you can write to us without an account. The form runs on a self-hosted service (leaveword) at <code>{formHost}</code> on our own infrastructure. It sets no cookies, stores nothing in your browser and does not track you.</p>
+<p>As soon as the form on a page comes into view, your browser loads its settings from this service. As with any request, your IP address is transmitted and recorded in the server log files (section 3). The service itself stores no IP addresses; it only keeps them in memory for a while to slow down repeated submissions.</p>
+<p>When you send something, the following is stored: the kind of message, your text, the address of the page without query parameters, the time and, only if you give it, your email address. The address is used for a reply and nothing else. The operator is told through another self-hosted service that something new has arrived, without the content of the message.</p>
+<p>The legal basis is Art. 6(1)(f) GDPR (legitimate interest in learning about mistakes and needs and answering them). Messages are deleted automatically after three months, or earlier at your request.</p>
+</>
 )}

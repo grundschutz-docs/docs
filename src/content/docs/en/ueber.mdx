@@ -3,8 +3,6 @@ title: About this site
 description: Why this rendering of the Grundschutz++ catalog exists, who makes it, how it stays current, and what happens if I stop.
 ---
 
-import Rueckmeldung from '../../../components/Rueckmeldung.astro';
-
 import status from '../../../data/status.json';
 
 An independent, readable rendering of the BSI-OSCAL catalog
@@ -95,8 +93,8 @@ disappear with me:
 
 - **The content is reconstructible.** The catalog pages are generated
   from the public BSI source. Anyone who clones the repo and runs the
-  generator gets them fresh, fully current — there's no data here that
-  doesn't exist anywhere else.
+  generator gets them fresh, fully current — nothing in the content
+  depends on data that exists only here.
 - **The licenses allow continuation.** Content is CC BY-SA 4.0, code is
   MIT.
 - **The operator details are configurable.** Name, address, and contact
@@ -158,5 +156,3 @@ Every group page can be exported as a PDF via the browser's print
 function; the layout is set up for it.
 
 The requirements are also available as an [Excel table or CSV](/export/) (a German page).
-
-<Rueckmeldung />

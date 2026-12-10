@@ -5,6 +5,7 @@ template: splash
 ---
 
 import OperatorDetails from '../../components/OperatorDetails.astro';
+import { feedbackUrl } from '../../lib/feedback.ts';
 import TemplateNotice from '../../components/TemplateNotice.astro';
 
 export const hosting =
@@ -22,6 +23,12 @@ export const tracking =
 export const authority =
 	process.env.OPERATOR_AUTHORITY?.trim() ||
 	'[Zuständige Landesdatenschutzbehörde eintragen.]';
+
+export const logs =
+	process.env.OPERATOR_LOGS?.trim() ||
+	'Die Logfiles werden nach Ablauf der beim Hosting-Anbieter konfigurierten Frist automatisch gelöscht.';
+export const formular = feedbackUrl();
+export const formularHost = formular ? new URL(formular).host : null;
 
 <TemplateNotice>
 	Die Betreiberangaben stehen noch auf Platzhaltern. Passe die Erklärung
@@ -49,7 +56,7 @@ Beim Aufruf dieser Website erfasst der Webserver automatisch technische Zugriffs
 - verweisende URL (Referrer)
 - Browsertyp und Betriebssystem
 
-Diese Daten dienen ausschließlich dem sicheren und stabilen Betrieb der Website (Erkennung von Störungen und Missbrauch) und werden nicht mit anderen Datenquellen zusammengeführt. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse am sicheren Betrieb). Die Logfiles werden nach Ablauf der beim Hosting-Anbieter konfigurierten Frist automatisch gelöscht.
+Diese Daten dienen ausschließlich dem sicheren und stabilen Betrieb der Website (Erkennung von Störungen und Missbrauch) und werden nicht mit anderen Datenquellen zusammengeführt. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse am sicheren Betrieb). {logs}
 
 ## 4. Cookies und Tracking
 
@@ -81,3 +88,13 @@ Wende dich dazu an die oben genannte Kontakt-E-Mail-Adresse.
 Du hast das Recht, dich bei einer Datenschutz-Aufsichtsbehörde über die Verarbeitung deiner personenbezogenen Daten zu beschweren. Zuständig ist:
 
 {authority}
+
+{formular && (
+<>
+<h2 id="rueckmeldeformular">Rückmeldeformular</h2>
+<p>Auf einigen Seiten kannst du uns ohne Konto schreiben. Das Formular läuft auf einem selbst betriebenen Dienst (leaveword) unter <code>{formularHost}</code> auf eigener Infrastruktur. Es werden keine Cookies gesetzt, nichts im Browser gespeichert und nicht getrackt.</p>
+<p>Sobald das Formular auf einer Seite in Sichtweite kommt, lädt dein Browser seine Einstellungen von diesem Dienst. Dabei wird wie bei jedem Aufruf deine IP-Adresse übertragen und in den Server-Logfiles erfasst (Abschnitt 3). Der Dienst selbst speichert keine IP-Adressen; er hält sie nur vorübergehend im Arbeitsspeicher, um zu häufiges Absenden zu bremsen.</p>
+<p>Wenn du etwas absendest, werden gespeichert: die Art der Nachricht, dein Text, die Adresse der Seite ohne Suchparameter, der Zeitpunkt und, nur wenn du sie angibst, deine E-Mail-Adresse. Die E-Mail-Adresse dient allein der Antwort. Der Betreiber erhält über einen ebenfalls selbst betriebenen Dienst den Hinweis, dass etwas Neues da ist, ohne Inhalt der Nachricht.</p>
+<p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse daran, Fehler und Bedarf zu erfahren und darauf zu antworten). Nachrichten werden nach drei Monaten automatisch gelöscht, früher auf deinen Wunsch.</p>
+</>
+)}

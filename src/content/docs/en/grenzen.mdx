@@ -4,6 +4,8 @@ description: What grundschutz-docs.de is for, where it stops, and how to report 
 template: splash
 ---
 
+import { feedbackUrl } from '../../../lib/feedback.ts';
+
 ## What this site is
 
 A **readable, recalculated rendering of the BSI's Grundschutz++ catalog**. It answers four questions (the catalog pages are in German):
@@ -27,6 +29,12 @@ More on who makes the site and how it stays current: [About this site](/en/ueber
 ## What is missing for you?
 
 The site is built around what is needed. If something is missing, say so:
+
+{feedbackUrl() && (
+	<p><a href="/en/was-fehlt-dir/"><strong>Write without an account</strong></a>: the form on this site needs neither GitHub nor a login.</p>
+)}
+
+{feedbackUrl() && <p>Or in public, with a GitHub account:</p>}
 
 - [**Report an idea or need**](https://github.com/grundschutz-docs/docs/issues/new?template=idea_need.yml): What would you need, and for which task?
 - [**Report an error in the catalog**](https://github.com/grundschutz-docs/docs/issues/new?template=catalog_finding.yml): A contradiction, a gap or a wrong value in the BSI catalog.

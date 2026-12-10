@@ -39,10 +39,17 @@ class Rueckmeldeformular(unittest.TestCase):
 
     @unittest.skipUnless(FORMULAR, "FEEDBACK_URL nicht gesetzt")
     def test_mit_adresse_fuehren_die_seiten_zum_formular(self):
+        # Mit Widget steht das Formular auf der Seite selbst, ohne führt ein Knopf in der Sprache der Seite hin.
+        widget = bool(os.environ.get("FEEDBACK_FORM", "").strip())
         for seite, ohne in SEITEN.items():
             with self.subTest(seite=seite):
                 html = lies(seite)
-                self.assertIn(f'href="{FORMULAR}"', html)
+                knopf = f'href="{FORMULAR}?lang={"en" if seite.startswith("en/") else "de"}"'
+                if widget:
+                    self.assertIn("<leave-word", html)
+                    self.assertNotIn(knopf, html)
+                else:
+                    self.assertIn(knopf, html)
                 self.assertNotIn(ohne, html)
 
     @unittest.skipUnless(FORMULAR, "FEEDBACK_URL nicht gesetzt")
@@ -57,6 +64,18 @@ class Rueckmeldeformular(unittest.TestCase):
         for ziel in {SEITE, "/en" + SEITE}:
             with self.subTest(ziel=ziel):
                 self.assertIn(f"<loc>https://grundschutz-docs.de{ziel}</loc>", sitemap)
+
+    def test_datenschutz_beschreibt_das_formular_genau_dann_wenn_es_eines_gibt(self):
+        for seite, anker in (("datenschutz/index.html", "rueckmeldeformular"), ("en/datenschutz/index.html", "feedback-form")):
+            with self.subTest(seite=seite):
+                self.assertEqual(f'id="{anker}"' in lies(seite), bool(FORMULAR))
+
+    def test_grenzen_und_neu_verweisen_genau_dann_auf_die_seite(self):
+        for seite, ziel in (("grenzen/index.html", SEITE), ("en/grenzen/index.html", "/en" + SEITE),
+                            ("neu/index.html", SEITE), ("en/neu/index.html", "/en" + SEITE)):
+            with self.subTest(seite=seite):
+                # Zweimal: der Verweis im Text kommt zum Footer dazu.
+                self.assertEqual(lies(seite).count(f'href="{ziel}"') >= 2, bool(FORMULAR))
 
     @unittest.skipIf(FORMULAR, "FEEDBACK_URL gesetzt")
     def test_ohne_adresse_gibt_es_keinen_verweis(self):
