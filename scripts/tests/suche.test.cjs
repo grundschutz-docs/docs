@@ -58,9 +58,12 @@ const FAELLE = [
 			if (ist.startsWith(erwartet)) break;
 			await page.waitForTimeout(250);
 		}
-		const ok = ist.startsWith(erwartet);
+		// Steht eine Direktantwort da, duerfen Zaehler und Filter nicht darueber oder darunter stehen.
+		const karte = await page.locator('site-search .gs-direct > li:visible').count();
+		const rest = (await page.locator('site-search pagefind-summary').isVisible()) || (await page.locator('site-search pagefind-filter-pane').isVisible());
+		const ok = ist.startsWith(erwartet) && !(karte && rest);
 		if (!ok) fehler++;
-		console.log(`${ok ? 'ok    ' : 'FEHLER'} ${eingabe.padEnd(18)} ${ok ? '' : `erwartet ${erwartet}, ist ${ist}`}`);
+		console.log(`${ok ? 'ok    ' : 'FEHLER'} ${eingabe.padEnd(18)} ${ok ? '' : `erwartet ${erwartet}, ist ${ist}${karte && rest ? ', Zaehler oder Filter sichtbar' : ''}`}`);
 		await page.close();
 	}
 	await browser.close();

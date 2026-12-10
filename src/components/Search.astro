@@ -739,7 +739,8 @@ const resultTemplate = `
 		/* Steht eine Direktantwort da, ist sie die Antwort: "Keine Ergebnisse" darunter waere falsch
 		   verstanden, und nach Pflicht oder Thema laesst sich eine ID nicht sinnvoll filtern. */
 		.gs-search:has(.gs-direct > li:not([hidden])) :is(pagefind-summary, pagefind-filter-pane) {
-			display: none;
+			/* !important: Pagefinds CSS liegt in keinem Layer und gewinnt sonst. */
+			display: none !important;
 		}
 		.gs-direct > [hidden] {
 			display: none;
