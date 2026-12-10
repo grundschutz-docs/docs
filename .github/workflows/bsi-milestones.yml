@@ -1,0 +1,69 @@
+name: BSI milestone plan
+
+# The timeline is transcribed by hand from the BSI's milestone plan. This job tells the
+# maintainer when the plan changes. It never edits the site.
+on:
+  schedule:
+    - cron: '30 6 * * *'
+  workflow_dispatch:
+  # Shows on a pull request that the BSI page can still be read from a GitHub runner.
+  pull_request:
+    paths:
+      - scripts/check_bsi_milestones.py
+      - scripts/tests/test_bsi_milestones.py
+      - scripts/bsi-meilensteine.json
+      - .github/workflows/bsi-milestones.yml
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - run: python3 -B scripts/tests/test_bsi_milestones.py
+
+      # Exit code 1 means "changed", 2 means "not readable" and fails the job.
+      - name: Compare with the transcribed plan
+        id: compare
+        run: |
+          set +e
+          python3 -B scripts/check_bsi_milestones.py > diff.txt
+          code=$?
+          set -e
+          cat diff.txt
+          [ "$code" -le 1 ] || exit "$code"
+          echo "changed=$code" >> "$GITHUB_OUTPUT"
+
+      - name: Open an issue
+        if: steps.compare.outputs.changed == '1' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="BSI milestone plan changed"
+          open=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq length)
+          if [ "$open" != "0" ]; then
+            echo "An issue is already open."
+            exit 0
+          fi
+          {
+            echo "The BSI milestone plan differs from the transcribed state."
+            echo
+            echo "1. Check the plan on bsi.bund.de."
+            echo "2. Adjust TIMELINE and BSI_MEILENSTEINE_STAND in scripts/generate_docs.py and run the generator."
+            echo "3. Run scripts/check_bsi_milestones.py --update and commit both."
+            echo
+            echo '```diff'
+            cat diff.txt
+            echo '```'
+          } > body.md
+          gh issue create --title "$title" --body-file body.md

@@ -1,0 +1,18 @@
+{
+	"ueberschrift": "Meilensteinplan (Stand Oktober 2026)",
+	"zeilen": [
+		"1. April 2026 | Start der Pilotierungsphase | Die Methodik GS++ liegt in einer anwendbaren Pilotierungsfassung vor und wird den Pilotierungspartnern zur Erprobung der Anwendbarkeit zur Verfügung gestellt. Die Pilotierungspartner aus der öffentlichen Verwaltung und aus der freien Wirtschaft erproben die Methodik GS++ in der Praxis.",
+		"31. August 2026 | Ende der Pilotierungsphase | Die in der Erprobung gesammelten Erkenntnisse und Erfahrungen fließen in die Weiterentwicklung der Methodik GS++ ein.",
+		"27. Oktober 2026 | Vorstellung des BSI-Standards 300-1 auf der it-sa in Nürnberg | Der BSI-Standard 300-1 (Methodik GS++) wird auf der it-sa 2026 in Nürnberg veröffentlicht und der Community zur Anwendung bereitgestellt.",
+		"Mitte Dezember 2026 | Veröffentlichung der neuen Schulungskonzepte | Für die Ausbildung zum GS++-Praktiker und GS++-Berater werden Schulungskonzepte veröffentlicht.",
+		"Dezember 2026 | Veröffentlichung eines Anwendungsbeispiels | Das BSI veröffentlicht ein Anwendungsbeispiel für den Grundschutz++ anhand der fiktiven Beispielbehörde \"BDIT\".",
+		"1. Quartal 2027 | Start der Ausbildung zum GS++-Berater und GS++-Auditteamleiter für bereits zertifizierte Personen | Für bereits zertifizierte IT-Grundschutz-Berater und Auditteamleiter gibt es eine gesonderte Fortbildung für die Zertifizierung zum GS++-Berater und GS++-Auditteamleiter.",
+		"1. Quartal 2027 | Start der Early-Adopter-Phase | Die Early-Adopter-Phase für die Anwendung des BSI-Standards 300-1 beginnt.",
+		"1. Januar 2027 | Der GS++ ist zertifizierbar | Für eine Zertifizierung nach ISO 27001 auf Basis von GS++ können Zertifizierungsanträge gestellt werden. Dies gilt ebenso für die Zertifizierung zum GS++-Berater und GS++-Auditteamleiter.",
+		"26. Februar 2027 | Leistungsmessung bei der Umsetzung des GS++ | Das Konzept zur Leistungsmessung des ISMS auf Basis des GS++ ist in die Methodik integriert und kann angewendet werden.",
+		"31. März 2027 | Leistungskennzahlen im GS++ | Jede Anforderung aus den Methodik-Praktiken hat Leistungskennzahlen zur Leistungsmessung.",
+		"31. Dezember 2027 | Ende der Early-Adopter-Phase | Die Early-Adopter-Phase für die Anwendung des BSI-Standards 300-1 endet.",
+		"2027 ff. | Internationalisierung des GS++ | Integration anderer Managementsysteme in den GS++.",
+		"30. November 2031 | Ende der Zertifizierbarkeit IT-Grundschutz | Die Zertifizierbarkeit des IT-Grundschutz endet (fünf Jahre nach Veröffentlichung des GS++)."
+	]
+}
