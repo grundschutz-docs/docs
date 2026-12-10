@@ -105,6 +105,18 @@ jobs:
           node scripts/tests/layout-thrash.test.cjs dist
           node scripts/tests/vorgaenger-tooltip.test.cjs dist
 
+      # A fork has no form. The job env above sets it, so build once more without and check that
+      # nothing points to it. Last step: it overwrites dist/.
+      - name: Build and test without the feedback form
+        env:
+          FEEDBACK_URL: ''
+          FEEDBACK_FORM: ''
+        run: |
+          rm -rf dist
+          pnpm run build
+          python3 -B scripts/tests/test_feedback.py
+          python3 -B scripts/tests/test_feedback_widget.py
+
   # A broken Dockerfile or a missing tool in the image would otherwise show up only at
   # deployment. Builds the image, starts it with the hardening flags the compose file uses
   # and runs the HEALTHCHECK command itself, so a missing wget fails here too.
