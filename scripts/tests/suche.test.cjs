@@ -102,6 +102,19 @@ const VORSCHLAEGE = [
 	if (feld !== 'Passwort' || !offen) fehler++;
 	console.log(`${feld === 'Passwort' && offen ? 'ok    ' : 'FEHLER'} Klick auf Vorschlag ${feld} ${offen}`);
 	await page.close();
+	// Tastatur: Enter oeffnet die Direktantwort, Pfeil nach unten setzt den Fokus darauf.
+	for (const [eingabe, ziel] of [['BES.7.4.12', '/grundschutzpp/bes/#BES.7.4.12'], ['OPS.1.1.5', '/vergleich/ops-1-1-5/']]) {
+		for (const taste of ['Enter', 'ArrowDown']) {
+			const seite = await oeffne(eingabe);
+			await seite.locator('site-search .gs-direct > li:visible').waitFor();
+			await seite.keyboard.press(taste);
+			await seite.waitForTimeout(1000);
+			const ist = taste === 'Enter' ? seite.url().replace(/^https?:\/\/[^/]+/, '') : await seite.evaluate(() => document.activeElement.getAttribute('href'));
+			if (ist !== ziel) fehler++;
+			console.log(`${ist === ziel ? 'ok    ' : 'FEHLER'} ${taste} bei ${eingabe} ${ist === ziel ? '' : ist}`);
+			await seite.close();
+		}
+	}
 	// Jedes Ziel eines Synonyms steht auf den Seiten, sonst fuehrt der Vorschlag ins Leere.
 	const liste = fs.readFileSync(path.join(dist, 'suche/woerter.json'), 'utf8').toLowerCase();
 	const quelle = fs.readFileSync(path.join(__dirname, '../../src/lib/vorschlaege.ts'), 'utf8');

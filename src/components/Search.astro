@@ -454,6 +454,24 @@ const resultTemplate = `
 	}
 </script>
 
+<script>
+	// Steht eine Direktantwort da: Enter oeffnet sie, Pfeil nach unten setzt den Fokus darauf. Ohne das
+	// tat Enter nichts, und der Pfeil sprang an der Antwort vorbei in die Trefferliste.
+	document.getElementById('gs-search')?.addEventListener(
+		'keydown',
+		(event) => {
+			if (!(event.target instanceof HTMLInputElement) || (event.key !== 'Enter' && event.key !== 'ArrowDown')) return;
+			const antwort = document.querySelector<HTMLAnchorElement>('#gs-search .gs-direct > li:not([hidden]) a');
+			if (!antwort) return;
+			event.preventDefault();
+			event.stopPropagation();
+			if (event.key === 'Enter') antwort.click();
+			else antwort.focus();
+		},
+		true,
+	);
+</script>
+
 <script define:vars={{ bundlePath: `${import.meta.env.BASE_URL.replace(/\/$/, '')}/pagefind/`, isDev }}>
 	// Das Pagefind-UI (CSS 41 KB, JS 175 KB, nur eine Stunde Cache, kein Hash im Namen) wird nicht mehr
 	// bei jedem Seitenaufruf geladen, sondern erst, wenn jemand die Suche will: Maus ueber dem
