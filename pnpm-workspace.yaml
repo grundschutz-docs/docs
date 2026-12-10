@@ -8,3 +8,6 @@ overrides:
   undici: ">=8.12.2"
   zod: ">=4.6.6"
   "postcss-selector-parser@6": "^6.1.5"
+  # css-what < 8.1.0: drei GHSA-Meldungen (2026-12-10). svgo 4.1.0 haengt an css-select 6,
+  # das noch ^7 verlangt.
+  "css-what@7": "^8.1.0"
