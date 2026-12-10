@@ -612,6 +612,14 @@ const resultTemplate = `
 			display: block;
 		}
 
+		/* Tastenhinweise (Pfeile, esc) helfen auf Touch-Breiten nicht. */
+		@media (max-width: 49.99rem) {
+			.gs-search pagefind-keyboard-hints {
+				/* !important: Pagefinds CSS liegt in keinem Layer und gewinnt sonst. */
+				display: none !important;
+			}
+		}
+
 		.gs-search pagefind-summary {
 			display: block;
 			/* Der Hinweis vor der ersten Eingabe liest --pf-text-muted (gray-3): im Dunkeln 4,34:1 auf dem

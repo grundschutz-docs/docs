@@ -30,6 +30,10 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
 		// Beide muessen da sein, sonst bewiese der Vergleich nichts.
 		const getrennt = feld && knopf && (knopf.y + knopf.height <= feld.y || knopf.y >= feld.y + feld.height || knopf.x >= feld.x + feld.width || knopf.x + knopf.width <= feld.x);
 		if (!getrennt) fehler++;
+		if (width < 800 && (await page.locator('site-search pagefind-keyboard-hints').isVisible())) {
+			fehler++;
+			console.log(`FEHLER ${width}px Tastenhinweise sichtbar`);
+		}
 		console.log(`${getrennt ? 'ok    ' : 'FEHLER'} ${width}px`);
 		await page.close();
 	}
