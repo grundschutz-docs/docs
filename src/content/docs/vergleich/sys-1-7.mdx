@@ -8,23 +8,71 @@ head:
 
 <span data-pagefind-meta="section:Vergleich"></span>
 
-**SYS.1.7 IBM Z** (Schicht IT-Systeme, Edition 2023): Das BSI-Mapping verbindet 3 alte Anforderungen dieses Bausteins mit 4 Grundschutz++-Anforderungen, die meisten davon in [ARCH Architektur](/grundschutzpp/arch/) (3).
+**SYS.1.7 IBM Z** (Schicht IT-Systeme, Edition 2023): Das BSI-Mapping verbindet 3 von 134 Teilanforderungen dieses Bausteins (aus 3 von 34 Anforderungen) mit 4 Grundschutz++-Anforderungen, die meisten davon in [ARCH Architektur](/grundschutzpp/arch/) (3). Für 131 Teilanforderungen [nennt es kein Ziel](#ohne-ziel).
 
 Der bisherige IT-Grundschutz bleibt laut BSI in einer „mehrjährigen Übergangszeit“ anwendbar; die Termine des BSI stehen im [Status & Zeitplan](/grundschutzpp/zeitplan/). Den alten Baustein gibt es beim BSI als <a href="https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/IT-GS-Kompendium_Einzel_PDFs_2023/07_SYS_IT_Systeme/SYS_1_7_IBM_Z_Edition_2023.pdf?__blob=publicationFile&v=3#download=1" target="_blank" rel="noopener noreferrer">PDF</a>.
 
 <p class="mapping-note">Die Mapping-Datei des BSI ist in ihren Metadaten als Entwurf gekennzeichnet (Stand 01.12.2026). <a href="/vergleich/#stand-der-mapping-datei">Mehr dazu</a>.</p>
 
-Das Mapping enthält 4 Zuordnungen (eine alte Anforderung kann mehreren neuen entsprechen und umgekehrt). Nach Beziehungstyp: alte Anforderung ist Teilbereich der neuen: 2; teilweise Überschneidung: 2. Die neuen Anforderungen liegen in diesen Themenfeldern (Anzahl in Klammern): [ARCH Architektur](/grundschutzpp/arch/) (3), [DET Detektion](/grundschutzpp/det/) (1).
+Das Mapping enthält 4 Zuordnungen (eine alte Teilanforderung kann mehreren neuen Anforderungen entsprechen und umgekehrt). Nach Beziehungstyp: alte Teilanforderung ist Teilbereich der neuen: 2; teilweise Überschneidung: 2. Die neuen Anforderungen liegen in diesen Themenfeldern (Anzahl in Klammern): [ARCH Architektur](/grundschutzpp/arch/) (3), [DET Detektion](/grundschutzpp/det/) (1).
 
 <div class="vergleich-section not-content">
 <div class="table-scroll" tabindex="0">
 <table class="vergleich-table">
-<thead><tr><th>Alte Anforderung</th><th>Beziehung</th><th>Neue Anforderung</th></tr></thead>
+<thead><tr><th>Alte Teilanforderung</th><th>Beziehung</th><th>Neue Anforderung</th></tr></thead>
 <tbody>
 <tr><td><a class="old-id" href="https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/IT-GS-Kompendium_Einzel_PDFs_2023/07_SYS_IT_Systeme/SYS_1_7_IBM_Z_Edition_2023.pdf?__blob=publicationFile&v=3#download=1" target="_blank" rel="noopener noreferrer">SYS.1.7.A16-UA.2</a></td><td><span class="rel-badge" data-rel="intersects-with">überschneidet sich mit</span></td><td><a class="new-id" href="/grundschutzpp/det/#DET.4.15">DET.4.15</a> <span class="new-title">Ressourcenauslastung von Hostsystemen</span></td></tr>
 <tr><td><a class="old-id" href="https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/IT-GS-Kompendium_Einzel_PDFs_2023/07_SYS_IT_Systeme/SYS_1_7_IBM_Z_Edition_2023.pdf?__blob=publicationFile&v=3#download=1" target="_blank" rel="noopener noreferrer">SYS.1.7.A33-UA.1</a></td><td><span class="rel-badge" data-rel="subset-of">Teilbereich von</span></td><td><a class="new-id" href="/grundschutzpp/arch/#ARCH.2.2.8">ARCH.2.2.8</a> <span class="new-title">Segmentierung von Test und Betrieb</span></td></tr>
 <tr><td><a class="old-id" href="https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/IT-GS-Kompendium_Einzel_PDFs_2023/07_SYS_IT_Systeme/SYS_1_7_IBM_Z_Edition_2023.pdf?__blob=publicationFile&v=3#download=1" target="_blank" rel="noopener noreferrer">SYS.1.7.A33-UA.1</a></td><td><span class="rel-badge" data-rel="subset-of">Teilbereich von</span></td><td><a class="new-id" href="/grundschutzpp/arch/#ARCH.7.3">ARCH.7.3</a> <span class="new-title">Entwicklungs- und Testumgebungen</span></td></tr>
 <tr><td><a class="old-id" href="https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/IT-GS-Kompendium_Einzel_PDFs_2023/07_SYS_IT_Systeme/SYS_1_7_IBM_Z_Edition_2023.pdf?__blob=publicationFile&v=3#download=1" target="_blank" rel="noopener noreferrer">SYS.1.7.A6-UA.5</a></td><td><span class="rel-badge" data-rel="intersects-with">überschneidet sich mit</span></td><td><a class="new-id" href="/grundschutzpp/arch/#ARCH.5.1.8">ARCH.5.1.8</a> <span class="new-title">Inspektion verschlüsselter Verbindungen</span></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+## Im BSI-Mapping ohne Ziel {#ohne-ziel}
+
+Für 131 der 134 Teilanforderungen dieses Bausteins nennt die Mapping-Datei kein Ziel. Das heißt nicht, dass sie entfallen oder im neuen Katalog keine Entsprechung haben, sondern nur, dass die Datei keine nennt. In der Datei schreibt das BSI dazu: „… legt diese erste Version einen gezielten Schwerpunkt auf fünf zentrale Praktiken: Architektur, Detektion, Konfiguration, sowie Änderungen und Tests“.
+
+<div class="vergleich-section not-content">
+<div class="table-scroll" tabindex="0">
+<table class="vergleich-table">
+<thead><tr><th>Alte Anforderung</th><th>Ohne Ziel</th><th>Teilanforderungen</th></tr></thead>
+<tbody>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A1</span></th><td>alle 6</td><td>UA.1, UA.2, UA.3, UA.4, UA.5, UA.6</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A2</span></th><td>alle 3</td><td>UA.1, UA.2, UA.3</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A3</span></th><td>alle 3</td><td>UA.1, UA.2, UA.3</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A4</span></th><td>alle 2</td><td>UA.1, UA.2</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A5</span></th><td>alle 5</td><td>UA.1, UA.2, UA.3, UA.4, UA.5</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A6</span></th><td>4 von 5</td><td>UA.1, UA.2, UA.3, UA.4</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A7</span></th><td>alle 2</td><td>UA.1, UA.2</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A8</span></th><td>alle 10</td><td>UA.1, UA.2, UA.3, UA.4, UA.5, UA.6, UA.7, UA.8, UA.9, UA.10</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A9</span></th><td>alle 4</td><td>UA.1, UA.2, UA.3, UA.4</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A11</span></th><td>1 von 1</td><td>UA.1</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A14</span></th><td>alle 3</td><td>UA.1, UA.2, UA.3</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A16</span></th><td>4 von 5</td><td>UA.1, UA.3, UA.4, UA.5</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A17</span></th><td>alle 4</td><td>UA.1, UA.2, UA.3, UA.4</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A18</span></th><td>alle 3</td><td>UA.1, UA.2, UA.3</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A19</span></th><td>alle 3</td><td>UA.1, UA.2, UA.3</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A20</span></th><td>alle 4</td><td>UA.1, UA.2, UA.3, UA.4</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A21</span></th><td>alle 5</td><td>UA.1, UA.2, UA.3, UA.4, UA.5</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A22</span></th><td>alle 4</td><td>UA.1, UA.2, UA.3, UA.4</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A23</span></th><td>alle 9</td><td>UA.1, UA.2, UA.3, UA.4, UA.5, UA.6, UA.7, UA.8, UA.9</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A24</span></th><td>alle 6</td><td>UA.1, UA.2, UA.3, UA.4, UA.5, UA.6</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A25</span></th><td>alle 3</td><td>UA.1, UA.2, UA.3</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A26</span></th><td>alle 2</td><td>UA.1, UA.2</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A27</span></th><td>alle 4</td><td>UA.1, UA.2, UA.3, UA.4</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A28</span></th><td>alle 3</td><td>UA.1, UA.2, UA.3</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A29</span></th><td>alle 8</td><td>UA.1, UA.2, UA.3, UA.4, UA.5, UA.6, UA.7, UA.8</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A30</span></th><td>alle 2</td><td>UA.1, UA.2</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A31</span></th><td>alle 2</td><td>UA.1, UA.2</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A32</span></th><td>alle 4</td><td>UA.1, UA.2, UA.3, UA.4</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A33</span></th><td>1 von 2</td><td>UA.2</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A34</span></th><td>alle 2</td><td>UA.1, UA.2</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A35</span></th><td>alle 2</td><td>UA.1, UA.2</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A36</span></th><td>1 von 1</td><td>UA.1</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A37</span></th><td>alle 8</td><td>UA.1, UA.2, UA.3, UA.4, UA.5, UA.6, UA.7, UA.8</td></tr>
+<tr><th scope="row"><span class="old-id">SYS.1.7.A38</span></th><td>alle 4</td><td>UA.1, UA.2, UA.3, UA.4</td></tr>
 </tbody>
 </table>
 </div>

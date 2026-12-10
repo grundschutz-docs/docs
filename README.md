@@ -42,7 +42,7 @@ Informationstechnik (BSI).
     </picture>
   </a>
   <br>
-  <sub>The comparison: each old requirement next to its Grundschutz++ counterpart, with the relationship type from the BSI's mapping file (which the BSI marks as a draft; the site says so).</sub>
+  <sub>The comparison: each old sub-requirement next to its Grundschutz++ counterpart, with the relationship type from the BSI's mapping file (which the BSI marks as a draft; the site says so).</sub>
 </p>
 
 ## What's on the site

@@ -7,11 +7,13 @@ import VergleichFilter from '../../../components/VergleichFilter.astro';
 
 <span data-pagefind-meta="section:Vergleich"></span>
 
-Grundschutz++ löst das bisherige IT-Grundschutz-Kompendium schrittweise ab (siehe [Status & Zeitplan](/grundschutzpp/zeitplan/)). Wer heute nach dem Kompendium arbeitet, will wissen: Was wird aus meiner Anforderung? Das BSI hat dafür eine Mapping-Datei veröffentlicht (`ITGS-to-GS++-mapping_collection.json`). Diese Seite macht sie lesbar: 1185 Zuordnungen von alten Anforderungen zu Grundschutz++-Anforderungen, sortiert nach den 94 Bausteinen, für die das BSI Zuordnungen angibt (von 111 Bausteinen im Kompendium; für die übrigen 17 gibt es keine, siehe [unten](#ohne-zuordnung)).
+Grundschutz++ löst das bisherige IT-Grundschutz-Kompendium schrittweise ab (siehe [Status & Zeitplan](/grundschutzpp/zeitplan/)). Wer heute nach dem Kompendium arbeitet, will wissen: Was wird aus meiner Anforderung? Das BSI hat dafür eine Mapping-Datei veröffentlicht (`ITGS-to-GS++-mapping_collection.json`). Diese Seite macht sie lesbar: 1185 Zuordnungen von alten Teilanforderungen zu Grundschutz++-Anforderungen, sortiert nach den 94 Bausteinen, für die das BSI Zuordnungen angibt (von 111 Bausteinen im Kompendium; für die übrigen 17 gibt es keine, siehe [unten](#ohne-zuordnung)).
+
+Das Mapping ordnet nicht ganze Anforderungen zu, sondern Teilanforderungen: die einzelnen Vorgaben mit Modalverb (MUSS, SOLLTE …), in der Datei als `-UA.1`, `-UA.2` gezählt. Ein Satz kann mehrere davon enthalten. Ein Ziel nennt es für 824 der 6642 Teilanforderungen des Kompendiums. In der Datei schreibt das BSI dazu: „… legt diese erste Version einen gezielten Schwerpunkt auf fünf zentrale Praktiken: Architektur, Detektion, Konfiguration, sowie Änderungen und Tests“.
 
 <aside class="mapping-notice" id="stand-der-mapping-datei" aria-label="Stand der Mapping-Datei">
 <strong>Stand der Mapping-Datei</strong>
-<p>Das BSI kennzeichnet die Mapping-Datei in ihren Metadaten als Entwurf (<code>status: draft</code>, Stand 01.12.2026). Für 17 der 111 Bausteine enthält sie keine Zuordnung. Das BSI nennt sie ein „Teilmapping“, das nach eigener Angabe „noch keinen Anspruch auf Vollständigkeit“ erhebt. Auch bei Bausteinen mit Zuordnungen nennt die Datei nicht für jede alte Anforderung ein Ziel. Wir geben die Datei so wieder, wie das BSI sie veröffentlicht hat, und haben sie nicht korrigiert.</p>
+<p>Das BSI kennzeichnet die Mapping-Datei in ihren Metadaten als Entwurf (<code>status: draft</code>, Stand 01.12.2026). Für 17 der 111 Bausteine enthält sie keine Zuordnung. Das BSI nennt sie ein „Teilmapping“, das nach eigener Angabe „noch keinen Anspruch auf Vollständigkeit“ erhebt. Auch bei Bausteinen mit Zuordnungen nennt die Datei nicht für jede alte Teilanforderung ein Ziel. Wir geben die Datei so wieder, wie das BSI sie veröffentlicht hat, und haben sie nicht korrigiert.</p>
 </aside>
 
 <p class="mapping-note"><strong>Zu früheren Ständen:</strong> Bis zum 3. Dezember 2026 verwiesen die Vergleichsseiten in Teilen auf falsche Anforderungen. Wenn du vorher damit gearbeitet hast, prüfe diese Zuordnungen bitte erneut. <a href="/befunde/vergleich-falsche-ziele-nach-neuvergabe/">Mehr dazu</a>.</p>
@@ -19,14 +21,14 @@ Grundschutz++ löst das bisherige IT-Grundschutz-Kompendium schrittweise ab (sie
 ## So gehst du vor
 
 1. Suche unten deinen Baustein, z. B. `OPS.1.1.5`, oder tippe die ID ins Filterfeld unten.
-2. Auf der Baustein-Seite siehst du die Zuordnungen, die das BSI nennt: alte und neue Anforderung, mit Link in den Katalog. Nicht jede alte Anforderung kommt vor.
+2. Auf der Baustein-Seite siehst du die Zuordnungen, die das BSI nennt: alte Teilanforderung und neue Anforderung, mit Link in den Katalog. Darunter steht, für welche Teilanforderungen es kein Ziel nennt.
 3. Der Beziehungstyp sagt, wie genau die beiden zusammenpassen:
 
-   - **identisch mit** (21): Dieselbe Anforderung wie die alte – höchstens in Schreibweise oder Grammatik verschieden.
-   - **entspricht** (118): Inhaltlich deckungsgleich mit der alten Anforderung.
-   - **Teilbereich von** (464): Die alte Anforderung ist in der neuen vollständig enthalten – die neue deckt zusätzlich mehr ab.
-   - **umfasst** (187): Die alte Anforderung deckte mehr ab als die neue – die neue erfasst nur einen Teilaspekt davon.
-   - **überschneidet sich mit** (395): Alte und neue Anforderung überschneiden sich nur teilweise.
+   - **identisch mit** (21): Derselbe Inhalt wie die alte Teilanforderung – höchstens in Schreibweise oder Grammatik verschieden.
+   - **entspricht** (118): Inhaltlich deckungsgleich mit der alten Teilanforderung.
+   - **Teilbereich von** (464): Die alte Teilanforderung ist in der neuen Anforderung vollständig enthalten – die neue deckt zusätzlich mehr ab.
+   - **umfasst** (187): Die alte Teilanforderung deckte mehr ab als die neue Anforderung – die neue erfasst nur einen Teilaspekt davon.
+   - **überschneidet sich mit** (395): Alte Teilanforderung und neue Anforderung überschneiden sich nur teilweise.
 
 Der alte Anforderungstext steht hier bewusst nicht (siehe [ADR-0005](https://github.com/grundschutz-docs/docs/blob/main/adr/0005-vorgaenger-anforderung-alt-neu.md)), nur Struktur und Links. Den Baustein selbst gibt es beim BSI als PDF, verlinkt in der Spalte „Original".
 

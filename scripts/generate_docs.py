@@ -1521,7 +1521,7 @@ def export_license(stand):
         "nicht_enthalten": (
             "Text des IT-Grundschutz-Kompendiums 2023 und des BSI-Standards 300-1. Für diese gelten die "
             "Nutzungsbedingungen des BSI, nicht CC BY-SA. In der Spalte \"Vorgänger im Kompendium 2023\" "
-            "stehen nur die IDs der alten Anforderungen."
+            "stehen nur die IDs der alten Teilanforderungen."
         ),
         "hinweis": "Diese Dateien sind kein offizielles Angebot des BSI und keine Rechtsberatung.",
     }
@@ -2647,6 +2647,119 @@ def group_mappings_by_baustein(all_mappings):
     return by_baustein
 
 
+# IT-Grundschutz-Kompendium Edition 2023: gueltige (nicht entfallene) Anforderungen und ihre
+# Teilanforderungen. Am 2026-12-10 gegen die XML-Datei des BSI gezaehlt: je Anforderung stimmte die Zahl
+# der "-UA"-IDs mit der Zahl der Modalverben ueberein (nicht der Saetze; ein Satz kann zwei enthalten).
+# OPS.2.3.A22 steht dort mit Tippfehler als "OPS.2.3A22". Die Edition ist abgeschlossen; weicht die
+# Mapping-Datei ab, ist etwas passiert, das jemand ansehen muss.
+KOMPENDIUM_ANFORDERUNGEN = 1835
+KOMPENDIUM_TEILANFORDERUNGEN = 6642
+TEILANFORDERUNG_RE = re.compile(r"([A-Z]+(?:\.\d+)+\.A\d+)-(UA\.\d+)")
+# Woertlich aus metadata.remarks der Mapping-Datei. Die Seiten zitieren den Satz.
+MAPPING_SCHWERPUNKT = (
+    "legt diese erste Version einen gezielten Schwerpunkt auf fünf zentrale Praktiken: "
+    "Architektur, Detektion, Konfiguration, sowie Änderungen und Tests"
+)
+# Von main() gefuellt (read_mapping_luecken): alle und die nicht zugeordneten Teilanforderungen je Baustein.
+LUECKEN = {"alle": {}, "ohne": {}, "schwerpunkt": False}
+
+
+def read_mapping_luecken(mapping_data):
+    """Teilanforderungen ohne Ziel, aus den source-gap-summary-Listen der Mapping-Datei.
+
+    Die Datei hat je Zielkatalog eine Zuordnungsgruppe mit eigener Lueckenliste. Ohne Ziel ist nur,
+    was in keiner Gruppe zugeordnet ist, also in jeder Lueckenliste steht. Bricht ab, wenn die Listen
+    den Zuordnungen widersprechen.
+    """
+    coll = mapping_data["mapping-collection"]
+    universen, luecken, zugeordnet = [], [], set()
+    for group in coll["mappings"]:
+        quellen = {s["id-ref"] for m in group.get("maps", []) for s in m.get("sources", [])}
+        gap = {
+            i
+            for block in group["source-gap-summary"]["unmapped-controls"]
+            for i in block["with-ids"]
+        }
+        if quellen & gap:
+            raise SystemExit(
+                f"Mapping: zugeordnet und zugleich als Luecke genannt: {sorted(quellen & gap)[:5]}"
+            )
+        universen.append(quellen | gap)
+        luecken.append(gap)
+        zugeordnet |= quellen
+    ohne = set.intersection(*luecken)
+    alle = ohne | zugeordnet
+    # Kann bei richtigem Code nicht eintreten; faengt eine falsche Verknuepfung der Listen oben ab.
+    if ohne & zugeordnet:
+        raise SystemExit(f"Mapping: als ohne Ziel gezaehlt, aber zugeordnet: {sorted(ohne & zugeordnet)[:5]}")
+    if any(u != alle for u in universen):
+        raise SystemExit("Mapping: die Gruppen beschreiben verschiedene Mengen von Teilanforderungen")
+    treffer = {i: TEILANFORDERUNG_RE.fullmatch(i) for i in alle}
+    if not all(treffer.values()):
+        raise SystemExit(f"Mapping: unerwartete IDs: {sorted(i for i, t in treffer.items() if not t)[:5]}")
+    anforderungen = {t.group(1) for t in treffer.values()}
+    if (len(anforderungen), len(alle)) != (KOMPENDIUM_ANFORDERUNGEN, KOMPENDIUM_TEILANFORDERUNGEN):
+        raise SystemExit(
+            f"Mapping: {len(anforderungen)} Anforderungen / {len(alle)} Teilanforderungen, im Kompendium "
+            f"2023 sind es {KOMPENDIUM_ANFORDERUNGEN} / {KOMPENDIUM_TEILANFORDERUNGEN}"
+        )
+    je_baustein = {"alle": {}, "ohne": {}}
+    for key, menge in (("alle", alle), ("ohne", ohne)):
+        for i in menge:
+            je_baustein[key].setdefault(baustein_id_from_itgs_id(i), set()).add(i)
+    remarks = " ".join(((coll.get("metadata") or {}).get("remarks") or "").split())
+    LUECKEN.update(je_baustein, schwerpunkt=MAPPING_SCHWERPUNKT in remarks)
+
+
+def anforderung_von(teil_id):
+    return TEILANFORDERUNG_RE.fullmatch(teil_id).group(1)
+
+
+def schwerpunkt_satz():
+    """Nur solange der Satz noch in der Datei steht."""
+    if not LUECKEN["schwerpunkt"]:
+        return ""
+    return f" In der Datei schreibt das BSI dazu: „… {MAPPING_SCHWERPUNKT}“."
+
+
+def render_ohne_ziel(baustein_id):
+    """Abschnitt unter der Tabelle: die Teilanforderungen, fuer die die Datei kein Ziel nennt."""
+    alle = LUECKEN["alle"].get(baustein_id, set())
+    ohne = LUECKEN["ohne"].get(baustein_id, set())
+    if not ohne:
+        return ""
+    je_anforderung = {}
+    for i in alle:
+        je_anforderung.setdefault(anforderung_von(i), [0, []])[0] += 1
+    for i in sorted(ohne, key=natural_id_key):
+        je_anforderung[anforderung_von(i)][1].append(i.rsplit("-", 1)[1])
+    lines = [
+        f"## Im BSI-Mapping ohne Ziel {heading_anchor('ohne-ziel')}\n",
+        "\n",
+        f"Für {len(ohne)} der {len(alle)} Teilanforderungen dieses Bausteins nennt die Mapping-Datei "
+        "kein Ziel. Das heißt nicht, dass sie entfallen oder im neuen Katalog keine Entsprechung haben, "
+        f"sondern nur, dass die Datei keine nennt.{schwerpunkt_satz()}\n",
+        "\n",
+        '<div class="vergleich-section not-content">\n',
+        '<div class="table-scroll" tabindex="0">\n',
+        '<table class="vergleich-table">\n',
+        "<thead><tr><th>Alte Anforderung</th><th>Ohne Ziel</th><th>Teilanforderungen</th></tr></thead>\n",
+        "<tbody>\n",
+    ]
+    for anforderung in sorted(je_anforderung, key=natural_id_key):
+        gesamt, teile = je_anforderung[anforderung]
+        if not teile:
+            continue
+        anteil = f"alle {gesamt}" if len(teile) == gesamt and gesamt > 1 else f"{len(teile)} von {gesamt}"
+        # <th> statt <td> am Zeilenanfang: check_invariants zaehlt "<tr><td>" als Zuordnungszeile.
+        lines.append(
+            f'<tr><th scope="row"><span class="old-id">{anforderung}</span></th>'
+            f"<td>{anteil}</td><td>{', '.join(teile)}</td></tr>\n"
+        )
+    lines += ["</tbody>\n", "</table>\n", "</div>\n", "</div>\n", "\n"]
+    return "".join(lines)
+
+
 def render_baustein_summary(entries, group_titles):
     """Zusammenfassung aus den Mapping-Daten -- Zahlen, kein Fremdtext.
 
@@ -2668,8 +2781,8 @@ def render_baustein_summary(entries, group_titles):
     rel_phrases = {
         "equal-to": "identisch",
         "equivalent-to": "inhaltlich gleichwertig",
-        "subset-of": "alte Anforderung ist Teilbereich der neuen",
-        "superset-of": "alte Anforderung umfasst mehr als die neue",
+        "subset-of": "alte Teilanforderung ist Teilbereich der neuen",
+        "superset-of": "alte Teilanforderung umfasst mehr als die neue",
         "intersects-with": "teilweise Überschneidung",
     }
     parts = [f"{rel_phrases[rel]}: {rel_counts[rel]}" for rel in RELATIONSHIP_LABELS if rel in rel_counts]
@@ -2687,7 +2800,7 @@ def render_baustein_summary(entries, group_titles):
     )
     return (
         f"Das Mapping enthält {pl(len(entries), 'Zuordnung', 'Zuordnungen')} "
-        "(eine alte Anforderung kann mehreren neuen entsprechen und umgekehrt). "
+        "(eine alte Teilanforderung kann mehreren neuen Anforderungen entsprechen und umgekehrt). "
         f"Nach Beziehungstyp: {'; '.join(parts)}. "
         f"Die neuen Anforderungen liegen in diesen Themenfeldern (Anzahl in Klammern): {fields}.\n"
     )
@@ -2758,7 +2871,7 @@ def baustein_description(full_name, entries, group_titles):
     return next((k for k in kandidaten if len(k) <= DESCRIPTION_MAX), kandidaten[-1])
 
 
-def baustein_lead(full_name, layer, entries, group_titles):
+def baustein_lead(full_name, baustein_id, layer, entries, group_titles):
     """Erster Absatz einer Baustein-Seite: die Antwort auf "wo steht das jetzt?".
 
     Wer ueber eine Suche nach der alten ID kommt, will zuerst das Ergebnis
@@ -2770,12 +2883,19 @@ def baustein_lead(full_name, layer, entries, group_titles):
 
     old_ids = {old for old, _, _ in entries}
     new_ids = {new for _, _, new in entries}
+    alle = LUECKEN["alle"][baustein_id]
+    anforderungen = {anforderung_von(i) for i in alle}
+    mit_ziel = {anforderung_von(i) for i in old_ids}
+    ohne = len(LUECKEN["ohne"].get(baustein_id, ()))
     where = baustein_wo(entries, group_titles, links=True)
     return (
         f"**{full_name}**"
         + (f" (Schicht {layer}, Edition 2023)" if layer else " (Edition 2023)")
-        + f": Das BSI-Mapping verbindet {pl(len(old_ids), 'alte Anforderung', 'alte Anforderungen')} "
-        f"dieses Bausteins mit {pl(len(new_ids), 'Grundschutz++-Anforderung', 'Grundschutz++-Anforderungen')}, {where}.\n"
+        + f": Das BSI-Mapping verbindet {len(old_ids)} von {len(alle)} Teilanforderungen dieses Bausteins "
+        f"(aus {len(mit_ziel)} von {len(anforderungen)} Anforderungen) mit "
+        f"{pl(len(new_ids), 'Grundschutz++-Anforderung', 'Grundschutz++-Anforderungen')}, {where}."
+        + (f" Für {pl(ohne, 'Teilanforderung', 'Teilanforderungen')} [nennt es kein Ziel](#ohne-ziel)." if ohne else "")
+        + "\n"
     )
 
 
@@ -2859,7 +2979,7 @@ def render_mapping_notice(by_baustein, baustein_links, total):
     if MAPPING_INFO["teil"]:
         parts.append(
             " Das BSI nennt sie ein „Teilmapping“, das nach eigener Angabe „noch keinen Anspruch auf "
-            "Vollständigkeit“ erhebt. Auch bei Bausteinen mit Zuordnungen nennt die Datei nicht für jede alte Anforderung ein Ziel."
+            "Vollständigkeit“ erhebt. Auch bei Bausteinen mit Zuordnungen nennt die Datei nicht für jede alte Teilanforderung ein Ziel."
         )
     if n_default:
         parts.append(
@@ -2900,7 +3020,7 @@ def render_baustein_page(baustein_id, entries, baustein_links, control_index, gr
         "---\n",
         "\n",
         pagefind_section("Vergleich"),
-        baustein_lead(full_name, layer, entries, group_titles),
+        baustein_lead(full_name, baustein_id, layer, entries, group_titles),
         "\n",
         # Quelle: BSI, Seite "IT-Grundschutz" (Stand 2026-10-18), wörtlich
         # "bleibt in der mehrjährigen Übergangszeit anwendbar". Kein Enddatum
@@ -2916,7 +3036,7 @@ def render_baustein_page(baustein_id, entries, baustein_links, control_index, gr
         '<div class="vergleich-section not-content">\n',
         '<div class="table-scroll" tabindex="0">\n',
         '<table class="vergleich-table">\n',
-        "<thead><tr><th>Alte Anforderung</th><th>Beziehung</th><th>Neue Anforderung</th></tr></thead>\n",
+        "<thead><tr><th>Alte Teilanforderung</th><th>Beziehung</th><th>Neue Anforderung</th></tr></thead>\n",
         "<tbody>\n",
     ]
     for old_id, rel, new_id in sorted(entries, key=lambda e: (e[0], e[2])):
@@ -2950,6 +3070,7 @@ def render_baustein_page(baustein_id, entries, baustein_links, control_index, gr
         "</div>\n",
         "</div>\n",
         "\n",
+        render_ohne_ziel(baustein_id),
         render_baustein_siblings(baustein_id, by_baustein, baustein_links),
         "\n",
         "[Alle Bausteine im Überblick](/vergleich/)\n",
@@ -2962,11 +3083,11 @@ def render_baustein_page(baustein_id, entries, baustein_links, control_index, gr
 
 
 RELATIONSHIP_HINTS = {
-    "equal-to": "Dieselbe Anforderung wie die alte – höchstens in Schreibweise oder Grammatik verschieden.",
-    "equivalent-to": "Inhaltlich deckungsgleich mit der alten Anforderung.",
-    "subset-of": "Die alte Anforderung ist in der neuen vollständig enthalten – die neue deckt zusätzlich mehr ab.",
-    "superset-of": "Die alte Anforderung deckte mehr ab als die neue – die neue erfasst nur einen Teilaspekt davon.",
-    "intersects-with": "Alte und neue Anforderung überschneiden sich nur teilweise.",
+    "equal-to": "Derselbe Inhalt wie die alte Teilanforderung – höchstens in Schreibweise oder Grammatik verschieden.",
+    "equivalent-to": "Inhaltlich deckungsgleich mit der alten Teilanforderung.",
+    "subset-of": "Die alte Teilanforderung ist in der neuen Anforderung vollständig enthalten – die neue deckt zusätzlich mehr ab.",
+    "superset-of": "Die alte Teilanforderung deckte mehr ab als die neue Anforderung – die neue erfasst nur einen Teilaspekt davon.",
+    "intersects-with": "Alte Teilanforderung und neue Anforderung überschneiden sich nur teilweise.",
 }
 
 
@@ -3674,19 +3795,26 @@ def render_vergleich_index(by_baustein, baustein_links):
         "dem Kompendium arbeitet, will wissen: Was wird aus meiner Anforderung? "
         "Das BSI hat dafür eine Mapping-Datei veröffentlicht "
         "(`ITGS-to-GS++-mapping_collection.json`). Diese Seite macht sie lesbar: "
-        f"{total} Zuordnungen von alten Anforderungen zu Grundschutz++-Anforderungen, "
+        f"{total} Zuordnungen von alten Teilanforderungen zu Grundschutz++-Anforderungen, "
         f"sortiert nach den {len(by_baustein)} Bausteinen, für die das BSI "
         f"Zuordnungen angibt (von {len(baustein_links)} Bausteinen im Kompendium; "
         f"für die übrigen {len(baustein_links) - len(by_baustein)} gibt es keine, "
         "siehe [unten](#ohne-zuordnung)).\n",
+        "\n",
+        "Das Mapping ordnet nicht ganze Anforderungen zu, sondern Teilanforderungen: die einzelnen Vorgaben "
+        "mit Modalverb (MUSS, SOLLTE …), in der Datei als `-UA.1`, `-UA.2` gezählt. Ein Satz kann mehrere "
+        "davon enthalten. Ein Ziel nennt es für "
+        f"{sum(map(len, LUECKEN['alle'].values())) - sum(map(len, LUECKEN['ohne'].values()))} der "
+        f"{sum(map(len, LUECKEN['alle'].values()))} Teilanforderungen des Kompendiums.{schwerpunkt_satz()}\n",
         "\n",
         render_mapping_notice(by_baustein, baustein_links, total),
         render_korrektur_note([e for entries in by_baustein.values() for e in entries]) or render_frueher_note(),
         "## So gehst du vor\n",
         "\n",
         "1. Suche unten deinen Baustein, z. B. `OPS.1.1.5`, oder tippe die ID ins Filterfeld unten.\n",
-        "2. Auf der Baustein-Seite siehst du die Zuordnungen, die das BSI nennt: alte und neue "
-        "Anforderung, mit Link in den Katalog. Nicht jede alte Anforderung kommt vor.\n",
+        "2. Auf der Baustein-Seite siehst du die Zuordnungen, die das BSI nennt: alte Teilanforderung und "
+        "neue Anforderung, mit Link in den Katalog. Darunter steht, für welche Teilanforderungen es kein "
+        "Ziel nennt.\n",
         "3. Der Beziehungstyp sagt, wie genau die beiden zusammenpassen:\n",
         "\n",
         *legend,
@@ -5113,6 +5241,7 @@ def main():
     # einer Baustein-ID gegen alle anderen auf derselben Seite konkurriert.
     all_mappings = build_all_mappings(mapping_data)
     by_baustein = group_mappings_by_baustein(all_mappings)
+    read_mapping_luecken(mapping_data)
 
     legacy_vergleich = OUT_DIR.parent / "vergleich.mdx"
     if legacy_vergleich.exists():

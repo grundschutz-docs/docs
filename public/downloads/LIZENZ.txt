@@ -38,6 +38,7 @@ Weitergabe: Die Bearbeitung steht ebenfalls unter CC BY-SA 4.0. Wer sie weitergi
 
 Nicht enthalten: Text des IT-Grundschutz-Kompendiums 2023 und des BSI-Standards 300-1. Für
                  diese gelten die Nutzungsbedingungen des BSI, nicht CC BY-SA. In der Spalte
-                 "Vorgänger im Kompendium 2023" stehen nur die IDs der alten Anforderungen.
+                 "Vorgänger im Kompendium 2023" stehen nur die IDs der alten
+                 Teilanforderungen.
 
 Diese Dateien sind kein offizielles Angebot des BSI und keine Rechtsberatung.
