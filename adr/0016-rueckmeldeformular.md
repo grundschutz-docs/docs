@@ -2,7 +2,7 @@
 
 ## Status
 
-Angenommen. Die Seite, ihre Verweise und das eingebettete Widget sind gebaut und geprüft, der Dienst ist noch nicht live.
+Angenommen. Der Dienst läuft, Formular und Benachrichtigung sind geprüft (2026-12-10). Die Seite ist noch nicht veröffentlicht.
 
 ## Datum
 
@@ -26,31 +26,36 @@ liegen zwischen 5 und 25 Aufrufen. Ob überhaupt jemand schreibt, ist offen, des
   diese Seite. Sie erklärt kurz, was passiert, und führt zum Formular. Die Adresse bleibt gleich, auch wenn sich die
   Einbindung ändert. Sie hängt an der Umgebungsvariable `FEEDBACK_URL`: Ohne sie gibt es weder Seitenleisten-Eintrag
   noch Footer-Link, und die Seite bleibt aus der Sitemap. Ein Fork zeigt so nie auf diesen Dienst.
-- **Dashboard und Admin-API liegen hinter einer Schutzschicht von Traefik.** Zwei Router für denselben Container:
-  öffentlich nur die Pfade des Formulars (`/api/v1/`, `/v1/`, `/f/`, `/health`), der Rest (`/`, `/assets/`,
-  `/api/admin/`) mit Rate-Limit und Basic-Auth, bevor der eigene Login des Dienstes (Passwort und Passkey) kommt.
-  Alles andere wird nicht geroutet. Ein SSO (zum Beispiel Authentik) davor ist später möglich, ohne den Dienst zu
-  ändern. Ein VPN ist nicht vorgesehen, ein SSH-Tunnel scheidet aus, weil die Passkeys an den Host gebunden sind.
+- **Dashboard und Admin-API sind durch die Anmeldung des Dienstes geschützt:** Passwort und Passkey, für den Besitzer
+  verpflichtend. Eine zweite Schicht im Proxy gibt es nicht; sie hätte ein weiteres Passwort für ein selten geöffnetes
+  Dashboard bedeutet. Anmeldung über OIDC kommt, sobald der Dienst sie kann. Der Login ist getestet, aber nicht
+  unabhängig geprüft.
 - **Einbindung in Stufen.**
 
   | Stufe | Wo | Wie |
   |---|---|---|
-  | 0 | Footer jeder Seite, Ende von `/neu/` und `/grenzen/` | Link auf `/was-fehlt-dir/` |
-  | 1 | `/was-fehlt-dir/`, `/export/`, `/ueber/` (deutsch und englisch), `/aenderungen/`, `/neu/` (deutsch und englisch) | Widget am Ende des Inhalts unter einer Überschrift „Fehlt dir etwas?“, als **feste, versionierte Kopie** im Repository, nicht als Skript, das vom Dienst nachgeladen wird |
-  | 2 | wenige Katalogseiten mit langer Verweildauer | erst nach Auswertung der Stufe 1 |
+  | 0 | Seitenleiste und Footer, `/neu/` und `/grenzen/` | Link auf `/was-fehlt-dir/` |
+  | 1 | `/was-fehlt-dir/`, `/export/`, `/neu/` (Seite und `/neu/` deutsch und englisch) | Widget als **feste, versionierte Kopie** im Repository, nicht als Skript, das vom Dienst nachgeladen wird. Es wird nicht mitgedruckt |
+  | 2 | weitere Seiten | erst, wenn aus Stufe 1 Nachrichten kommen |
+
+  Stufe 1 beschränkt sich auf drei Orte, damit wenig zu pflegen ist: die eigene Seite und die zwei, auf denen am ehesten
+  jemand ist, der mit dem Katalog arbeitet.
 
   Nicht vorgesehen: Startseite (viel Verkehr, aber wenig Absicht), Rollen- und Vergleichsseiten und Seiten, die fast
   nur Suchtreffer mit sofortigem Absprung sind. Kein schwebendes Fenster. Eine Platzierung, von der in drei Monaten
   nichts kommt, wird entfernt. Wo Nachrichten herkommen, zeigt das Dashboard anhand der mitgeschickten Seitenadresse,
   ohne Tracking.
 - **Daten.** Text, Art der Nachricht, Seitenadresse ohne Parameter und Zeitpunkt. Freiwillig Rolle und E-Mail-Adresse.
-  Keine IP-Adressen in der Datenbank, keine Cookies, kein Browser-Speicher, kein Tracking.
+  Keine IP-Adressen in der Datenbank, keine Cookies, kein Browser-Speicher, kein Tracking. Zugriffe auf den Dienst
+  stehen wie alle anderen in den Logs des Proxys, die nach sieben Tagen gelöscht werden. Der nginx-Container dieser
+  Seite protokolliert selbst keine IP-Adressen.
 - **Löschfrist** drei Monate, automatisch. Das ist im Dienst einzustellen (Standard ist keine automatische Löschung).
 - **Benachrichtigung** über ein selbst gehostetes ntfy, nur mit dem Hinweis, dass es etwas Neues gibt.
 - **Design.** Akzent `#5e3a00`, die Farbe des Knopfes der Seite im Hellen. Titel und Einleitung bleiben im Dienst
   ungesetzt, damit die Standardtexte der Sprache folgen.
-- **Prüfzeitpunkt März 2027.** Mindestens eine Nachricht von jemandem ohne GitHub-Konto bis dahin heißt behalten. Bei
-  null Nachrichten wird bewusst entschieden, ob sich die Pflege lohnt.
+- **Prüfzeitpunkt März 2027.** Mindestens eine brauchbare Nachricht von jemandem ohne GitHub-Konto bis dahin heißt
+  behalten. Sonst wird der Dienst abgeschaltet und die beiden Variablen werden geleert; im Code ist dafür nichts
+  zurückzubauen.
 
 ## Alternativen
 
@@ -72,9 +77,11 @@ liegen zwischen 5 und 25 Aufrufen. Ob überhaupt jemand schreibt, ist offen, des
 - Die Seite sagt dreierlei zu: Nachrichten werden nicht veröffentlicht, eine Antwort ist nicht garantiert, und eine
   Meldung zum Katalog wird auf Aufnahme in das Register der Befunde geprüft, ohne dass dort steht, wer sie geschickt
   hat.
-- Die Formularseite des Dienstes wählt ihre Sprache nach dem Browser, nicht nach der Seite, von der man kommt. Das
-  eingebettete Widget folgt der Sprache der Seite. Bis der Dienst einen Sprachparameter kennt, sagt der Seitentext,
-  dass sich das Formular in der Sprache des Browsers öffnet.
+- Ohne `FEEDBACK_FORM` führt ein Knopf zur Formularseite des Dienstes, mit `?lang=de` oder `?lang=en`. Das
+  eingebettete Widget folgt der Sprache der Seite.
+- Von der Datenbank gibt es noch keine Sicherung. Kommt eine, nennt die Datenschutzerklärung sie und ihre Frist.
+- Die Abschnittsauswahl des Widgets listet auch die Überschrift des Inhaltsverzeichnisses der Seite. Das ist im
+  Dienst zu beheben, nicht hier.
 - Die feste Kopie liegt in `src/vendor/leaveword/` (Version v0.1.0, Hash in `VERSION`, `LICENSE` und `NOTICE` daneben;
   Apache-2.0 verlangt, dass beides mit der Weitergabe geht). Der Dienst hat dafür das Attribut `server` bekommen, die
   Komponente `Rueckmeldung.astro` setzt es immer, aus `FEEDBACK_URL`. Die Form-ID kommt aus `FEEDBACK_FORM`, weil die
@@ -99,10 +106,12 @@ Geprüft am 2026-12-07, lokal, mit Chromium:
 - Die Seite hat einen Test für beide Modi (mit und ohne `FEEDBACK_URL`) und für beide Sprachen, jeweils mit
   absichtlich eingebauten Fehlern gegengeprüft.
 
-Nicht geprüft: Safari, Bildschirmleser, das Rate-Limit des Dienstes, die Konfiguration von Traefik und die
-Zugriffsprotokolle auf dem Server (hier fehlt Docker), Sicherung und Wiederherstellung. Auf 390 px ist ein
-fokussiertes Element zum Teil vom festen Kopf der Seite verdeckt (Problem der Seite, nicht des Widgets). Die
-Verweildauer je Seite beruht auf wenigen Besuchern und ist nur eine Tendenz.
+Am 2026-12-10 dazu: Die Kopie in `src/vendor/leaveword/` ist bytegleich mit dem Widget, das der laufende Dienst aus
+v0.1.0 ausliefert. Eine Testnachricht kam im Dashboard und als Benachrichtigung an.
+
+Nicht geprüft: Safari, Bildschirmleser, das Rate-Limit des Dienstes im Betrieb, Sicherung und Wiederherstellung.
+Auf 390 px ist ein fokussiertes Element zum Teil vom festen Kopf der Seite verdeckt (Problem der Seite, nicht des
+Widgets). Die Verweildauer je Seite beruht auf wenigen Besuchern und ist nur eine Tendenz.
 
 Eine anwaltliche Prüfung der Texte hat nicht stattgefunden. Die Texte sind auf das nachgewiesene Verhalten des
 Dienstes zugeschnitten. Die Rechtsgrundlage der freiwilligen E-Mail-Adresse und die Frage nach einem Verzeichnis von
