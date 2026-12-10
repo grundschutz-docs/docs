@@ -55,6 +55,17 @@ class BannerPhase(unittest.TestCase):
         beginn = next(e[0] for e in self.g.TIMELINE if e[2] == "Early-Adopter-Phase")
         self.assertGreaterEqual(beginn, date(2027, 4, 1))
 
+    def test_wechselliste_fuer_den_browser_stimmt_an_jedem_tag(self):
+        # Banner.astro nimmt den letzten Eintrag, dessen "ab" erreicht ist. Das muss an jedem Tag dasselbe
+        # ergeben wie banner_phase().
+        wechsel = self.g.banner_wechsel()
+        tag = ERSTER_TAG
+        while tag <= date(2032, 1, 31):
+            gewaehlt = [w for w in wechsel if w["ab"] <= tag.isoformat()][-1]
+            erwartet = {"ab": gewaehlt["ab"], **self.g.banner_felder(self.g.banner_phase(tag))}
+            self.assertEqual(gewaehlt, erwartet, tag)
+            tag += timedelta(days=1)
+
     def test_nach_2027_bleibt_der_auffang_eintrag(self):
         # Die Gegenseite: ab 2028 ist der Auffang-Eintrag gewollt, und er traegt weiter ein "Ende nicht festgelegt".
         phase = self.g.banner_phase(date(2028, 6, 1))

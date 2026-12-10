@@ -19,6 +19,19 @@ import status from '../data/status.json';
 // banner separately, that's exactly how it went stale before (see the
 // docstring referenced above).
 const isEnglish = Astro.currentLocale === 'en';
+// Die Seite wird nur beim Deploy gebaut. Der Browser bekommt deshalb mit, ab welchem Tag welcher Text
+// gilt (status.wechsel), und tauscht ihn selbst aus. Ohne JavaScript bleibt der Stand des Builds.
+const wechsel = status.wechsel.map((w) => ({
+	ab: w.ab,
+	bis: w.bis,
+	phase: isEnglish ? w.phase_en : w.phase,
+	detail: isEnglish ? w.detail_en : w.detail,
+}));
+const prefix = isEnglish ? 'until' : 'bis';
+const aktuell = {
+	phase: isEnglish ? status.phase_en : status.phase,
+	detail: isEnglish ? status.detail_en : status.detail,
+};
 //
 // Die Quick-Nav-Zweitzeile (ADR-0006) ist ausgezogen in eine eigene
 // Header.astro-Überschreibung (siehe dort) -- Banner ist für die temporäre
@@ -27,23 +40,13 @@ const isEnglish = Astro.currentLocale === 'en';
 // ADR-0006, siehe dessen Changelog.
 ---
 
-<div class="sl-banner" data-pagefind-ignore>
+<div class="sl-banner" data-pagefind-ignore data-wechsel={JSON.stringify(wechsel)}>
 	{/* Punkt statt Gedankenstrich: der Detailsatz kommt aus TIMELINE und ist
 	    dort ein eigener, großgeschriebener Satz — hinter einem Gedankenstrich
 	    läse er sich holprig. */}
-	{
-		isEnglish ? (
-			<span>
-				<span class="banner-prefix">Grundschutz++ is in its </span><strong>{status.phase_en}</strong>
-				{status.bis && ` (until ${status.bis})`}.<span class="banner-detail"> {status.detail_en}</span>
-			</span>
-		) : (
-			<span>
-				<span class="banner-prefix">Grundschutz++ ist in der </span><strong>{status.phase}</strong>
-				{status.bis && ` (bis ${status.bis})`}.<span class="banner-detail"> {status.detail}</span>
-			</span>
-		)
-	}
+	<span>
+		<span class="banner-prefix">{isEnglish ? 'Grundschutz++ is in its ' : 'Grundschutz++ ist in der '}</span><strong data-banner="phase">{aktuell.phase}</strong><span data-banner="bis" data-wort={prefix}>{status.bis && ` (${prefix} ${status.bis})`}</span>.<span class="banner-detail" data-banner="detail"> {aktuell.detail}</span>
+	</span>
 	<a href="/grundschutzpp/zeitplan/">{isEnglish ? 'Timeline (German)' : 'Zum Zeitplan'}</a>
 </div>
 
@@ -60,6 +63,19 @@ const isEnglish = Astro.currentLocale === 'en';
 	// zu unterscheiden.
 	const banner = document.querySelector<HTMLElement>('.sl-banner');
 	if (banner) {
+		// Den heute (deutsche Zeit) geltenden Text einsetzen, bevor die Hoehe gemessen wird.
+		const heute = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date());
+		const gilt = (JSON.parse(banner.dataset.wechsel ?? '[]') as { ab: string; bis: string | null; phase: string; detail: string }[])
+			.filter((w) => w.ab <= heute)
+			.at(-1);
+		const feld = (name: string) => banner.querySelector<HTMLElement>(`[data-banner="${name}"]`);
+		const [phase, bis, detail] = [feld('phase'), feld('bis'), feld('detail')];
+		if (gilt && phase && bis && detail) {
+			phase.textContent = gilt.phase;
+			bis.textContent = gilt.bis ? ` (${bis.dataset.wort} ${gilt.bis})` : '';
+			detail.textContent = ` ${gilt.detail}`;
+		}
+
 		const setHeight = () => {
 			document.documentElement.style.setProperty('--banner-height', `${banner.offsetHeight}px`);
 		};

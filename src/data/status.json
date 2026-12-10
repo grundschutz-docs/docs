@@ -3,5 +3,63 @@
 	"bis": "12/2026",
 	"detail": "Das BSI hat die Methodik am 26.10.2026 als BSI-Standard 300-1 veröffentlicht.",
 	"phase_en": "phase after the publication of BSI Standard 300-1",
-	"detail_en": "The BSI published the methodology as BSI Standard 300-1 on 26 October 2026."
+	"detail_en": "The BSI published the methodology as BSI Standard 300-1 on 26 October 2026.",
+	"wechsel": [
+		{
+			"ab": "2026-04-01",
+			"phase": "Pilotierungsphase",
+			"bis": "08/2026",
+			"detail": "Pilotpartner aus Verwaltung und Wirtschaft erproben die Methodik.",
+			"phase_en": "pilot phase",
+			"detail_en": "Pilot partners from public administration and industry are testing the methodology."
+		},
+		{
+			"ab": "2026-09-01",
+			"phase": "Weiterentwicklung nach der Pilotierung",
+			"bis": "10/2026",
+			"detail": "Die Methodik war zur Veröffentlichung auf der it-sa am 27.10.2026 vorgesehen.",
+			"phase_en": "post-pilot refinement phase",
+			"detail_en": "The methodology was due to be published at it-sa on 27 October 2026."
+		},
+		{
+			"ab": "2026-10-27",
+			"phase": "Veröffentlichungswoche der Methodik auf der it-sa",
+			"bis": "10/2026",
+			"detail": "Das BSI hat die Methodik am 26.10.2026 als BSI-Standard 300-1 veröffentlicht und sie auf der it-sa 2026 in Nürnberg vorgestellt.",
+			"phase_en": "launch week at it-sa",
+			"detail_en": "The BSI published the methodology as BSI Standard 300-1 on 26 October 2026 and presented it at it-sa 2026 in Nuremberg."
+		},
+		{
+			"ab": "2026-10-30",
+			"phase": "Phase nach der Veröffentlichung von BSI-Standard 300-1",
+			"bis": "12/2026",
+			"detail": "Das BSI hat die Methodik am 26.10.2026 als BSI-Standard 300-1 veröffentlicht.",
+			"phase_en": "phase after the publication of BSI Standard 300-1",
+			"detail_en": "The BSI published the methodology as BSI Standard 300-1 on 26 October 2026."
+		},
+		{
+			"ab": "2027-01-01",
+			"phase": "Phase nach dem Beginn der Zertifizierbarkeit",
+			"bis": "03/2027",
+			"detail": "Laut Meilensteinplan des BSI ist Grundschutz++ seit dem 01.01.2027 zertifizierbar.",
+			"phase_en": "phase after certification opens",
+			"detail_en": "According to the BSI's milestone plan, Grundschutz++ has been certifiable since 1 January 2027."
+		},
+		{
+			"ab": "2027-04-01",
+			"phase": "Early-Adopter-Phase",
+			"bis": "12/2027",
+			"detail": "Anwender setzen die erste anwendbare Version der Methodik ein.",
+			"phase_en": "early-adopter phase",
+			"detail_en": "Early adopters apply the first usable version of the methodology."
+		},
+		{
+			"ab": "2028-01-01",
+			"phase": "Übergangszeit",
+			"bis": null,
+			"detail": "Der bisherige IT-Grundschutz bleibt laut BSI anwendbar.",
+			"phase_en": "transition period",
+			"detail_en": "The previous IT-Grundschutz remains applicable, according to the BSI."
+		}
+	]
 }

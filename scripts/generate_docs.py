@@ -27,7 +27,7 @@ import subprocess
 import sys
 import urllib.parse
 from collections import Counter
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -1208,6 +1208,44 @@ def banner_phase(day):
     return min(reversed(laufend), key=lambda p: (p[1] - p[0]).days if p[1] else 10**6)
 
 
+def banner_felder(phase):
+    """Was die Status-Leiste von einem TIMELINE-Eintrag zeigt."""
+    _start, end, label, detail, label_en, detail_en, _range_text, _banner = phase
+    return {
+        "phase": label,
+        "bis": end.strftime("%m/%Y") if end else None,
+        # Die Leiste steht auf jeder Seite und soll ein dezenter Hinweis bleiben,
+        # keine zweite Ueberschrift: nur der erste Satz des Detailtexts. Darum
+        # steht in TIMELINE die wichtigste Aussage immer zuerst.
+        "detail": first_sentence(detail),
+        "phase_en": label_en,
+        "detail_en": first_sentence(detail_en),
+    }
+
+
+def banner_wechsel():
+    """Ab welchem Tag was in der Status-Leiste steht, aufsteigend.
+
+    Die Seite wird nur beim Deploy neu gebaut. Mit dieser Liste waehlt der Browser den heute gueltigen
+    Eintrag selbst (Banner.astro); die Auswahlregel bleibt allein in banner_phase().
+    """
+    tage = set()
+    for start, end, *_rest, banner in TIMELINE:
+        if banner:
+            tage.add(start)
+            if end:
+                tage.add(end + timedelta(days=1))
+    wechsel = []
+    for tag in sorted(tage):
+        phase = banner_phase(tag)
+        if phase is None:
+            continue
+        felder = banner_felder(phase)
+        if not wechsel or {k: v for k, v in wechsel[-1].items() if k != "ab"} != felder:
+            wechsel.append({"ab": tag.isoformat(), **felder})
+    return wechsel
+
+
 def write_status_data():
     """Aktuelle Phase fuer die sitewide Status-Leiste (Banner.astro).
 
@@ -1231,18 +1269,7 @@ def write_status_data():
             "Die Status-Leiste haette nichts anzuzeigen -- TIMELINE in "
             "scripts/generate_docs.py fortschreiben."
         )
-    start, end, label, detail, label_en, detail_en, _range_text, _banner = phase
-
-    data = {
-        "phase": label,
-        "bis": end.strftime("%m/%Y") if end else None,
-        # Die Leiste steht auf jeder Seite und soll ein dezenter Hinweis bleiben,
-        # keine zweite Ueberschrift: nur der erste Satz des Detailtexts. Darum
-        # steht in TIMELINE die wichtigste Aussage immer zuerst.
-        "detail": first_sentence(detail),
-        "phase_en": label_en,
-        "detail_en": first_sentence(detail_en),
-    }
+    data = {**banner_felder(phase), "wechsel": banner_wechsel()}
     DATA_OUT_DIR.mkdir(parents=True, exist_ok=True)
     (DATA_OUT_DIR / "status.json").write_text(
         json.dumps(data, indent="\t", ensure_ascii=False) + "\n"
