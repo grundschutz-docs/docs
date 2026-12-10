@@ -100,11 +100,17 @@ def unterschied(alt, neu):
 
 
 def main(argv):
+    """Jeder Fehler ist 2. Python beendet sich bei einer unbehandelten Ausnahme mit 1, und 1 heisst hier
+    "geaendert"."""
     try:
-        neu = lies_plan(hole())
-    except (OSError, ValueError) as fehler:
-        print(f"Meilensteinplan nicht lesbar: {fehler}", file=sys.stderr)
+        return vergleiche(argv)
+    except Exception as fehler:  # auch http.client.IncompleteRead (kein OSError) oder ein kaputter Stand
+        print(f"Meilensteinplan nicht pruefbar: {type(fehler).__name__}: {fehler}", file=sys.stderr)
         return 2
+
+
+def vergleiche(argv):
+    neu = lies_plan(hole())
     if "--update" in argv:
         STAND_DATEI.write_text(json.dumps(neu, indent="\t", ensure_ascii=False) + "\n")
         print(f"{len(neu['zeilen'])} Zeilen uebernommen in {STAND_DATEI.name}")

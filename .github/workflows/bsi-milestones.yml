@@ -50,11 +50,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           title="BSI milestone plan changed"
-          open=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq length)
-          if [ "$open" != "0" ]; then
-            echo "An issue is already open."
-            exit 0
-          fi
+          open=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
           {
             echo "The BSI milestone plan differs from the transcribed state."
             echo
@@ -66,4 +62,15 @@ jobs:
             cat diff.txt
             echo '```'
           } > body.md
-          gh issue create --title "$title" --body-file body.md
+          if [ -z "$open" ]; then
+            gh issue create --title "$title" --body-file body.md
+            exit 0
+          fi
+          # A further change while the issue is open must show up too, but only once.
+          last=$(gh issue view "$open" --json body,comments --jq '[.body, .comments[].body] | last')
+          shown=$(printf '%s\n' "$last" | tr -d '\r' | sed -n '/^```diff$/,/^```$/p' | sed '1d;$d')
+          if [ "$shown" = "$(cat diff.txt)" ]; then
+            echo "Issue #$open already shows this state."
+          else
+            gh issue comment "$open" --body-file body.md
+          fi

@@ -47,5 +47,17 @@ class Waechter(unittest.TestCase):
                 w.lies_plan(html)
 
 
+    def test_jeder_fehler_ist_2_und_nie_geaendert(self):
+        import http.client
+        from unittest import mock
+
+        for fehler in (http.client.IncompleteRead(b""), OSError("weg"), RuntimeError("unerwartet")):
+            with mock.patch.object(w, "hole", side_effect=fehler), mock.patch("sys.stderr"):
+                self.assertEqual(w.main([]), 2, type(fehler).__name__)
+        with mock.patch.object(w, "hole", return_value=seite(TERMINE)), mock.patch("sys.stderr"):
+            with mock.patch.object(w.json, "loads", side_effect=ValueError("kaputter Stand")):
+                self.assertEqual(w.main([]), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
