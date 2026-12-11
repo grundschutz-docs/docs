@@ -37,9 +37,13 @@
 	}
 
 	function aktualisieren() {
-		for (const { kasten, name } of kaesten) {
-			const scrollt = kasten.scrollWidth > kasten.clientWidth + 1;
-			if (scrollt) {
+		// Erst ALLES messen, dann ALLES schreiben. Wer pro Kasten misst und gleich schreibt, zwingt den
+		// Browser bei jedem Messen, das Layout der ganzen Seite neu zu berechnen, sobald das Schreiben
+		// etwas ungültig gemacht hat. Auf /grundschutzpp/konf/ (7.900 Elemente, 53 Tabellen) waren das
+		// rund 2,8 Sekunden Blockierzeit, gemessen mit vierfach gedrosselter CPU.
+		const scrollt = kaesten.map(({ kasten }) => kasten.scrollWidth > kasten.clientWidth + 1);
+		kaesten.forEach(({ kasten, name }, i) => {
+			if (scrollt[i]) {
 				kasten.tabIndex = 0;
 				kasten.setAttribute('role', 'region');
 				kasten.setAttribute('aria-label', name);
@@ -48,16 +52,29 @@
 				kasten.removeAttribute('role');
 				kasten.removeAttribute('aria-label');
 			}
-		}
+		});
 	}
 
 	const inhalt = document.querySelector('.sl-markdown-content');
 	if (inhalt) {
 		// Tabellen, die Starlight selbst zum Kasten macht (display: block; overflow: auto), bekommen einen
 		// eigenen Kasten drumherum, damit die Tabelle eine Tabelle bleibt und der Kasten die Rolle trägt.
-		inhalt.querySelectorAll<HTMLElement>('table').forEach((tabelle) => {
-			const name = nameFuer(tabelle);
+		// Zwei Durchgänge, aus demselben Grund wie in aktualisieren(): Im ersten wird alles gelesen (Name,
+		// vorhandener Kasten, Abstand), im zweiten wird das DOM verändert. Vorher las die Schleife den
+		// Abstand (getComputedStyle) und baute die Tabelle gleich um; das nächste Lesen musste dann das
+		// Layout neu berechnen, 53-mal. Die Abstände werden sofort als Text gelesen: getComputedStyle
+		// liefert ein lebendiges Objekt, das nach dem Umbau andere Werte hätte. Das Ergebnis ist dasselbe
+		// wie bei der Schleife davor (geprüft: DOM, Rollen und Positionen auf 8 Seiten in 2 Breiten gleich).
+		const plan = [...inhalt.querySelectorAll<HTMLElement>('table')].map((tabelle) => {
 			const vorhanden = tabelle.closest<HTMLElement>('.table-scroll');
+			let abstandText = '';
+			if (!vorhanden) {
+				const abstand = getComputedStyle(tabelle);
+				abstandText = `${abstand.marginTop} 0 ${abstand.marginBottom}`;
+			}
+			return { tabelle, name: nameFuer(tabelle), vorhanden, abstandText };
+		});
+		for (const { tabelle, name, vorhanden, abstandText } of plan) {
 			if (!tabelle.querySelector('caption') && !tabelle.hasAttribute('aria-label')) {
 				tabelle.setAttribute('aria-label', name);
 			}
@@ -65,17 +82,16 @@
 				// Aus dem Generator: tabindex steht schon da und bleibt, Rolle und Name kommen dazu.
 				vorhanden.setAttribute('data-scroll-fest', '');
 				kaesten.push({ kasten: vorhanden, name });
-				return;
+				continue;
 			}
 			const kasten = document.createElement('div');
 			kasten.className = 'table-scroll table-scroll-auto';
 			// Der Abstand der Tabelle wandert auf den Kasten, damit sich das Layout nicht verschiebt.
-			const abstand = getComputedStyle(tabelle);
-			kasten.style.margin = `${abstand.marginTop} 0 ${abstand.marginBottom}`;
+			kasten.style.margin = abstandText;
 			tabelle.replaceWith(kasten);
 			kasten.append(tabelle);
 			kaesten.push({ kasten, name });
-		});
+		}
 		// Codeblöcke (Expressive Code) haben ihren Kasten schon; sie müssen nur erreichbar sein.
 		inhalt.querySelectorAll<HTMLElement>('pre').forEach((pre) => {
 			kaesten.push({ kasten: pre, name: `Code: ${nameFuer(pre)}` });
