@@ -1,0 +1,52 @@
+---
+// Das rechte Inhaltsverzeichnis ("Auf dieser Seite") markiert beim Scrollen die aktuelle Überschrift
+// (das macht Starlight selbst, per aria-current="true" am Link). Es scrollt aber nicht mit: auf langen
+// Seiten (ARCH hat rund 50 Einträge) steht der markierte Eintrag dann außerhalb des sichtbaren
+// Bereichs der Spalte, gemessen am 2026-12-11 (aktueller Eintrag ARCH.3.1, scrollTop der Liste 0).
+// Dieses Skript hält den markierten Eintrag in Sicht. Es scrollt nur die Liste, nie die Seite, und
+// nur, wenn der Eintrag den sichtbaren Bereich verlässt: wer die Liste selbst bedient, wird nicht
+// bei jeder Markierung zurückgeholt. Ohne JavaScript bleibt alles wie vorher.
+---
+
+<script>
+	const spalte = document.querySelector<HTMLElement>('.right-sidebar');
+	const reduziert = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+	// Der Kasten, der wirklich scrollt, ist nicht immer die Spalte selbst: den nächsten Vorfahren
+	// des Links nehmen, der überläuft. Er wird erst beim Wechsel gesucht, weil die Höhe von der
+	// Fensterhöhe abhängt.
+	function scrollKasten(link: HTMLElement): HTMLElement | null {
+		for (let e = link.parentElement; e && e !== document.body; e = e.parentElement) {
+			const stil = getComputedStyle(e);
+			if (['auto', 'scroll'].includes(stil.overflowY) && e.scrollHeight > e.clientHeight + 1) return e;
+		}
+		return null;
+	}
+
+	function inSicht(link: HTMLElement) {
+		const kasten = scrollKasten(link);
+		if (!kasten) return;
+		const k = kasten.getBoundingClientRect();
+		const l = link.getBoundingClientRect();
+		// Noch nicht gelayoutet (Höhe 0): nichts rechnen, sonst landet das Ziel bei 0. Der nächste Wechsel
+		// oder Frame holt es nach.
+		if (l.height === 0) return;
+		const rand = 24; // etwas Luft, damit der Eintrag nicht an der Kante klebt
+		if (l.top >= k.top + rand && l.bottom <= k.bottom - rand) return;
+		// Eintrag in die Mitte der Spalte, nicht an die Kante: man sieht, was davor und danach kommt.
+		const ziel = kasten.scrollTop + (l.top - k.top) - (k.height - l.height) / 2;
+		kasten.scrollTo({ top: Math.max(0, ziel), behavior: reduziert.matches ? 'auto' : 'smooth' });
+	}
+
+	// Marke für scripts/tests/toc-folgt.test.cjs: zeigt, dass das Skript gelaufen ist.
+	document.documentElement.dataset.tocFolgt = '1';
+
+	if (spalte) {
+		new MutationObserver((aenderungen) => {
+				for (const a of aenderungen) {
+				const ziel = a.target as HTMLElement;
+				if (ziel.getAttribute('aria-current') === 'true') requestAnimationFrame(() => inSicht(ziel));
+			}
+		}).observe(spalte, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
+	}
+</script>
