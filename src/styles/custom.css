@@ -280,13 +280,16 @@ mobile-starlight-toc .dropdown {
 		);
 		inset-block-end: var(--glass-gap);
 		width: calc(var(--sl-sidebar-width) - var(--glass-gap));
-		border-radius: 1.5rem;
-		border: 1px solid var(--glass-border);
-		border-inline-end: none;
-		background-color: var(--glass-tint);
-		backdrop-filter: blur(20px) saturate(160%);
-		-webkit-backdrop-filter: blur(20px) saturate(160%);
-		box-shadow: var(--glass-shadow-soft);
+		/* Ruhig statt Kasten: Navigation ist Werkzeug, nicht Hauptsache. Nur Kopfleiste und
+		   Startseite schweben noch als Glas; die Seitenleisten stehen ohne Kasten und ohne
+		   Trennlinie auf der Seite (Linien neben ihnen wirkten, als trenne alles). Die Maße
+		   bleiben (layout-rechte-leiste.test.cjs). */
+		border: 0;
+		border-radius: 0;
+		background-color: transparent;
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
+		box-shadow: none;
 	}
 }
 
@@ -315,13 +318,12 @@ mobile-starlight-toc .dropdown {
 		);
 		height: auto;
 		padding-top: 1.25rem;
-		border-radius: 1.5rem;
-		border: 1px solid var(--glass-border);
-		border-inline-start: none;
-		background-color: var(--glass-tint);
-		backdrop-filter: blur(20px) saturate(160%);
-		-webkit-backdrop-filter: blur(20px) saturate(160%);
-		box-shadow: var(--glass-shadow-soft);
+		border: 0;
+		border-radius: 0;
+		background-color: transparent;
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
+		box-shadow: none;
 	}
 }
 
@@ -833,9 +835,8 @@ mobile-starlight-toc a,
  * erste Element des Content-Blocks und bekäme sonst eine Linie im Nichts.
  */
 .sl-markdown-content > .sl-heading-wrapper.level-h2:not(:first-child) {
-	margin-top: 3.5rem;
-	padding-top: 1.75rem;
-	border-top: 1px solid var(--sl-color-hairline);
+	/* Abstand statt Linie (2026-12-11): die Linien vor jeder Überschrift wirkten, als trenne alles. */
+	margin-top: 4.5rem;
 }
 
 /* Sonst addiert sich der Eigenabstand des h2 auf das padding-top des Wrappers
@@ -1169,7 +1170,6 @@ mobile-starlight-toc a,
 	border-color: var(--sl-color-hairline);
 }
 
-/* Hinweis zum Entwurfsstatus der BSI-Mapping-Datei (/vergleich/) und die
 /* Klickbare Karten: ein Pfeil am unteren Rand zeigt, dass die ganze Karte ein
    Link ist. Er sitzt per margin-top:auto immer unten, so dass der Leerraum in
    kürzeren Karten neben der Karte mit Eingabefeld einen Zweck hat. Grau statt
@@ -1316,6 +1316,7 @@ a.role-card:focus-visible {
 	line-height: 1.45;
 }
 
+/* Hinweis zum Entwurfsstatus der BSI-Mapping-Datei (/vergleich/) und die
    Kurzfassung unter dem Kopf jeder Baustein-Seite. Dezent, kein Warnkasten:
    es ist eine Eigenschaft der Quelle, kein Fehler der Seite. */
 .mapping-notice {
@@ -1816,4 +1817,94 @@ a.role-card:focus-visible {
 	:focus-visible {
 		outline: 2px solid Highlight;
 	}
+}
+
+
+/* Inhaltsseiten (2026-12-11): Publikation statt Dokument. Die Persönlichkeit trägt die Schrift:
+   Fraunces steht groß und LEICHT (330 bis 450) statt überall in Fett (600). Fette Serifen wirken
+   solide, edel wirken sie leicht gesetzt und mit Luft. Rangfolge kommt aus dem Größensprung
+   zwischen Titel, Überschrift und Text; Navigation und Fließtext treten zurück. Die Variable-Font-
+   Datei (standard.css) hat die Gewichtsachse, es kommt keine neue Schrift dazu. */
+main h1,
+#_top {
+	font-weight: 330;
+	font-size: clamp(2.4rem, 1.6rem + 2.2vw, 3.5rem);
+	line-height: 1.06;
+	letter-spacing: -0.028em;
+	text-wrap: balance;
+}
+/* Das kurze Goldstrichlein ersetzt die volle Trennlinie unter dem Titel und greift die Goldkante
+   der Startseite auf. Dekoration ohne Inhalt, daher ein Pseudo-Element. */
+main h1::after,
+#_top::after {
+	content: '';
+	display: block;
+	width: 3.5rem;
+	height: 1px;
+	margin-top: 1.75rem;
+	background: var(--sl-color-accent);
+}
+.sl-markdown-content h2 {
+	font-weight: 380;
+	font-size: 2rem;
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+}
+.sl-markdown-content h3 {
+	font-weight: 450;
+	letter-spacing: -0.01em;
+	text-wrap: balance;
+}
+.sl-markdown-content > :is(p, ul, ol) {
+	max-width: 70ch;
+	font-size: 1.02rem;
+	line-height: 1.8;
+	color: var(--sl-color-gray-2);
+	text-wrap: pretty;
+}
+.right-sidebar h2 {
+	font-weight: 400;
+	font-size: 1.05rem;
+}
+
+/* Navigation: leise. Gruppenüberschriften nicht fett, die aktuelle Seite in Gold mit schmalem
+   Balken statt der hellen Füllung (die lauter war als der Seitentitel). Textfarbe aus
+   --sl-color-text-accent, dem für Text in beiden Themes kalibrierten Token. */
+.sidebar-content a,
+.sidebar-content summary,
+.sidebar-content .large {
+	font-weight: 400;
+	font-size: 0.9rem;
+}
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover,
+.sidebar-content a[aria-current='page']:focus {
+	background-color: transparent;
+	color: var(--sl-color-text-accent);
+	font-weight: 600;
+	box-shadow: inset 2px 0 0 var(--sl-color-accent);
+}
+
+/* Trennlinien zwischen Inhaltsblöcken weg: Abstand trennt. */
+.content-panel {
+	border: 0;
+}
+.content-panel:first-child {
+	padding-top: 3.5rem;
+	padding-bottom: 1rem;
+}
+.sl-markdown-content hr {
+	border: 0;
+	height: 0;
+	margin: 1.5rem 0;
+}
+
+/* Inhaltsbreite: Starlight deckelt den Inhalt bei 45rem (720px), egal wie breit das Fenster ist.
+   Auf großen Fenstern wuchs nur die (meist leere) rechte Spalte, und der Inhalt wirkte zwischen den
+   Leisten eingeklemmt (gemessen 2026-12-11: bei 1440px 720px Inhalt, bei 1920px 720px Inhalt bei
+   576px rechter Spalte). Fließtext bleibt durch die 70ch-Grenze lesbar; Tabellen, Karten und die
+   Kennzeichen-Zeile bekommen die Breite. Die Breite der rechten Leiste rechnet mit diesem Wert
+   (siehe .right-sidebar, Test: layout-rechte-leiste.test.cjs). */
+:root {
+	--sl-content-width: 52rem;
 }
