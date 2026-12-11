@@ -85,6 +85,7 @@ jobs:
           node scripts/tests/banner.test.cjs dist
           node scripts/tests/suche.test.cjs dist
           node scripts/tests/theme-toggle.test.cjs dist
+          node scripts/tests/toc-folgt.test.cjs dist
           node scripts/tests/layout-rechte-leiste.test.cjs dist
 
   # A broken Dockerfile or a missing tool in the image would otherwise show up only at
