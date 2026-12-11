@@ -10,6 +10,7 @@
  * von 404.astro fuer denselben Rahmen mit erfundenem Inhalt.
  */
 import landing from '../data/landing.json';
+import upstream from '../data/upstream.json';
 
 interface Props {
 	rawExcerpt?: string;
@@ -27,19 +28,55 @@ interface Props {
 	// zweite Spalte, mit der sich die Karte auf schmalen Bildschirmen
 	// beißen könnte, also bleibt sie bei jeder Breite sichtbar.
 	standalone?: boolean;
+	// Beschriftung für Screenreader am Link der Karte (Standard deutsch).
+	linkLabel?: string;
+	// Beschriftung des Quellen-Links unter dem Auszug (nur beim echten Beispiel).
+	sourceLabel?: string;
 }
 
 const { sample } = landing;
-// Nur der Anfang: die Aussage ist "das geht so weiter", nicht "lies das".
-// Bewusst mehr Zeilen, als .pane-raw in max-height zeigen kann -- der
-// Ausschnitt soll unten mitten im JSON abreißen und ausblenden, nicht sauber
-// enden. Wer hier die Höhe der Karte ändert, muss diese Zahl mitziehen.
-const defaultRawExcerpt = sample.raw.split('\n').slice(0, 20).join('\n');
+// Der Auszug zeigt genau die Stellen des Katalogeintrags, aus denen die Karte rechts besteht (Kennung,
+// Titel, Stufe, Aufwand, Pflichtgrad, Satz), mit echten Werten und echter Struktur; alles andere ist mit
+// "…" ausgelassen. Vorher stand hier der Anfang der Datei, abgeschnitten nach 20 Zeilen: die Stellen, die
+// die Karte rechts anzeigt (Stufe, Aufwand, Pflichtgrad, Satz), kamen darin gar nicht vor, die
+// "Verwandlung" ließ sich nicht nachvollziehen. Gebaut wird aus sample.raw (vom Generator), nicht von Hand
+// getippt, und der Build bricht ab, wenn der Eintrag nicht mehr diese Form hat: lieber ein roter Build als
+// ein Auszug, der etwas anderes zeigt als die Karte.
+type Zeile = { t: string; treffer?: boolean };
+function baueAuszug(raw: string): Zeile[] {
+	const eintrag = JSON.parse(raw);
+	const q = (x: unknown) => JSON.stringify(x);
+	const prop = (n: any, name: string) => n?.props?.find((p: any) => p.name === name)?.value;
+	const aussage = eintrag.parts?.find((p: any) => p.name === 'statement');
+	const felder = { stufe: prop(eintrag, 'sec_level'), aufwand: prop(eintrag, 'effort_level'), verb: prop(aussage, 'modal_verb'), satz: aussage?.prose };
+	for (const [name, wert] of Object.entries(felder)) {
+		if (typeof wert !== 'string' || wert === '') throw new Error(`CatalogPreview: im Beispiel ${eintrag.id} fehlt ${name}; der Auszug zeigt sonst etwas anderes als die Karte`);
+	}
+	return [
+		{ t: '{' },
+		{ t: `  "id": ${q(eintrag.id)},`, treffer: true },
+		{ t: `  "title": ${q(eintrag.title)},`, treffer: true },
+		{ t: '  "props": [' },
+		{ t: `    { "name": "sec_level", "value": ${q(felder.stufe)} },`, treffer: true },
+		{ t: `    { "name": "effort_level", "value": ${q(felder.aufwand)} }, …`, treffer: true },
+		{ t: '  ],' },
+		{ t: '  "parts": [' },
+		{ t: '    {' },
+		{ t: '      "name": "statement",' },
+		{ t: '      "props": [' },
+		{ t: `        { "name": "modal_verb", "value": ${q(felder.verb)} }, …`, treffer: true },
+		{ t: '      ],' },
+		{ t: `      "prose": ${q(felder.satz)}`, treffer: true },
+		{ t: '    }, …' },
+		{ t: '  ]' },
+		{ t: '}' },
+	];
+}
 
 const {
-	rawExcerpt = defaultRawExcerpt,
+	rawExcerpt,
 	arrowLabel = 'wird zu',
-	rawCaption = 'Im Katalog',
+	rawCaption = 'Auszug aus dem Katalog',
 	readCaption = 'Auf dieser Seite',
 	id = sample.id,
 	title = sample.title,
@@ -48,7 +85,23 @@ const {
 	effortLevel = `Aufwand ${sample.effort_level}`,
 	statement = sample.statement,
 	standalone = false,
+	linkLabel = 'zur Anforderung im Katalog',
+	sourceLabel = 'Quelle beim BSI ansehen',
 } = Astro.props;
+
+// Nur das echte Beispiel (aus landing.json) führt zur Anforderung. Die 404-Seite übergibt eine erfundene
+// ID (ERR.1.1) und bekommt deshalb keinen Link: ein Klick liefe dort ins Leere. Der Pfad wird aus der ID
+// gebildet (Praktik = erster Teil, kleingeschrieben; Anker = ID), nicht fest eingetragen, damit er dem
+// Generator folgt, wenn sich das Beispiel ändert. Ob das Ziel existiert, prüft der Links-Validator NICHT (er
+// liest nur Links im Seiteninhalt, nicht im Hero): dafür gibt es scripts/tests/test_startseite_beispiellink.py.
+const echterAuszug = rawExcerpt === undefined;
+const zeilen = echterAuszug ? baueAuszug(sample.raw) : [];
+// Quelle: der Ordner mit der Katalogdatei im BSI-Repo, auf genau den Stand festgelegt, aus dem diese Seite
+// gebaut ist (src/data/upstream.json). Kein Zeilenanker: die Datei ist über 5 MB groß, GitHub zeigt solche
+// Dateien nicht an, ein #L123 liefe ins Leere (geprüft 2026-12-11). Nur beim echten Auszug; die
+// 404-Seite übergibt ihren eigenen und bekommt keinen Link.
+const quelleHref = echterAuszug ? `${upstream.repository}/tree/${upstream.commit}/${upstream.dateien[0].split('/').slice(0, -1).join('/')}` : undefined;
+const href = Astro.props.id === undefined ? `/grundschutzpp/${id.split('.')[0].toLowerCase()}/#${id}` : undefined;
 ---
 
 <figure class:list={['catalog-preview', { standalone }]} data-pagefind-ignore>
@@ -57,9 +110,23 @@ const {
 	    der rohe JSON-Schnipsel als eigenes, kaputt wirkendes Fragment in den
 	    Ergebnissen. Die echte Anforderung ist ohnehin schon unter
 	    /grundschutzpp/ indexiert. */}
-	<figure class="pane pane-raw">
+	<figure class:list={['pane', 'pane-raw', { komplett: echterAuszug }]}>
 		<figcaption>{rawCaption}</figcaption>
-		<pre><code>{rawExcerpt}</code></pre>
+		<pre><code>{
+			echterAuszug
+				? zeilen.map((z) => <span class:list={['zeile', { treffer: z.treffer }]}>{z.t + '\n'}</span>)
+				: rawExcerpt
+		}</code></pre>
+		{
+			quelleHref && (
+				<p class="pane-quelle">
+					<a href={quelleHref} target="_blank" rel="noopener noreferrer">
+						{sourceLabel}
+						<span class="sr-only"> (GitHub, öffnet in neuem Tab)</span>
+					</a>
+				</p>
+			)
+		}
 	</figure>
 
 	<div class="arrow" aria-hidden="true">
@@ -72,7 +139,18 @@ const {
 	<figure class="pane pane-read">
 		<figcaption>{readCaption}</figcaption>
 		<p class="ctrl-id">{id}</p>
-		<p class="ctrl-title">{title}</p>
+		<p class="ctrl-title">
+			{
+				href ? (
+					<a class="ctrl-link" href={href}>
+						{title}
+						<span class="sr-only"> ({id}, {linkLabel})</span>
+					</a>
+				) : (
+					title
+				)
+			}
+		</p>
 		<p class="ctrl-pills">
 			<span class="ctrl-pill pill-must">{modalVerb}</span>
 			<span class="ctrl-pill">{secLevel}</span>
@@ -123,6 +201,36 @@ const {
 
 	/* Roh-Ausschnitt: bewusst angeschnitten statt scrollbar — er soll
 	   unlesbar-lang *wirken*, das ist die Aussage. */
+	/* Das Schaustück: das lesbare Ergebnis ist der Moment der Startseite und
+	   bekommt als einzige Fläche einen Goldrand mit Verlauf (Licht fällt von
+	   oben links) und Tiefe. Der Roh-JSON-Ausschnitt bleibt schlicht. Der
+	   Rand ist ein Pseudo-Element mit Maske, weil border-image keine runden
+	   Ecken kann. Farbe aus --sl-color-accent per color-mix, damit Dunkel- und
+	   Hellmodus ohne eigene Werte auskommen. */
+	.pane-read {
+		position: relative;
+		box-shadow:
+			0 1px 0 color-mix(in oklab, var(--sl-color-accent) 35%, transparent) inset,
+			0 28px 60px -24px oklch(0% 0 0 / 0.55),
+			0 0 70px -28px color-mix(in oklab, var(--sl-color-accent) 55%, transparent);
+	}
+	.pane-read::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		padding: 1px;
+		border-radius: inherit;
+		background: linear-gradient(
+			155deg,
+			color-mix(in oklab, var(--sl-color-accent) 90%, white) 0%,
+			color-mix(in oklab, var(--sl-color-accent) 10%, transparent) 42%,
+			color-mix(in oklab, var(--sl-color-accent) 55%, transparent) 100%
+		);
+		-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+		-webkit-mask-composite: xor;
+		mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+		pointer-events: none;
+	}
 	.pane-raw pre {
 		margin: 0;
 		/* Zeigt ~10 klar lesbare Zeilen, bevor die Maske ausblendet. Höher
@@ -132,6 +240,38 @@ const {
 		overflow: hidden;
 		-webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
 		mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+	}
+
+	/* Der echte Auszug ist vollständig (nicht abgeschnitten): keine Maske, keine Höhenbegrenzung. Der lange
+	   Satz darf umbrechen, statt am Rand zu verschwinden. */
+	.pane-raw.komplett pre {
+		max-height: none;
+		-webkit-mask-image: none;
+		mask-image: none;
+	}
+	.pane-raw.komplett code {
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+	/* Zeilenhöhe und Schrift am <pre> UND am <code>: die Zeilenhöhe der Zeile bestimmt das <pre> (Starlight
+	   setzt dort eine große), nicht das <code>. Ohne das standen die Zeilen mit ~22px Abstand (gemessen)
+	   und der Auszug machte die rechte Hero-Spalte 210px höher als die linke. Etwas größer als vorher
+	   (0,66 statt 0,6 rem), dafür enger gesetzt. */
+	.pane-raw.komplett pre,
+	.pane-raw.komplett code {
+		font-size: 0.66rem;
+		line-height: 1.6;
+	}
+	/* Zeilen, aus denen die Karte rechts besteht: golden. Der Rest bleibt gedämpft. */
+	.zeile.treffer {
+		color: var(--sl-color-accent-high);
+	}
+	.pane-quelle {
+		margin: 0.55rem 0 0;
+		font-size: 0.7rem;
+	}
+	.pane-quelle a {
+		color: var(--sl-color-text-accent);
 	}
 
 	.pane-raw code {
@@ -176,6 +316,43 @@ const {
 		font-weight: 600;
 		color: var(--sl-color-white);
 		margin: 0.1rem 0 0.5rem;
+	}
+
+	/* Die ganze Karte ist der Link, ohne sie als Ganzes in <a> zu packen (das würde Überschrift, Pillen und
+	   Zitat zu einem einzigen Linktext machen): der Link sitzt am Titel, sein ::after spannt sich per
+	   absoluter Position über .pane-read (position: relative). Standard-Technik "stretched link". */
+	.ctrl-link {
+		color: inherit;
+		text-decoration: none;
+	}
+	.ctrl-link::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+	}
+	.pane-read:has(.ctrl-link) {
+		transition: transform 0.2s ease, box-shadow 0.2s ease;
+	}
+	.pane-read:has(.ctrl-link:hover),
+	.pane-read:has(.ctrl-link:focus-visible) {
+		transform: translateY(-2px);
+		box-shadow:
+			0 1px 0 color-mix(in oklab, var(--sl-color-accent) 55%, transparent) inset,
+			0 34px 64px -24px oklch(0% 0 0 / 0.6),
+			0 0 90px -24px color-mix(in oklab, var(--sl-color-accent) 75%, transparent);
+	}
+	.ctrl-link:focus-visible {
+		outline: none; /* der Fokusrahmen liegt auf der ganzen Karte, siehe unten */
+	}
+	.pane-read:has(.ctrl-link:focus-visible) {
+		outline: 2px solid var(--sl-color-accent-high);
+		outline-offset: 3px;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.pane-read:has(.ctrl-link) { transition: none; }
+		.pane-read:has(.ctrl-link:hover),
+		.pane-read:has(.ctrl-link:focus-visible) { transform: none; }
 	}
 
 	.ctrl-pills {
