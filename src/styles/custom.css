@@ -1170,6 +1170,152 @@ mobile-starlight-toc a,
 }
 
 /* Hinweis zum Entwurfsstatus der BSI-Mapping-Datei (/vergleich/) und die
+/* Klickbare Karten: ein Pfeil am unteren Rand zeigt, dass die ganze Karte ein
+   Link ist. Er sitzt per margin-top:auto immer unten, so dass der Leerraum in
+   kürzeren Karten neben der Karte mit Eingabefeld einen Zweck hat. Grau statt
+   Akzent: Akzent ist hell nur 3,6:1 (siehe Kopfkommentar der Tokens). Reine
+   Dekoration, daher leerer Alternativtext. */
+a.role-card::after {
+	content: '→' / '';
+	margin-top: auto;
+	padding-top: 0.5rem;
+	font-size: var(--sl-text-lg);
+	line-height: 1;
+	color: var(--sl-color-gray-3);
+	transition: transform 0.15s ease, color 0.15s ease;
+}
+a.role-card:hover::after,
+a.role-card:focus-visible::after {
+	transform: translateX(0.25rem);
+	color: var(--sl-color-white);
+}
+a.role-card:focus-visible {
+	outline: 2px solid var(--sl-color-accent-high);
+	outline-offset: 2px;
+}
+
+/* Rollen-Auswahl als Zeilen statt Kacheln (nur .role-picker, also die deutsche
+   Startseite). Die drei Rollen sind der Haupteinstieg und bekommen deshalb eine
+   andere Form als die Umsteiger-Fragen darunter: ein Inhaltsverzeichnis aus
+   großen Serifen-Titeln und feinen Linien, keine drei gleichen Kästen. */
+.role-picker {
+	grid-template-columns: 1fr;
+	gap: 0;
+	margin: 1.75rem 0 2.5rem;
+	border-block-end: 1px solid var(--sl-color-hairline);
+}
+.role-picker .role-card {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) auto;
+	grid-template-areas:
+		'kicker text arrow'
+		'title  text arrow';
+	column-gap: 2.5rem;
+	row-gap: 0.15rem;
+	align-items: center;
+	padding: 1.75rem 0.5rem;
+	border: 0;
+	border-block-start: 1px solid var(--sl-color-hairline);
+	border-radius: 0;
+	background: transparent;
+	transition: background-color 0.25s ease, padding-inline 0.25s ease;
+}
+.role-picker .role-card:hover,
+.role-picker .role-card:focus-visible {
+	transform: none;
+	background: linear-gradient(90deg, color-mix(in oklab, var(--sl-color-accent) 9%, transparent), transparent 85%);
+	padding-inline: 1.25rem 0.5rem;
+}
+.role-picker .role-kicker {
+	grid-area: kicker;
+	align-self: end;
+	/* Hier ist es der Name der Rolle, kein Etikett: normal gesetzt, nicht versal. */
+	font-family: var(--sl-font);
+	font-size: var(--sl-text-sm);
+	letter-spacing: 0;
+	text-transform: none;
+}
+.role-picker .role-card h3 {
+	grid-area: title;
+	align-self: start;
+	font-size: clamp(1.4rem, 1rem + 1.4vw, 1.9rem);
+	line-height: 1.15;
+}
+.role-picker .role-card p {
+	grid-area: text;
+	max-width: 52ch;
+}
+.role-picker .role-card::after {
+	grid-area: arrow;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	place-items: center;
+	inline-size: 2.75rem;
+	block-size: 2.75rem;
+	border: 1px solid var(--sl-color-hairline);
+	border-radius: 50%;
+	font-size: var(--sl-text-base);
+	transition: transform 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+.role-picker .role-card:hover::after,
+.role-picker .role-card:focus-visible::after {
+	transform: translateX(0.2rem);
+	border-color: var(--sl-color-accent);
+}
+@media (max-width: 50rem) {
+	.role-picker .role-card {
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-areas:
+			'kicker arrow'
+			'title  arrow'
+			'text   text';
+		row-gap: 0.4rem;
+	}
+	.role-picker .role-card p { margin-block-start: 0.35rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.role-picker .role-card,
+	.role-picker .role-card::after { transition: none; }
+}
+
+/* Werkzeug-Raster am Ende der Startseite: ersetzt einen Absatz mit acht Links.
+   Kompakter als .role-card, damit die Rollen-Karten die Haupteinstiege bleiben. */
+.werkzeug-liste {
+	display: grid;
+	/* 17rem: bei Inhaltsbreite ~1080px drei Spalten, sechs Kacheln = 3 x 2 ohne Waise. */
+	grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+	gap: 0.75rem;
+	margin: 1.25rem 0 2rem;
+}
+.werkzeug-link {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	padding: 1rem 1.1rem;
+	border: 1px solid var(--sl-color-hairline);
+	border-radius: 0.9rem;
+	text-decoration: none;
+	color: var(--sl-color-white);
+	transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.werkzeug-link:hover,
+.werkzeug-link:focus-visible {
+	border-color: var(--sl-color-accent);
+	background: var(--sl-color-bg-nav);
+	text-decoration: none;
+}
+.werkzeug-link strong {
+	font-family: 'Fraunces Variable', Georgia, serif;
+	font-size: var(--sl-text-base);
+	font-weight: 600;
+}
+.werkzeug-link span {
+	color: var(--sl-color-gray-3);
+	font-size: var(--sl-text-sm);
+	line-height: 1.45;
+}
+
    Kurzfassung unter dem Kopf jeder Baustein-Seite. Dezent, kein Warnkasten:
    es ist eine Eigenschaft der Quelle, kein Fehler der Seite. */
 .mapping-notice {
