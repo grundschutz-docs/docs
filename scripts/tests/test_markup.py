@@ -132,8 +132,8 @@ class EnglischeNavigation(unittest.TestCase):
         self.assertEqual([s for s, h in en.items() if "Schnellzugriff" in h][:5], [])
         self.assertEqual([s for s, h in de.items() if 'aria-label="Schnellzugriff"' not in h][:5], [])
         for s, h in self.html.items():
-            self.assertIn('lang="de" hreflang="de" aria-label="Deutsch (DE)"', h, s)
-            self.assertIn('lang="en" hreflang="en" aria-label="English (EN)"', h, s)
+            self.assertIn('lang="de" hreflang="de" aria-label="Deutsch, DE"', h, s)
+            self.assertIn('lang="en" hreflang="en" aria-label="English, EN"', h, s)
 
     def test_seitenleiste_ist_auf_englischen_seiten_uebersetzt(self):
         # Die Beschriftungen der Seitenleiste (nicht die Titel der Befunde-Seiten darunter, das sind
