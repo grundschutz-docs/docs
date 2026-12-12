@@ -1,0 +1,9 @@
+# Security contact for grundschutz-docs.de, see RFC 9116.
+# Scope: the code of this site (the Astro build, the generator, the workflows).
+# Problems with the content of the Grundschutz++ catalog are not security reports:
+# they go into the public findings register at https://grundschutz-docs.de/befunde/.
+Contact: https://github.com/grundschutz-docs/docs/security/advisories/new
+Expires: 2027-06-12T00:00:00.000Z
+Preferred-Languages: de, en
+Canonical: https://grundschutz-docs.de/.well-known/security.txt
+Policy: https://github.com/grundschutz-docs/docs/blob/main/SECURITY.md
