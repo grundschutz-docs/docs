@@ -103,6 +103,60 @@ Tests that read `dist/` skip when it is missing. Others need the BSI catalog and
 (`GRUNDSCHUTZPP_CATALOG` and the other variables of the generator), `nginx` in the `PATH`, or `exceljs`
 (`XLSX_ORACLE_DIR`); without them they fail with a message saying what is missing, so they never pass silently.
 
+### Browser tests
+
+Some tests drive a real browser against `dist/`. They use Playwright, and the accessibility tests also axe-core. CI
+installs both with pinned versions outside `package.json` (see `.github/workflows/ci.yml`); do the same locally:
+
+```bash
+pnpm build
+npm install --no-save --prefix /tmp/pw playwright@1.63.0 axe-core@4.10.3
+/tmp/pw/node_modules/.bin/playwright install chromium
+NODE_PATH=/tmp/pw/node_modules node scripts/tests/a11y.test.cjs dist
+```
+
+If the Chromium that Playwright wants is not installed, the newer tests (`layout-rechte-leiste`, `layout-thrash`, `reflow-320`,
+`target-size`, `toc-folgt`) read `CHROMIUM_PATH=<program>`. The older ones (`a11y`, `print`, `banner`, `suche`, `suche-abbrechen`,
+`theme-toggle`, `touch-tooltip`) do not; for those, preload a small script that sets `executablePath`:
+
+```js
+// chromium-pfad.cjs, used as: node -r ./chromium-pfad.cjs scripts/tests/a11y.test.cjs dist
+const pw = require('playwright');
+const launch = pw.chromium.launch.bind(pw.chromium);
+pw.chromium.launch = (o = {}) => launch({ ...o, executablePath: process.env.CHROMIUM_PATH });
+```
+
+| Test | What it checks |
+|---|---|
+| `a11y.test.cjs` | axe-core, WCAG 2.0 to 2.2 A and AA plus best practice, light and dark, 1280 and 390 px, four states after interaction |
+| `target-size.test.cjs` | WCAG 2.5.8 in Lighthouse's desktop window (1350x940) on the pages of the Lighthouse configuration, and the export form shifted in 21 steps |
+| `reflow-320.test.cjs` | no sideways scrolling at 320 and 360 px on all practice pages and one page per group |
+| `layout-thrash.test.cjs` | the longest main-thread task on the largest practice pages stays under 1 s with the CPU slowed down 4x |
+| `toc-folgt.test.cjs` | the "Auf dieser Seite" list scrolls along with the page |
+| `layout-rechte-leiste.test.cjs` | width and position of the right bar at five window widths |
+| `touch-tooltip`, `print`, `banner`, `theme-toggle`, `suche`, `suche-abbrechen` | the behaviour their names say |
+
+Three traps that cost time, so that the next test does not repeat them:
+
+- **Do not measure overflow with `isMobile`.** Chromium then widens the layout viewport to the content, so `scrollWidth` is
+  never larger than `innerWidth` and the check passes without testing anything. Use a plain window of the width you mean, and
+  check that `innerWidth` really is that width (`reflow-320.test.cjs` does).
+- **A counter-test that blocks `*.js` blocks nothing.** Astro inlines small scripts into the HTML, so remove the `<script>` from the
+  document response instead (see `TOC_GEGENPROBE` in `toc-folgt.test.cjs`).
+- **A single axe run says little about rules that depend on position.** `target-size` reports the same form differently when it sits
+  at another height in the window, on `main` too. `target-size.test.cjs` shifts the form in steps.
+
+Every new invariant gets a counter-test: run the test against a build without the fix and expect it to fail.
+
+Lighthouse runs in CI as well (`.github/workflows/lighthouse.yml`, thresholds in `.github/lighthouse/`). It does not block
+the merge. The tests above are the blocking ones; Lighthouse is the wider net.
+
+### README images
+
+`scripts/readme-bilder.cjs` renders the four images in `.github/images/` from a finished build (`pnpm build` first), so they can
+be retaken after each design change. The window frame around the start page is drawn, the page inside is real; the status bar is
+hidden because it carries an end date. See the header of the script for the call.
+
 ## Project structure
 
 ```
@@ -114,9 +168,12 @@ Tests that read `dist/` skip when it is missing. Others need the BSI catalog and
 ├── public/downloads/          # generated — CSV, JSON and license text of the export
 ├── scripts/
 │   ├── generate_docs.py       # OSCAL catalog → MDX, data files, export, changelog
+│   ├── readme-bilder.cjs      # renders the README images from a build
+│   ├── deploy.sh, setup-git.sh, check_bsi_milestones.py
+│   ├── tests/                 # Python, Node and browser tests (see Tests)
 │   └── xlsx/                  # checks for the Excel files (run by hand)
 ├── src/
-│   ├── components/            # ControlMeta, PdcaCycle, ExportTabelle, IdCheck, Kurzlink, ZuletztGeaendert, Aenderungsprotokoll, Befund*, filters, header/hero overrides
+│   ├── components/            # ControlMeta, CatalogPreview, TocFolgt, ScrollBereiche, PdcaCycle, ExportTabelle, IdCheck, Kurzlink, ZuletztGeaendert, Aenderungsprotokoll, Befund*, filters, header/hero overrides
 │   ├── data/                  # generated — landing, status, bausteine, changelog (JSON)
 │   ├── lib/                   # id-check.ts (the ID check's rules), anforderung-dom.ts, feed.ts, export helpers
 │   ├── lib/xlsx/              # the Excel writer used by the export page
@@ -138,7 +195,10 @@ Tests that read `dist/` skip when it is missing. Others need the BSI catalog and
 │   │   ├── impressum.mdx      # legal notice template (see adr/0003)
 │   │   └── datenschutz.mdx    # privacy policy template
 │   └── styles/custom.css      # OKLCH palette, light + dark
-├── .github/workflows/         # ci.yml (build), sync-catalog.yml (daily catalog PR)
+├── .github/
+│   ├── workflows/             # ci.yml (build and tests), lighthouse.yml, generated.yml, commits.yml, sync-catalog.yml (daily catalog PR), bsi-milestones.yml
+│   ├── lighthouse/            # Lighthouse thresholds and page list (mobile and desktop)
+│   └── images/                # README images (see scripts/readme-bilder.cjs)
 ├── astro.config.mjs           # site title, sidebar, i18n, Starlight plugins
 └── .env                       # SITE_NAME, operator data (see .env.example)
 ```
