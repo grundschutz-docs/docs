@@ -65,7 +65,10 @@
 		// Layout neu berechnen, 53-mal. Die Abstände werden sofort als Text gelesen: getComputedStyle
 		// liefert ein lebendiges Objekt, das nach dem Umbau andere Werte hätte. Das Ergebnis ist dasselbe
 		// wie bei der Schleife davor (geprüft: DOM, Rollen und Positionen auf 8 Seiten in 2 Breiten gleich).
-		const plan = [...inhalt.querySelectorAll<HTMLElement>('table')].map((tabelle) => {
+		// Tabellen mit not-content sind Komponenten mit eigenem Layout (die Vorgängertabelle in ControlMeta.astro): Starlight
+		// macht sie nicht zum Scroll-Block, sie laufen nicht über, und ein Kasten schnitte den Tooltip ihrer Pillen ab.
+		// Dass sie nie breiter werden als ihr Platz, prüft vorgaenger-tooltip.test.cjs über alle Breiten.
+		const plan = [...inhalt.querySelectorAll<HTMLElement>('table:not(.not-content)')].map((tabelle) => {
 			const vorhanden = tabelle.closest<HTMLElement>('.table-scroll');
 			let abstandText = '';
 			if (!vorhanden) {
@@ -79,12 +82,8 @@
 				tabelle.setAttribute('aria-label', name);
 			}
 			if (vorhanden) {
-				// Der Kasten steht schon im HTML. Aus dem Generator (ohne table-scroll-auto): tabindex steht
-				// schon da und bleibt, Rolle und Name kommen dazu. Aus einer Komponente (table-scroll-auto,
-				// zum Beispiel die Vorgängertabelle in ControlMeta.astro): wie ein vom Skript gebauter Kasten,
-				// fokussierbar nur bei Überlauf. So bleibt der Umbau im Browser (53-mal auf /grundschutzpp/konf/)
-				// aus; er kostete dort rund ein Drittel der Blockierzeit.
-				if (!vorhanden.classList.contains('table-scroll-auto')) vorhanden.setAttribute('data-scroll-fest', '');
+				// Aus dem Generator: tabindex steht schon da und bleibt, Rolle und Name kommen dazu.
+				vorhanden.setAttribute('data-scroll-fest', '');
 				kaesten.push({ kasten: vorhanden, name });
 				continue;
 			}
