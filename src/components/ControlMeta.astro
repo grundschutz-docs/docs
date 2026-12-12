@@ -165,7 +165,6 @@ const effortInfo = effort ? EFFORT[effort] : undefined;
 
 {
 	predecessors && predecessors.length > 0 && (
-		<div class="table-scroll table-scroll-auto predecessors-kasten">
 		<table class="predecessors-table not-content">
 			<caption>Vorgänger im alten Kompendium</caption>
 			<tbody>
@@ -207,7 +206,6 @@ const effortInfo = effort ? EFFORT[effort] : undefined;
 				})}
 			</tbody>
 		</table>
-		</div>
 	)
 }
 
@@ -331,12 +329,15 @@ const effortInfo = effort ? EFFORT[effort] : undefined;
 		box-shadow: inset 0 0 0 1px currentColor;
 	}
 
-	/* Der Kasten steht schon im HTML (vorher packte ScrollBereiche.astro die Tabelle im Browser um; auf
-	   /grundschutzpp/konf/ waren das 53 Umbauten). Der Abstand liegt am Kasten, wie ihn das Skript vorher
-	   per Inline-Stil gesetzt hat; die Tabelle selbst hat darin keinen (custom.css: .table-scroll-auto > table). */
-	.predecessors-kasten {
-		margin: 0.5rem 0 1.25rem;
+	/* Kein Scroll-Kasten um diese Tabelle, und sie ist selbst keiner: Starlight macht jede Tabelle zum Block mit overflow: auto
+	   (auch mit not-content), und ein Kasten oder overflow schneidet den Tooltip der Pillen ab (er hängt unter der Pille, ragt
+	   unter die letzte Zeile und gibt dem Kasten einen senkrechten Scrollbalken). Hier als echte Tabelle ohne Clipping. Die Tabelle läuft
+	   nie über: max-width 40rem, auf schmalen Breiten umbrechende Zeilen (unten), gemessen über 320 bis 1500 px. */
+	.predecessors-table {
+		display: table;
+		overflow: visible;
 	}
+
 
 	.predecessors-table {
 		width: 100%;

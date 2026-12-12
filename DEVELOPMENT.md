@@ -115,7 +115,7 @@ npm install --no-save --prefix /tmp/pw playwright@1.63.0 axe-core@4.14.1
 NODE_PATH=/tmp/pw/node_modules node scripts/tests/a11y.test.cjs dist
 ```
 
-If the Chromium that Playwright wants is not installed, the newer tests (`layout-rechte-leiste`, `layout-thrash`, `kasten-im-build`,
+If the Chromium that Playwright wants is not installed, the newer tests (`layout-rechte-leiste`, `layout-thrash`, `vorgaenger-tooltip`,
 `reflow-320`, `target-size`, `toc-folgt`) read `CHROMIUM_PATH=<program>`. The older ones (`a11y`, `print`, `banner`, `suche`, `suche-abbrechen`,
 `theme-toggle`, `touch-tooltip`) do not; for those, preload a small script that sets `executablePath`:
 
@@ -132,7 +132,7 @@ pw.chromium.launch = (o = {}) => launch({ ...o, executablePath: process.env.CHRO
 | `target-size.test.cjs` | WCAG 2.5.8 in Lighthouse's desktop window (1350x940) on the pages of the Lighthouse configuration, and the export form shifted in 21 steps |
 | `reflow-320.test.cjs` | no sideways scrolling at 320 and 360 px on all practice pages and one page per group |
 | `layout-thrash.test.cjs` | the longest main-thread task on the largest practice pages stays under 1 s with the CPU slowed down 4x |
-| `kasten-im-build.test.cjs` | the predecessor tables stand in their scroll box in the HTML (no script rebuilds them after loading), and a box that overflows is reachable by keyboard with a role and a name, one that does not has no tab stop |
+| `vorgaenger-tooltip.test.cjs` | the predecessor tables stand in no scroll box (not in the HTML, not built by a script), no ancestor clips the tooltip of their pills and it stays inside the window at 820 to 1500 px, the table never gets wider than its space at 320 to 1500 px, and a real scroll box that overflows is reachable by keyboard with a role and a name (one that does not overflow has no tab stop) |
 | `toc-folgt.test.cjs` | the "Auf dieser Seite" list scrolls along with the page |
 | `layout-rechte-leiste.test.cjs` | width and position of the right bar at five window widths |
 | `touch-tooltip`, `print`, `banner`, `theme-toggle`, `suche`, `suche-abbrechen` | the behaviour their names say |
