@@ -627,17 +627,21 @@ const effortInfo = effort ? EFFORT[effort] : undefined;
 		-webkit-backdrop-filter: blur(20px) saturate(160%);
 	}
 
-	/* Schmale Bildschirme: Tooltip als Kasten am unteren Bildschirmrand statt
+	/* Schmale und mittlere Bildschirme: Tooltip als Kasten am unteren Bildschirmrand statt
 	   unter der Pille. Die Box ist bis 16rem breit und hängt an der linken
 	   Kante ihrer Pille; bei Pillen am rechten Rand ragte sie über den
 	   Viewport. Unsichtbar (visibility: hidden) zählt sie trotzdem zur
-	   scrollbaren Breite -- die Seite ließ sich auf dem Handy seitlich
-	   verschieben (gemessen 2026-10-14, bis 67px, 17 von 21 Katalogseiten).
+	   scrollbaren Breite -- die Seite ließ sich seitlich verschieben
+	   (gemessen 2026-10-14 auf dem Handy, bis 67px, 17 von 21 Katalogseiten;
+	   gemessen 2026-12-13 zwischen 800 und 1120px, bis 155px, 20 von 22 Praktik-Seiten).
 	   position: fixed wirkt nicht auf die Dokumentbreite und macht den Text
 	   auf kleinen Geräten vollständig lesbar. Die Pfeilspitze entfällt, sie
 	   würde auf eine Box zeigen, die nicht mehr an der Pille hängt.
-	   50rem ist Starlights Grenze zwischen mobilem und Desktop-Layout. */
-	@media (max-width: 50rem) {
+	   Die Grenze lag bei 50rem (Starlights Grenze zum Desktop-Layout), aber die Spalte
+	   mit den Pillen ist zwischen 50rem und 72rem schmal (links die Seitenleiste, rechts noch kein
+	   Inhaltsverzeichnis): dort ragten die Tooltips der Pillen in der Kopfzeile über den Rand. 72rem ist
+	   die Grenze, ab der Starlight die rechte Spalte einblendet (zuletzt gemessen bei 1120px). */
+	@media (max-width: 72rem) {
 		.pill-tip {
 			position: fixed;
 			inset-block-start: auto;
