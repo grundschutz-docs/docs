@@ -16,6 +16,10 @@ concurrency:
 jobs:
   lighthouse:
     runs-on: ubuntu-latest
+    # Issue write access only for the reporting step below, which runs on pushes to main and never on pull requests.
+    permissions:
+      contents: read
+      issues: write
     # Not blocking yet: the thresholds in .github/lighthouse/*.json are
     # estimates until we have seen how much the runners fluctuate. The job
     # still shows red steps and uploads the reports; switch this off once the
@@ -54,3 +58,13 @@ jobs:
           name: lighthouse-reports
           path: lhci-report
           if-no-files-found: warn
+
+      # One standing issue (label performance) when a page is below the thresholds, so that a warning is not just
+      # a yellow line nobody reads. It opens an issue, comments only when the set of pages changes, and closes it
+      # when everything is back within the thresholds. See scripts/lighthouse_melden.py. Only on main: a fork
+      # gets no write token, and a pull request is not the place for a standing issue.
+      - name: Report pages below the thresholds
+        if: ${{ !cancelled() && github.event_name == 'push' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/lighthouse_melden.py --issue --lauf-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
