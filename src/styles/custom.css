@@ -1428,13 +1428,17 @@ a.role-card:focus-visible {
 .export-options {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.4rem 1.1rem;
+	/* Zeilenabstand 0,5 rem statt 0,4 rem: die Kästchen sind 16 px groß (WCAG 2.2, 2.5.8 verlangt 24 px oder
+	   24 px Abstand). Bei 0,4 rem war der Abstand zum Nachbarn 23,8 px, also um 0,2 px zu knapp. Axe meldet das
+	   nur, wenn das Formular an einer ungünstigen Stelle im Fenster liegt (auf main bei 2 von 41 getesteten
+	   Verschiebungen, im Lighthouse-Fenster 1350x940 erst nach dem Design-PR). 0,5 rem hält in allen 41. */
+	gap: 0.5rem 1.1rem;
 }
 
 .export-options-wide {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-	gap: 0.4rem 1.1rem;
+	gap: 0.5rem 1.1rem; /* siehe .export-options */
 	margin-top: 0.6rem;
 }
 

@@ -80,6 +80,7 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
           node scripts/tests/touch-tooltip.test.cjs dist
           node scripts/tests/a11y.test.cjs dist
+          node scripts/tests/target-size.test.cjs dist
           node scripts/tests/print.test.cjs dist
           node scripts/tests/suche-abbrechen.test.cjs dist
           node scripts/tests/banner.test.cjs dist
