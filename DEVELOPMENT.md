@@ -116,7 +116,7 @@ NODE_PATH=/tmp/pw/node_modules node scripts/tests/a11y.test.cjs dist
 ```
 
 If the Chromium that Playwright wants is not installed, the newer tests (`layout-rechte-leiste`, `layout-thrash`, `vorgaenger-tooltip`,
-`reflow-320`, `target-size`, `toc-folgt`) read `CHROMIUM_PATH=<program>`. The older ones (`a11y`, `print`, `banner`, `suche`, `suche-abbrechen`,
+`pillen-tooltip-breite`, `reflow-320`, `target-size`, `toc-folgt`) read `CHROMIUM_PATH=<program>`. The older ones (`a11y`, `print`, `banner`, `suche`, `suche-abbrechen`,
 `theme-toggle`, `touch-tooltip`) do not; for those, preload a small script that sets `executablePath`:
 
 ```js
@@ -131,6 +131,7 @@ pw.chromium.launch = (o = {}) => launch({ ...o, executablePath: process.env.CHRO
 | `a11y.test.cjs` | axe-core, WCAG 2.0 to 2.2 A and AA plus best practice, light and dark, 1280 and 390 px, four states after interaction |
 | `target-size.test.cjs` | WCAG 2.5.8 in Lighthouse's desktop window (1350x940) on the pages of the Lighthouse configuration, and the export form shifted in 21 steps |
 | `reflow-320.test.cjs` | no sideways scrolling at 320 and 360 px on all practice pages and one page per group |
+| `pillen-tooltip-breite.test.cjs` | the page does not scroll sideways at any width from 800 to 1500 px on seven practice pages (the tooltips of the pills used to reach over the edge), and the tooltip of the rightmost pill stays inside the window when it is open |
 | `layout-thrash.test.cjs` | the longest main-thread task on the largest practice pages stays under 1 s with the CPU slowed down 4x |
 | `vorgaenger-tooltip.test.cjs` | the predecessor tables stand in no scroll box (not in the HTML, not built by a script), no ancestor clips the tooltip of their pills and it stays inside the window at 820 to 1500 px, the table never gets wider than its space at 320 to 1500 px, and a real scroll box that overflows is reachable by keyboard with a role and a name (one that does not overflow has no tab stop) |
 | `toc-folgt.test.cjs` | the "Auf dieser Seite" list scrolls along with the page |

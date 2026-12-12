@@ -90,6 +90,7 @@ jobs:
           node scripts/tests/banner.test.cjs dist
           node scripts/tests/suche.test.cjs dist
           node scripts/tests/reflow-320.test.cjs dist
+          node scripts/tests/pillen-tooltip-breite.test.cjs dist
           node scripts/tests/theme-toggle.test.cjs dist
           node scripts/tests/toc-folgt.test.cjs dist
           node scripts/tests/layout-rechte-leiste.test.cjs dist
