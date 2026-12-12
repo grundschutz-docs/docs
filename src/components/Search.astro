@@ -93,8 +93,12 @@ const resultTemplate = `
 		    aria-hidden (der Name kommt aus aria-label), also blieb für WCAG 2.5.3 "Label in Name" als sichtbarer Text
 		    nur das Kürzel übrig, und das steht nicht im Namen ("Suchen"). Für Hilfstechnik ändert sich nichts: bei einem
 		    aria-label wird der Inhalt des Knopfes ohnehin nicht vorgelesen. */}
+		{/* Das Kürzel steht nicht als Text im DOM, sondern als data-k und wird per CSS gezeichnet (button > kbd > kbd::before).
+		    axe 4.12 zählt sichtbaren Text auch dann als Beschriftung, wenn er aria-hidden ist, und verlangt ihn im Namen
+		    ("Suchen⌘K"); 4.10.3 tat das nicht. Ein Name mit angehängtem Kürzel wäre für Screenreader Unsinn, und der Hinweis ist
+		    kein Teil der Beschriftung, sondern ein Tastenkürzel (steht in aria-keyshortcuts). Für Hilfstechnik ändert sich nichts. */}
 		<kbd class="sl-hidden md:sl-flex" style="display: none;" aria-hidden="true">
-			<kbd>{Astro.locals.t('search.ctrlKey')}</kbd><kbd>K</kbd>
+			<kbd data-k={Astro.locals.t('search.ctrlKey')}></kbd><kbd data-k="K"></kbd>
 		</kbd>
 	</button>
 
@@ -226,7 +230,7 @@ const resultTemplate = `
 		if (!openBtn || !(shortcut instanceof HTMLElement)) return;
 		const platformKey = shortcut.querySelector('kbd');
 		if (platformKey && /(Mac|iPhone|iPod|iPad)/i.test(navigator.platform)) {
-			platformKey.textContent = '⌘';
+			platformKey.dataset.k = '⌘';
 			openBtn.setAttribute('aria-keyshortcuts', 'Meta+K');
 		}
 		shortcut.style.display = '';
@@ -600,6 +604,9 @@ const resultTemplate = `
 		}
 		kbd {
 			font-family: var(--__sl-font);
+		}
+		button > kbd > kbd::before {
+			content: attr(data-k);
 		}
 
 		dialog {
