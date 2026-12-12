@@ -52,6 +52,8 @@ class NginxAuslieferung(unittest.TestCase):
         (site / "aenderungen" / "ids.json").write_text("{}")
         (site / "suche").mkdir()
         (site / "suche" / "ids.json").write_text("{}")
+        (site / ".well-known").mkdir()
+        shutil.copy(ROOT / "public" / ".well-known" / "security.txt", site / ".well-known" / "security.txt")
         (site / "404.html").write_text("<!doctype html><title>404</title>Seite nicht gefunden")
         (site / "en" / "404").mkdir(parents=True)
         (site / "en" / "404" / "index.html").write_text("<!doctype html><title>404</title>Page not found")
@@ -107,6 +109,15 @@ class NginxAuslieferung(unittest.TestCase):
         headers = {k.lower(): v for k, v in res.getheaders()}
         conn.close()
         return res.status, headers, body
+
+    def test_security_txt_wird_als_text_ausgeliefert(self):
+        # RFC 9116: unter /.well-known/security.txt, als text/plain. Ein Punkt-Ordner wird von manchen Konfigurationen
+        # (location ~ /\\.) gesperrt; hier darf das nicht passieren. Der Kurzlink-Block darf ihn nicht greifen.
+        status, headers, body = self.get("/.well-known/security.txt")
+        self.assertEqual(status, 200)
+        self.assertTrue(headers["content-type"].startswith("text/plain"), headers["content-type"])
+        self.assertEqual(headers.get("x-content-type-options"), "nosniff")
+        self.assertIn(b"Contact:", body)
 
     def test_konfiguration_ohne_warnung(self):
         self.assertEqual(self.test.returncode, 0, self.test.stderr)
