@@ -1,0 +1,125 @@
+---
+title: Die Barrierefreiheitsseite nannte 320 Pixel als geprüft, vier Seiten scrollten dort seitlich
+description: Ein eigener Fehler — die Seite sagte, Zoom bis 320 Pixel ohne seitliches Scrollen sei geprüft. Für vier Seiten stimmte das nicht.
+befund:
+  typ: fakt
+  status: behoben
+  gefunden: 2026-12-12
+  behoben: 2026-12-12
+  betrifft: []
+  quelle: src/components/ControlMeta.astro (.pill), src/styles/custom.css (.table-scroll)
+  meldung:
+    kanal: Eigener Fehler, behoben im selben Repository
+    datum: 2026-12-12
+    link: https://github.com/grundschutz-docs/docs/pull/78
+---
+
+import BefundMeta from '../../../components/BefundMeta.astro';
+
+<BefundMeta
+	typ="fakt"
+	status="behoben"
+	gefunden={new Date('2026-12-12')}
+	behoben={new Date('2026-12-12')}
+	betrifft={[]}
+	quelle="src/components/ControlMeta.astro (.pill), src/styles/custom.css (.table-scroll)"
+	meldung={{ kanal: 'Eigener Fehler, behoben im selben Repository', datum: new Date('2026-12-12'), link: 'https://github.com/grundschutz-docs/docs/pull/78' }}
+/>
+
+## Befund
+
+Die Seite [Barrierefreiheit](/barrierefreiheit/) nannte unter „Von Hand bei der
+Entwicklung“ einen Zoom bis 320 Pixel Breite ohne seitliches Scrollen als
+geprüft. Das stand dort seit dem 4. November 2026, dem Tag, an dem die Seite
+entstand. Für vier Seiten stimmte es nicht. Am 12. Dezember 2026 haben wir alle
+Seiten der Sitemap bei 320 und bei 360 Pixel Fensterbreite gemessen:
+
+| Seite | bei 320 px zu breit | bei 360 px zu breit | Ursache |
+|---|---|---|---|
+| `/grundschutzpp/geb/` | 70 px | 30 px | die Pille „Gefährdungen“ |
+| `/grundschutzpp/arch/` | 62 px | 22 px | die Pille „Gefährdungen“ |
+| `/grundschutzpp/not/` | 15 px | passt | die Pille „Gefährdungen“ |
+| `/vergleich/` | 14 px | passt | ein unsichtbarer Text für Screenreader |
+
+Bei 390, 430 und 768 Pixel scrollte keine der Seiten, und alle übrigen Seiten
+passten auch bei 320 und 360 Pixel.
+
+Wer mit einem schmalen Fenster oder mit starkem Vergrößern gelesen hat (ein
+1280-Pixel-Fenster bei 400 % Zoom entspricht etwa 320 Pixeln), musste auf diesen
+vier Seiten seitlich scrollen. Das [Erfolgskriterium 1.4.10 „Reflow“](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)
+der WCAG 2.2 verlangt bei 320 CSS-Pixeln kein Scrollen in zwei Richtungen;
+Datentabellen sind davon ausgenommen, die Pillen nicht. Wie viele Menschen betroffen waren, wissen
+wir nicht. Eine Meldung dazu hat uns nicht erreicht.
+
+## Wie es dazu kam
+
+### Verlauf
+
+| Datum | Was geschah |
+|---|---|
+| 01.11.2026 | Die Gefährdungen in den Pillen werden zu Links auf eigene Seiten. Vorher stand dort ein einzelner Text, der umbricht. Jetzt sind es mehrere Elemente in einer Zeile, die nicht umbrechen (die Pille ist ein `inline-flex`-Element). Bei 320 Pixel ist sie ab fünf Kennungen zu breit. |
+| 04.11.2026 | Die Barrierefreiheitsseite entsteht und nennt den 320-Pixel-Zoom als von Hand geprüft. Im selben Commit kommen unsichtbare Hinweise bei externen Links („öffnet in neuem Tab“) dazu; einer davon verbreitert die Vergleichs-Übersicht (ab wann, haben wir nicht nachgeprüft). Der axe-Test läuft seit dem 30.10.2026 bei 1280 und bei 390 Pixel Breite. |
+| 12.12.2026 | Bei der Prüfung einer eigenen Änderung messen wir alle Seiten bei 320 und 360 Pixel in einem normalen Fenster und finden die vier Seiten. Korrektur am selben Tag. |
+
+### Ursachen
+
+1. **Eine Aussage ohne Umfang:** „Von Hand geprüft“ nannte keine Seiten. Welche
+   Seiten damals angesehen wurden, ist nicht festgehalten. Wir nehmen an, dass
+   die vier nicht dabei waren: Der Überstand tritt nur bei Anforderungen mit
+   fünf oder mehr Gefährdungen auf (elf Pillen auf drei Seiten) und auf einer
+   Übersichtsseite.
+2. **Kein automatischer Test bei 320 Pixel:** Der axe-Test prüft 1280 und 390
+   Pixel. Bei 390 Pixel scrollte keine Seite. Die Aussage zu 320 Pixel hatte
+   deshalb keine Prüfung hinter sich, die sie hätte widerlegen können.
+3. **Die Ursachen waren unsichtbar:** Eine Pille, die erst ab fünf
+   Gefährdungen zu breit wird, und ein Text für Screenreader, der außerhalb des
+   scrollenden Tabellenkastens lag. Beim Durchblättern fällt keines von beiden
+   auf.
+4. **Die erste Messung hätte es wieder nicht gezeigt:** Mit Geräte-Emulation
+   weitet Chromium das Fenster auf den Inhalt aus. Dann ist die Seitenbreite nie
+   größer als das Fenster, und eine Überstandsprüfung besteht, ohne etwas zu
+   prüfen. Auch unsere erste Messung bei der Prüfung dieser Änderung lief so und
+   meldete zunächst „kein Überstand“. Erst eine Messung in einem normalen Fenster
+   fand die vier Seiten.
+
+## Nachprüfen
+
+Die Seite in einem Fenster von genau 320 Pixel Breite öffnen (Entwicklerwerkzeuge
+des Browsers, nicht die Gerätesimulation) und schauen, ob sie seitlich scrollt.
+`scripts/tests/reflow-320.test.cjs` macht das für alle Praktik-Seiten, die
+Vergleichs-Übersicht und je eine Seite jeder anderen Gruppe und prüft zusätzlich,
+dass das Fenster wirklich 320 Pixel breit ist.
+
+## Was daraus folgte
+
+Behoben, mit der [Änderung #78](https://github.com/grundschutz-docs/docs/pull/78):
+
+- Die Pille „Gefährdungen“ bricht um. Die einzelnen Kennungen (`G 0.16`) bleiben
+  zusammen.
+- Der scrollende Tabellenkasten schneidet jetzt auch absolut positionierte Texte
+  ab, zum Beispiel den für Screenreader.
+- Ein Test misst bei 320 und 360 Pixel in einem normalen Fenster und läuft in der
+  automatischen Prüfung (CI). Er wurde zuerst gegen den fehlerhaften Stand
+  ausgeführt und schlug genau bei diesen Seiten an.
+- Die Seite „Barrierefreiheit“ nennt den Test und trägt ein neues Datum.
+
+Eine sichtbare Nebenwirkung: Zwischen den Kennungen in der Pille stehen jetzt
+wieder Leerzeichen („G 0.18, G 0.29“ statt „G 0.18,G 0.29“), und die Pillen sind
+auf den Praktik-Seiten etwas breiter.
+
+Was wir daraus für die Arbeit mitnehmen:
+
+- Eine Aussage, dass etwas geprüft sei, nennt die geprüften Seiten, oder sie sagt
+  ausdrücklich, dass es eine Auswahl war.
+- Einen Überstand messen wir nur in einem normalen Fenster, nicht mit
+  Geräte-Emulation, und prüfen, dass das Fenster die gewollte Breite hat.
+- Zu jeder Prüfaussage, die sich messen lässt, gehört ein Test, der sie
+  widerlegen könnte.
+
+## Grenzen
+
+Der Test prüft die Praktik-Seiten und eine Seite je Gruppe, nicht jede der
+übrigen Seiten bei jedem Lauf. Geprüft sind nur die Breiten 320 und 360 Pixel
+und nur Chromium. Wir haben nicht eigens getestet, ob Vergrößern per
+Browser-Zoom oder geänderte Schriftgrößen dasselbe ergeben wie ein schmales
+Fenster. Echte Geräte und Screenreader haben wir dafür nicht herangezogen.
