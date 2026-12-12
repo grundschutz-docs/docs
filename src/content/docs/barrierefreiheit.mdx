@@ -8,11 +8,11 @@ Die Seite soll sich mit Tastatur, Screenreader, Vergrößerung und hohem Kontras
 
 ## Ziel
 
-Die Messlatte ist WCAG 2.2, Stufe AA, an einigen Stellen darüber (erhöhter Kontrast für den Nebentext, deutlicher Fokus-Rahmen). Stand dieser Seite: 4. November 2026.
+Die Messlatte ist WCAG 2.2, Stufe AA, an einigen Stellen darüber (erhöhter Kontrast für den Nebentext, deutlicher Fokus-Rahmen). Stand dieser Seite: 12. Dezember 2026.
 
 ## Was geprüft ist
 
-- **Automatisch, bei jedem Build.** Ein Test lässt das Prüfwerkzeug axe-core auf einer festen Liste von Seiten laufen, mit je einem Vertreter jedes Seitentyps, im hellen und dunklen Modus, in Desktop- und Handybreite. Dazu zwei Zustände nach Bedienung: das Ergebnis des [ID-Checks](/id-check/) und der geöffnete Suchdialog. Findet der Test einen Verstoß, schlägt die automatische Prüfung (CI) fehl.
+- **Automatisch, bei jedem Build.** Ein Test lässt das Prüfwerkzeug axe-core auf einer festen Liste von Seiten laufen, mit je einem Vertreter jedes Seitentyps, im hellen und dunklen Modus, in Desktop- und Handybreite. Dazu zwei Zustände nach Bedienung: das Ergebnis des [ID-Checks](/id-check/) und der geöffnete Suchdialog. Findet der Test einen Verstoß, schlägt die automatische Prüfung (CI) fehl. Ein zweiter Test misst bei 320 und 360 Pixel Fensterbreite auf allen Praktik-Seiten, der Vergleichs-Übersicht und je einer Seite jeder anderen Gruppe, dass die Seite nicht seitlich scrollt. Tabellen und Codeblöcke dürfen in ihrem eigenen Kasten scrollen.
 - **Von Hand bei der Entwicklung:** Tastaturdurchlauf mit sichtbarem Fokus, Zoom bis 320 Pixel Breite ohne seitliches Scrollen, erhöhte Textabstände, Windows-Kontrastmodus (nur als Emulation im Browser).
 
 ## Was nicht geprüft ist

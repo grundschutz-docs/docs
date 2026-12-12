@@ -689,6 +689,11 @@ site-search dialog::backdrop {
  */
 .table-scroll {
 	overflow-x: auto;
+	/* position: relative, damit der Kasten der Bezugsrahmen für absolut positionierte Nachfahren ist und sie
+	   mit abschneidet. Ohne das entkommt ihm zum Beispiel der unsichtbare Screenreader-Text
+	   "(PDF, öffnet in neuem Tab)" (Starlight .sr-only: position: absolute): er lag in /vergleich/ bei
+	   x=333 und machte die Seite bei 320 px Fensterbreite 14 px zu breit (Issue #77). */
+	position: relative;
 	margin: 1rem 0 1.5rem;
 }
 

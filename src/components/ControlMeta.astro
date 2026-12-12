@@ -295,9 +295,22 @@ const effortInfo = effort ? EFFORT[effort] : undefined;
 		color: inherit;
 		text-decoration: underline dotted;
 		text-underline-offset: 0.2em;
+		/* "G 0.16" nicht an der Lücke auseinanderreißen, wenn die Pille umbricht. */
+		white-space: nowrap;
 	}
 	.threat-link:hover {
 		text-decoration-style: solid;
+	}
+
+	/* Die Pille mit den Gefährdungen darf umbrechen. .pill ist inline-flex: Text und Links werden dort zu
+	   Elementen in EINER Zeile, die nicht umbrechen. Mit sechs oder mehr Gefährdungen war die Pille 311 bis
+	   374 px breit und machte /grundschutzpp/geb/, arch/ und not/ bei 320 px Fensterbreite bis zu 70 px zu
+	   breit (Issue #77). inline-block lässt den Inhalt wie Fließtext umbrechen; der kleinere Radius, damit
+	   eine mehrzeilige Pille keine Kapsel mit riesigem Radius wird. */
+	.pill:has(> .threat-link) {
+		display: inline-block;
+		max-width: 100%;
+		border-radius: 1rem;
 	}
 
 	.pill:has(> .pill-tip) {
