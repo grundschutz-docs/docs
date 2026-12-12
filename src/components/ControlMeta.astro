@@ -165,6 +165,7 @@ const effortInfo = effort ? EFFORT[effort] : undefined;
 
 {
 	predecessors && predecessors.length > 0 && (
+		<div class="table-scroll table-scroll-auto predecessors-kasten">
 		<table class="predecessors-table not-content">
 			<caption>Vorgänger im alten Kompendium</caption>
 			<tbody>
@@ -206,6 +207,7 @@ const effortInfo = effort ? EFFORT[effort] : undefined;
 				})}
 			</tbody>
 		</table>
+		</div>
 	)
 }
 
@@ -327,6 +329,13 @@ const effortInfo = effort ? EFFORT[effort] : undefined;
 	   (102 x 650 px gemessen, statt 358 px breit am unteren Rand). */
 	a.pill:hover {
 		box-shadow: inset 0 0 0 1px currentColor;
+	}
+
+	/* Der Kasten steht schon im HTML (vorher packte ScrollBereiche.astro die Tabelle im Browser um; auf
+	   /grundschutzpp/konf/ waren das 53 Umbauten). Der Abstand liegt am Kasten, wie ihn das Skript vorher
+	   per Inline-Stil gesetzt hat; die Tabelle selbst hat darin keinen (custom.css: .table-scroll-auto > table). */
+	.predecessors-kasten {
+		margin: 0.5rem 0 1.25rem;
 	}
 
 	.predecessors-table {
