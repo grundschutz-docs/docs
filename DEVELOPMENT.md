@@ -110,7 +110,7 @@ installs both with pinned versions outside `package.json` (see `.github/workflow
 
 ```bash
 pnpm build
-npm install --no-save --prefix /tmp/pw playwright@1.63.0 axe-core@4.10.3
+npm install --no-save --prefix /tmp/pw playwright@1.63.0 axe-core@4.14.1
 /tmp/pw/node_modules/.bin/playwright install chromium
 NODE_PATH=/tmp/pw/node_modules node scripts/tests/a11y.test.cjs dist
 ```

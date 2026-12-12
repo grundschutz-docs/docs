@@ -78,7 +78,7 @@ jobs:
       # lockfile, the same way the Lighthouse workflow handles its tool.
       - name: Browser tests (touch tooltip, accessibility, print, theme toggle)
         run: |
-          npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright@1.63.0 axe-core@4.10.3
+          npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright@1.63.0 axe-core@4.14.1
           "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
           node scripts/tests/touch-tooltip.test.cjs dist
