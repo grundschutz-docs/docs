@@ -79,8 +79,12 @@
 				tabelle.setAttribute('aria-label', name);
 			}
 			if (vorhanden) {
-				// Aus dem Generator: tabindex steht schon da und bleibt, Rolle und Name kommen dazu.
-				vorhanden.setAttribute('data-scroll-fest', '');
+				// Der Kasten steht schon im HTML. Aus dem Generator (ohne table-scroll-auto): tabindex steht
+				// schon da und bleibt, Rolle und Name kommen dazu. Aus einer Komponente (table-scroll-auto,
+				// zum Beispiel die Vorgängertabelle in ControlMeta.astro): wie ein vom Skript gebauter Kasten,
+				// fokussierbar nur bei Überlauf. So bleibt der Umbau im Browser (53-mal auf /grundschutzpp/konf/)
+				// aus; er kostete dort rund ein Drittel der Blockierzeit.
+				if (!vorhanden.classList.contains('table-scroll-auto')) vorhanden.setAttribute('data-scroll-fest', '');
 				kaesten.push({ kasten: vorhanden, name });
 				continue;
 			}
