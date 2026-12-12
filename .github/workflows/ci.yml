@@ -84,6 +84,7 @@ jobs:
           node scripts/tests/suche-abbrechen.test.cjs dist
           node scripts/tests/banner.test.cjs dist
           node scripts/tests/suche.test.cjs dist
+          node scripts/tests/reflow-320.test.cjs dist
           node scripts/tests/theme-toggle.test.cjs dist
           node scripts/tests/layout-rechte-leiste.test.cjs dist
           node scripts/tests/layout-thrash.test.cjs dist
