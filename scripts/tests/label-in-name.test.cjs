@@ -6,10 +6,17 @@
 // Gewicht 0: sie meldete seit Wochen auf jeder Seite den Suchknopf, ohne dass es auffiel.
 //
 // Befund beim Suchknopf: Die sichtbare Beschriftung "Suchen" ist aria-hidden (der Name kommt aus aria-label), also
-// blieb als sichtbarer Text nur das Tastenkürzel "⌘ K" übrig, und das steht nicht im Namen. Behoben mit
-// aria-hidden am Kürzel (es steht in aria-keyshortcuts). Die Sprach-Links ("DE", Name "Deutsch (DE)") bestehen.
+// blieb als sichtbarer Text nur das Tastenkürzel "⌘ K" übrig, und das steht nicht im Namen. Die Sprach-Links
+// ("DE", Name "Deutsch (DE)") bestehen.
 //
-// Gegenprobe: Lauf gegen einen Build ohne das aria-hidden am Kürzel MUSS fehlschlagen.
+// Zwei Stufen der Behebung, weil sich die Regel zwischen axe-Versionen ändert:
+//   1. aria-hidden am Kürzel genügte axe-core 4.10.3 (die Version in ci.yml).
+//   2. axe-core 4.12.0 zählt sichtbaren Text auch dann, wenn er aria-hidden ist ("Suchen⌘K"), und verlangt ihn im Namen.
+//      Ein Name mit angehängtem Kürzel wäre für Screenreader Unsinn; deshalb steht das Kürzel nicht mehr als Text im DOM,
+//      sondern als data-k und wird per CSS gezeichnet (Search.astro). Optisch pixelgleich, für Hilfstechnik unverändert.
+//
+// Gegenprobe: Lauf gegen einen Build vor Stufe 1 schlägt unter beiden Versionen fehl, einer vor Stufe 2 nur unter 4.12.0
+// (beim Schreiben so geprüft: 8 Verstöße am Suchknopf, je einer pro Seite im Desktop-Fenster).
 //
 // Aufruf: NODE_PATH=<ordner mit playwright>:<ordner mit axe-core> node scripts/tests/label-in-name.test.cjs [dist]
 //   CHROMIUM_PATH=<Programm>   lokal, wenn die Chromium-Version nicht zu Playwright passt
