@@ -6,17 +6,23 @@
 // Gewicht 0: sie meldete seit Wochen auf jeder Seite den Suchknopf, ohne dass es auffiel.
 //
 // Befund beim Suchknopf: Die sichtbare Beschriftung "Suchen" ist aria-hidden (der Name kommt aus aria-label), also
-// blieb als sichtbarer Text nur das Tastenkürzel "⌘ K" übrig, und das steht nicht im Namen. Die Sprach-Links
-// ("DE", Name "Deutsch (DE)") bestehen.
+// blieb als sichtbarer Text nur das Tastenkürzel "⌘ K" übrig, und das steht nicht im Namen.
+//
+// Die Sprach-Links (sichtbar "DE", Name "Deutsch, DE"): axe-core 4.14 liest "(DE)" in "Deutsch (DE)" als Wort mit
+// Klammern und meldet es; jeder Name, in dem "DE" als eigenes Wort steht, besteht (gemessen: "Deutsch, DE", "Deutsch – DE",
+// "DE (Deutsch)", "Deutsch DE"). 4.10.3 und 4.12.0 meldeten die Klammer-Fassung nicht.
 //
 // Zwei Stufen der Behebung, weil sich die Regel zwischen axe-Versionen ändert:
-//   1. aria-hidden am Kürzel genügte axe-core 4.10.3 (die Version in ci.yml).
+//   1. aria-hidden am Kürzel genügte axe-core 4.10.3 (die Version in ci.yml bis zum 12.12.2026).
 //   2. axe-core 4.12.0 zählt sichtbaren Text auch dann, wenn er aria-hidden ist ("Suchen⌘K"), und verlangt ihn im Namen.
 //      Ein Name mit angehängtem Kürzel wäre für Screenreader Unsinn; deshalb steht das Kürzel nicht mehr als Text im DOM,
 //      sondern als data-k und wird per CSS gezeichnet (Search.astro). Optisch pixelgleich, für Hilfstechnik unverändert.
 //
+// Seit dem 12.12.2026 pinnt ci.yml axe-core 4.14.1: das ist die Version, die npm beim Installieren von Lighthouse 12.6.1
+// heute nachlädt (axe-core ^4.10.3; lokal geprüft). Mit 4.10.3 blieb die CI grün, während Lighthouse dieselben Stellen meldete.
+//
 // Gegenprobe: Lauf gegen einen Build vor Stufe 1 schlägt unter beiden Versionen fehl, einer vor Stufe 2 nur unter 4.12.0
-// (beim Schreiben so geprüft: 8 Verstöße am Suchknopf, je einer pro Seite im Desktop-Fenster).
+// (beim Schreiben so geprüft: 8 Verstöße am Suchknopf unter 4.12.0 und 8 an den Sprachlinks unter 4.14.1, je einer pro Seite im Desktop-Fenster).
 //
 // Aufruf: NODE_PATH=<ordner mit playwright>:<ordner mit axe-core> node scripts/tests/label-in-name.test.cjs [dist]
 //   CHROMIUM_PATH=<Programm>   lokal, wenn die Chromium-Version nicht zu Playwright passt
