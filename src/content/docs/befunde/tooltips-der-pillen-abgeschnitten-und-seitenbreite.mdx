@@ -1,0 +1,147 @@
+---
+title: Die Erklärung des „?“ war in der Vorgängertabelle abgeschnitten, und Praktik-Seiten scrollten bei Tablet-Breite seitlich
+description: Ein eigener Fehler — auf breiten Bildschirmen zeigte das „?“ in der Tabelle „Vorgänger im alten Kompendium“ nichts an, und 20 von 22 Praktik-Seiten scrollten zwischen 800 und 1120 Pixel seitlich.
+befund:
+  typ: fakt
+  status: behoben
+  gefunden: 2026-12-13
+  behoben: 2026-12-13
+  betrifft: []
+  quelle: src/components/ControlMeta.astro (.pill-tip, .predecessors-table), src/components/ScrollBereiche.astro
+  meldung:
+    kanal: Eigener Fehler, behoben im selben Repository
+    datum: 2026-12-13
+    link: https://github.com/grundschutz-docs/docs/pull/89
+---
+
+import BefundMeta from '../../../components/BefundMeta.astro';
+
+<BefundMeta
+	typ="fakt"
+	status="behoben"
+	gefunden={new Date('2026-12-13')}
+	behoben={new Date('2026-12-13')}
+	betrifft={[]}
+	quelle="src/components/ControlMeta.astro (.pill-tip, .predecessors-table), src/components/ScrollBereiche.astro"
+	meldung={{ kanal: 'Eigener Fehler, behoben im selben Repository', datum: new Date('2026-12-13'), link: 'https://github.com/grundschutz-docs/docs/pull/89' }}
+/>
+
+## Befund
+
+Zwei Fehler an derselben Stelle, den Erklärungen hinter dem „?“ der Pillen. Beide
+standen auf der Seite, beide betrafen nur breitere Bildschirme.
+
+**1. Die Erklärung in der Vorgängertabelle fehlte.** Auf den Praktik-Seiten steht
+unter vielen Anforderungen die Tabelle „Vorgänger im alten Kompendium“, mit einer
+Pille wie „überschneidet sich mit“ und einem „?“. Wer auf einem Bildschirm ab
+800 Pixel Breite den Zeiger darauf hielt, sah nichts. Die Erklärung
+(„Neue und alte Anforderung überschneiden sich nur teilweise.“) war da, aber der
+Kasten um die Tabelle schnitt sie ab und bekam davon einen eigenen senkrechten
+Scrollbalken. Betroffen war jede Praktik-Seite mit dieser Tabelle; bei der
+Prüfung zählten wir 53 Tabellen auf `/grundschutzpp/konf/`, 63 auf `arch`, 77
+auf `det` und 14 auf `sens`. Auf schmalen Bildschirmen (bis 800 Pixel) steht die
+Erklärung als fester Kasten am unteren Rand und war nie abgeschnitten.
+
+**2. Praktik-Seiten scrollten bei Tablet-Breite seitlich.** Zwischen 800 und
+1120 Pixel Fensterbreite scrollten 20 von 22 Praktik-Seiten seitlich, bis zu 155
+Pixel (`konf` und `arch`). Das ist ein Tablet im Querformat oder ein kleines
+Laptop-Fenster. Die Ursache war der Kasten der Erklärung in der Kopfzeile jeder
+Anforderung („Aufwand“, „Gilt für“): Er ist bis 16 rem breit und hängt an der
+linken Kante seiner Pille. Bei einer Pille weit rechts ragte er über den
+Fensterrand, und unsichtbar, im geschlossenen Zustand, zählte er trotzdem zur
+Breite der Seite.
+
+Der zweite Fehler ist alt: Am 13. Dezember 2026 haben wir ältere Stände neu
+gebaut und gemessen. Er stand schon im Stand vom 14. Oktober 2026, direkt nach
+der Korrektur für Handys, mit 20 von 21 betroffenen Praktik-Seiten und bis zu 164
+Pixel Überstand. Älter als den 14. Oktober haben wir nicht gebaut. Das Design vom
+12. Dezember hat ihn also nicht verursacht.
+
+Wie viele Menschen betroffen waren, wissen wir nicht. Eine Meldung dazu hat uns
+nicht erreicht.
+
+## Wie es dazu kam
+
+### Verlauf
+
+| Datum | Was geschah |
+|---|---|
+| 14.10.2026 | Auf dem Handy scrollten 17 von 21 Katalogseiten seitlich, weil die Erklärungen über den Rand ragten. Behoben, indem sie bis 50 rem Breite als fester Kasten am unteren Rand stehen. Gemessen wurde nur unterhalb dieser Grenze. Der Stand direkt nach dieser Korrektur scrollt zwischen 800 und 1140 Pixel auf 20 von 21 Praktik-Seiten seitlich (am 13.12. nachgebaut und gemessen). |
+| 04.11.2026 | Das Skript, das Tabellen in einen scrollenden Kasten legt, damit sie per Tastatur erreichbar sind, packt ab jetzt jede Tabelle im Inhalt ein, auch die Vorgängertabelle. Das ist der Kasten, der die Erklärung abschneidet. |
+| 12.12.2026 | Wir messen das seitliche Scrollen aller Seiten bei 320 und 360 Pixel ([anderer Befund](/befunde/barrierefreiheit-320-pixel-aussage/)). Zwischen 400 und 1200 Pixel misst weiterhin kein Test. |
+| 13.12.2026 | Beim Durchklicken der Praktik-Seiten hält jemand den Zeiger auf das „?“ der Tabelle. Wir reproduzieren es, finden den zweiten Fehler beim Suchen nach dem ersten und beheben beide am selben Tag. |
+
+### Ursachen
+
+1. **Kein Test hat je eine Erklärung geöffnet.** Die vorhandenen Tests prüften,
+   dass Pillen keine Tab-Stopps sind und dass der Zusatz „Nochmal tippen“ nur an
+   Themen-Pillen steht. Ob die Erklärung beim Darüberfahren sichtbar ist, prüfte
+   keiner.
+2. **Das seitliche Scrollen wurde nur an zwei Breiten gemessen.** Der Test bei
+   320 und 360 Pixel und der axe-Test bei 390 und 1280 Pixel decken die Mitte
+   nicht ab. Bei 1280 Pixel scrollte keine Seite, und zwischen 380 und 800 Pixel
+   scrollte vor der Korrektur ebenfalls keine (am 13.12. im Stand vom 12.12.
+   gemessen). Der Fehler lag genau in der Lücke dazwischen.
+3. **Eine Grenze wurde einmal gesetzt und nie über den ganzen Bereich
+   nachgemessen.** Dass 50 rem das Ende des schmalen Layouts ist, galt als gegeben,
+   und die Korrektur vom 14. Oktober wurde nur unterhalb davon geprüft. Zwischen
+   50 und 72 rem ist die Spalte mit den Pillen aber schmal (links die
+   Seitenleiste, rechts noch kein Inhaltsverzeichnis). Der Fehler war am Tag der
+   Korrektur schon da, die Grenze also von Anfang an zu niedrig.
+4. **Ein Schutz verbarg den Fehler:** Der Kasten um die Tabelle sollte
+   Überstand abfangen und hat dabei die Erklärung abgeschnitten. Dazu kommt, dass
+   Starlight jede Tabelle ohnehin zum Block mit `overflow: auto` macht, auch mit
+   `not-content`. Den Kasten allein zu entfernen hätte also nicht geholfen.
+
+## Nachprüfen
+
+Eine Praktik-Seite in einem Fenster ab 1000 Pixel Breite öffnen, zur Tabelle
+„Vorgänger im alten Kompendium“ blättern und den Zeiger auf das „?“ der Pille
+halten. Die Erklärung steht dann ganz sichtbar da. Das seitliche Scrollen lässt
+sich prüfen, indem man das Fenster von 800 bis 1500 Pixel aufzieht und die Seite
+nicht seitlich scrollt. `scripts/tests/vorgaenger-tooltip.test.cjs` und
+`scripts/tests/pillen-tooltip-breite.test.cjs` machen beides.
+
+## Was daraus folgte
+
+Behoben, mit den Änderungen [#89](https://github.com/grundschutz-docs/docs/pull/89)
+und [#90](https://github.com/grundschutz-docs/docs/pull/90):
+
+- Die Vorgängertabelle steckt in keinem Scroll-Kasten mehr und ist eine
+  gewöhnliche Tabelle; das Skript lässt sie aus. Sie wird über alle geprüften
+  Breiten von 300 bis 1500 Pixel nie breiter als ihr Platz.
+- Der feste Kasten am unteren Rand gilt bis 72 rem (1152 Pixel) statt bis 50 rem.
+  Danach scrollte keine der 22 Praktik-Seiten bei einer Breite von 800 bis 1500
+  Pixel seitlich.
+- Zwei Tests laufen in der automatischen Prüfung (CI). Beide wurden zuerst gegen
+  den fehlerhaften Stand ausgeführt und schlugen mit konkreten Zahlen an.
+- Am 13. Dezember haben wir einmalig 315 Seiten bis zur zweiten Ebene bei neun
+  Breiten von 320 bis 1500 Pixel gemessen: Keine scrollt seitlich. Kein anderer
+  Tooltip steckt in einem Kasten, der ihn abschneidet.
+
+Eine sichtbare Nebenwirkung: Auf einem Bildschirm zwischen 800 und 1152 Pixel
+erscheint die Erklärung mit der Maus jetzt als Kasten am unteren Rand, wie auf dem
+Handy, nicht mehr unter der Pille.
+
+Was wir daraus für die Arbeit mitnehmen:
+
+- Eine Bedienung, die man nur per Zeiger erreicht (Erklärungen, Aufklappen), wird
+  im Test wirklich ausgelöst und nicht nur auf ihr Markup geprüft.
+- Wer eine Breitengrenze setzt, misst sie über den ganzen Bereich darüber, nicht
+  nur an der Grenze.
+- Ein Behälter, der etwas „sicherheitshalber“ abfängt, schneidet auch ab, was
+  nicht abgefangen werden soll; er braucht einen Beleg, dass er nötig ist.
+
+## Grenzen
+
+Wir haben nur in Chromium geprüft, nicht in Safari und Firefox, und nicht auf
+einem echten Tablet oder iPhone. Auf Touch-Geräten schaltet ein Tipp die
+Erklärung um; das haben wir bei Tablet-Breiten nicht gesehen. Wie lange das
+seitliche Scrollen schon besteht, wissen wir nur nach unten: Der älteste von
+uns gebaute Stand (14. Oktober 2026) hat es schon, ältere haben wir nicht
+geprüft. Der Fehler in der Tabelle ist mindestens seit dem 4. November belegt;
+ob Starlights eigene Tabellenregel die Erklärung schon davor abschnitt, haben wir
+nicht nachgeprüft. Der automatische Test prüft sieben Praktik-Seiten bei jedem
+Lauf, nicht alle 22. Ob ein Mensch mit
+Screenreader die Erklärungen anders erlebt als vorher, haben wir nicht geprüft;
+ihr Text stand die ganze Zeit im Seitentext.
