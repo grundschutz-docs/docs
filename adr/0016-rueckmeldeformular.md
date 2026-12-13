@@ -80,7 +80,7 @@ liegen zwischen 5 und 25 Aufrufen. Ob überhaupt jemand schreibt, ist offen, des
 - Ohne `FEEDBACK_FORM` führt ein Knopf zur Formularseite des Dienstes, mit `?lang=de` oder `?lang=en`. Das
   eingebettete Widget folgt der Sprache der Seite.
 - Von der Datenbank gibt es noch keine Sicherung. Kommt eine, nennt die Datenschutzerklärung sie und ihre Frist.
-- Die feste Kopie liegt in `src/vendor/leaveword/` (Version v0.4.0, Hash in `VERSION`, `LICENSE` und `NOTICE` daneben;
+- Die feste Kopie liegt in `src/vendor/leaveword/` (Version v0.4.1, Hash in `VERSION`, `LICENSE` und `NOTICE` daneben;
   Apache-2.0 verlangt, dass beides mit der Weitergabe geht). Der Dienst hat dafür das Attribut `server` bekommen, die
   Komponente `Rueckmeldung.astro` setzt es immer, aus `FEEDBACK_URL`. Die Form-ID kommt aus `FEEDBACK_FORM`, weil die
   Schnittstelle nur die ID kennt. Ein Update der Kopie ist ein bewusster Schritt: neues Tag, neuer Hash in `VERSION`,
@@ -111,6 +111,12 @@ Am 2026-12-13 auf v0.4.0 angehoben (Tag `v0.4.0`, Commit 4b10c3c). Gegenüber v0
 Sprachzeilen geändert (Hinweis zur IP-Adresse). Der Nachbau von v0.2.1 ergab vorher den gepinnten Hash, das Verfahren ist
 also reproduzierbar. Die Kopie ist bytegleich mit dem, was die Instanz unter `/v1/widget.js` ausliefert (am selben Tag auf 0.4.0 angehoben,
 Hash `3e376d1a…`).
+
+Am selben Tag später auf v0.4.1 angehoben (Tag `v0.4.1`, Commit 5a044c3, Hash `a40d20b6…`), Instanz und Kopie wieder bytegleich.
+Gegenüber v0.4.0 liest das Widget die Farben der Seite seltener (höchstens einmal je Frame) und der Server begrenzt die
+Zähltabelle der Anfragen je Adresse. Geprüft im Browser: Das Widget folgt der Seite beim Start in Hell und Dunkel, beim
+Wechsel der Browsereinstellung und beim Durchklicken des Farbschema-Schalters (System, Hell, Dunkel), zehn Fälle, mit
+Gegenprobe. Nicht geprüft: Safari und Firefox.
 
 Nicht geprüft: Safari, Bildschirmleser, das Rate-Limit des Dienstes im Betrieb, Sicherung und Wiederherstellung.
 Auf 390 px ist ein fokussiertes Element zum Teil vom festen Kopf der Seite verdeckt (Problem der Seite, nicht des

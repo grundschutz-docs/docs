@@ -1,4 +1,4 @@
-v0.4.0
-sha256 3e376d1a4a9ef67d02833bb05fcd9109fb0d7aa0882d918d2946c069b0a680d7
-Quelle https://github.com/giordano137/leaveword (Tag v0.4.0, Commit 4b10c3c)
+v0.4.1
+sha256 a40d20b683d727d3291b1c00e3026b68afa393c3805564c09d44b50ae00c7998
+Quelle https://github.com/giordano137/leaveword (Tag v0.4.1, Commit 5a044c3)
 Nachbauen: cd widget && pnpm install --frozen-lockfile && pnpm run build, Ergebnis server/internal/widgetjs/dist/widget.js
