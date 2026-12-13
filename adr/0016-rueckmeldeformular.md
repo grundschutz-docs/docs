@@ -80,7 +80,7 @@ liegen zwischen 5 und 25 Aufrufen. Ob überhaupt jemand schreibt, ist offen, des
 - Ohne `FEEDBACK_FORM` führt ein Knopf zur Formularseite des Dienstes, mit `?lang=de` oder `?lang=en`. Das
   eingebettete Widget folgt der Sprache der Seite.
 - Von der Datenbank gibt es noch keine Sicherung. Kommt eine, nennt die Datenschutzerklärung sie und ihre Frist.
-- Die feste Kopie liegt in `src/vendor/leaveword/` (Version v0.2.1, Hash in `VERSION`, `LICENSE` und `NOTICE` daneben;
+- Die feste Kopie liegt in `src/vendor/leaveword/` (Version v0.4.0, Hash in `VERSION`, `LICENSE` und `NOTICE` daneben;
   Apache-2.0 verlangt, dass beides mit der Weitergabe geht). Der Dienst hat dafür das Attribut `server` bekommen, die
   Komponente `Rueckmeldung.astro` setzt es immer, aus `FEEDBACK_URL`. Die Form-ID kommt aus `FEEDBACK_FORM`, weil die
   Schnittstelle nur die ID kennt. Ein Update der Kopie ist ein bewusster Schritt: neues Tag, neuer Hash in `VERSION`,
@@ -106,6 +106,11 @@ Geprüft am 2026-12-07, lokal, mit Chromium:
 
 Am 2026-12-10 dazu: Die Kopie in `src/vendor/leaveword/` ist bytegleich mit dem Widget, das der laufende Dienst aus
 v0.2.1 ausliefert. Eine Testnachricht kam im Dashboard und als Benachrichtigung an.
+
+Am 2026-12-13 auf v0.4.0 angehoben (Tag `v0.4.0`, Commit 4b10c3c). Gegenüber v0.2.1 haben sich am Widget nur drei
+Sprachzeilen geändert (Hinweis zur IP-Adresse). Der Nachbau von v0.2.1 ergab vorher den gepinnten Hash, das Verfahren ist
+also reproduzierbar. Die Kopie ist bytegleich mit dem, was die Instanz unter `/v1/widget.js` ausliefert (am selben Tag auf 0.4.0 angehoben,
+Hash `3e376d1a…`).
 
 Nicht geprüft: Safari, Bildschirmleser, das Rate-Limit des Dienstes im Betrieb, Sicherung und Wiederherstellung.
 Auf 390 px ist ein fokussiertes Element zum Teil vom festen Kopf der Seite verdeckt (Problem der Seite, nicht des
