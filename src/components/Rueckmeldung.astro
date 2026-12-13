@@ -7,17 +7,24 @@
  * erscheint nichts, auch keine Überschrift (ein Fork zeigt so nie auf den Dienst des Original-Betreibers).
  *
  * Das Attribut `server` ist Pflicht: ohne es fragt das Widget bei der Herkunft der Kopie nach.
+ *
+ * `heading` und `text` (beide optional) setzen eine Frage über das Widget, die zur Seite passt (zum Beispiel "Fehlt dir
+ * etwas im Export?"). Das Widget selbst kennt Titel und Einleitung nur je Formular, nicht je Einbettung. Das ist ein
+ * Zwischenstand, bis leaveword das je Einbettung kann (siehe NAECHSTE-SCHRITTE, "leaveword: Titel je Einbettung").
  */
 import { feedbackWidget } from '../lib/feedback.ts';
 // Die Datei landet auch ohne Widget als nicht verlinkte Datei im Build (Vite gibt statische Importe immer aus).
 import widgetUrl from '../vendor/leaveword/widget.js?url';
 
 const widget = feedbackWidget();
+const { heading, text } = Astro.props as { heading?: string; text?: string };
 const isEnglish = Astro.currentLocale === 'en';
 ---
 
 {widget && (
-	<section class="rueckmeldung" aria-label={isEnglish ? 'Feedback form' : 'Rückmeldeformular'}>
+	<section class="rueckmeldung" aria-label={heading ? undefined : (isEnglish ? 'Feedback form' : 'Rückmeldeformular')} aria-labelledby={heading ? 'rueckmeldung-titel' : undefined}>
+		{heading && <h2 id="rueckmeldung-titel" class="rueckmeldung-titel">{heading}</h2>}
+		{text && <p class="rueckmeldung-text">{text}</p>}
 		<leave-word form={widget.form} server={widget.server}></leave-word>
 		<script type="module" src={widgetUrl}></script>
 	</section>
@@ -26,5 +33,11 @@ const isEnglish = Astro.currentLocale === 'en';
 <style>
 	.rueckmeldung {
 		margin-top: 3rem;
+	}
+	.rueckmeldung-titel {
+		margin: 0 0 0.5rem;
+	}
+	.rueckmeldung-text {
+		margin: 0 0 1.25rem;
 	}
 </style>
