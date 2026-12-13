@@ -26,6 +26,11 @@ const isEnglish = Astro.currentLocale === 'en';
 		{heading && <h2 id="rueckmeldung-titel" class="rueckmeldung-titel">{heading}</h2>}
 		{text && <p class="rueckmeldung-text">{text}</p>}
 		<leave-word form={widget.form} server={widget.server}></leave-word>
+		<p class="rueckmeldung-hinweis">
+			{isEnglish
+				? <>An email address is optional and is used only to answer you, see the <a href="/en/datenschutz/#feedback-form">privacy policy</a>.</>
+				: <>Eine E-Mail-Adresse ist freiwillig und dient nur der Antwort, siehe <a href="/datenschutz/#rueckmeldeformular">Datenschutzerklärung</a>.</>}
+		</p>
 		<script type="module" src={widgetUrl}></script>
 	</section>
 )}
@@ -36,6 +41,11 @@ const isEnglish = Astro.currentLocale === 'en';
 	}
 	.rueckmeldung-titel {
 		margin: 0 0 0.5rem;
+	}
+	.rueckmeldung-hinweis {
+		margin: 0.75rem 0 0;
+		font-size: 0.875rem;
+		color: var(--sl-color-gray-3);
 	}
 	.rueckmeldung-text {
 		margin: 0 0 1.25rem;
