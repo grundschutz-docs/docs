@@ -1176,24 +1176,40 @@ mobile-starlight-toc a,
 	border-color: var(--sl-color-hairline);
 }
 
-/* Klickbare Karten: ein Pfeil am unteren Rand zeigt, dass die ganze Karte ein
-   Link ist. Er sitzt per margin-top:auto immer unten, so dass der Leerraum in
-   kürzeren Karten neben der Karte mit Eingabefeld einen Zweck hat. Grau statt
-   Akzent: Akzent ist hell nur 3,6:1 (siehe Kopfkommentar der Tokens). Reine
-   Dekoration, daher leerer Alternativtext. */
-a.role-card::after {
+/* Klickbare Karten und Kacheln: überall derselbe Pfeil im Kreis, rechts. So ist auf der ganzen
+   Startseite auf einen Blick klar, was ein Link ist (vorher: Kreis rechts bei den Rollen, nackter
+   Pfeil unten links bei den Karten, kein Pfeil bei den Kacheln). Grau statt Akzent: Akzent ist hell
+   nur 3,6:1 (siehe Kopfkommentar der Tokens). Reine Dekoration, daher leerer Alternativtext. */
+a.role-card::after,
+.werkzeug-link::after {
 	content: '→' / '';
-	margin-top: auto;
-	padding-top: 0.5rem;
-	font-size: var(--sl-text-lg);
+	display: grid;
+	place-items: center;
+	inline-size: 2.75rem;
+	block-size: 2.75rem;
+	border: 1px solid var(--sl-color-hairline-light);
+	border-radius: 50%;
+	font-size: var(--sl-text-base);
 	line-height: 1;
 	color: var(--sl-color-gray-3);
-	transition: transform 0.15s ease, color 0.15s ease;
+	transition: transform 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+/* In den Karten unten rechts, auf Höhe des Kartenendes. */
+a.role-card::after {
+	margin-top: auto;
+	align-self: flex-end;
 }
 a.role-card:hover::after,
-a.role-card:focus-visible::after {
-	transform: translateX(0.25rem);
+a.role-card:focus-visible::after,
+.werkzeug-link:hover::after,
+.werkzeug-link:focus-visible::after {
+	transform: translateX(0.2rem);
+	border-color: var(--sl-color-accent);
 	color: var(--sl-color-white);
+}
+@media (prefers-reduced-motion: reduce) {
+	a.role-card::after,
+	.werkzeug-link::after { transition: none; }
 }
 a.role-card:focus-visible {
 	outline: 2px solid var(--sl-color-accent-high);
@@ -1253,6 +1269,7 @@ a.role-card:focus-visible {
 }
 .role-picker .role-card::after {
 	grid-area: arrow;
+	align-self: center;
 	margin: 0;
 	padding: 0;
 	display: grid;
@@ -1295,11 +1312,17 @@ a.role-card:focus-visible {
 	margin: 1.25rem 0 2rem;
 }
 .werkzeug-link {
-	display: flex;
-	flex-direction: column;
-	gap: 0.25rem;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-areas: 'titel pfeil' 'text pfeil';
+	/* Titel und Text bleiben zusammen und sitzen mittig, auch wenn die Nachbarkachel höher ist. */
+	align-content: center;
+	align-items: center;
+	column-gap: 1rem;
+	row-gap: 0.25rem;
 	padding: 1rem 1.1rem;
-	border: 1px solid var(--sl-color-hairline);
+	/* hairline-light statt hairline: im Dunkelmodus waren die Kachelrahmen kaum zu sehen. */
+	border: 1px solid var(--sl-color-hairline-light);
 	border-radius: 0.9rem;
 	text-decoration: none;
 	color: var(--sl-color-white);
@@ -1310,6 +1333,13 @@ a.role-card:focus-visible {
 	border-color: var(--sl-color-accent);
 	background: var(--sl-color-bg-nav);
 	text-decoration: none;
+}
+.werkzeug-link strong { grid-area: titel; }
+.werkzeug-link span { grid-area: text; }
+.werkzeug-link::after {
+	grid-area: pfeil;
+	inline-size: 2.25rem;
+	block-size: 2.25rem;
 }
 .werkzeug-link strong {
 	font-family: 'Fraunces Variable', Georgia, serif;
