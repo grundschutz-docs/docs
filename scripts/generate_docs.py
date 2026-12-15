@@ -2579,6 +2579,40 @@ DEV_TECHNICAL_GROUPS = ["ARCH", "KONF", "DEV", "BER", "DET", "NOT", "REA", "TEST
 DEV_ORG_GROUPS = ["PERS", "BES", "DLS", "GEB", "SENS"]
 
 
+def gruppenlisten_probleme(katalog_ids):
+    """Abweichungen zwischen den Praktiken im Katalog und den fest eingetragenen Listen.
+
+    Die Rollenseiten ordnen jede Praktik von Hand ein: Managementsystem (MANAGEMENT_CYCLE_IDS, PDCA_SEQUENCE)
+    oder Themenfeld, und dort technisch oder organisatorisch (DEV_*_GROUPS). Eine neue Praktik des BSI fehlte
+    sonst still auf der Devs-Seite; erst die Zahl "14 Themenfelder" in handwritten_claims() schlug an, und
+    deren Meldung legt nahe, nur die Zahl zu aendern. Eine weggefallene Praktik endete in einem KeyError.
+    """
+    probleme = []
+    themen = DEV_TECHNICAL_GROUPS + DEV_ORG_GROUPS
+    doppelt = sorted({g for g in themen if themen.count(g) > 1} | (MANAGEMENT_CYCLE_IDS & set(themen)))
+    if doppelt:
+        probleme.append(f"mehrfach eingeordnet: {doppelt}")
+    if MANAGEMENT_CYCLE_IDS != set(PDCA_SEQUENCE) | {"RISK"}:
+        probleme.append("MANAGEMENT_CYCLE_IDS und PDCA_SEQUENCE (+ RISK) nennen nicht dieselben Praktiken")
+    eingeordnet = MANAGEMENT_CYCLE_IDS | set(themen)
+    neu = sorted(set(katalog_ids) - eingeordnet)
+    if neu:
+        probleme.append(
+            f"neu im Katalog, noch nicht eingeordnet: {neu}. Entscheiden: Managementpraktik "
+            "(MANAGEMENT_CYCLE_IDS und PDCA_SEQUENCE) oder Themenfeld (DEV_TECHNICAL_GROUPS oder DEV_ORG_GROUPS)"
+        )
+    weg = sorted(eingeordnet - set(katalog_ids))
+    if weg:
+        probleme.append(f"eingeordnet, aber nicht mehr im Katalog: {weg}. Aus den Listen nehmen und Rollenseiten pruefen")
+    return probleme
+
+
+def check_gruppenlisten(catalog):
+    probleme = gruppenlisten_probleme([g["id"] for g in catalog["groups"]])
+    if probleme:
+        raise SystemExit("Praktiken im Katalog passen nicht zu den Listen der Rollenseiten:\n  - " + "\n  - ".join(probleme))
+
+
 def render_devs_page(themenfelder, groups_by_id):
     by_id = {gid: (title, slug, summary) for gid, title, slug, summary in themenfelder}
 
@@ -5165,6 +5199,9 @@ def check_changelog(catalog, nur=None):
 def main():
     data = json.loads(CATALOG_FILE.read_text())
     catalog = data["catalog"]
+    # Vor dem Schreiben: die Pruefung braucht keine erzeugten Seiten, und ihre Meldung ist klarer als der
+    # Folgefehler spaeter (KeyError oder eine falsche Zahl in handwritten_claims()).
+    check_gruppenlisten(catalog)
     src = catalog_source(catalog)
     params_by_id = build_params_index(catalog)
     control_index = build_control_index(catalog)
