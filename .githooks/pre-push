@@ -53,7 +53,7 @@ bad=$(mktemp) || exit 1
 trap 'rm -f "$bad"' EXIT
 sep=$(printf '\037')
 
-while read -r local_ref local_sha remote_ref remote_sha; do
+while read -r local_ref local_sha _ remote_sha; do
   # Deleting a ref sends nothing.
   is_zero "$local_sha" && continue
 
