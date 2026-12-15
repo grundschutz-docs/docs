@@ -63,9 +63,9 @@ for 7:1, see the comments in `src/styles/custom.css`. Wide tables and code block
 ## Git
 
 Commit messages in English, no AI attribution trailer. Sync PRs are opened by the GitHub App `grundschutz-docs-sync`
-(organisation variable `SYNC_APP_CLIENT_ID`, secret `SYNC_APP_PRIVATE_KEY`, see `sync-catalog.yml`). If the sync job
-fails at "Token of the sync app", the app or its key is missing: tell the maintainer and do not bypass the required
-checks. Read the diff before merging either way.
+(organisation variable `SYNC_APP_CLIENT_ID`, secret `SYNC_APP_PRIVATE_KEY`, see `sync-catalog.yml` and ADR 0017). If the
+sync job fails at "Token of the sync app", the app, its installation or its key is missing ("Not Found" means not
+installed): tell the maintainer and do not bypass the required checks. Read the diff before merging either way.
 
 ## Development
 
