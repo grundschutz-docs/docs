@@ -25,7 +25,7 @@ RUN pnpm run build
 # nginx-unprivileged: Master und Worker laufen als Benutzer 101 statt als root und
 # lauschen auf 8080 (Ports unter 1024 darf dieser Benutzer nicht binden). Stable-Zweig
 # 1.30; 1.27 bekommt keine Sicherheitskorrekturen mehr.
-FROM nginxinc/nginx-unprivileged:1.30-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03 AS serve
+FROM nginxinc/nginx-unprivileged:1.31-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e AS serve
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY docker/security-headers.conf /etc/nginx/snippets/security-headers.conf
