@@ -5,7 +5,7 @@ import { Icon } from '@astrojs/starlight/components';
 const links = config.social || [];
 ---
 
-<button type="button" class="sl-flex print-trigger" onclick="window.print()" aria-label="Diese Seite als PDF exportieren (Browser-Druckdialog)">
+<button type="button" class="sl-flex print-trigger" aria-label="Diese Seite als PDF exportieren (Browser-Druckdialog)">
 	<Icon name="download" />
 </button>
 
@@ -21,6 +21,11 @@ const links = config.social || [];
 		</>
 	)
 }
+
+<script>
+	// Kein onclick="window.print()" im HTML: die Content-Security-Policy (scripts/csp.mjs) blockiert Inline-Handler.
+	for (const knopf of document.querySelectorAll('.print-trigger')) knopf.addEventListener('click', () => window.print());
+</script>
 
 <style>
 	@layer starlight.core {
