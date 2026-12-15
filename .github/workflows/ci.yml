@@ -215,7 +215,7 @@ jobs:
       - name: Start it and check what the image promises
         run: |
           docker run -d --name gd --cap-drop ALL --security-opt no-new-privileges:true -p 8080:8080 grundschutz-docs:ci
-          for i in $(seq 1 30); do
+          for _ in $(seq 1 30); do
             docker exec gd wget -q --spider http://127.0.0.1:8080/ && break
             sleep 1
           done

@@ -68,6 +68,8 @@ jobs:
           fi
           # A further change while the issue is open must show up too, but only once.
           last=$(gh issue view "$open" --json body,comments --jq '[.body, .comments[].body] | last')
+          # The $ in the sed patterns are line anchors, not shell variables.
+          # shellcheck disable=SC2016
           shown=$(printf '%s\n' "$last" | tr -d '\r' | sed -n '/^```diff$/,/^```$/p' | sed '1d;$d')
           if [ "$shown" = "$(cat diff.txt)" ]; then
             echo "Issue #$open already shows this state."
