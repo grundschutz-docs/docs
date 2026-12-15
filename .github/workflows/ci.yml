@@ -65,6 +65,7 @@ jobs:
           python3 -B scripts/tests/test_feedback.py
           python3 -B scripts/tests/test_feedback_widget.py
           python3 -B scripts/tests/test_actions_gepinnt.py
+          python3 -B scripts/tests/test_suchtext_getrennt.py
 
       # These read src/lib/*.ts directly; Node 22 needs the flag to strip the types.
       - name: TypeScript library tests (ID check, export query and checklist)

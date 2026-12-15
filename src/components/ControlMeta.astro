@@ -42,6 +42,9 @@ const effortInfo = effort ? EFFORT[effort] : undefined;
 {
 	(modalInfo || secInfo || effortInfo || threats || (tags && tags.length > 0) || (targets && targets.length > 0) || noTarget) && (
 		<p class="control-meta not-content">
+			{/* {' '} vor jeder Pille: Astro entfernt Leerraum zwischen Tags, und die Suche (Pagefind) liest
+			    den Text dann zusammengeklebt ("SOLLTEStandard-SicherheitsstufeAufwand: 3"). Im Flex-Container
+			    wird das Leerzeichen nicht dargestellt, das Layout bleibt gleich. */}
 			{modalInfo && (
 				<span
 					class="pill"
@@ -54,6 +57,7 @@ const effortInfo = effort ? EFFORT[effort] : undefined;
 					<span class="pill-tip" data-pagefind-ignore>{modalInfo.hint}</span>
 				</span>
 			)}
+			{' '}
 			{secInfo && (
 				<span
 					class="pill"
@@ -69,6 +73,7 @@ const effortInfo = effort ? EFFORT[effort] : undefined;
 					<span class="pill-tip" data-pagefind-ignore>{secInfo.hint}</span>
 				</span>
 			)}
+			{' '}
 			{effortInfo && (
 				<span
 					class="pill"
@@ -79,6 +84,7 @@ const effortInfo = effort ? EFFORT[effort] : undefined;
 					<span class="pill-tip" data-pagefind-ignore>{effortInfo.hint}</span>
 				</span>
 			)}
+			{' '}
 			{threats && (
 				<span
 					class="pill"
@@ -94,7 +100,7 @@ const effortInfo = effort ? EFFORT[effort] : undefined;
 				// zur Themen-Uebersicht. Ohne slug bleibt sie ein reines Etikett.
 				const Tag = t.slug ? 'a' : 'span';
 				return (
-					<Tag
+					<>{' '}<Tag
 						class="pill"
 						data-family="neutral"
 						data-role="meta"
@@ -105,12 +111,13 @@ const effortInfo = effort ? EFFORT[effort] : undefined;
 					>
 						Gilt für: {t.name}
 						{t.hint && <span class="pill-tip" data-pagefind-ignore>{t.hint}</span>}
-					</Tag>
+					</Tag></>
 				);
 			})}
 			{inheritedTargets && inheritedTargets.map((name) => (
 				<span hidden data-pagefind-filter={`Zielobjekt:${name}`}></span>
 			))}
+			{' '}
 			{noTarget && (
 				<span
 					class="pill"
@@ -125,6 +132,7 @@ const effortInfo = effort ? EFFORT[effort] : undefined;
 					<span class="pill-tip" data-pagefind-ignore>{NO_TARGET_HINT}</span>
 				</span>
 			)}
+			{' '}
 			{document && (
 				// Vom Suchindex ausgenommen (data-pagefind-ignore): sonst traefe der Name eines Dokuments
 				// bis zu 183 Anforderungen, statt die Seite des Dokuments zu finden.
@@ -144,7 +152,7 @@ const effortInfo = effort ? EFFORT[effort] : undefined;
 				// tag_slug()). Ohne slug bleibt sie ein reines Etikett.
 				const Tag = t.slug ? 'a' : 'span';
 				return (
-					<Tag
+					<>{' '}<Tag
 						class="pill"
 						data-family="calm"
 						data-role="meta"
@@ -156,7 +164,7 @@ const effortInfo = effort ? EFFORT[effort] : undefined;
 					>
 						{t.name}
 						{t.hint && <span class="pill-tip" data-pagefind-ignore>{t.hint}</span>}
-					</Tag>
+					</Tag></>
 				);
 			})}
 		</p>

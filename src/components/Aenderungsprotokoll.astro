@@ -99,6 +99,8 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 						<article class="cl-change">
 							<h3 class="cl-change-head">
 								<a class="cl-id" href={`/grundschutzpp/${a.praktik.toLowerCase()}/#${a.id}`}>{a.id}</a>
+								{/* Leerzeichen fuer die Suche: ohne es liest sie "DET.4.1Überwachung der Protokollierung" */}
+								{' '}
 								<span class="cl-title">{a.titel}</span>
 							</h3>
 							{a.felder.map((f) => {

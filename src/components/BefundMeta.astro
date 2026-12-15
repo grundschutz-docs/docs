@@ -80,10 +80,12 @@ const datum = new Intl.DateTimeFormat('de-DE', { dateStyle: 'long' });
 		{t.label}
 		<span class="pill-hint" aria-hidden="true" data-pagefind-ignore>?</span>
 	</span>
+	{' '}
 	<span class="pill" data-family="neutral" data-role="meta" data-tooltip={s.hint} aria-label={`${s.label}. ${s.hint}`} tabindex="0">
 		{s.label}
 		<span class="pill-hint" aria-hidden="true" data-pagefind-ignore>?</span>
 	</span>
+	{' '}
 	<span class="befund-datum">gefunden {datum.format(gefunden)}</span>
 </p>
 
@@ -92,7 +94,7 @@ const datum = new Intl.DateTimeFormat('de-DE', { dateStyle: 'long' });
 		<dl class="befund-details not-content">
 			{betrifft.length > 0 && (
 				<>
-					<dt>Betrifft</dt>
+					<dt>Betrifft</dt>{' '}
 					<dd>
 						{betrifft.map((id, i) => (
 							<>
@@ -106,20 +108,20 @@ const datum = new Intl.DateTimeFormat('de-DE', { dateStyle: 'long' });
 								)}
 							</>
 						))}
-					</dd>
+					</dd>{' '}
 				</>
 			)}
 			{quelle && (
 				<>
-					<dt>Nachprüfbar an</dt>
+					<dt>Nachprüfbar an</dt>{' '}
 					<dd>
 						<code>{quelle}</code>
-					</dd>
+					</dd>{' '}
 				</>
 			)}
 			{meldung && (
 				<>
-					<dt>Gemeldet</dt>
+					<dt>Gemeldet</dt>{' '}
 					<dd>
 						{datum.format(meldung.datum)} über {meldung.kanal}
 						{meldung.link && (
@@ -130,13 +132,13 @@ const datum = new Intl.DateTimeFormat('de-DE', { dateStyle: 'long' });
 								</a>
 							</>
 						)}
-					</dd>
+					</dd>{' '}
 				</>
 			)}
 			{behoben && (
 				<>
-					<dt>Behoben</dt>
-					<dd>{datum.format(behoben)}</dd>
+					<dt>Behoben</dt>{' '}
+					<dd>{datum.format(behoben)}</dd>{' '}
 				</>
 			)}
 		</dl>
