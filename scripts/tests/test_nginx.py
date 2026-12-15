@@ -246,6 +246,9 @@ class NginxAuslieferung(unittest.TestCase):
         "referrer-policy": "strict-origin-when-cross-origin",
         "cross-origin-opener-policy": "same-origin",
         "x-frame-options": "DENY",
+        # Stufe 1 von 3 (siehe docker/security-headers.conf). Beim Anheben hier mitziehen; ohne
+        # includeSubDomains und preload, beides waere schwer zurueckzunehmen.
+        "strict-transport-security": "max-age=300",
     }
 
     def pruefe_header(self, pfad, status):

@@ -141,8 +141,10 @@ root and listens on **port 8080** (an unprivileged user may not bind ports
 below 1024). If you put a reverse proxy in front, point it at port 8080; with
 the old image this was port 80, so a port mapping like `"8080:80"` or a Traefik
 label `loadbalancer.server.port=80` has to become `8080`. nginx adds security
-headers to every response (`docker/security-headers.conf`) but does not set
-HSTS, since the proxy that terminates TLS should do that.
+headers to every response (`docker/security-headers.conf`), including HSTS
+(`Strict-Transport-Security`, without `includeSubDomains` or `preload`). Browsers
+ignore HSTS over plain HTTP; behind your own TLS proxy it applies to your host,
+so remove the line there if you do not want it.
 
 The short links (`/GC.5.1.1`) are a `map` plus one `location` in `docker/nginx.conf`, one rule per
 practice. `scripts/tests/test_nginx.py` starts a real nginx and checks every practice of the catalog,
