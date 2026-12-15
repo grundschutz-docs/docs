@@ -1,0 +1,43 @@
+name: Lint
+
+# Static checks of the scripts, separate from ci.yml so a lint finding shows up as its own check.
+# Both look for errors, not style (see ruff.toml).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # shellcheck comes with the runner image. Every tracked shell script, including the git hooks
+      # (copies of the templates in the standards repository: a finding there is fixed in the template).
+      - name: Check every shell script
+        run: |
+          shellcheck --version
+          mapfile -t files < <(git ls-files '*.sh' '.githooks/*')
+          [ "${#files[@]}" -gt 0 ] || { echo "no shell scripts found"; exit 1; }
+          printf '%s\n' "${files[@]}"
+          shellcheck "${files[@]}"
+
+  ruff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      # A version on PyPI cannot be replaced once published, so pinning the version pins the code.
+      - name: Check the Python scripts
+        run: |
+          pip install ruff==0.17.7
+          ruff check --output-format github .
