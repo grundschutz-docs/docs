@@ -41,3 +41,26 @@ jobs:
         run: |
           pip install ruff==0.17.7
           ruff check --output-format github .
+
+  # Checks the workflow files themselves: YAML syntax, unknown keys, wrong expressions, missing
+  # needs, and the shell in every run: block (actionlint calls shellcheck, which the runner has).
+  # A broken workflow otherwise fails only when it runs, a scheduled one perhaps days later.
+  # Downloaded as a release binary, pinned by version and SHA-256 from the release's checksum file
+  # (taken on 2026-12-15): a replaced asset fails the check instead of running.
+  actionlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check the workflow files
+        env:
+          VERSION: 1.7.12
+          SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          tar="actionlint_${VERSION}_linux_amd64.tar.gz"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$tar" \
+            "https://github.com/rhysd/actionlint/releases/download/v${VERSION}/$tar"
+          echo "$SHA256  $RUNNER_TEMP/$tar" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/$tar" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -version
+          "$RUNNER_TEMP/actionlint" -color
