@@ -26,7 +26,8 @@ import { join } from 'node:path';
 
 // Typen, die der Browser nicht ausfuehrt (Daten, Vorlagen): kein Hash noetig.
 const DATEN_TYPEN = /^(application\/(ld\+)?json|text\/pagefind-template|importmap)$/i;
-const SKRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+// Das Ende auch als </script > oder </SCRIPT>: so beendet es der Browser (CodeQL js/bad-tag-filter, 2026-12-15).
+const SKRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi;
 // Ein Attribut on...= in einem Tag. Text zwischen Tags wird vorher entfernt.
 const HANDLER = /<[a-z][^>]*?\son[a-z]+\s*=/i;
 

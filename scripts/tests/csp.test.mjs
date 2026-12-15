@@ -11,6 +11,11 @@ test('hasht jedes ausfuehrbare Inline-Skript, auch type=module, genau einmal', (
 	assert.deepEqual(analysiere(html, []).hashes, [sha('a()'), sha('b()')].sort());
 });
 
+test('das Ende eines Skripts auch mit Leerzeichen oder in Grossbuchstaben', () => {
+	const html = '<script>a()</script ><SCRIPT>b()</SCRIPT><script>c()</script\n>';
+	assert.deepEqual(analysiere(html, []).hashes, [sha('a()'), sha('b()'), sha('c()')].sort());
+});
+
 test('Daten und Vorlagen bekommen keinen Hash', () => {
 	const html =
 		'<script type="application/ld+json">{}</script><script type="application/json">[]</script>' +
