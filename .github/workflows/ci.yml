@@ -73,12 +73,47 @@ jobs:
       - name: TypeScript library tests (ID check, export query and checklist)
         run: node --experimental-strip-types --test scripts/tests/id-check.test.mjs scripts/tests/export-libs.test.mjs scripts/tests/datum.test.mjs scripts/tests/id-suche.test.mjs scripts/tests/vorschlaege.test.mjs scripts/tests/feedback.test.mjs
 
-      # exceljs is the foreign reader that compare.py checks the workbook with
-      # (see scripts/xlsx/verify.py). Pinned, outside package.json and the lockfile.
+      # The browser jobs below test exactly this build.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          retention-days: 1
+          if-no-files-found: error
+
+  # The jobs below run in parallel. Until 2026-12-15 everything ran in one job of about 8 minutes,
+  # 85 % of it browser tests one after the other.
+
+  # exceljs is the foreign reader that compare.py checks the workbook with
+  # (see scripts/xlsx/verify.py). Pinned, outside package.json and the lockfile. Needs the packages
+  # (fflate), not the built site.
+  excel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          # Astro needs a recent 22.x (>=22.23.4). Without this, a runner with an older cached 22.x
+          # fails at `astro build` ("Node.js v22.23.3 is not supported by Astro").
+          check-latest: true
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
       - name: Excel export filters (build-sample and compare)
         run: |
           npm install --no-save --prefix "$RUNNER_TEMP/oracle" exceljs@4.4.0
           XLSX_ORACLE_DIR="$RUNNER_TEMP/oracle" python3 -B scripts/tests/test_xlsx_filter.py
+
+  # Starts a real nginx with docker/nginx.conf on its own test pages; needs neither Node nor dist/.
+  nginx:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: nginx config test
         run: |
@@ -86,37 +121,74 @@ jobs:
           sudo apt-get install -y nginx
           python3 -B scripts/tests/test_nginx.py
 
-      # Playwright and axe-core are pinned and kept out of package.json and the
-      # lockfile, the same way the Lighthouse workflow handles its tool.
-      - name: Browser tests (touch tooltip, accessibility, print, theme toggle)
+  # Playwright and axe-core are pinned and kept out of package.json and the lockfile, the same way
+  # the Lighthouse workflow handles its tool. Three groups in parallel on the build from the job
+  # "build"; each test prints its duration, so the groups can be rebalanced with data.
+  browser:
+    name: browser (${{ matrix.group }})
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: accessibility
+            tests: a11y.test.cjs
+          - group: layout
+            tests: >-
+              target-size.test.cjs label-in-name.test.cjs reflow-320.test.cjs layout-rechte-leiste.test.cjs
+              layout-thrash.test.cjs pillen-tooltip-breite.test.cjs print.test.cjs
+          - group: interaction
+            tests: >-
+              touch-tooltip.test.cjs suche-abbrechen.test.cjs banner.test.cjs suche.test.cjs
+              theme-toggle.test.cjs toc-folgt.test.cjs vorgaenger-tooltip.test.cjs
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: dist
+          path: dist/
+
+      - name: Install Playwright and axe-core
         run: |
           npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright@1.63.0 axe-core@4.14.1
           "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
-          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
-          node scripts/tests/touch-tooltip.test.cjs dist
-          node scripts/tests/a11y.test.cjs dist
-          node scripts/tests/target-size.test.cjs dist
-          node scripts/tests/label-in-name.test.cjs dist
-          node scripts/tests/print.test.cjs dist
-          node scripts/tests/suche-abbrechen.test.cjs dist
-          node scripts/tests/banner.test.cjs dist
-          node scripts/tests/suche.test.cjs dist
-          node scripts/tests/reflow-320.test.cjs dist
-          node scripts/tests/pillen-tooltip-breite.test.cjs dist
-          node scripts/tests/theme-toggle.test.cjs dist
-          node scripts/tests/toc-folgt.test.cjs dist
-          node scripts/tests/layout-rechte-leiste.test.cjs dist
-          node scripts/tests/layout-thrash.test.cjs dist
-          node scripts/tests/vorgaenger-tooltip.test.cjs dist
 
-      # A fork has no form. The job env above sets it, so build once more without and check that
-      # nothing points to it. Last step: it overwrites dist/.
-      - name: Build and test without the feedback form
+      - name: Browser tests (${{ matrix.group }})
         env:
-          FEEDBACK_URL: ''
-          FEEDBACK_FORM: ''
+          TESTS: ${{ matrix.tests }}
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: |
-          rm -rf dist
+          for t in $TESTS; do
+            start=$(date +%s)
+            node "scripts/tests/$t" dist
+            echo "::notice title=$t::$(( $(date +%s) - start )) s"
+          done
+
+  # A fork has no form: build without it and check that nothing points to it.
+  no-feedback:
+    runs-on: ubuntu-latest
+    env:
+      FEEDBACK_URL: ''
+      FEEDBACK_FORM: ''
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          # Astro needs a recent 22.x (>=22.23.4). Without this, a runner with an older cached 22.x
+          # fails at `astro build` ("Node.js v22.23.3 is not supported by Astro").
+          check-latest: true
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build and test without the feedback form
+        run: |
           pnpm run build
           python3 -B scripts/tests/test_feedback.py
           python3 -B scripts/tests/test_feedback_widget.py
