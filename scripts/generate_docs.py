@@ -2626,7 +2626,8 @@ def gruppenlisten_probleme(katalog_ids):
     if neu:
         probleme.append(
             f"neu im Katalog, noch nicht eingeordnet: {neu}. Entscheiden: Managementpraktik "
-            "(MANAGEMENT_CYCLE_IDS und PDCA_SEQUENCE) oder Themenfeld (DEV_TECHNICAL_GROUPS oder DEV_ORG_GROUPS)"
+            "(MANAGEMENT_CYCLE_IDS und PDCA_SEQUENCE) oder Themenfeld (DEV_TECHNICAL_GROUPS oder DEV_ORG_GROUPS), "
+            "dann in den passenden Abschnitt der Sidebar in astro.config.mjs eintragen (mit englischer Uebersetzung)"
         )
     weg = sorted(eingeordnet - set(katalog_ids))
     if weg:
@@ -2638,6 +2639,49 @@ def check_gruppenlisten(catalog):
     probleme = gruppenlisten_probleme([g["id"] for g in catalog["groups"]])
     if probleme:
         raise SystemExit("Praktiken im Katalog passen nicht zu den Listen der Rollenseiten:\n  - " + "\n  - ".join(probleme))
+
+
+ASTRO_CONFIG = Path(__file__).resolve().parent.parent / "astro.config.mjs"
+# Label und Slug desselben Eintrags: kein weiteres "label:" dazwischen, sonst paarte das Muster bei zwei
+# Eintraegen in einer Zeile das erste Label mit dem zweiten Slug.
+SIDEBAR_EINTRAG = re.compile(r"label: '([^']*)'(?:(?!label: )[^\n])*?slug: 'grundschutzpp/([a-z]+)'")
+
+
+def sidebar_probleme(config_text, gruppen):
+    """Abweichungen zwischen der Sidebar in astro.config.mjs und den Praktiken im Katalog.
+
+    Die Sidebar ist von Hand gepflegt (mit englischen Uebersetzungen), die Praktik-Seiten erzeugt der
+    Generator. Eine neue Praktik bekaeme eine Seite, stuende aber nicht in der Sidebar; ein geaenderter
+    Titel bliebe dort alt stehen. gruppen: [(id, titel)] aus dem Katalog.
+    """
+    abschnitte = {}
+    for name in ("Managementsystem", "Themenfelder"):
+        start = config_text.find(f"label: '{name}'")
+        if start < 0:
+            return [f"Abschnitt '{name}' nicht gefunden; Pruefung an den neuen Aufbau der Sidebar anpassen"]
+        ende = config_text.find("],", start)
+        abschnitte[name] = SIDEBAR_EINTRAG.findall(config_text[start:ende])
+    probleme = []
+    titel = dict(gruppen)
+    for name, soll in (
+        ("Managementsystem", {i for i in titel if i in MANAGEMENT_CYCLE_IDS}),
+        ("Themenfelder", {i for i in titel if i not in MANAGEMENT_CYCLE_IDS}),
+    ):
+        ist = {slug.upper(): label for label, slug in abschnitte[name]}
+        if sorted(soll - set(ist)):
+            probleme.append(f"Sidebar '{name}': fehlt {sorted(soll - set(ist))}")
+        if sorted(set(ist) - soll):
+            probleme.append(f"Sidebar '{name}': gehoert nicht hierher {sorted(set(ist) - soll)}")
+        for gid in sorted(soll & set(ist)):
+            if ist[gid] != f"{gid} {titel[gid]}":
+                probleme.append(f"Sidebar: '{ist[gid]}' statt '{gid} {titel[gid]}' (englische Uebersetzung mit anpassen)")
+    return probleme
+
+
+def check_sidebar(catalog):
+    probleme = sidebar_probleme(ASTRO_CONFIG.read_text(encoding="utf-8"), [(g["id"], g["title"]) for g in catalog["groups"]])
+    if probleme:
+        raise SystemExit("Sidebar in astro.config.mjs passt nicht zum Katalog:\n  - " + "\n  - ".join(probleme))
 
 
 def render_devs_page(themenfelder, groups_by_id):
@@ -5229,9 +5273,10 @@ def check_changelog(catalog, nur=None):
 def main():
     data = json.loads(CATALOG_FILE.read_text())
     catalog = data["catalog"]
-    # Vor dem Schreiben: beide Pruefungen brauchen keine erzeugten Seiten, und ihre Meldung ist klarer als
-    # der Folgefehler spaeter (KeyError, MDX-Fehler im Build oder eine falsche Zahl in handwritten_claims()).
+    # Vor dem Schreiben: diese Pruefungen brauchen keine erzeugten Seiten, und ihre Meldung ist klarer als
+    # der Folgefehler spaeter (KeyError, MDX-Fehler im Build, eine Praktik ohne Sidebar-Eintrag).
     check_gruppenlisten(catalog)
+    check_sidebar(catalog)
     check_titel(catalog)
     src = catalog_source(catalog)
     params_by_id = build_params_index(catalog)
