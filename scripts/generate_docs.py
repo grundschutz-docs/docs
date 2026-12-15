@@ -2582,7 +2582,7 @@ def render_isb_page(management, groups_by_id):
         f"Beziehungstyp ({'/'.join(RELATIONSHIP_LABELS.values())}) und "
         "echten Links zu den Baustein-PDFs des BSI.\n"
         "- **Basisgefährdungen direkt am Control** — jede Anforderung zeigt "
-        "die zugeordneten elementaren Gefährdungen (BSI, 47 Stück) als "
+        f"die zugeordneten elementaren Gefährdungen (BSI, {len(load_basethreat_definitions())} Stück) als "
         "hoverbare Pille, ohne extra Nachschlagen in `basethreats.csv`.\n"
         "- **[Status & Zeitplan](/grundschutzpp/zeitplan/)** — Meilensteinplan "
         "des BSI, Übergangszeit, Zertifizierung.\n"
@@ -3907,20 +3907,32 @@ def render_gefaehrdung_pages(catalog, control_index):
         (GEFAEHRDUNGEN_OUT_DIR / f"{gefaehrdung_slug(tid)}.mdx").write_text("\n".join(lines))
 
     insgesamt = sum(len(ids) for _, _, ids, _ in eintraege)
+    # "Des BSI" heisst: alle in basethreats.csv definierten, nicht nur die mit eigener Seite. Den Bereich aus den
+    # echten IDs nehmen, nicht "G 0.1 bis G 0.<Anzahl>": das setzte lueckenlos vergebene Nummern voraus.
+    reihenfolge = sorted(definitionen, key=natural_id_key)
+    bereich = f"{reihenfolge[0]} bis {reihenfolge[-1]}"
+    unbenutzt = [tid for tid in reihenfolge if not je.get(tid)]
+    unbenutzt_satz = (
+        f" {', '.join(unbenutzt)} ordnet der Katalog keiner Anforderung zu; "
+        f"{'sie hat' if len(unbenutzt) == 1 else 'sie haben'} deshalb keine eigene Seite."
+        if unbenutzt else ""
+    )
     index = [
         "---\n",
         f"title: {yaml_quote('Gefährdungen im Katalog')}\n",
         "description: "
         + yaml_quote(
-            f"Die {len(eintraege)} elementaren Gefährdungen des BSI und die Anforderungen, die der Grundschutz++-Katalog "
+            f"Die {len(definitionen)} elementaren Gefährdungen des BSI und die Anforderungen, die der Grundschutz++-Katalog "
             "jeder zuordnet. Zuordnung laut Katalog, keine Risikobewertung."
         )
         + "\n",
         "---\n\n",
         pagefind_section("Gefährdung"),
-        f"Der Katalog ordnet jeder Anforderung null bis mehrere der {len(eintraege)} elementaren Gefährdungen (G 0.1 bis "
-        f"G 0.{len(definitionen)}) zu, insgesamt {insgesamt} Zuordnungen bei {len(controls)} Anforderungen. Diese Seiten "
-        "drehen das um: je Gefährdung die Definition des BSI und die Anforderungen, die der Katalog ihr zuordnet.\n",
+        f"Der Katalog ordnet jeder Anforderung null bis mehrere der {len(definitionen)} elementaren Gefährdungen ({bereich}) "
+        f"zu, insgesamt {insgesamt} Zuordnungen bei {len(controls)} Anforderungen. Diese Seiten "
+        "drehen das um: je Gefährdung die Definition des BSI und die Anforderungen, die der Katalog ihr zuordnet."
+        + unbenutzt_satz
+        + "\n",
         "**Was die Zuordnung ist:** die Angabe des BSI im Katalog. Sie ist keine Risikobewertung. Ob eine Gefährdung "
         "für eine Institution gilt und wie hoch das Risiko ist, entscheidet die Risikoanalyse der Institution. Eine "
         "Gefährdung mit vielen Anforderungen ist deshalb nicht automatisch die wichtigere.\n",
@@ -4634,6 +4646,27 @@ def check_gefaehrdungen(catalog):
         problems.append("Uebersicht: Zeilen, Anzahl oder MUSS weichen vom Katalogtext ab")
     if f"insgesamt {gesamt} Zuordnungen" not in index:
         problems.append(f"Uebersicht nennt nicht {gesamt} Zuordnungen")
+    # "Des BSI" = alle Zeilen von basethreats.csv, hier mit csv.reader gelesen statt ueber
+    # load_basethreat_definitions(). Jede definierte Gefaehrdung hat eine Seite oder wird als unbenutzt genannt.
+    with BASETHREATS_FILE.open(newline="", encoding="utf-8") as f:
+        zeilen_csv = list(csv.reader(f))
+    csv_ids = [z[zeilen_csv[0].index("ID")] for z in zeilen_csv[1:] if z]
+    if f"Die {len(csv_ids)} elementaren Gefährdungen des BSI" not in index:
+        problems.append(f"Uebersicht: Beschreibung nennt nicht die {len(csv_ids)} Gefaehrdungen aus basethreats.csv")
+    if f"der {len(csv_ids)} elementaren Gefährdungen (" not in index:
+        problems.append(f"Uebersicht: Einleitung nennt nicht die {len(csv_ids)} Gefaehrdungen aus basethreats.csv")
+    mit_seite = {sl for sl, _, _ in zeilen}
+    m = re.search(r"die der Katalog ihr zuordnet\.(.*?) ordnet der Katalog keiner Anforderung zu", index)
+    als_unbenutzt = set(re.findall(r"G \d+\.\d+", m.group(1))) if m else set()
+    stumm = [t for t in csv_ids if gefaehrdung_slug(t) not in mit_seite and t not in als_unbenutzt]
+    if stumm:
+        problems.append(f"Uebersicht: {stumm} weder mit Seite noch als unbenutzt genannt")
+    falsch_unbenutzt = sorted(t for t in als_unbenutzt if gefaehrdung_slug(t) in mit_seite)
+    if falsch_unbenutzt:
+        problems.append(f"Uebersicht: {falsch_unbenutzt} als unbenutzt genannt, haben aber eine Seite")
+    isb = ROLLEN_OUT_DIR / "isb.mdx"
+    if isb.exists() and f"(BSI, {len(csv_ids)} Stück)" not in isb.read_text():
+        problems.append(f"rollen/isb.mdx nennt nicht {len(csv_ids)} Gefaehrdungen (basethreats.csv)")
     if problems:
         raise SystemExit("Gefaehrdungs-Seiten weichen vom Katalog ab:\n  " + "\n  ".join(problems))
     print(f"Gefaehrdungs-Seiten ok: {len(dateien)} Seiten, {gesamt} Zuordnungen, je Seite gegen den Rohkatalog nachgerechnet")
@@ -5078,8 +5111,6 @@ def handwritten_claims(f):
         ("en/rag.mdx", r"All (\d+) MUSS requirements are at level \*normal-SdT\*, and all (\d+) KANN",
          [f["muss_alle_normal"], f["kann_alle_erhoeht"]]),
         ("en/rag.mdx", r"and (\d+) Bausteine have no mapping", [s(f["bausteine_ohne_zuordnung"])]),
-        # rollen/isb.mdx: erzeugt, aber diese Zahl steht fest im Generatortext
-        ("rollen/isb.mdx", r"\(BSI, (\d+) Stück\)", [s(f["gefaehrdungen_verschieden"])]),
         # befunde/drei-sollte-mit-stufe-erhoeht.mdx
         ("befunde/drei-sollte-mit-stufe-erhoeht.mdx", r"\(Version (\d{4}-\d\d-\d\d), ([\d.]+) Anforderungen\)",
          [_DatumBis(f["stand_iso"], str), de(f["gesamt"])]),
