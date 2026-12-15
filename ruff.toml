@@ -1,0 +1,11 @@
+# Python-Linter fuer scripts/ (siehe .github/workflows/lint.yml).
+# Nur Regeln, die echte Fehler finden: Pyflakes (undefinierte Namen, Unbenutztes), Bugbear (typische
+# Python-Fallen) und Syntaxfehler. Stilregeln bewusst nicht: der Code folgt keinem Formatierer, und
+# Stilbefunde wuerden die echten verdecken.
+# py39: lokal laeuft Python 3.9 (macOS), die CI 3.12. Vorschlaege, die erst ab 3.10 laufen (zip(strict=)),
+# waeren lokal ein Fehler.
+target-version = "py39"
+line-length = 160
+
+[lint]
+select = ["F", "B", "E9"]
