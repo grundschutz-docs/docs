@@ -1162,18 +1162,48 @@ mobile-starlight-toc a,
 	max-width: 60ch;
 }
 
-/* Umsteiger-Block auf der Startseite: zwei Karten, die zweite mit Eingabefeld.
-   Gleiche Karten wie die Rollen; ohne Hover-Anhebung bei der Karte mit Feld,
-   sonst springt das Eingabefeld beim Anfahren mit der Maus. */
+/* Umsteiger-Block auf der Startseite: zwei Link-Karten, darunter die Baustein-Leiste mit Eingabefeld
+   ueber die volle Breite. Bis 2026-12-15 steckte das Feld als dritte Karte im Raster: es machte die beiden
+   Link-Karten unten halb leer und mischte Link-Karten mit einem Formular. */
 .umsteiger-picker {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
 	gap: 1rem;
-	margin: 1.5rem 0 2rem;
+	margin: 1.5rem 0 1rem;
 }
-.role-card.umsteiger-card:hover {
-	transform: none;
-	border-color: var(--sl-color-hairline);
+.baustein-leiste {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: 1rem 2.5rem;
+	/* oben, nicht mittig: so bleibt der Text stehen, egal was im Feld passiert */
+	align-items: start;
+	margin: 0 0 2rem;
+	padding: 1.5rem;
+	border: 1px solid var(--sl-color-hairline);
+	border-radius: 1.25rem;
+	background: var(--sl-color-bg-nav);
+}
+.baustein-leiste-text {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+.baustein-leiste h3 {
+	margin: 0;
+	font-family: 'Fraunces Variable', Georgia, serif;
+	font-size: var(--sl-text-xl);
+	font-weight: 600;
+}
+.baustein-leiste p {
+	margin: 0;
+	color: var(--sl-color-gray-3);
+	font-size: var(--sl-text-sm);
+}
+.baustein-leiste-feld p {
+	margin-top: 0.6rem;
+}
+@media (max-width: 50rem) {
+	.baustein-leiste { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Klickbare Karten und Kacheln: überall derselbe Pfeil im Kreis, rechts. So ist auf der ganzen

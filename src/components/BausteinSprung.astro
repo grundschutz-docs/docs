@@ -2,106 +2,195 @@
 /**
  * Eingabefeld "Welcher alte Baustein?" fuer die Startseite.
  *
- * Springt zur Vergleichsseite des Bausteins, in jeder Schreibweise (OPS.1.1.5,
- * ops 1.1.5, ops115). Dieselbe Normalisierung wie der Direktsprung im
- * Suchdialog (Search.astro) und der Filter auf /vergleich/. Bausteine ohne
- * Zuordnung im BSI-Mapping fuehren auf die Erklaerung dazu statt ins Leere.
+ * Schlaegt beim Tippen passende Bausteine vor: nach exakter ID, nach ID-Anfang (ops 1.1 -> OPS.1.1.1 bis
+ * OPS.1.1.7, ISMS -> ISMS.1) und nach Titel (Protokoll -> OPS.1.1.5 Protokollierung), in jeder Schreibweise
+ * (OPS.1.1.5, ops 1.1.5, ops115). Dieselbe Normalisierung wie der Direktsprung im Suchdialog (Search.astro)
+ * und der Filter auf /vergleich/. Bausteine ohne Zuordnung im BSI-Mapping fuehren auf die Erklaerung dazu.
  *
- * Daten aus src/data/bausteine.json (Generator), nur auf dieser Seite
- * eingebettet.
+ * Die Vorschlaege sind Links, wie die Treffer der Suche oben: Tab springt hinein, ausserdem Pfeiltasten
+ * (runter aus dem Feld in die Liste, hoch auf dem ersten zurueck ins Feld), Esc schliesst. Ein erster
+ * Entwurf folgte dem W3C-Muster "Combobox" (nur Pfeiltasten); auf derselben Seite wie die grosse Suche
+ * erwarteten Nutzer aber Tab. Die Vorschlaege liegen ueber der Seite statt in ihr: bis 2026-12-15 wuchs
+ * die Leiste beim Tippen um die Liste, und alles darunter sprang nach unten.
+ *
+ * Daten aus src/data/bausteine.json (Generator), nur auf dieser Seite eingebettet.
  */
 import bausteine from '../data/bausteine.json';
 import { Icon } from '@astrojs/starlight/components';
 
 const data = JSON.stringify(bausteine.map((b) => [b.id, b.title, b.slug]));
 ---
-
 <form class="baustein-sprung" role="search" aria-label="Alten Baustein suchen" data-bausteine={data}>
-	<label class="baustein-sprung-label" for="baustein-sprung-input">Alte Baustein-ID</label>
+	<label class="baustein-sprung-label" for="baustein-sprung-input">Alter Baustein: ID oder Name</label>
 	<div class="baustein-sprung-field">
 		<Icon class="baustein-sprung-icon" name="magnifier" />
 		<input
 			id="baustein-sprung-input"
 			type="search"
+			aria-describedby="baustein-sprung-status"
 			autocomplete="off"
 			autocapitalize="characters"
 			spellcheck="false"
-			placeholder="z. B. OPS.1.1.5 oder INF 2"
+			placeholder="z. B. OPS.1.1.5 oder Protokollierung"
 		/>
+		<div class="baustein-sprung-panel" hidden>
+			<ul class="baustein-sprung-liste" aria-label="Passende Bausteine"></ul>
+			<p class="baustein-sprung-fuss"></p>
+		</div>
 	</div>
-	<p class="baustein-sprung-hit" aria-live="polite" hidden>
-		<a href="/vergleich/"></a>
-		<span></span>
-	</p>
+	<p id="baustein-sprung-status" class="baustein-sprung-status sr-only" aria-live="polite"></p>
 </form>
-
 <script>
+	const MAX = 8;
 	const form = document.querySelector<HTMLFormElement>('.baustein-sprung');
 	const input = form?.querySelector<HTMLInputElement>('input');
-	const hit = form?.querySelector<HTMLElement>('.baustein-sprung-hit');
-	const link = hit?.querySelector<HTMLAnchorElement>('a');
-	const note = hit?.querySelector<HTMLElement>('span');
-	if (form && input && hit && link && note) {
+	const panel = form?.querySelector<HTMLElement>('.baustein-sprung-panel');
+	const liste = form?.querySelector<HTMLUListElement>('.baustein-sprung-liste');
+	const fuss = form?.querySelector<HTMLElement>('.baustein-sprung-fuss');
+	const status = form?.querySelector<HTMLElement>('.baustein-sprung-status');
+	if (form && input && panel && liste && fuss && status) {
 		const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
-		const byId = new Map(
-			(JSON.parse(form.dataset.bausteine ?? '[]') as [string, string, string][]).map((b) => [
-				normalize(b[0]),
-				b,
-			]),
+		const bausteine = (JSON.parse(form.dataset.bausteine ?? '[]') as [string, string, string][]).map(
+			([id, titel, slug]) => ({ id, titel, slug, schluessel: normalize(id), titelKlein: titel.toLowerCase() }),
 		);
-		// Ziel und Text zu einer Eingabe; undefined = kein Baustein.
-		const lookup = () => {
-			const q = normalize(input.value);
-			const b = /\d/.test(q) ? byId.get(q) : undefined;
-			if (!b) return undefined;
-			return {
-				href: b[2] ? `/vergleich/${b[2]}/` : '/vergleich/#ohne-zuordnung',
-				text: `${b[0]} ${b[1]}`,
-				note: b[2] ? '' : 'Keine Zuordnung im BSI-Mapping, Erklärung ansehen',
-			};
+		type Baustein = (typeof bausteine)[number];
+		const ziel = (b: Baustein) => (b.slug ? `/vergleich/${b.slug}/` : '/vergleich/#ohne-zuordnung');
+
+		// Exakte ID zuerst, dann ID-Anfang, dann Titel; jeder Baustein nur einmal.
+		const suche = (eingabe: string): Baustein[] => {
+			const q = normalize(eingabe);
+			if (!q) return [];
+			const wort = eingabe.trim().toLowerCase();
+			const gesehen = new Set<string>();
+			return [
+				...bausteine.filter((b) => b.schluessel === q),
+				...bausteine.filter((b) => b.schluessel !== q && b.schluessel.startsWith(q)),
+				...(wort.length >= 3 ? bausteine.filter((b) => b.titelKlein.includes(wort)) : []),
+			].filter((b) => !gesehen.has(b.id) && Boolean(gesehen.add(b.id)));
 		};
-		input.addEventListener('input', () => {
-			const found = lookup();
-			hit.hidden = !found;
-			if (found) {
-				link.href = found.href;
-				link.textContent = found.text;
-				note.textContent = found.note;
+
+		let treffer: Baustein[] = [];
+		const links = () => [...liste.querySelectorAll<HTMLAnchorElement>('a')];
+		const oeffnen = (offen: boolean) => {
+			panel.hidden = !offen;
+		};
+
+		const zeige = () => {
+			const eingabe = input.value.trim();
+			treffer = suche(eingabe);
+			liste.replaceChildren();
+			if (!eingabe) {
+				status.textContent = '';
+				oeffnen(false);
+				return;
+			}
+			for (const b of treffer.slice(0, MAX)) {
+				const li = document.createElement('li');
+				const a = document.createElement('a');
+				a.href = ziel(b);
+				const id = document.createElement('span');
+				id.className = 'baustein-sprung-id';
+				id.textContent = b.id;
+				a.append(id, ' ', b.titel);
+				if (!b.slug) {
+					const hinweis = document.createElement('span');
+					hinweis.className = 'baustein-sprung-hinweis';
+					hinweis.textContent = 'Keine Zuordnung im BSI-Mapping, Erklärung ansehen';
+					a.append(hinweis);
+				}
+				li.append(a);
+				liste.append(li);
+			}
+			liste.hidden = treffer.length === 0;
+			fuss.replaceChildren();
+			if (treffer.length === 0) {
+				fuss.textContent = `Kein Baustein passt zu „${eingabe}“.`;
+			} else if (treffer.length > MAX) {
+				fuss.append(`${treffer.length} passen, ${MAX} gezeigt. `);
+				const alle = document.createElement('a');
+				alle.href = '/vergleich/';
+				alle.textContent = 'Alle Bausteine';
+				fuss.append(alle);
+			}
+			fuss.hidden = fuss.childNodes.length === 0;
+			status.textContent =
+				treffer.length === 0
+					? `Kein Baustein passt zu „${eingabe}“.`
+					: treffer.length === 1
+						? '1 Baustein passt.'
+						: `${treffer.length} Bausteine passen, ${Math.min(treffer.length, MAX)} als Links unter dem Feld.`;
+			oeffnen(true);
+		};
+
+		input.addEventListener('input', zeige);
+		// Zurueck ins Feld nach Esc soll die Liste geschlossen lassen.
+		let nachEsc = false;
+		input.addEventListener('focus', () => {
+			if (input.value.trim() && !nachEsc) zeige();
+			nachEsc = false;
+		});
+		// Pfeiltasten zusaetzlich zu Tab: runter aus dem Feld in die Liste, in der Liste hoch und runter,
+		// hoch auf dem ersten Eintrag zurueck ins Feld. Esc schliesst und setzt den Fokus ins Feld.
+		form.addEventListener('keydown', (e) => {
+			const alle = links();
+			const pos = alle.indexOf(document.activeElement as HTMLAnchorElement);
+			if (e.key === 'ArrowDown') {
+				if (document.activeElement === input) {
+					if (panel.hidden) zeige();
+					if (alle.length) {
+						e.preventDefault();
+						alle[0].focus();
+					}
+				} else if (pos >= 0) {
+					e.preventDefault();
+					alle[Math.min(pos + 1, alle.length - 1)].focus();
+				}
+			} else if (e.key === 'ArrowUp' && pos >= 0) {
+				e.preventDefault();
+				(pos === 0 ? input : alle[pos - 1]).focus();
+			} else if (e.key === 'Escape' && !panel.hidden) {
+				e.preventDefault();
+				oeffnen(false);
+				if (document.activeElement !== input) {
+					nachEsc = true;
+					input.focus();
+				}
 			}
 		});
 		form.addEventListener('submit', (event) => {
 			event.preventDefault();
-			const found = lookup();
-			if (found) {
-				window.location.href = found.href;
-			} else if (input.value.trim()) {
-				hit.hidden = false;
-				link.href = '/vergleich/';
-				link.textContent = 'Alle Bausteine ansehen';
-				note.textContent = `Keinen Baustein „${input.value.trim()}“ gefunden.`;
-			}
+			if (!input.value.trim()) return;
+			if (panel.hidden) zeige();
+			// Exakte ID oder der einzige Treffer: hinspringen. Bei mehreren bleibt die Liste offen.
+			const exakt = treffer.find((b) => b.schluessel === normalize(input.value));
+			const b = exakt ?? (treffer.length === 1 ? treffer[0] : undefined);
+			if (b) window.location.href = ziel(b);
+		});
+		// Verlaesst der Fokus die Leiste oder klickt man daneben, schliesst die Liste.
+		document.addEventListener('pointerdown', (e) => {
+			if (!form.contains(e.target as Node)) oeffnen(false);
+		});
+		form.addEventListener('focusout', (e) => {
+			if (!form.contains(e.relatedTarget as Node | null)) oeffnen(false);
 		});
 	}
 </script>
 
 <style>
-	.baustein-sprung {
-		margin-top: 0.75rem;
-	}
+	/* Die Beschriftung ist sichtbar: ohne sie war nicht zu erkennen, was das Feld durchsucht. */
 	.baustein-sprung-label {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
+		display: block;
+		margin-bottom: 0.4rem;
+		font-size: var(--sl-text-sm);
+		font-weight: 600;
+		color: var(--sl-color-white);
 	}
 	.baustein-sprung-field {
 		position: relative;
 	}
 	.baustein-sprung-icon {
 		position: absolute;
-		inset-block-start: 50%;
+		inset-block-start: 1.35rem;
 		inset-inline-start: 1rem;
 		transform: translateY(-50%);
 		width: 1.1rem;
@@ -124,20 +213,68 @@ const data = JSON.stringify(bausteine.map((b) => [b.id, b.title, b.slug]));
 		outline-offset: 2px;
 		border-color: var(--sl-color-accent);
 	}
-	.baustein-sprung-hit {
-		margin: 0.75rem 0 0;
-		font-size: var(--sl-text-sm);
-		line-height: 1.5;
+	/* Ueber der Seite statt in ihr: die Leiste behaelt ihre Hoehe, nichts darunter verschiebt sich. */
+	.baustein-sprung-panel {
+		position: absolute;
+		inset-inline: 0;
+		inset-block-start: calc(100% + 0.4rem);
+		z-index: 20;
+		padding: 0.35rem;
+		border: 1px solid var(--sl-color-hairline-light);
+		border-radius: 1rem;
+		background: var(--sl-color-bg);
+		box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 0.25);
 	}
-	.baustein-sprung-hit[hidden] {
+	.baustein-sprung-panel[hidden] {
 		display: none;
 	}
-	.baustein-sprung-hit a {
+	.baustein-sprung-liste {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		max-block-size: 22rem;
+		overflow-y: auto;
+	}
+	.baustein-sprung-liste[hidden] {
+		display: none;
+	}
+	/* :global: die Vorschlaege erzeugt das Skript beim Tippen; Astros Kennung fuer Komponenten-Styles tragen
+	   nur Elemente aus dem Markup. Ohne :global blieben sie ungestaltet und der Fokus unsichtbar. */
+	.baustein-sprung-liste :global(a) {
+		display: block;
+		padding: 0.45rem 0.7rem;
+		border-radius: 0.6rem;
+		font-size: var(--sl-text-sm);
+		line-height: 1.4;
+		color: var(--sl-color-white);
+		text-decoration: none;
+	}
+	.baustein-sprung-liste :global(li + li) {
+		margin-top: 0.1rem;
+	}
+	.baustein-sprung-liste :global(a:hover),
+	.baustein-sprung-liste :global(a:focus-visible) {
+		background: var(--sl-color-gray-6);
+	}
+	.baustein-sprung-liste :global(a:focus-visible) {
+		outline: 1px solid var(--sl-color-accent);
+	}
+	.baustein-sprung-liste :global(.baustein-sprung-id) {
+		font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
 		font-weight: 600;
 		color: var(--sl-color-text-accent);
 	}
-	.baustein-sprung-hit span {
+	.baustein-sprung-liste :global(.baustein-sprung-hinweis) {
 		display: block;
+		font-size: var(--sl-text-xs);
 		color: var(--sl-color-gray-3);
+	}
+	.baustein-sprung-fuss {
+		margin: 0.3rem 0.7rem 0.35rem;
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-3);
+	}
+	.baustein-sprung-fuss[hidden] {
+		display: none;
 	}
 </style>
