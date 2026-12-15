@@ -144,3 +144,4 @@ jobs:
           test "$(docker exec gd id -u)" = "101"
           curl -fsSI http://localhost:8080/ | grep -i '^content-security-policy'
           curl -fsSI http://localhost:8080/ | grep -i '^x-content-type-options'
+          curl -fsSI http://localhost:8080/ | grep -i '^strict-transport-security: max-age=300'
