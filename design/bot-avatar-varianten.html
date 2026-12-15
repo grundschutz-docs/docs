@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Bot-Avatar grundschutz-docs-sync, Entwürfe</title>
+<style>
+  body { margin: 0; font: 15px/1.5 -apple-system, system-ui, sans-serif; background: #f6f4ef; color: #1f1a12; }
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 24px 64px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } p.lead { margin: 0 0 24px; color: #5a5144; }
+  .row { display: grid; grid-template-columns: 220px 1fr 1fr; gap: 16px; align-items: stretch; margin-bottom: 18px; }
+  .info h2 { font-size: 16px; margin: 0 0 6px; } .info p { margin: 0; font-size: 13px; color: #5a5144; }
+  .panel { border-radius: 12px; padding: 16px; display: flex; align-items: center; gap: 22px; }
+  .panel.hell { background: #ffffff; border: 1px solid #d0d7de; } .panel.dunkel { background: #0d1117; border: 1px solid #30363d; color: #e6edf3; }
+  .panel small { display: block; font-size: 11px; opacity: .7; text-align: center; margin-top: 4px; }
+  .av { display: block; border-radius: 12%; overflow: hidden; }  /* GitHub rundet App-Avatare */
+  .liste { font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
+  .liste span { display: flex; align-items: center; gap: 6px; }
+  .liste .av { border-radius: 4px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Avatar für den Bot „grundschutz-docs-sync“ (Option B, drei Spielarten)</h1>
+<p class="lead">Links das Original der Organisation zum Vergleich. Jede Zeile zeigt 160 px (App-Seite), 40 px (Kommentar) und 20 px (PR-Liste), auf hellem und dunklem GitHub-Hintergrund. Die Ecken sind gerundet wie bei GitHub.</p>
+<div id="zeilen"></div>
+</main>
+
+<script>
+// Sync-Symbol: zwei Bogen mit Pfeilspitzen um (0,0), Radius r, Strichstaerke w, Farbe c
+function pfeile(r, w, c) {
+  const p = (a) => [r * Math.cos(a), r * Math.sin(a)];
+  const bogen = (a0, a1) => { const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 0 1 ${x1.toFixed(2)},${y1.toFixed(2)}`; };
+  const spitze = (a) => { const [x, y] = p(a); const t = a + Math.PI / 2; const s = w * 1.9;
+    const tip = [x + s * Math.cos(t), y + s * Math.sin(t)], l = [x + s * 0.9 * Math.cos(a), y + s * 0.9 * Math.sin(a)], rr = [x - s * 0.9 * Math.cos(a), y - s * 0.9 * Math.sin(a)];
+    return `<polygon points="${tip.join(',')} ${l.join(',')} ${rr.join(',')}" fill="${c}"/>`; };
+  const d = Math.PI / 180;
+  return `<path d="${bogen(200 * d, 335 * d)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>${spitze(335 * d)}` +
+         `<path d="${bogen(20 * d, 155 * d)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>${spitze(155 * d)}`;
+}
+const varianten = [
+  { titel: 'Original (Organisation)', text: 'Zum Vergleich, unverändert.', extra: () => '', stapel: '' },
+  { titel: 'B1 · helle Plakette', text: 'Bernstein-Scheibe unten rechts, dunkle Pfeile. Am deutlichsten auch bei 20 px.',
+    stapel: 'translate(46 46) scale(1.12) translate(-50 -50)',
+    extra: () => `<g transform="translate(73 73)"><circle r="19" fill="#18130D"/><circle r="15.5" fill="#F7C97B"/>${pfeile(9, 3.2, '#18130D')}</g>` },
+  { titel: 'B2 · dunkle Plakette', text: 'Dunkle Scheibe mit Bernstein-Rand und -Pfeilen. Ruhiger, wirkt eher wie ein Abzeichen.',
+    stapel: 'translate(46 46) scale(1.12) translate(-50 -50)',
+    extra: () => `<g transform="translate(73 73)"><circle r="19" fill="#F7C97B"/><circle r="16.5" fill="#18130D"/>${pfeile(9, 3.2, '#F7C97B')}</g>` },
+  { titel: 'B3 · Pfeile um den Stapel', text: 'Ohne Plakette: die Pfeile umkreisen das Zeichen. Elegant groß, bei 20 px kaum noch zu erkennen.',
+    stapel: 'translate(50 50) scale(0.92) translate(-50 -50)',
+    extra: () => `<g transform="translate(50 52)">${pfeile(43, 3.4, '#F7C97B')}</g>` },
+  { titel: 'B4 · JSON-Plakette', text: 'Geschweifte Klammern statt Pfeilen, in der Schrift der Seite: der Bot holt das JSON des BSI und macht daraus den Stapel. Erzählt die Geschichte der Startseite.',
+    stapel: 'translate(46 46) scale(1.12) translate(-50 -50)',
+    extra: () => `<g transform="translate(73 73)"><circle r="19" fill="#18130D"/><circle r="15.5" fill="#F7C97B"/><text x="0" y="5.6" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-weight="800" font-size="16" fill="#18130D" letter-spacing="-1">{}</text></g>` },
+  { titel: 'B5 · Ebene im Aufbau', text: 'Die oberste Ebene nur als gestrichelter Umriss, als würde sie gerade hinzugefügt. Sehr ruhig; bei 20 px kaum zu unterscheiden.',
+    stapel: '', ebeneImAufbau: true, extra: () => '' },
+];
+// Als Text statt <template>: der HTML-Parser kennt die SVG-Kurzform <rect .../> nicht und haengte sonst den
+// ganzen Stapel in das Hintergrund-Rechteck, wo er unsichtbar blieb.
+const basis = `<defs><radialGradient id="ground-X" cx="58%" cy="34%" r="76%"><stop offset="0" stop-color="#2E2210"/><stop offset="1" stop-color="#18130D"/></radialGradient></defs>
+<rect width="100" height="100" fill="url(#ground-X)"></rect>
+<g class="stapel" stroke="#18130D" stroke-width="1.1" stroke-linejoin="round">
+<polygon points="46,28 63,20 80,28 63,36" fill="#F7C97B"></polygon><polygon points="46,28 63,36 63,44 46,36" fill="#D58D16"></polygon><polygon points="63,36 80,28 80,36 63,44" fill="#955905"></polygon>
+<polygon points="33,44 55,33.5 77,44 55,54.5" fill="#F7C97B"></polygon><polygon points="33,44 55,54.5 55,62.5 33,52" fill="#D58D16"></polygon><polygon points="55,54.5 77,44 77,52 55,62.5" fill="#955905"></polygon>
+<polygon points="20,60 47,47.5 74,60 47,72.5" fill="#F7C97B"></polygon><polygon points="20,60 47,72.5 47,80.5 20,68" fill="#D58D16"></polygon><polygon points="47,72.5 74,60 74,68 47,80.5" fill="#955905"></polygon>
+</g>`;
+function svg(v, i, px) {
+  let b = basis.replaceAll('ground-X', `ground-${i}-${px}`);
+  const stapel = v.stapel || 'translate(50 50) scale(1.26) translate(-50 -50)';
+  b = b.replace('class="stapel"', `class="stapel" transform="${stapel}"`);
+  if (v.ebeneImAufbau) {
+    b = b.replace(/<polygon points="46,28 63,20 80,28 63,36"[^>]*><\/polygon><polygon points="46,28 63,36 63,44 46,36"[^>]*><\/polygon><polygon points="63,36 80,28 80,36 63,44"[^>]*><\/polygon>/,
+      `<g fill="none" stroke="#F7C97B" stroke-width="1.6" stroke-dasharray="2.6 1.8"><polygon points="46,28 63,20 80,28 63,36"></polygon><polyline points="46,28 46,36 63,44 80,36 80,28"></polyline><line x1="63" y1="36" x2="63" y2="44"></line></g>`);
+  }
+  return `<svg class="av" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${px}" height="${px}">${b}${v.extra()}</svg>`;
+}
+const zeilen = document.getElementById('zeilen');
+varianten.forEach((v, i) => {
+  const panel = (art) => `<div class="panel ${art}">
+      <div>${svg(v, i, 160)}<small>160 px</small></div>
+      <div>${svg(v, i, 40)}<small>40 px</small></div>
+      <div class="liste"><span>${svg(v, i, 20)} chore(sync): update docs …</span><span>${svg(v, i, 20)} 20 px in der PR-Liste</span></div>
+    </div>`;
+  zeilen.insertAdjacentHTML('beforeend', `<div class="row"><div class="info"><h2>${v.titel}</h2><p>${v.text}</p></div>${panel('hell')}${panel('dunkel')}</div>`);
+});
+// Fuer den Export: jede Variante einzeln als SVG-Datei verfuegbar
+window.einzeln = (i) => svg(varianten[i], i, 512);
+</script>
+</body>
+</html>

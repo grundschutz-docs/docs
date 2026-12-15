@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
+	<!-- Avatar der GitHub App "grundschutz-docs-sync" (Bot fuer Sync-PRs und den Datenexport).
+	     Grundlage ist der Org-Avatar public/avatar.svg: derselbe Grund, derselbe isometrische Stapel aus drei
+	     Ebenen, dieselben drei Bernsteintoene. Dazu eine helle Plakette mit Sync-Pfeilen unten rechts, damit
+	     in PR-Listen (20 px) auf einen Blick zu sehen ist, dass hier die Automatik gehandelt hat, nicht ein Mensch.
+
+	     Gewaehlt 2026-12-15 aus fuenf Varianten (design/bot-avatar-varianten.html): Plakette hell (gewaehlt),
+	     Plakette dunkel, Pfeile um den Stapel, JSON-Klammern, Ebene im Aufbau. Hell gewann, weil sie bei 20 px
+	     am deutlichsten ist und "Sync" sagt, was die App tut.
+
+	     Stapel auf 1,12 statt 1,26 wie im Org-Avatar und nach links oben versetzt, damit die Plakette Platz hat.
+	     Die Plakette ueberdeckt die rechte Ecke der vordersten Ebene; der dunkle Ring trennt sie davon.
+	     Deckendes Quadrat ohne eigene Rundung: GitHub rundet selbst (Badge-Hintergrund #18130D).
+	     XML-Kommentare duerfen keine zwei aufeinanderfolgenden Bindestriche enthalten (siehe favicon.svg). -->
+	<defs>
+		<radialGradient id="ground" cx="58%" cy="34%" r="76%">
+			<stop offset="0" stop-color="#2E2210" />
+			<stop offset="1" stop-color="#18130D" />
+		</radialGradient>
+	</defs>
+
+	<rect width="100" height="100" fill="url(#ground)" />
+
+	<g transform="translate(46 46) scale(1.12) translate(-50 -50)"
+	   stroke="#18130D" stroke-width="1.1" stroke-linejoin="round">
+		<!-- Hinterste Ebene -->
+		<polygon points="46,28 63,20 80,28 63,36" fill="#F7C97B" />
+		<polygon points="46,28 63,36 63,44 46,36" fill="#D58D16" />
+		<polygon points="63,36 80,28 80,36 63,44" fill="#955905" />
+		<!-- Mittlere Ebene -->
+		<polygon points="33,44 55,33.5 77,44 55,54.5" fill="#F7C97B" />
+		<polygon points="33,44 55,54.5 55,62.5 33,52" fill="#D58D16" />
+		<polygon points="55,54.5 77,44 77,52 55,62.5" fill="#955905" />
+		<!-- Vorderste Ebene -->
+		<polygon points="20,60 47,47.5 74,60 47,72.5" fill="#F7C97B" />
+		<polygon points="20,60 47,72.5 47,80.5 20,68" fill="#D58D16" />
+		<polygon points="47,72.5 74,60 74,68 47,80.5" fill="#955905" />
+	</g>
+
+	<!-- Plakette: dunkler Ring, helle Scheibe, zwei Boegen mit Pfeilspitzen (Radius 9, von 200 bis 335 Grad
+	     und von 20 bis 155 Grad), Strichstaerke 3,2. -->
+	<g transform="translate(73 73)">
+		<circle r="19" fill="#18130D" />
+		<circle r="15.5" fill="#F7C97B" />
+		<path d="M-8.46,-3.08 A9,9 0 0 1 8.16,-3.80" fill="none" stroke="#18130D" stroke-width="3.2" stroke-linecap="round" />
+		<polygon points="10.73,1.71 13.12,-6.12 3.20,-1.49" fill="#18130D" />
+		<path d="M8.46,3.08 A9,9 0 0 1 -8.16,3.80" fill="none" stroke="#18130D" stroke-width="3.2" stroke-linecap="round" />
+		<polygon points="-10.73,-1.71 -13.12,6.12 -3.20,1.49" fill="#18130D" />
+	</g>
+</svg>
