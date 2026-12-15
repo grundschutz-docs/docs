@@ -56,6 +56,12 @@ Colour tokens: do not use `--sl-color-accent` for small text in the light theme 
 for 7:1, see the comments in `src/styles/custom.css`. Wide tables and code blocks are made keyboard-reachable by
 `ScrollBereiche.astro`; do not wrap them by hand.
 
+## Content Security Policy
+
+Every page gets a `script-src` with the hashes of its inline scripts (`scripts/csp.mjs`, ADR 0018). Do not add
+inline event handlers (`onclick=...`) or scripts from other origins: the build stops. Add a listener in a `<script>`
+instead. A new page type with its own scripts goes into the list in `scripts/tests/csp.test.cjs`.
+
 ## Architecture decisions
 
 `adr/README.md` lists them with status. Add an ADR for a decision that someone would otherwise re-open.
