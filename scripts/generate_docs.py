@@ -2959,7 +2959,6 @@ def render_baustein_summary(entries, group_titles):
     }
     parts = [f"{rel_phrases[rel]}: {rel_counts[rel]}" for rel in RELATIONSHIP_LABELS if rel in rel_counts]
     new_ids = {new_id for _, _, new_id in entries}
-    old_ids = {old_id for old_id, _, _ in entries}
     per_field = {}
     for new_id in new_ids:
         field = new_id.split(".")[0]
@@ -3334,7 +3333,7 @@ def render_themen_page(catalog, control_index, tags_by_id):
         lines.append('<div data-pagefind-ignore>')
         lines.append('<table class="vergleich-table themen-table">')
         lines.append("<thead><tr><th>Anforderung</th><th>Pflicht</th></tr></thead>\n<tbody>")
-        for cid, title, verb in rows:
+        for cid, _title, verb in rows:
             lines.append(
                 f"<tr><td>{control_link(cid, control_index)}</td><td>{verb}</td></tr>"
             )
@@ -4807,7 +4806,7 @@ def check_dokumente(catalog):
     for name in eltern_von:
         kette = mit_eltern(name)
         soll = {}
-        for cid, (doku, verb, ks) in roh.items():
+        for _cid, (doku, verb, ks) in roh.items():
             if doku and ks & kette:
                 z = soll.setdefault(tag_slug(doku), [0, 0])
                 z[0] += 1
@@ -4852,7 +4851,7 @@ def check_sync_paths():
     try:
         start = next(i for i, z in enumerate(zeilen) if z.strip().startswith("add-paths:"))
     except StopIteration:
-        raise SystemExit("sync-catalog.yml hat kein add-paths: der Sync-PR wuerde alles mitnehmen oder nichts")
+        raise SystemExit("sync-catalog.yml hat kein add-paths: der Sync-PR wuerde alles mitnehmen oder nichts") from None
     eingetragen = []
     for z in zeilen[start + 1:]:
         if not z.startswith(" " * 12) and z.strip():
@@ -4979,7 +4978,6 @@ def _iso_aus_en(text):  # 22 October 2026
 def handwritten_catalog_facts(catalog, mapping_data, stats):
     """Die Zahlen, die handgeschriebene Seiten nennen, frisch aus dem Rohkatalog gerechnet."""
     controls = list(collect_controls(catalog))
-    ids = {c["id"] for c in controls}
     praktik = lambda c: c["id"].split(".")[0]
     kategorie = lambda c: part_prop_value(c, "statement", "target_object_categories")
     verb = lambda c: part_prop_value(c, "statement", "modal_verb")

@@ -160,7 +160,7 @@ def lade_befunde():
             continue
         fm = datei.read_text(encoding="utf-8").split("---")[1]
 
-        def feld(name, tief=2):
+        def feld(name, tief=2, fm=fm):  # fm binden: die Funktion gehoert zu genau dieser Datei
             m = re.search("^" + " " * tief + name + r": (.+)$", fm, re.M)
             return m.group(1).strip().strip("\"'") if m else None
 

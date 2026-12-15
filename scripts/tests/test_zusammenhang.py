@@ -36,7 +36,7 @@ class Verweise(unittest.TestCase):
 
     def test_jeder_verweis_trifft_einen_anker_auf_der_richtigen_seite(self):
         falsch = []
-        for seite, cid, art, ziele in self.zeilen:
+        for _seite, cid, art, ziele in self.zeilen:
             self.assertTrue(ziele, f"{cid}: {art} ohne Link")
             for zielseite, ziel in ziele:
                 if self.anker.get(ziel) != zielseite:
@@ -44,7 +44,7 @@ class Verweise(unittest.TestCase):
         self.assertEqual(falsch, [])
 
     def test_kein_selbstverweis_und_keine_doppelten(self):
-        for seite, cid, art, ziele in self.zeilen:
+        for _seite, cid, art, ziele in self.zeilen:
             ids = [z for _, z in ziele]
             self.assertNotIn(cid, ids, f"{cid} verweist auf sich selbst ({art})")
             self.assertEqual(len(ids), len(set(ids)), f"{cid}: doppelte Verweise ({art})")
