@@ -17,7 +17,6 @@ import os
 import re
 import subprocess
 import sys
-from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -146,7 +145,7 @@ def main(xlsx, filters):
               "dieselben IDs und Platzhalter in derselben Reihenfolge")
         vorgabe = {(f["id"], f["nr"]): f["vorgabe"] for f in payload["festlegungen"]}
         bad = []
-        for xr, (cid, nr, label, cr) in zip(fbody, erwartet_f):
+        for xr, (cid, nr, _label, cr) in zip(fbody, erwartet_f):
             ok = (
                 xr[fi["Pflichtgrad"]] == cr[col["Pflichtgrad"]]
                 and xr[fi["Anforderung (der Platzhalter steht in eckigen Klammern)"]] == cr[col["Anforderung"]]
