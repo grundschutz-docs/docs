@@ -64,25 +64,46 @@ class HandgeschriebeneZahlen(unittest.TestCase):
         self.assertIn("264", meldungen[0])
         self.assertIn("263", meldungen[0])
 
-    def test_feste_zahlen_im_generatortext_der_rollenseiten(self):
-        # rollen/isb.mdx und rollen/devs.mdx sind erzeugt, nennen aber einzelne Zahlen als festen
-        # Text im Generator ("47 Stück", "14 Themenfelder", "sechs Praktiken"). Stimmen sie nicht
-        # mehr mit dem Katalog, muss die Pruefung das melden.
-        for rel, alt, neu in [
-            ("rollen/isb.mdx", "(BSI, 47 Stück)", "(BSI, 48 Stück)"),
-            ("rollen/devs.mdx", "nur die 14 Themenfelder", "nur die 15 Themenfelder"),
-            ("rollen/isb.mdx", "Die sechs Praktiken im Detail", "Die sieben Praktiken im Detail"),
-        ]:
-            with self.subTest(rel=rel, alt=alt):
-                self.assertEqual(self.problems(), [])
-                path = self.docs / rel
-                original = path.read_text(encoding="utf-8")
-                self.assertIn(alt, original, f"{rel}: Testannahme stimmt nicht mehr")
-                path.write_text(original.replace(alt, neu, 1), encoding="utf-8")
-                meldungen = self.problems()
-                path.write_text(original, encoding="utf-8")
-                self.assertEqual(len(meldungen), 1, meldungen)
-                self.assertIn(rel, meldungen[0])
+    def test_feste_zahl_im_generatortext_der_isb_seite(self):
+        # rollen/isb.mdx ist erzeugt, nennt aber "47 Stück" als festen Text im Generator. Stimmt die
+        # Zahl nicht mehr mit dem Katalog, muss die Pruefung das melden.
+        self.edit("rollen/isb.mdx", "(BSI, 47 Stück)", "(BSI, 48 Stück)")
+        meldungen = self.problems()
+        self.assertEqual(len(meldungen), 1, meldungen)
+        self.assertIn("rollen/isb.mdx", meldungen[0])
+
+    def test_zahlen_der_rollenseiten_kommen_aus_den_daten(self):
+        # "sechs Praktiken" (ISB) und "14 Themenfelder" (Devs) standen bis 2026-12-15 fest im
+        # Generatortext und brauchten deshalb einen Eintrag in handwritten_claims(). Jetzt zaehlt der
+        # Generator selbst. Gegentest: eine siebte Praktik und ein fuenfzehntes Themenfeld dazu.
+        g = self.g
+        gruppen = {x["id"]: x for x in self.catalog["groups"]}
+        eintrag = lambda x: (x["id"], x["title"], x["id"].lower(), "Zusammenfassung.")
+        management = [eintrag(x) for x in self.catalog["groups"] if x["id"] in g.MANAGEMENT_CYCLE_IDS]
+        themen = [eintrag(x) for x in self.catalog["groups"] if x["id"] not in g.MANAGEMENT_CYCLE_IDS]
+        extra = ("XTRA", "Extra", "xtra", "Zusammenfassung.")
+        gruppen["XTRA"] = {"id": "XTRA", "title": "Extra", "controls": []}
+        alt = (g.ROLLEN_OUT_DIR, g.PDCA_SEQUENCE, g.DEV_ORG_GROUPS)
+        try:
+            g.ROLLEN_OUT_DIR = Path(self.tmp.name) / "rollen"
+            g.render_isb_page(management, gruppen)
+            g.render_devs_page(themen, gruppen)
+            self.assertIn("Die sechs Praktiken im Detail", (g.ROLLEN_OUT_DIR / "isb.mdx").read_text())
+            self.assertIn(f"nur die {len(themen)} Themenfelder", (g.ROLLEN_OUT_DIR / "devs.mdx").read_text())
+            g.PDCA_SEQUENCE = alt[1] + ["XTRA"]
+            g.DEV_ORG_GROUPS = alt[2] + ["XTRA"]
+            g.render_isb_page(management + [extra], gruppen)
+            g.render_devs_page(themen + [extra], gruppen)
+            isb = (g.ROLLEN_OUT_DIR / "isb.mdx").read_text()
+            self.assertIn("Die sieben Praktiken im Detail", isb)
+            self.assertIn("Dieselben sieben Praktiken als Liste", isb)
+            self.assertIn(f"nur die {len(themen) + 1} Themenfelder", (g.ROLLEN_OUT_DIR / "devs.mdx").read_text())
+        finally:
+            g.ROLLEN_OUT_DIR, g.PDCA_SEQUENCE, g.DEV_ORG_GROUPS = alt
+
+    def test_zahlwort(self):
+        self.assertEqual(self.g.zahlwort(6), "sechs")
+        self.assertEqual(self.g.zahlwort(13), "13")
 
     def test_aelteres_datum_im_text_ist_kein_fehler(self):
         # Veroeffentlicht das BSI den Katalog neu, ohne dass sich die Zahlen aendern, nennen die

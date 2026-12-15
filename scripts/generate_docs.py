@@ -2564,8 +2564,8 @@ def render_isb_page(management, groups_by_id):
         "## Der PDCA-Zyklus\n\n",
         f"<PdcaCycle nodes={{{nodes_prop}}} risk={{{risk_prop}}} />\n\n",
         render_index_section(
-            "Die sechs Praktiken im Detail",
-            "Dieselben sechs Praktiken als Liste, falls dir das lieber ist als der Kreis oben.",
+            f"Die {zahlwort(len(management))} Praktiken im Detail",
+            f"Dieselben {zahlwort(len(management))} Praktiken als Liste, falls dir das lieber ist als der Kreis oben.",
             entries,
         ),
         "## Werkzeuge für den Alltag {#werkzeuge-fuer-den-alltag}\n\n"
@@ -2687,7 +2687,7 @@ def render_devs_page(themenfelder, groups_by_id):
         ),
         "Die Zweiteilung oben ist eine redaktionelle Einordnung dieser "
         "Seite, keine offizielle BSI-Kategorie — der Katalog selbst kennt "
-        "nur die 14 Themenfelder ohne diese Unterscheidung.\n",
+        f"nur die {len(themenfelder)} Themenfelder ohne diese Unterscheidung.\n",
     ]
     ROLLEN_OUT_DIR.mkdir(parents=True, exist_ok=True)
     (ROLLEN_OUT_DIR / "devs.mdx").write_text("".join(lines))
@@ -4850,6 +4850,11 @@ _ZAHLWORT = {
     "en": {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight",
            9: "nine", 10: "ten", 11: "eleven", 12: "twelve"},
 }
+
+
+def zahlwort(n):
+    """Zahl als deutsches Wort bis zwoelf, darueber in Ziffern (wie im Seitentext ueblich)."""
+    return _ZAHLWORT["de"].get(n, str(n))
 _MONATE_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
               "October", "November", "December"]
 
@@ -5029,10 +5034,8 @@ def handwritten_claims(f):
         ("en/rag.mdx", r"All (\d+) MUSS requirements are at level \*normal-SdT\*, and all (\d+) KANN",
          [f["muss_alle_normal"], f["kann_alle_erhoeht"]]),
         ("en/rag.mdx", r"and (\d+) Bausteine have no mapping", [s(f["bausteine_ohne_zuordnung"])]),
-        # rollen/isb.mdx und rollen/devs.mdx: erzeugt, aber diese Zahlen stehen fest im Generatortext
+        # rollen/isb.mdx: erzeugt, aber diese Zahl steht fest im Generatortext
         ("rollen/isb.mdx", r"\(BSI, (\d+) Stück\)", [s(f["gefaehrdungen_verschieden"])]),
-        ("rollen/isb.mdx", r"Die (\w+) Praktiken im Detail", [wd(f["managementpraktiken"])]),
-        ("rollen/devs.mdx", r"kennt nur die (\d+) Themenfelder", [s(f["themenfelder"])]),
         # befunde/drei-sollte-mit-stufe-erhoeht.mdx
         ("befunde/drei-sollte-mit-stufe-erhoeht.mdx", r"\(Version (\d{4}-\d\d-\d\d), ([\d.]+) Anforderungen\)",
          [_DatumBis(f["stand_iso"], str), de(f["gesamt"])]),
@@ -5331,7 +5334,7 @@ def main():
         "Nach Dokument: [Dokumente im Katalog](/dokumente/).\n\n",
         render_index_section(
             "Managementsystem",
-            "Diese sechs Praktiken bilden den PDCA-Zyklus des ISMS — von der "
+            f"Diese {zahlwort(len(management))} Praktiken bilden den PDCA-Zyklus des ISMS — von der "
             "strategischen Vorgabe bis zur kontinuierlichen Verbesserung.",
             management,
         ),
