@@ -220,6 +220,19 @@ h6,
 	justify-content: center;
 	overflow: hidden;
 }
+/* Schmale Bildschirme: Text und Link im Fluss statt nebeneinander. Als Flex-Zeile bekam der Text bei 390 px
+   nur eine 269 px schmale Spalte und brach in drei Zeilen um, der Link stand daneben. Dazu der Seitenrand
+   statt Starlights Abstand fuer den Menueknopf (der sitzt in der Kopfzeile, nicht im Banner). Hier und nicht
+   in Banner.astro: dessen Regeln liegen in @layer starlight.core und verlieren gegen diese Datei. */
+@media (max-width: 50rem) {
+	.sl-banner {
+		display: block;
+		padding-inline: var(--sl-nav-pad-x);
+	}
+	.sl-banner > span {
+		display: inline;
+	}
+}
 
 /* Die schwebende Kopfleiste: vom Rand gelöst statt randlos, damit tatsächlich
    Seiteninhalt hinter dem Glas durchscheint. Jetzt zusätzlich unter der
