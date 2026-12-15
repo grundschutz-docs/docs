@@ -58,7 +58,7 @@ const SEITEN = [
 	});
 	await new Promise((resolve) => server.listen(0, resolve));
 	const basis = `http://127.0.0.1:${server.address().port}`;
-	const browser = await chromium.launch();
+	const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 	const context = await browser.newContext();
 	// Nichts verlaesst den Rechner: Analytics und Formulardienst werden abgebrochen, nachdem die CSP entschieden hat.
 	await context.route((u) => !u.href.startsWith(basis), (r) => r.abort());

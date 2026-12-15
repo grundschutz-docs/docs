@@ -24,7 +24,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
 	});
 	await new Promise((resolve) => server.listen(0, resolve));
 	const base = `http://127.0.0.1:${server.address().port}`;
-	const browser = await chromium.launch();
+	const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 	let fehler = 0;
 	const check = (ok, text) => {
 		console.log(`${ok ? 'ok    ' : 'FEHLER'} ${text}`);
