@@ -21,11 +21,11 @@ jobs:
       # The embedded widget (Stufe 1 in adr/0016) needs the form ID as well; test_feedback_widget.py reads both.
       FEEDBACK_FORM: ci-form-id
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           # Astro needs a recent 22.x (>=22.23.4). Without this, a runner with an older cached 22.x
@@ -64,6 +64,7 @@ jobs:
           python3 -B scripts/tests/test_startseite_beispiellink.py
           python3 -B scripts/tests/test_feedback.py
           python3 -B scripts/tests/test_feedback_widget.py
+          python3 -B scripts/tests/test_actions_gepinnt.py
 
       # These read src/lib/*.ts directly; Node 22 needs the flag to strip the types.
       - name: TypeScript library tests (ID check, export query and checklist)
@@ -123,7 +124,7 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build the image
         run: docker build -t grundschutz-docs:ci .

@@ -30,7 +30,7 @@ jobs:
       GRUNDSCHUTZPP_TARGETS: upstream/documentation/namespaces/target_object_categories.csv
       GRUNDSCHUTZPP_DOCUMENTATION: upstream/documentation/namespaces/documentation_guidelines.csv
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # The generator writes src/data/upstream.json: the newest BSI commit that
       # changed one of its six input files. That is the state to rebuild from.
@@ -43,7 +43,7 @@ jobs:
           echo "Rebuilding from BSI commit $commit"
 
       - name: Checkout the BSI repository at that commit
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: BSI-Bund/Stand-der-Technik-Bibliothek
           ref: ${{ steps.pin.outputs.commit }}
@@ -56,7 +56,7 @@ jobs:
           fetch-depth: 0
           path: upstream
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
 
