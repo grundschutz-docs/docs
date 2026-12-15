@@ -51,8 +51,10 @@ nicht einer Person.
 - **Persönlichen Token ohne Ablaufdatum.** Verworfen: Ein Schlüssel mit den Rechten des Maintainers, der nie abläuft,
   ist das größere Risiko als der Aufwand der Erneuerung.
 - **Eigenes Maschinenkonto mit Token.** Verworfen: ein weiteres Konto mit Passwort und Zwei-Faktor-Anmeldung, das
-  gepflegt werden muss. Nach den Nutzungsbedingungen von GitHub ist nur ein solches Konto je Person erlaubt. Die Rechte
-  wären auch nicht feiner als bei einer App.
+  gepflegt werden muss, und dessen Token wieder abläuft. Nach den Nutzungsbedingungen von GitHub darf eine Person neben
+  ihrem eigenen Konto höchstens ein kostenloses Maschinenkonto führen und ist für dessen Handlungen verantwortlich
+  ([Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service), B.3, abgerufen
+  2026-12-15). Das Konto hinge also wieder an einer Person. Die Rechte wären nicht feiner als bei einer App.
 - **Sync-PRs mit `GITHUB_TOKEN` öffnen und die CI von Hand anstoßen** (PR schließen und wieder öffnen). Verworfen: ein
   Handgriff bei jedem Sync, und die Pflicht-Checks hängen davon ab, dass er nicht vergessen wird.
 - **Den Sync direkt auf `main` schreiben lassen.** Verworfen: Ein Katalog-Update soll gelesen werden, bevor es live
