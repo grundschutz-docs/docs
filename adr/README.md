@@ -22,3 +22,4 @@ im Status, die frühere verweist zurück.
 | [0014](0014-gefaehrdungs-ansicht.md) | Gefährdungs-Ansicht | angenommen |
 | [0015](0015-verweise-zwischen-anforderungen.md) | Verweise zwischen Anforderungen | angenommen |
 | [0016](0016-rueckmeldeformular.md) | Rückmeldeformular als eigener Dienst | angenommen (Dienst läuft, Seite noch nicht veröffentlicht) |
+| [0017](0017-automatisierung-ueber-github-app.md) | Automatisierung über eine GitHub App statt über persönliche Tokens | angenommen |
