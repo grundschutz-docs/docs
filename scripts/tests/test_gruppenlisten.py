@@ -1,12 +1,15 @@
 """Der Generator bricht ab, bevor eine Katalogaenderung still auf den Seiten fehlt.
 
-Praktiken: die Rollenseiten ordnen jede Praktik ueber fest eingetragene Listen ein
-(MANAGEMENT_CYCLE_IDS, PDCA_SEQUENCE, DEV_TECHNICAL_GROUPS, DEV_ORG_GROUPS). Eine neue Praktik des
-BSI fehlte vorher still auf der Devs-Seite.
+1. Praktiken: die Rollenseiten ordnen jede Praktik ueber fest eingetragene Listen ein
+   (MANAGEMENT_CYCLE_IDS, PDCA_SEQUENCE, DEV_TECHNICAL_GROUPS, DEV_ORG_GROUPS). Eine neue Praktik des
+   BSI fehlte vorher still auf der Devs-Seite.
+2. Titel: sie stehen unmaskiert in Ueberschriften und Tabellen. Ein "*" oder "_" erschiene still als
+   Formatierung.
 
 Die Gegentests veraendern eine Kopie der Daten und erwarten eine Meldung. Der Abgleich mit dem echten
 Katalog braucht GRUNDSCHUTZPP_CATALOG (siehe .github/workflows/generated.yml).
 """
+import copy
 import importlib.util
 import json
 import os
@@ -53,6 +56,32 @@ class Gruppenlisten(unittest.TestCase):
             g.PDCA_SEQUENCE = alt
 
 
+class Titel(unittest.TestCase):
+    KATALOG = {"groups": [{"id": "ABC", "title": "Praktik", "controls": [
+        {"id": "ABC.1", "title": "Anforderung", "controls": [{"id": "ABC.1.1", "title": "Unteranforderung"}]},
+    ]}]}
+
+    def test_unauffaellig(self):
+        self.assertEqual(g.titel_probleme(self.KATALOG), [])
+
+    def test_sonderzeichen_auf_jeder_ebene(self):
+        for pfad in (["groups", 0], ["groups", 0, "controls", 0], ["groups", 0, "controls", 0, "controls", 0]):
+            for zeichen in "<{}*_`[]":
+                with self.subTest(pfad=pfad, zeichen=zeichen):
+                    k = copy.deepcopy(self.KATALOG)
+                    knoten = k
+                    for schritt in pfad:
+                        knoten = knoten[schritt]
+                    knoten["title"] += f" a{zeichen}b"
+                    self.assertEqual(len(g.titel_probleme(k)), 1)
+
+    def test_check_bricht_ab(self):
+        k = copy.deepcopy(self.KATALOG)
+        k["groups"][0]["title"] = "Mit *Stern*"
+        with self.assertRaises(SystemExit):
+            g.check_titel(k)
+
+
 @unittest.skipUnless(os.environ.get("GRUNDSCHUTZPP_CATALOG"), "GRUNDSCHUTZPP_CATALOG nicht gesetzt")
 class EchterKatalog(unittest.TestCase):
     @classmethod
@@ -61,6 +90,9 @@ class EchterKatalog(unittest.TestCase):
 
     def test_alle_praktiken_eingeordnet(self):
         self.assertEqual(g.gruppenlisten_probleme([x["id"] for x in self.katalog["groups"]]), [])
+
+    def test_keine_titel_mit_sonderzeichen(self):
+        self.assertEqual(g.titel_probleme(self.katalog), [])
 
 
 if __name__ == "__main__":
