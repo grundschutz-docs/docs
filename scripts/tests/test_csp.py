@@ -16,7 +16,7 @@ from pathlib import Path
 
 DIST = Path(__file__).resolve().parent.parent.parent / "dist"
 META = re.compile(r'<meta http-equiv="Content-Security-Policy" content="([^"]*)">', re.I)
-SKRIPT = re.compile(r"<script\b([^>]*)>(.*?)</script>", re.S | re.I)
+SKRIPT = re.compile(r"<script\b([^>]*)>(.*?)</script\b[^>]*>", re.S | re.I)
 NICHT_AUSGEFUEHRT = re.compile(r'type="(application/(ld\+)?json|text/pagefind-template)"', re.I)
 
 
