@@ -150,10 +150,17 @@ jobs:
           name: dist
           path: dist/
 
+      # --with-deps calls apt, and the runner's Microsoft package mirror has answered 403 (December 2026).
+      # Three attempts with a pause; the third failure fails the job.
       - name: Install Playwright and axe-core
         run: |
           npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright@1.63.0 axe-core@4.14.1
-          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+          for attempt in 1 2 3; do
+            "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium && break
+            [ "$attempt" -lt 3 ] || exit 1
+            echo "::warning::Playwright install failed (attempt $attempt), retrying in 30 s"
+            sleep 30
+          done
 
       - name: Browser tests (${{ matrix.group }})
         env:
