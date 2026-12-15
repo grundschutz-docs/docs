@@ -1,8 +1,11 @@
+# Basis-Images mit Tag und Digest: der Tag ist fuer Menschen, gebaut wird der Digest. Ein Tag wie node:22-slim
+# zeigt jede Woche auf andere Bytes; mit Digest bauen CI und Server aus denselben, und die CI hat getestet, was
+# live geht. Dependabot (Oekosystem docker) hebt beide gemeinsam an. Gepinnt am 2026-12-15 (Multi-Arch-Index).
 # Multi-Stage: Build braucht Node/pnpm, Auslieferung nicht. Die generierten
 # .mdx-Seiten liegen bereits im Repo (scripts/generate_docs.py lief vorher,
 # siehe README "How the docs are generated") -- dieser Build ruft nur noch
 # `astro build`, keinen Python-Schritt, kein Zugriff auf den BSI-Katalog nötig.
-FROM node:22-slim AS build
+FROM node:22-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS build
 WORKDIR /app
 
 # Nur Manifeste zuerst kopieren -- Docker cached den pnpm-install-Layer,
@@ -22,7 +25,7 @@ RUN pnpm run build
 # nginx-unprivileged: Master und Worker laufen als Benutzer 101 statt als root und
 # lauschen auf 8080 (Ports unter 1024 darf dieser Benutzer nicht binden). Stable-Zweig
 # 1.30; 1.27 bekommt keine Sicherheitskorrekturen mehr.
-FROM nginxinc/nginx-unprivileged:1.30-alpine AS serve
+FROM nginxinc/nginx-unprivileged:1.30-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03 AS serve
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY docker/security-headers.conf /etc/nginx/snippets/security-headers.conf
