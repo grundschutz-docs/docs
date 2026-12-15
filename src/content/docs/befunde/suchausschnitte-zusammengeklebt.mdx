@@ -1,0 +1,63 @@
+---
+title: Die Trefferausschnitte der Suche klebten Kennzeichen zusammen
+description: "Ein eigener Fehler — unter den Suchtreffern standen Pflichtgrad, Sicherheitsstufe und Aufwand ohne Leerzeichen hintereinander, etwa „SOLLTEStandard-SicherheitsstufeAufwand: 3“."
+befund:
+  typ: fakt
+  status: behoben
+  gefunden: 2026-12-15
+  behoben: 2026-12-15
+  betrifft: []
+  quelle: src/components/ControlMeta.astro, src/components/BefundMeta.astro, src/components/Aenderungsprotokoll.astro
+  meldung:
+    kanal: Eigener Fehler, behoben im selben Repository
+    datum: 2026-12-15
+    link: https://github.com/grundschutz-docs/docs/pull/102
+---
+
+import BefundMeta from '../../../components/BefundMeta.astro';
+
+<BefundMeta
+	typ="fakt"
+	status="behoben"
+	gefunden={new Date('2026-12-15')}
+	behoben={new Date('2026-12-15')}
+	betrifft={[]}
+	quelle="src/components/ControlMeta.astro, src/components/BefundMeta.astro, src/components/Aenderungsprotokoll.astro"
+	meldung={{ kanal: 'Eigener Fehler, behoben im selben Repository', datum: new Date('2026-12-15'), link: 'https://github.com/grundschutz-docs/docs/pull/102' }}
+/>
+
+## Befund
+
+Unter jedem Treffer der Suche steht ein Ausschnitt aus der Seite. Bei Anforderungen begann er mit den
+Kennzeichen, und die standen ohne Leerzeichen hintereinander:
+„BER.6.4 SOLLTEStandard-SicherheitsstufeAufwand: 3Gefährdungen: G 0.36, G 0.30Privilege Escalation…“.
+Auf den Befund-Seiten stand „Faktoffengefunden 1. Oktober 2026. BetrifftGC.5.1“, im Änderungsprotokoll
+„DET.4.1Überwachung der Protokollierung“.
+
+Auf den Seiten selbst sah alles richtig aus. Falsch war nur der Text, den die Suche liest. Gefunden haben wir
+es beim Durchprobieren der Suche mit echten Begriffen. Eine Meldung dazu hat uns nicht erreicht.
+
+## Wie es dazu kam
+
+Astro entfernt beim Bauen den Leerraum zwischen HTML-Tags. Die Kennzeichen stehen in einem Flex-Container, der
+sie optisch trennt, deshalb fiel am Bildschirm nichts auf. Die Suche (Pagefind) liest aber den reinen Text, und
+dort fehlte jeder Trenner.
+
+Die Kennzeichen sind seit dem 2. Oktober 2026 im Suchindex. Seit wann der Fehler genau bestand, haben wir nicht
+nachgebaut. Kein Test hat je einen Trefferausschnitt gelesen; geprüft wurde nur, ob etwas gefunden wird.
+
+## Nachprüfen
+
+Die Suche öffnen und „Passwort“ eingeben. Unter „BER – Berechtigung“ steht jetzt
+„SOLLTE Standard-Sicherheitsstufe Aufwand: 3“. `scripts/tests/test_suchtext_getrennt.py` prüft die ganze
+gebaute Seite. Ohne die Korrektur fand er allein auf `/grundschutzpp/ber/` 344 Klebestellen.
+
+## Was daraus folgte
+
+Behoben mit [#102](https://github.com/grundschutz-docs/docs/pull/102): ein ausdrückliches Leerzeichen zwischen
+den Kennzeichen. Optisch ändert sich nichts; die Screenshots vorher und nachher sind byte-gleich, bei 1440 und
+390 Pixel.
+
+Im selben Zug rückt das Änderungsprotokoll in der Trefferliste nach hinten. Es enthält alten und neuen Wortlaut
+jeder Änderung und stand bei „Protokollierung“ auf Platz 2, vor den Praktik-Seiten. Das ist eine Gewichtung,
+kein Fehler, und deshalb nicht Teil dieses Befunds.
