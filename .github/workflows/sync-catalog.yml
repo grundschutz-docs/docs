@@ -18,10 +18,10 @@ jobs:
       pull-requests: write
     steps:
       - name: Checkout this repo
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Checkout upstream BSI catalog
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: BSI-Bund/Stand-der-Technik-Bibliothek
           # generate_docs.py reads more than the catalog out of this repo:
@@ -43,7 +43,7 @@ jobs:
           fetch-depth: 0
           path: upstream
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
 
@@ -58,10 +58,9 @@ jobs:
         run: python3 scripts/generate_docs.py
 
       - name: Open a PR if anything changed
-        # Pinned to a commit, not the v7 tag: this step runs with
-        # contents/pull-requests write access, the one place in either
-        # workflow where a retagged or compromised release could do real
-        # damage. Trailing version comment is Dependabot's convention for
+        # Every action is pinned to a commit (scripts/tests/test_actions_gepinnt.py), this one matters
+        # most: it runs with contents/pull-requests write access, where a retagged or compromised
+        # release could do real damage. Trailing version comment is Dependabot's convention for
         # tracking pinned Action SHAs — it bumps both together.
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
