@@ -1,11 +1,17 @@
 version: 2
 updates:
+  # Minor and patch updates come as one grouped PR: main requires every PR to be tested on the
+  # current main, so five single PRs meant five rounds of "Update branch" and CI. Major versions
+  # stay single PRs, each is a change to review on its own.
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
     commit-message:
       prefix: build
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
 
   - package-ecosystem: github-actions
     directory: /
@@ -13,11 +19,22 @@ updates:
       interval: weekly
     commit-message:
       prefix: ci
+    groups:
+      actions-minor-patch:
+        update-types: [minor, patch]
 
-  # Basis-Images im Dockerfile (Tag + Digest)
+  # Base images in the Dockerfile (tag + digest). Digest updates within the pinned version keep
+  # coming (security fixes of node 22 and nginx 1.30). Moving the runtime or the nginx branch is a
+  # reviewed change, not a bot PR: Node majors must match CI (setup-node 22) and Astro; nginx uses
+  # the stable branch (even minor), and 1.31 would be mainline.
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: weekly
     commit-message:
       prefix: build
+    ignore:
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+      - dependency-name: nginxinc/nginx-unprivileged
+        update-types: [version-update:semver-major, version-update:semver-minor]
