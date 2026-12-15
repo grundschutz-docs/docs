@@ -28,8 +28,9 @@ import { join } from 'node:path';
 const DATEN_TYPEN = /^(application\/(ld\+)?json|text\/pagefind-template|importmap)$/i;
 // Das Ende auch als </script > oder </SCRIPT>: so beendet es der Browser (CodeQL js/bad-tag-filter, 2026-12-15).
 const SKRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi;
-// Ein Attribut on...= in einem Tag. Text zwischen Tags wird vorher entfernt.
-const HANDLER = /<[a-z][^>]*?\son[a-z]+\s*=/i;
+const STIL = /<style\b[^>]*>[\s\S]*?<\/style\b[^>]*>/gi;
+// Ein Attribut on...= in einem Tag.
+const HANDLER = /<[a-z][^>]*?\son[a-z]+\s*=/gi;
 
 function attr(attrs, name) {
 	const m = attrs.match(new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i'));
@@ -68,8 +69,14 @@ export function analysiere(html, skriptHerkuenfte) {
 		}
 		if (body.length) hashes.add(hash(body));
 	}
-	const ohneSkripte = html.replace(SKRIPT, '').replace(/<style\b[\s\S]*?<\/style>/gi, '');
-	const handler = ohneSkripte.match(HANDLER);
+	// Ein on...= im Inhalt eines Skripts oder Stylesheets ist Text, kein Attribut. Diese Bereiche werden uebersprungen,
+	// nicht aus dem HTML entfernt: der Text wird nirgends ausgegeben, nur durchsucht.
+	// Nur der Inhalt, nicht das oeffnende Tag: <script onload="..."> ist ein Handler.
+	const bereiche = [...html.matchAll(SKRIPT), ...html.matchAll(STIL)].map((m) => [
+		m.index + m[0].indexOf('>') + 1,
+		m.index + m[0].length,
+	]);
+	const handler = [...html.matchAll(HANDLER)].find((m) => !bereiche.some(([a, e]) => m.index >= a && m.index < e));
 	if (handler) probleme.push(`Inline-Handler im HTML, den die CSP blockiert: ${handler[0].slice(0, 80)}`);
 	return { hashes: [...hashes].sort(), probleme };
 }
