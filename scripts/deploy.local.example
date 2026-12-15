@@ -1,0 +1,7 @@
+# Kopie als scripts/deploy.local anlegen (steht in .gitignore) und die Werte eintragen.
+# DEPLOY_HOST: SSH-Ziel (Alias aus ~/.ssh/config oder user@host)
+# DEPLOY_DIR:  Verzeichnis auf dem Server mit .env und docker-compose.yml, mit Schrägstrich am Ende
+# DEPLOY_URL:  öffentliche Adresse, gegen die nach dem Umschalten geprüft wird, ohne Schrägstrich am Ende
+DEPLOY_HOST=example-host
+DEPLOY_DIR=/srv/grundschutz-docs/
+DEPLOY_URL=https://grundschutz-docs.example
