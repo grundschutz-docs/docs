@@ -43,15 +43,20 @@ the file yet. Without git history (shallow clone, no git repository) it says
 so and leaves the file alone. The oldest version covered is 27 July 2026;
 before that the catalog lived at a different path in the BSI repository.
 
-**The generator refuses to write something wrong.** After a run it checks the
-numbers on the pages (`check_invariants()`), the export files
-(`check_export()`), the target object pages (`check_zielobjekte()`), the document
-pages (`check_dokumente()`), the threat pages (`check_gefaehrdungen()`), the links between requirements (`check_zusammenhang()`) and the changelog (`check_changelog()`) against the source,
-each recomputed by a second path that does not reuse the code that produced the
-value (for the changelog it reads the same git history, but flattens the whole
-tree instead of picking fields). The rule and the incident behind it are in `CONTRIBUTING.md`
-("Numbers on the site"). One more check is not about numbers: `check_sync_paths()` fails the
-run if the generator writes into a folder that the daily sync PR would not pick up.
+**The generator stops a run that would publish something wrong.** Before it writes anything it checks
+that every practice of the catalog is in a role's list (`check_gruppenlisten()`), that the sidebar in
+`astro.config.mjs` matches the catalog (`check_sidebar()`), that no title contains characters MDX or
+Markdown would interpret (`check_titel()`), and that the requirements in the BSI's mapping are still found by
+their UUID (`check_mapping_uuids()`). After writing it checks the numbers on the pages
+(`check_invariants()`), the export files (`check_export()`), the target object pages (`check_zielobjekte()`),
+the document pages (`check_dokumente()`), the threat pages (`check_gefaehrdungen()`), the links between
+requirements (`check_zusammenhang()`), the figures typed into hand-written pages (`check_handwritten_numbers()`,
+registered in `handwritten_claims()`) and the changelog (`check_changelog()`) against the source, each
+recomputed by a second path that does not reuse the code that produced the value (for the changelog it reads
+the same git history, but flattens the whole tree instead of picking fields). A failed check ends the run with
+an error, so the daily sync opens no pull request and `generated.yml` fails. The rule and the incident behind
+it are in `CONTRIBUTING.md` ("Numbers on the site"). One more check is not about numbers: `check_sync_paths()`
+fails the run if the generator writes into a folder that the daily sync PR would not pick up.
 
 Instead of the sibling checkout, the generator can read its inputs from files you name
 (the sync workflow does this): `GRUNDSCHUTZPP_CATALOG`, `GRUNDSCHUTZPP_BASETHREATS`,
@@ -70,8 +75,21 @@ In CI, `.github/workflows/sync-catalog.yml` runs on a daily schedule,
 checks the upstream catalog out directly (with its full history, without file
 contents, they are loaded on demand), regenerates everything above, and opens a
 pull request if anything changed — review the diff before merging (see
-CONTRIBUTING.md). `.github/workflows/ci.yml` runs a production build on
-every push and pull request.
+CONTRIBUTING.md). It opens the pull request with a token of the GitHub App
+`grundschutz-docs-sync`, so CI runs on it ([`adr/0017`](adr/0017-automatisierung-ueber-github-app.md)).
+
+On every pull request, and except `commits.yml` also on every push to `main`:
+
+| Workflow | Jobs |
+|---|---|
+| `ci.yml` | `build` (production build and the tests on the built site), `excel`, `nginx`, `browser` in three groups (accessibility, layout, interaction) on the same build, `no-feedback` (build without the feedback form), `docker` (builds the image and checks what it promises) |
+| `lint.yml` | `shellcheck`, `ruff`, `actionlint` (the workflow files themselves) |
+| `generated.yml` | regenerates the pages from the pinned BSI commit and compares |
+| `commits.yml` | commit messages |
+| `lighthouse.yml` | Lighthouse, does not block |
+
+CodeQL (default setup) scans the Actions, JavaScript/TypeScript and Python. `main` takes changes only through
+pull requests that pass the required checks, for the maintainer too.
 
 ### The Excel export
 
@@ -88,20 +106,23 @@ checks a file four independent ways (the ECMA-376 schema, package
 consistency, a read-back with `exceljs`, and LibreOffice), and
 `scripts/xlsx/compare.py` compares every cell with the CSV the generator
 wrote. Both need things that are not in this repository (the schema,
-`exceljs`); the header of `verify.py` says where to get them. They run by
-hand, not in CI.
+`exceljs`); the header of `verify.py` says where to get them. `compare.py`
+runs in CI for every filter of the export page (`test_xlsx_filter.py`, job
+`excel`, with a pinned `exceljs`); `verify.py` runs by hand.
 
 ## Tests
 
 ```bash
 pnpm build                                                          # some tests read the built site (dist/)
 python3 -m unittest discover -s scripts/tests -p "test_*.py"
-node --experimental-strip-types --test scripts/tests/id-check.test.mjs   # the ID check's rules
+node --experimental-strip-types --test scripts/tests/*.test.mjs      # the rules in src/lib/ and scripts/csp.mjs
 ```
 
-Tests that read `dist/` skip when it is missing. Others need the BSI catalog and its documentation files
-(`GRUNDSCHUTZPP_CATALOG` and the other variables of the generator), `nginx` in the `PATH`, or `exceljs`
-(`XLSX_ORACLE_DIR`); without them they fail with a message saying what is missing, so they never pass silently.
+Some older tests that read `dist/` skip when it is missing; the newer ones fail instead. Others need the BSI
+catalog and its documentation files (`GRUNDSCHUTZPP_CATALOG` and the other variables of the generator), `nginx`
+in the `PATH`, or `exceljs` (`XLSX_ORACLE_DIR`); without them they fail with a message saying what is missing.
+The tests on the feedback form compare the build with `FEEDBACK_URL` and `FEEDBACK_FORM`: run them with the
+same values the build had. `test_tests_in_ci.py` fails when a test file is not called by any workflow.
 
 ### Browser tests
 
@@ -116,7 +137,7 @@ NODE_PATH=/tmp/pw/node_modules node scripts/tests/a11y.test.cjs dist
 ```
 
 If the Chromium that Playwright wants is not installed, the newer tests (`layout-rechte-leiste`, `layout-thrash`, `vorgaenger-tooltip`,
-`pillen-tooltip-breite`, `reflow-320`, `target-size`, `toc-folgt`) read `CHROMIUM_PATH=<program>`. The older ones (`a11y`, `print`, `banner`, `suche`, `suche-abbrechen`,
+`pillen-tooltip-breite`, `reflow-320`, `target-size`, `toc-folgt`, `label-in-name`, `baustein-sprung`, `csp`) read `CHROMIUM_PATH=<program>`. The older ones (`a11y`, `print`, `banner`, `suche`, `suche-abbrechen`,
 `theme-toggle`, `touch-tooltip`) do not; for those, preload a small script that sets `executablePath`:
 
 ```js
@@ -136,6 +157,9 @@ pw.chromium.launch = (o = {}) => launch({ ...o, executablePath: process.env.CHRO
 | `vorgaenger-tooltip.test.cjs` | the predecessor tables stand in no scroll box (not in the HTML, not built by a script), no ancestor clips the tooltip of their pills and it stays inside the window at 820 to 1500 px, the table never gets wider than its space at 320 to 1500 px, and a real scroll box that overflows is reachable by keyboard with a role and a name (one that does not overflow has no tab stop) |
 | `toc-folgt.test.cjs` | the "Auf dieser Seite" list scrolls along with the page |
 | `layout-rechte-leiste.test.cjs` | width and position of the right bar at five window widths |
+| `label-in-name.test.cjs` | WCAG 2.5.3: the accessible name of each control contains its visible text (axe runs this rule only as experimental) |
+| `baustein-sprung.test.cjs` | the module field on the start page: suggestions while typing, keyboard use, nothing below it moves |
+| `csp.test.cjs` | no content security policy violation on 14 page types, with search (WebAssembly), suggestions, print button and theme switch; a page with one hash removed must report one |
 | `touch-tooltip`, `print`, `banner`, `theme-toggle`, `suche`, `suche-abbrechen` | the behaviour their names say |
 
 Three traps that cost time, so that the next test does not repeat them:
@@ -164,12 +188,14 @@ hidden because it carries an end date. See the header of the script for the call
 ```
 .
 ├── adr/                       # architecture decisions, with the reasoning
-├── docker/nginx.conf          # web server config for the image
+├── design/                    # sources of the banner and the bot avatar
+├── docker/                    # nginx.conf and security-headers.conf for the image
 ├── Dockerfile                 # build with Node, serve with nginx
 ├── docker-compose.yml         # generic self-hosting template
 ├── public/downloads/          # generated — CSV, JSON and license text of the export
 ├── scripts/
 │   ├── generate_docs.py       # OSCAL catalog → MDX, data files, export, changelog
+│   ├── csp.mjs                # content security policy for every built page (adr/0018)
 │   ├── readme-bilder.cjs      # renders the README images from a build
 │   ├── deploy.sh, setup-git.sh, check_bsi_milestones.py
 │   ├── tests/                 # Python, Node and browser tests (see Tests)
@@ -196,9 +222,10 @@ hidden because it carries an end date. See the header of the script for the call
 │   │   ├── ueber.mdx          # about
 │   │   ├── impressum.mdx      # legal notice template (see adr/0003)
 │   │   └── datenschutz.mdx    # privacy policy template
+│   ├── vendor/leaveword/      # pinned copy of the feedback widget (adr/0016)
 │   └── styles/custom.css      # OKLCH palette, light + dark
 ├── .github/
-│   ├── workflows/             # ci.yml (build and tests), lighthouse.yml, generated.yml, commits.yml, sync-catalog.yml (daily catalog PR), bsi-milestones.yml
+│   ├── workflows/             # ci.yml (build and tests), lint.yml, lighthouse.yml, generated.yml, commits.yml, sync-catalog.yml (daily catalog PR), bsi-milestones.yml
 │   ├── lighthouse/            # Lighthouse thresholds and page list (mobile and desktop)
 │   └── images/                # README images (see scripts/readme-bilder.cjs)
 ├── astro.config.mjs           # site title, sidebar, i18n, Starlight plugins
@@ -221,7 +248,7 @@ translated.
   an own summary
 - **Status & timeline** (`/grundschutzpp/zeitplan/`) — the BSI's milestones
 - **Target object categories** (`/zielobjekte/`) — one page per category of the
-  BSI hierarchy (39): the requirements that apply directly, and those inherited
+  BSI hierarchy: the requirements that apply directly, and those inherited
   from the categories above (STM.2.1.4.1), with the BSI's synonyms and examples
   to find a category by the word you use for your system
 - **Links between requirements** — under the labels of each requirement: the prerequisite(s) the catalog names
@@ -231,7 +258,7 @@ translated.
   (with source), the requirements the catalog assigns to it, and a split by practice and modal verb; the
   "Gefährdungen" pill on each requirement links there. The pages say that the assignment is not a risk assessment
   (see adr/0014).
-- **Documents** (`/dokumente/`) — the 62 document types the catalog names in
+- **Documents** (`/dokumente/`) — the document types the catalog names in
   `documentation`, grouped by the BSI category, with the BSI description
   verbatim (with source) and the requirements that name each type; the
   requirement pages carry a "Dokumentiert in" pill, and each target-object
@@ -246,8 +273,8 @@ translated.
   catalog requires in STM.2.1.4.1), with columns for tracking the implementation status
   (status, "Bewertet am" = the date of your own assessment, owner, deadline, note), the
   prerequisites the catalog names ("Voraussetzungen", IDs only), a sheet **"Festlegungen"**
-  (one row per parameter the catalog leaves to the organisation, e.g. "regelmäßig": 224
-  parameters in 211 requirements, with empty columns for your value, approval and date; the
+  (one row per parameter the catalog leaves to the organisation, e.g. "regelmäßig",
+  with empty columns for your value, approval and date; the
   sheet proposes no values) and an overview of the documents the catalog names. The Excel
   file is built in the browser; nothing is sent to a server
 - **ID check** (`/id-check/`) — paste or load a list of requirement IDs (or the export CSV with
@@ -257,6 +284,10 @@ translated.
   matters to you
 - **Last changed** — a line under the labels of each requirement the BSI changed since the
   changelog starts ("Zuletzt geändert: date (fields)"), added in the browser from the same data
+- **Module lookup** (start page) — type an old Kompendium module ID or part of its title and jump to its
+  comparison page; suggestions while typing, usable by keyboard
+- **Search** — full-text search (Pagefind) with a direct jump for requirement IDs; the changelog ranks below
+  the catalog pages
 - **Short links** — `/GC.5.1.1` redirects to the requirement (nginx, `docker/nginx.conf`; they
   don't work in `astro dev`/`astro preview`), and a "Kurzlink" button next to each requirement's
   labels copies ID, title, catalog version and the link
