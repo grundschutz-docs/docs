@@ -7,6 +7,7 @@ import starlightLinksValidator from 'starlight-links-validator';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { satteri } from '@astrojs/markdown-satteri';
+import { cspSchreiben } from './scripts/csp.mjs';
 
 /**
  * @param {string} file relativ zu dieser Datei
@@ -359,5 +360,24 @@ export default defineConfig({
 				return TRANSLATED_EN_SLUGS.has(slug);
 			},
 		}),
+		// Content-Security-Policy mit script-src in jeder Seite (scripts/csp.mjs). Als letzte Integration, damit
+		// alles, was andere nach dem Build in die Seiten schreiben, schon drin ist. Erlaubt sind nur die eigene
+		// Herkunft, Plausible (falls gesetzt) und der Formulardienst (falls gesetzt): ein Fork ohne diese
+		// Variablen bekommt die strengste Richtlinie.
+		{
+			name: 'csp',
+			hooks: {
+				'astro:build:done': async ({ dir, logger }) => {
+					const formular = process.env.FEEDBACK_URL?.trim() ? [process.env.FEEDBACK_URL.trim()] : [];
+					const plausible = PLAUSIBLE_SCRIPT_URL ? [PLAUSIBLE_SCRIPT_URL] : [];
+					const seiten = await cspSchreiben(fileURLToPath(dir), {
+						skript: plausible,
+						verbindungen: [...plausible, ...formular],
+						bilder: formular,
+					});
+					logger.info(`Content-Security-Policy in ${seiten} Seiten geschrieben`);
+				},
+			},
+		},
 	],
 });
