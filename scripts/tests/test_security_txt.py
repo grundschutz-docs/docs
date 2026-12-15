@@ -8,7 +8,6 @@ Der Test faellt nur aus, wenn die Datei abgelaufen ist oder in weniger als 14 Ta
 sie zu erneuern. Bis dahin gibt er nur eine Warnung aus, damit ein Ablaufdatum keine unbeteiligten Aenderungen blockiert.
 Liest ausserdem dist/, wenn vorhanden (sonst uebersprungen): Astro muss den Ordner .well-known mitkopieren.
 """
-import re
 import sys
 import unittest
 from datetime import datetime, timedelta, timezone

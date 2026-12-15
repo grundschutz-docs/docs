@@ -10,7 +10,6 @@ Beide Seiten der Gleichung kommen aus verschiedenen Quellen (Pagefind-Index, HTM
 """
 import json
 import os
-import re
 import unittest
 from pathlib import Path
 
