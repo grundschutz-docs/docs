@@ -106,8 +106,11 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 							{a.felder.map((f) => {
 								const alt = items(f.alt);
 								const neu = items(f.neu);
+								// Der Aenderungstext enthaelt alte und neue Fassungen und passt damit zu fast jedem Suchwort.
+								// Geringer gewichtet, damit er nicht vor die Praktik-Seiten rueckt (gemessen 2026-12-15:
+								// Platz 2 bei "Protokollierung" und "Patch"). ID und Titel darueber bleiben voll gewichtet.
 								return (
-									<div class="cl-field">
+									<div class="cl-field" data-pagefind-weight="0.3">
 										<div class="cl-field-name">{f.name}</div>
 										{LIST_FIELDS.has(f.feld) ? (
 											<>
