@@ -57,6 +57,17 @@ jobs:
           GRUNDSCHUTZPP_DOCUMENTATION: upstream/documentation/namespaces/documentation_guidelines.csv
         run: python3 scripts/generate_docs.py
 
+      # Short-lived token (one hour) of the GitHub App "grundschutz-docs-sync", owned by the organisation, with
+      # contents and pull requests access only. A PR opened with it starts CI, unlike one opened with
+      # GITHUB_TOKEN. Replaces the personal SYNC_PR_TOKEN, which acted as the maintainer and expired every
+      # 90 days. No fallback: without the app the sync fails loudly instead of opening PRs without checks.
+      - name: Token of the sync app
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.SYNC_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SYNC_APP_PRIVATE_KEY }}
+
       - name: Open a PR if anything changed
         # Every action is pinned to a commit (scripts/tests/test_actions_gepinnt.py), this one matters
         # most: it runs with contents/pull-requests write access, where a retagged or compromised
@@ -64,11 +75,10 @@ jobs:
         # tracking pinned Action SHAs — it bumps both together.
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
-          # A PR opened with the default GITHUB_TOKEN does not start other workflows, so CI and the
-          # accessibility test never ran on sync PRs. SYNC_PR_TOKEN is a fine-grained token
-          # (contents + pull requests, this repository only, expires after 90 days). The fallback
-          # keeps the sync working, without CI on the PR, if the secret is missing or expired.
-          token: ${{ secrets.SYNC_PR_TOKEN || secrets.GITHUB_TOKEN }}
+          token: ${{ steps.app-token.outputs.token }}
+          # Author and committer are the app's bot account, not a person.
+          author: 'grundschutz-docs-sync[bot] <369548658+grundschutz-docs-sync[bot]@users.noreply.github.com>'
+          committer: 'grundschutz-docs-sync[bot] <369548658+grundschutz-docs-sync[bot]@users.noreply.github.com>'
           commit-message: 'chore(sync): update docs from the upstream catalog'
           title: 'chore(sync): update docs from the upstream catalog'
           body: |

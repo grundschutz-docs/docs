@@ -62,9 +62,10 @@ for 7:1, see the comments in `src/styles/custom.css`. Wide tables and code block
 
 ## Git
 
-Commit messages in English, no AI attribution trailer. A sync PR without a CI run means that `SYNC_PR_TOKEN` is
-missing or expired (see `sync-catalog.yml`). Tell the maintainer and do not bypass the required checks. Read the diff
-before merging either way.
+Commit messages in English, no AI attribution trailer. Sync PRs are opened by the GitHub App `grundschutz-docs-sync`
+(organisation variable `SYNC_APP_CLIENT_ID`, secret `SYNC_APP_PRIVATE_KEY`, see `sync-catalog.yml`). If the sync job
+fails at "Token of the sync app", the app or its key is missing: tell the maintainer and do not bypass the required
+checks. Read the diff before merging either way.
 
 ## Development
 
