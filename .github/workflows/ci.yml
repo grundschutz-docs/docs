@@ -68,10 +68,11 @@ jobs:
           python3 -B scripts/tests/test_suchtext_getrennt.py
           python3 -B scripts/tests/test_suche_gewichtung.py
           python3 -B scripts/tests/test_images_gepinnt.py
+          python3 -B scripts/tests/test_csp.py
 
       # These read src/lib/*.ts directly; Node 22 needs the flag to strip the types.
       - name: TypeScript library tests (ID check, export query and checklist)
-        run: node --experimental-strip-types --test scripts/tests/id-check.test.mjs scripts/tests/export-libs.test.mjs scripts/tests/datum.test.mjs scripts/tests/id-suche.test.mjs scripts/tests/vorschlaege.test.mjs scripts/tests/feedback.test.mjs
+        run: node --experimental-strip-types --test scripts/tests/id-check.test.mjs scripts/tests/export-libs.test.mjs scripts/tests/datum.test.mjs scripts/tests/id-suche.test.mjs scripts/tests/vorschlaege.test.mjs scripts/tests/feedback.test.mjs scripts/tests/csp.test.mjs
 
       # The browser jobs below test exactly this build.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -141,7 +142,7 @@ jobs:
           - group: interaction
             tests: >-
               touch-tooltip.test.cjs suche-abbrechen.test.cjs banner.test.cjs suche.test.cjs
-              theme-toggle.test.cjs toc-folgt.test.cjs vorgaenger-tooltip.test.cjs baustein-sprung.test.cjs
+              theme-toggle.test.cjs toc-folgt.test.cjs vorgaenger-tooltip.test.cjs baustein-sprung.test.cjs csp.test.cjs
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
