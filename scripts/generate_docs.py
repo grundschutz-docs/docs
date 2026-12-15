@@ -70,8 +70,7 @@ BAUSTEINE_LINKS_FILE = (
     Path(os.environ["BSI_BAUSTEINE_LINKS"]) if os.environ.get("BSI_BAUSTEINE_LINKS") else DEFAULT_BAUSTEINE_LINKS_FILE
 )
 OUT_DIR = Path(__file__).resolve().parent.parent / "src" / "content" / "docs" / "grundschutzpp"
-# Rollen-Seiten (ADR-0007) liegen wie vergleich.mdx eine Ebene flacher als
-# die Gruppen-Seiten, aber in einem eigenen Unterordner (eigene Sidebar-Gruppe).
+# Rollen-Seiten (ADR-0007) in einem eigenen Unterordner (eigene Sidebar-Gruppe).
 ROLLEN_OUT_DIR = Path(__file__).resolve().parent.parent / "src" / "content" / "docs" / "rollen"
 VERGLEICH_OUT_DIR = Path(__file__).resolve().parent.parent / "src" / "content" / "docs" / "vergleich"
 ZIELOBJEKTE_OUT_DIR = Path(__file__).resolve().parent.parent / "src" / "content" / "docs" / "zielobjekte"
@@ -80,12 +79,10 @@ GEFAEHRDUNGEN_OUT_DIR = Path(__file__).resolve().parent.parent / "src" / "conten
 DATA_OUT_DIR = Path(__file__).resolve().parent.parent / "src" / "data"
 CONTROL_META_IMPORT = "import ControlMeta from '../../../components/ControlMeta.astro';\n"
 KENNZEICHEN_LEGENDE_IMPORT = "import KennzeichenLegende from '../../../components/KennzeichenLegende.astro';\n"
-# vergleich.mdx liegt eine Ebene flacher (direkt in src/content/docs/), daher
-# ein "../" weniger als CONTROL_META_IMPORT.
-# Drei Ebenen hoch: src/content/docs/vergleich/index.mdx -> src/components/
+# Alle erzeugten Seiten liegen in einem Unterordner von src/content/docs/
+# (grundschutzpp/, rollen/, vergleich/, ...), daher ueberall drei Ebenen hoch:
+# src/content/docs/vergleich/index.mdx -> src/components/
 VERGLEICH_FILTER_IMPORT = "import VergleichFilter from '../../../components/VergleichFilter.astro';\n"
-# rollen/*.mdx liegt auf derselben Tiefe wie grundschutzpp/*.mdx (nicht wie
-# vergleich.mdx), daher derselbe "../../../"-Pfad wie CONTROL_META_IMPORT.
 PDCA_CYCLE_IMPORT = "import PdcaCycle from '../../../components/PdcaCycle.astro';\n"
 
 PARAM_RE = re.compile(r"\{\{\s*insert:\s*param,\s*([a-zA-Z0-9._-]+)\s*\}\}")
