@@ -41,6 +41,8 @@ test('ein Inline-Handler bricht ab, Text mit "onclick=" nicht', () => {
 	assert.deepEqual(analysiere('<p>Attribut onclick="..." ist verboten</p>', []).probleme, []);
 	assert.deepEqual(analysiere('<script>el.setAttribute("onclick","")</script>', []).probleme, []);
 	assert.deepEqual(analysiere('<a data-onclick="x" href="/">x</a>', []).probleme, []);
+	assert.equal(analysiere('<script onload="x()">a()</script>', []).probleme.length, 1);
+	assert.deepEqual(analysiere('<style>a[onclick="x"]{color:red}</style>', []).probleme, []);
 });
 
 test('Richtlinie: Hashes und Herkuenfte stehen in script-src, nichts erlaubt unsafe-inline fuer Skripte', () => {
