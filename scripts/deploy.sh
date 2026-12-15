@@ -62,16 +62,23 @@ fi
 echo "==> Syncing to $DEPLOY_HOST:$DEPLOY_DIR"
 "${RSYNC[@]}"
 
+# Befehl im Deploy-Verzeichnis auf dem Server. Die Shell dort liest die Zeile ein zweites Mal: den Pfad mit
+# printf %q maskieren, damit ein Leerzeichen oder ";" darin nicht zu einem anderen Befehl wird.
+remote() {
+	# shellcheck disable=SC2029 # gewollt: Pfad und Befehl werden hier eingesetzt, nicht auf dem Server
+	ssh "$DEPLOY_HOST" "cd $(printf '%q' "$DEPLOY_DIR") && $1"
+}
+
 echo "==> Building image (old container keeps serving until this succeeds)"
-ssh "$DEPLOY_HOST" "cd $DEPLOY_DIR && docker compose build"
+remote "docker compose build"
 
 echo "==> Checking the nginx config of the new image (the old container keeps serving if this fails)"
 # Eine ungueltige Konfiguration wuerde den neuen Container beim Start sofort beenden und die Seite
 # offline nehmen. nginx -t im frisch gebauten Image faengt das ab, bevor umgeschaltet wird.
-ssh "$DEPLOY_HOST" "cd $DEPLOY_DIR && docker compose run --rm --no-deps --entrypoint nginx grundschutz-docs -t"
+remote "docker compose run --rm --no-deps --entrypoint nginx grundschutz-docs -t"
 
 echo "==> Switching over"
-ssh "$DEPLOY_HOST" "cd $DEPLOY_DIR && docker compose up -d"
+remote "docker compose up -d"
 
 echo "==> Verifying"
 # Beim Austausch des Containers liefert der Proxy kurz Fehlerseiten; ein einzelnes 200 beweist
