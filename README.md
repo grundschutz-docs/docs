@@ -7,7 +7,7 @@
 
 # Grundschutz++ Docs
 
-[What's on the site](#whats-on-the-site) · [Getting started](#getting-started) · [Self-hosting](#self-hosting) · [Development](DEVELOPMENT.md) · [Contributing](#contributing) · [License](#license)
+[What's on the site](#whats-on-the-site) · [How it stays correct](#how-it-stays-correct) · [Getting started](#getting-started) · [Self-hosting](#self-hosting) · [Development](DEVELOPMENT.md) · [Contributing](#contributing) · [License](#license)
 
 The BSI ships its Grundschutz++ security catalog as a 92,000-line OSCAL JSON
 file — built for SSP-generation tooling, unreadable by a human who just
@@ -89,6 +89,45 @@ commit messages for those versions mostly read "publish rolling artifacts"
 and don't say what changed, so the changelog compares the versions
 themselves.
 
+## How it stays correct
+
+A reference site is only useful if you can rely on it. What keeps this one
+right, and what checks that:
+
+- **The figures are computed twice.** The generator recounts requirements,
+  threats, documents, target objects, cross-references, the export and the
+  changelog a second, independent way and stops with an error when the two
+  disagree. A figure typed into a hand-written page is registered and
+  checked the same way.
+- **Stable identifiers.** The BSI has reassigned requirement IDs before
+  ([finding](https://grundschutz-docs.de/befunde/vergleich-falsche-ziele-nach-neuvergabe/)),
+  so the comparison joins requirements by their UUID, not by their readable
+  ID. The generator stops when mapped UUIDs disappear.
+- **No hand edits to generated pages.** CI regenerates the site from the
+  pinned upstream commit and fails when the committed pages differ.
+- **Catalog updates are reviewed, not just merged.** A daily job opens a pull
+  request when the BSI changes the catalog, from a GitHub App rather than a
+  personal token ([`adr/0017`](adr/0017-automatisierung-ueber-github-app.md)).
+  It goes through the same checks as any other change.
+- **Tests that have been seen failing.** A new check is first run against a
+  build without the fix, to see it fail. Browser tests cover accessibility
+  (axe, WCAG 2.0 to 2.2 A and AA, light and dark, desktop and phone width),
+  layout down to 320 px and the interactive parts.
+- **A protected main branch.** No direct pushes, for the maintainer neither:
+  every change needs a pull request that passes all required checks. Deploys
+  are built from a commit on main, not from a working copy.
+- **A short supply chain.** GitHub Actions are pinned to commits and base
+  images to digests, Dependabot proposes updates, CodeQL and actionlint scan
+  the code and the workflows.
+- **Strict headers.** HSTS, and a content security policy whose `script-src`
+  lists the hash of every inline script on each page
+  ([`adr/0018`](adr/0018-content-security-policy-mit-hashes.md)).
+- **Mistakes in public.** Errors in this site go into the same
+  [findings register](https://grundschutz-docs.de/befunde/) as problems in
+  the catalog, with cause and fix.
+
+How the checks work in detail: [DEVELOPMENT.md](DEVELOPMENT.md#how-the-docs-are-generated).
+
 ## Hosted instance
 
 A hosted instance is live at [grundschutz-docs.de](https://grundschutz-docs.de)
@@ -145,6 +184,12 @@ headers to every response (`docker/security-headers.conf`), including HSTS
 (`Strict-Transport-Security`, without `includeSubDomains` or `preload`). Browsers
 ignore HSTS over plain HTTP; behind your own TLS proxy it applies to your host,
 so remove the line there if you do not want it.
+
+Every page also carries a content security policy (`scripts/csp.mjs`) that
+allows only its own inline scripts, scripts from the site itself, Plausible if `PLAUSIBLE_SCRIPT_URL` is set
+and the feedback service if `FEEDBACK_URL` is set. If you add a script from
+another origin or an inline handler such as `onclick`, the build stops and says
+which page has it.
 
 The short links (`/GC.5.1.1`) are a `map` plus one `location` in `docker/nginx.conf`, one rule per
 practice. `scripts/tests/test_nginx.py` starts a real nginx and checks every practice of the catalog,
