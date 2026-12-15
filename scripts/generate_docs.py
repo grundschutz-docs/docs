@@ -261,6 +261,36 @@ def mdx_safe(text):
     return text.replace("<", "&lt;")
 
 
+# Zeichen, die MDX oder Markdown in einem Titel deuten wuerde. Titel stehen unmaskiert in Ueberschriften,
+# Tabellen und Links; mdx_safe() greift nur bei den Texten. "<" und "{" braechen den Build mit einer
+# unklaren MDX-Meldung, "*", "_", "`" und "[" ]" wuerden still als Formatierung erscheinen.
+TITEL_SONDERZEICHEN = re.compile(r"[<{}*_`\[\]]")
+
+
+def titel_probleme(catalog):
+    """IDs von Praktiken und Anforderungen, deren Titel ein solches Zeichen enthaelt."""
+
+    def knoten(n):
+        for g in n.get("groups", []):
+            yield g
+            yield from knoten(g)
+        for c in n.get("controls", []):
+            yield c
+            yield from knoten(c)
+
+    return [f"{n['id']} ({n['title']!r})" for n in knoten(catalog) if TITEL_SONDERZEICHEN.search(n.get("title", ""))]
+
+
+def check_titel(catalog):
+    probleme = titel_probleme(catalog)
+    if probleme:
+        raise SystemExit(
+            f"{len(probleme)} Titel mit Zeichen, die MDX oder Markdown deuten wuerde: {probleme[:5]}\n"
+            "Bisher kam das nicht vor. Entscheiden, wie diese Titel maskiert werden (ueberall, wo Titel "
+            "ausgegeben werden), dann TITEL_SONDERZEICHEN anpassen."
+        )
+
+
 def substitute_params(text, params_by_id):
     if not text:
         return text
@@ -5199,9 +5229,10 @@ def check_changelog(catalog, nur=None):
 def main():
     data = json.loads(CATALOG_FILE.read_text())
     catalog = data["catalog"]
-    # Vor dem Schreiben: die Pruefung braucht keine erzeugten Seiten, und ihre Meldung ist klarer als der
-    # Folgefehler spaeter (KeyError oder eine falsche Zahl in handwritten_claims()).
+    # Vor dem Schreiben: beide Pruefungen brauchen keine erzeugten Seiten, und ihre Meldung ist klarer als
+    # der Folgefehler spaeter (KeyError, MDX-Fehler im Build oder eine falsche Zahl in handwritten_claims()).
     check_gruppenlisten(catalog)
+    check_titel(catalog)
     src = catalog_source(catalog)
     params_by_id = build_params_index(catalog)
     control_index = build_control_index(catalog)
