@@ -5289,12 +5289,17 @@ def main():
             if override["original"] == summary:
                 meta_description = override["text"]
             else:
-                print(
-                    f"WARNUNG: Katalogtext von {group['id']} weicht von dem ab, "
-                    "den DESCRIPTION_OVERRIDES ersetzt. Override wird nicht "
-                    "angewendet; neue Fassung pruefen und Override anpassen.",
-                    file=sys.stderr,
+                # Bewusst kein Abbruch: es geht nur um die Meta-Beschreibung, der Sync soll daran nicht
+                # haengen. Im Sync-PR sieht man die lange Beschreibung im Diff; in GitHub Actions steht
+                # die Warnung zusaetzlich als Hinweis am Lauf ("::warning::", auf stdout).
+                meldung = (
+                    f"Katalogtext von {group['id']} weicht von dem ab, den DESCRIPTION_OVERRIDES "
+                    "ersetzt. Override wird nicht angewendet; neue Fassung pruefen und Override anpassen."
                 )
+                if os.environ.get("GITHUB_ACTIONS") == "true":
+                    print(f"::warning title=DESCRIPTION_OVERRIDES::{meldung}")
+                else:
+                    print(f"WARNUNG: {meldung}", file=sys.stderr)
         page_title = f"{group['id']} – {group['title']}"
         frontmatter = (
             "---\n"
