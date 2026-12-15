@@ -11,7 +11,7 @@ updates:
       prefix: build
     groups:
       npm-minor-patch:
-        update-types: [minor, patch]
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: github-actions
     directory: /
@@ -21,7 +21,7 @@ updates:
       prefix: ci
     groups:
       actions-minor-patch:
-        update-types: [minor, patch]
+        update-types: ["minor", "patch"]
 
   # Base images in the Dockerfile (tag + digest). Digest updates within the pinned version keep
   # coming (security fixes of node 22 and nginx 1.30). Moving the runtime or the nginx branch is a
@@ -35,6 +35,6 @@ updates:
       prefix: build
     ignore:
       - dependency-name: node
-        update-types: [version-update:semver-major]
+        update-types: ["version-update:semver-major"]
       - dependency-name: nginxinc/nginx-unprivileged
-        update-types: [version-update:semver-major, version-update:semver-minor]
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
