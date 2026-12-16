@@ -1392,6 +1392,7 @@ EXPORT_WORKSHEET_COLUMNS = ["Umsetzungsstatus", "Bewertet am", "Verantwortlich",
 EXPORT_SOURCE_COLUMN = "Quelle"
 # Version der Form von grundschutzpp-katalog.json. Eine Aenderung, die bestehende Leser bricht, erhoeht sie.
 KATALOG_SCHEMA_VERSION = 1
+KATALOG_SCHEMA_NAME = "grundschutzpp-katalog.schema.json"
 
 
 def load_documentation_guidelines():
@@ -1734,6 +1735,10 @@ def write_export_data(catalog, params_by_id, basethreats_by_id, predecessor_inde
     )
 
     (EXPORT_OUT_DIR / "LIZENZ.txt").write_text(export_license_text(stand, lizenz), encoding="utf-8")
+
+    # Das Schema ist von Hand geschrieben und liegt ausserhalb dieses Ordners, den der Generator leert. Hier wird
+    # es nur veroeffentlicht (kopiert), damit der Ordner weiter ganz erzeugt ist.
+    (EXPORT_OUT_DIR / KATALOG_SCHEMA_NAME).write_bytes((Path(__file__).resolve().parent / KATALOG_SCHEMA_NAME).read_bytes())
     per_schreibweise = [f"{d['dokument']} -> {d['bsi_name']}" for d in dokumente if d["zuordnung"] == "schreibweise"]
     ohne_beschreibung = [d["dokument"] for d in dokumente if not d["zuordnung"]]
     if per_schreibweise:
@@ -1963,6 +1968,9 @@ def check_export(catalog):
         for feld in ("stand", "quelle", "lizenz", "praktiken", "festlegungen", "dokumente"):
             if katalog.get(feld) != daten.get(feld):
                 problems.append(f"grundschutzpp-katalog.json: '{feld}' weicht von der Seitendatei ab")
+    schema_quelle = Path(__file__).resolve().parent / KATALOG_SCHEMA_NAME
+    if not (EXPORT_OUT_DIR / KATALOG_SCHEMA_NAME).exists() or (EXPORT_OUT_DIR / KATALOG_SCHEMA_NAME).read_bytes() != schema_quelle.read_bytes():
+        problems.append(f"{KATALOG_SCHEMA_NAME} fehlt in den Downloads oder weicht von scripts/{KATALOG_SCHEMA_NAME} ab")
     uuid_ist = {a["id"]: a.get("uuid") for a in katalog["anforderungen"]}
     if uuid_ist != {i: w[0] for i, w in roh_uuid.items() if len(w) == 1}:
         problems.append("Katalogdatei: 'uuid' weicht von den alt-identifier-Eigenschaften des Katalogs ab")
