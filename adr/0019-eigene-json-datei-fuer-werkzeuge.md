@@ -31,6 +31,17 @@ Die bestehende `grundschutzpp-anforderungen.json` ist die Datenquelle der Export
 - **`check_export` rechnet auf einem eigenen Weg nach:** Aus dem Rohbaum des Katalogs (allgemeiner Gang durch den Baum, nicht `collect_controls()` und nicht der Helfer des Exports) wird je Anforderung die UUID gelesen. Jede muss genau eine tragen, die Katalogdatei muss zu jeder ID genau diese nennen, Form und Eindeutigkeit müssen stimmen, keine UUID darf die eines Parameters sein, die Seitendatei darf keine `uuid` enthalten, und die Katalogdatei muss ihr bis auf die UUID gleichen.
 - **Ein Test** (`scripts/tests/test_katalog_json.py`, in `generated.yml` aufgerufen) prüft dasselbe gegen die geschriebenen Dateien, mit Gegenproben.
 
+## Zusage
+
+Wer die Datei benutzt, darf sich auf Folgendes verlassen, und auf nicht mehr:
+
+- **Neue Felder** können jederzeit dazukommen (in `anforderungen` und auf der obersten Ebene). Das ist kein Bruch, `schema_version` bleibt. Leser müssen unbekannte Felder ignorieren.
+- **Entfernen, Umbenennen oder Umdeuten** eines Feldes (auch eine geänderte Form eines Wertes) erhöht `schema_version`.
+- **Dateiname und das Feld `uuid`** bleiben. Die Reihenfolge der Felder ist kein Vertrag.
+- **Nach einer Erhöhung** gibt es keine Zusage für die alte Version, keine Übergangsfrist und keine zweite Datei. Wird die Datei später von Dritten spürbar benutzt, überdenken wir das in einem eigenen ADR (Übergangszeit mit der alten Version unter eigenem Namen).
+- **Nicht zugesagt** ist, was das BSI in seiner Quelle ändert. Verliert eine Anforderung dort die `alt-identifier`, bricht der Generator ab, und es entsteht keine neue Datei, statt dass eine leere UUID geschrieben wird. Dass die BSI-UUIDs stabil bleiben, ist gemessen (ein Vergleich), nicht zugesagt.
+- **Die Zusage prüft sich selbst nur zum Teil:** `test_katalog_json.py` schlägt bei einer Änderung der obersten Felder und bei `schema_version` ungleich 1 an. Er erkennt nicht, wenn ein Feld in den Zeilen beider Dateien zugleich entfernt oder umgedeutet wird (die Katalogdatei wird nur mit der Seitendatei verglichen). Das bleibt Sorgfalt beim Review, bis jemand ein JSON-Schema dafür schreibt.
+
 ## Alternativen
 
 - **A: Das Feld `uuid` in die bestehende Datei.** Zuerst umgesetzt, dann verworfen. Die Datei wüchse um 46 046 Bytes (roh, +5,5 Prozent) und um 28 149 Bytes gzip (+35 Prozent: UUIDs lassen sich kaum komprimieren), und die Exportseite lädt sie bei jedem Aufruf. Ich hatte das anfangs nur als 5,6 Prozent roh genannt, das war zu klein gerechnet.
