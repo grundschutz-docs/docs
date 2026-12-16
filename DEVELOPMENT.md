@@ -35,7 +35,10 @@ What a run writes:
 - `src/data/*.json` — the figures for the homepage and timeline, the
   baustein lookup, and `changelog.json`
 - `public/downloads/` — the CSV files (all requirements and one per practice),
-  the JSON the export page filters from, and `LIZENZ.txt`
+  the JSON the export page filters from, `LIZENZ.txt`, and `grundschutzpp-katalog.json`
+  for tools: the same data plus the catalog's `uuid` (`alt-identifier`) per requirement
+  and a `schema_version`. The BSI reassigns IDs, the UUID stays with the requirement.
+  The page never loads that file (ADR 0019)
 
 **The changelog is incremental.** `changelog.json` has one entry per BSI
 commit that changed the catalog. A run only computes commits that are not in

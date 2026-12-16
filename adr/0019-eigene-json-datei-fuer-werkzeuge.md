@@ -1,0 +1,71 @@
+# 0019. Eine eigene JSON-Datei für Werkzeuge, mit UUID und festem Schema
+
+## Status
+
+Vorgeschlagen.
+
+## Datum
+
+2026-12-17
+
+## Kontext
+
+Die Downloads (JSON, CSV und die Excel-Datei der Exportseite) kennen eine Anforderung nur unter ihrer lesbaren ID, zum Beispiel `GC.1.1`. Das BSI vergibt IDs neu. Der Vergleich des Katalogs vor und nach der Umstellung vom 2026-11-23 (BSI-Commits `10f3c22` und `93fbe83`) zeigt:
+
+- Alle 1000 UUIDs des früheren Stands sind im neuen Stand noch da, eine ist neu, keine ist verschwunden.
+- 11 IDs wurden entfernt, 12 kamen dazu. Die Anforderungen der entfernten IDs gibt es weiter, unter einer anderen ID (`ASST.2.3.2.1` heißt jetzt `ASST.2.4.1`).
+- **13 IDs tragen jetzt eine andere Anforderung.** `ASST.2.4` war "Klassifizierung" und ist jetzt "Software Bill of Materials (SBOM)", `DET.3.1.1` war "Authentifizierungen" und ist jetzt "Was, Wann, Wo".
+
+Wer einen Stand an eine Anforderung bindet (eine Tabelle mit Umsetzungsstatus, ein Werkzeug), bindet ihn heute an die ID und läse nach einer solchen Umstellung still die falsche Anforderung. Der Katalog hat für jede Anforderung eine UUID (Eigenschaft `alt-identifier`), die Downloads geben sie nicht weiter.
+
+Ein Stolperstein: Auch die **Parameter** einer Anforderung tragen eine eigene `alt-identifier`, und im Katalog stehen sie vor den Eigenschaften der Anforderung. Gemeint ist immer die der Anforderung selbst. Wer im Rohtext "die erste `alt-identifier` nach der ID" nimmt, erwischt bei den 212 Anforderungen mit Parametern die des Parameters.
+
+Die bestehende `grundschutzpp-anforderungen.json` ist die Datenquelle der Exportseite, **die sie beim Öffnen der Seite lädt**. Jedes zusätzliche Feld kostet dort jeden Besucher Übertragung.
+
+## Entscheidung
+
+- **Neue Datei `public/downloads/grundschutzpp-katalog.json`** für Werkzeuge. Sie enthält dieselben Zeilen wie die Datei der Seite, dazu je Anforderung das Feld `uuid` (Wert der `alt-identifier` der Anforderung selbst, nicht eines Parameters), direkt hinter `id`.
+- **Die Datei der Seite bleibt unangetastet**, byte-gleich. Die Seite lädt die neue Datei nie. CSV, Excel, Seiten und Spaltenlisten ändern sich nicht.
+- **Festes Schema:** oberste Felder `schema_version` (jetzt `1`), `stand`, `quelle`, `lizenz`, `praktiken`, `anforderungen`, `festlegungen`, `dokumente`. Eine Änderung, die bestehende Leser bricht, erhöht `schema_version`. Ein neues Feld ist keine solche Änderung.
+- **Der Generator bricht ab**, wenn eine Anforderung keine oder keine wohlgeformte UUID hat. Er erzeugt beide Zeilenlisten mit derselben Funktion und stellt per `assert` sicher, dass sie sich nur in der UUID unterscheiden.
+- **`check_export` rechnet auf einem eigenen Weg nach:** Aus dem Rohbaum des Katalogs (allgemeiner Gang durch den Baum, nicht `collect_controls()` und nicht der Helfer des Exports) wird je Anforderung die UUID gelesen. Jede muss genau eine tragen, die Katalogdatei muss zu jeder ID genau diese nennen, Form und Eindeutigkeit müssen stimmen, keine UUID darf die eines Parameters sein, die Seitendatei darf keine `uuid` enthalten, und die Katalogdatei muss ihr bis auf die UUID gleichen.
+- **Ein Test** (`scripts/tests/test_katalog_json.py`, in `generated.yml` aufgerufen) prüft dasselbe gegen die geschriebenen Dateien, mit Gegenproben.
+
+## Alternativen
+
+- **A: Das Feld `uuid` in die bestehende Datei.** Zuerst umgesetzt, dann verworfen. Die Datei wüchse um 46 046 Bytes (roh, +5,5 Prozent) und um 28 149 Bytes gzip (+35 Prozent: UUIDs lassen sich kaum komprimieren), und die Exportseite lädt sie bei jedem Aufruf. Ich hatte das anfangs nur als 5,6 Prozent roh genannt, das war zu klein gerechnet.
+- **B: Die Seite lädt weiter eine schlanke Datei, die UUID nur in einer Zuordnungsdatei `id → uuid`.** Wenig Bytes, aber Werkzeuge müssten zwei Dateien zusammensetzen.
+- **Eine Spalte `UUID` in CSV und Excel.** Sinnvoll für alle, die ihren Stand in Excel führen, aber ein eigener Schritt: Der Excel-Schreiber hat eine feste Spaltenliste, eine neue Spalte braucht einen Test in echtem Excel.
+- **Die UUID im Anker der Seite.** Verworfen: Der Anker bleibt die ID, sonst brechen bestehende Links.
+- **Eine eigene, hier vergebene Kennung.** Verworfen: Das BSI hat schon eine.
+- **Nichts tun.** Das Risiko bliebe bei allen, die die Downloads nutzen.
+
+## Was gemessen wurde und was offen ist
+
+Gemessen am 2026-12-17, in einer frischen Kopie mit dem festgelegten BSI-Commit (`src/data/upstream.json`):
+
+- Der **unveränderte** Generator reproduziert alle eingecheckten Dateien ohne Abweichung.
+- Mit der Änderung ist `grundschutzpp-anforderungen.json` **byte-gleich** zu vorher (`cmp` gegen `main`). Neu ist nur `grundschutzpp-katalog.json`: 882 184 Bytes roh, 109 416 Bytes gzip (Stufe 6). Wer die Datei nicht lädt, merkt nichts.
+- Die 1001 UUIDs der Katalogdatei stimmen mit `jq` über den Rohkatalog überein (anderes Werkzeug, anderer Gang), eine UUID je Anforderung.
+- Gegenproben: Vertauschte UUIDs bleiben eindeutig und gültig und fallen nur im Vergleich mit dem Rohkatalog auf. Eine `uuid` in der Seitendatei und eine Abweichung der Katalogdatei von der Seitendatei schlagen an.
+- **Ein dritter, bewusst grober Weg widersprach der Datei, und der Fehler lag bei dem Weg** (die erste `alt-identifier` nach der ID ist bei Parametern die des Parameters). Daraus kam der Stolperstein und die Prüfung.
+
+Offen:
+
+- Der Vergleich zeigt **eine** Umstellung zwischen **einem** Paar von Commits. Er belegt, dass die UUIDs eine Umnummerierung überstehen, nicht, dass sie es immer tun. Eine Zusage des BSI dazu wurde nicht gelesen.
+- Der Dateiname und das Schema sind ein öffentlicher Vertrag. Wer sie ändert, ändert sie für Dritte.
+- Bau, Exportseite und Browser-Tests liefen nicht bei mir, sondern in der CI. Die Seitendatei ist unverändert, das Risiko dort ist klein.
+
+## Konsequenzen
+
+### Positiv
+
+- Es gibt einen Schlüssel, der Umnummerierungen übersteht, in einer öffentlichen Datei mit fester Schemaversion.
+- Die Exportseite und alle bestehenden Leser bleiben unberührt, ohne Mehrverkehr.
+- Die neue Angabe wird auf einem unabhängigen Weg geprüft.
+
+### Negativ / Trade-offs
+
+- Zwei JSON-Dateien mit fast gleichem Inhalt: 882 KB zusätzlich im Repository und im Auslieferungspaket. Beide entstehen aus derselben Funktion, ein Auseinanderlaufen fängt `check_export`.
+- Ein neuer öffentlicher Vertrag, der gepflegt werden muss.
+- CSV und Excel haben die UUID weiter nicht.
