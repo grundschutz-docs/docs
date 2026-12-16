@@ -239,6 +239,22 @@ def prop_value(node, name):
     return p.get("value") if p else None
 
 
+UUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+
+
+def control_uuid(control):
+    """UUID einer Anforderung: die Eigenschaft alt-identifier des Controls.
+
+    Die lesbare ID wird vom BSI neu vergeben (am 2026-11-23 trugen 13 IDs danach eine andere
+    Anforderung), die UUID blieb dabei bei allen 1000 Anforderungen erhalten. Wer einen Stand an eine
+    Anforderung bindet, nimmt deshalb die UUID. Fehlt sie oder sieht sie anders aus, bricht der Lauf ab,
+    statt einen leeren Wert zu schreiben."""
+    value = prop_value(control, "alt-identifier")
+    if not value or not UUID_RE.fullmatch(value):
+        raise SystemExit(f"Anforderung {control.get('id')}: keine gueltige UUID in alt-identifier ({value!r})")
+    return value
+
+
 def group_description(group):
     label_prop = prop(group, "label")
     if label_prop:
@@ -1374,6 +1390,8 @@ EXPORT_COLUMNS = [
 ]
 EXPORT_WORKSHEET_COLUMNS = ["Umsetzungsstatus", "Bewertet am", "Verantwortlich", "Frist", "Bemerkung"]
 EXPORT_SOURCE_COLUMN = "Quelle"
+# Version der Form von grundschutzpp-katalog.json. Eine Aenderung, die bestehende Leser bricht, erhoeht sie.
+KATALOG_SCHEMA_VERSION = 1
 
 
 def load_documentation_guidelines():
@@ -1436,7 +1454,7 @@ def export_target_descendants():
     return {name: sorted(other for other in TARGETS if name in ancestors(other)) for name in TARGETS}
 
 
-def export_rows(catalog, params_by_id, basethreats_by_id, predecessor_index):
+def export_rows(catalog, params_by_id, basethreats_by_id, predecessor_index, mit_uuid=False):
     descendants = export_target_descendants()
     rows = []
     for group in catalog["groups"]:
@@ -1446,7 +1464,7 @@ def export_rows(catalog, params_by_id, basethreats_by_id, predecessor_index):
             threat_ids = [t.strip() for t in (prop_value(control, "threats") or "").split(",") if t.strip()]
             sec = prop_value(control, "sec_level")
             direct_targets = control_targets(control)
-            rows.append(
+            zeile = (
                 {
                     "id": cid,
                     "titel": control.get("title", ""),
@@ -1472,6 +1490,10 @@ def export_rows(catalog, params_by_id, basethreats_by_id, predecessor_index):
                     "seite": f"{EXPORT_SITE_URL}/grundschutzpp/{slug}/#{cid}",
                 }
             )
+            if mit_uuid:
+                # Direkt hinter der ID, sonst gleiche Felder in gleicher Reihenfolge wie in der Datei der Seite.
+                zeile = {"id": cid, "uuid": control_uuid(control), **{k: v for k, v in zeile.items() if k != "id"}}
+            rows.append(zeile)
     return rows
 
 
@@ -1652,6 +1674,9 @@ def write_export_data(catalog, params_by_id, basethreats_by_id, predecessor_inde
     note = export_source_note(stand)
     lizenz = export_license(stand)
     rows = export_rows(catalog, params_by_id, basethreats_by_id, predecessor_index)
+    rows_katalog = export_rows(catalog, params_by_id, basethreats_by_id, predecessor_index, mit_uuid=True)
+    # Dieselbe Funktion, dieselben Zeilen: bis auf die UUID duerfen sie sich nicht unterscheiden.
+    assert [{k: v for k, v in z.items() if k != "uuid"} for z in rows_katalog] == rows
     praktik_order = [g["id"] for g in catalog["groups"]]
     dokumente = export_documents(rows, guidelines, praktik_order)
     festlegungen = export_festlegungen(catalog, param_details)
@@ -1677,6 +1702,27 @@ def write_export_data(catalog, params_by_id, basethreats_by_id, predecessor_inde
                 "arbeitsspalten": EXPORT_WORKSHEET_COLUMNS,
                 "praktiken": [{"id": g["id"], "titel": g["title"]} for g in catalog["groups"]],
                 "anforderungen": rows,
+                "festlegungen": festlegungen,
+                "dokumente": dokumente,
+            },
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    # Fuer Werkzeuge: dieselben Daten wie die Datei der Seite, dazu die UUID je Anforderung und eine
+    # schema_version als fester Vertrag (ADR 0019). Die Seite laedt diese Datei nie.
+    (EXPORT_OUT_DIR / "grundschutzpp-katalog.json").write_text(
+        json.dumps(
+            {
+                "schema_version": KATALOG_SCHEMA_VERSION,
+                "stand": stand,
+                "quelle": note,
+                "lizenz": lizenz,
+                "praktiken": [{"id": g["id"], "titel": g["title"]} for g in catalog["groups"]],
+                "anforderungen": rows_katalog,
                 "festlegungen": festlegungen,
                 "dokumente": dokumente,
             },
@@ -1865,6 +1911,69 @@ def check_export(catalog):
         problems.append("JSON und CSV nennen verschiedene Anforderungen oder eine andere Reihenfolge")
     if {a["id"]: a["unterkategorien"] for a in daten["anforderungen"]} != erwartet_unter:
         problems.append("JSON: 'unterkategorien' weicht von der Nachrechnung ab")
+
+    # UUID je Anforderung (alt-identifier), auf einem eigenen Weg aus dem Rohbaum gelesen, nicht ueber
+    # collect_controls() und nicht ueber control_uuid(): Jede Anforderung traegt genau eine UUID, die JSON-Datei
+    # nennt zu jeder ID genau diese, die Form stimmt, und keine UUID kommt zweimal vor.
+    roh_uuid = {}
+    # Auch die Parameter einer Anforderung ("params", im Katalog vor "props") tragen eine eigene
+    # alt-identifier. Gemeint ist die der Anforderung selbst. Wer "die erste alt-identifier nach der ID" liest,
+    # nimmt bei 212 Anforderungen die des Parameters.
+    roh_param_uuid = set()
+
+    def lies_uuid(knoten):
+        if isinstance(knoten, dict):
+            kennung = knoten.get("id")
+            if "class" in knoten and isinstance(kennung, str) and re.fullmatch(r"[A-Z]+(?:\.[0-9]+)+", kennung):
+                roh_uuid[kennung] = [p.get("value") for p in knoten.get("props", []) if p.get("name") == "alt-identifier"]
+                roh_param_uuid.update(
+                    p.get("value")
+                    for par in knoten.get("params", [])
+                    for p in par.get("props", [])
+                    if p.get("name") == "alt-identifier"
+                )
+            for wert in knoten.values():
+                lies_uuid(wert)
+        elif isinstance(knoten, list):
+            for wert in knoten:
+                lies_uuid(wert)
+
+    lies_uuid(json.loads(raw))
+    if set(roh_uuid) != raw_ids:
+        problems.append("UUID-Pruefung: der zweite Lesepfad findet andere Anforderungen als die ID-Zaehlung")
+    if any(len(w) != 1 for w in roh_uuid.values()):
+        problems.append("Katalog: eine Anforderung traegt nicht genau eine alt-identifier-UUID")
+    katalog_pfad = EXPORT_OUT_DIR / "grundschutzpp-katalog.json"
+    if not katalog_pfad.exists():
+        problems.append("grundschutzpp-katalog.json fehlt")
+        katalog = {"anforderungen": []}
+    else:
+        katalog = json.loads(katalog_pfad.read_text())
+        # Die Datei der Seite bekommt nie eine UUID, die Datei fuer Werkzeuge gleicht ihr bis auf die UUID.
+        if any("uuid" in a for a in daten["anforderungen"]):
+            problems.append("grundschutzpp-anforderungen.json (Datei der Seite) enthaelt eine uuid")
+        if katalog.get("schema_version") != KATALOG_SCHEMA_VERSION:
+            problems.append("grundschutzpp-katalog.json: schema_version fehlt oder stimmt nicht")
+        if set(katalog) != {"schema_version", "stand", "quelle", "lizenz", "praktiken", "anforderungen", "festlegungen", "dokumente"}:
+            problems.append("grundschutzpp-katalog.json: die obersten Felder stimmen nicht")
+        if [{k: v for k, v in a.items() if k != "uuid"} for a in katalog["anforderungen"]] != daten["anforderungen"]:
+            problems.append("grundschutzpp-katalog.json weicht ohne die uuid von den Anforderungen der Seitendatei ab")
+        if any(list(a)[:2] != ["id", "uuid"] for a in katalog["anforderungen"]):
+            problems.append("grundschutzpp-katalog.json: uuid steht nicht direkt hinter id")
+        for feld in ("stand", "quelle", "lizenz", "praktiken", "festlegungen", "dokumente"):
+            if katalog.get(feld) != daten.get(feld):
+                problems.append(f"grundschutzpp-katalog.json: '{feld}' weicht von der Seitendatei ab")
+    uuid_ist = {a["id"]: a.get("uuid") for a in katalog["anforderungen"]}
+    if uuid_ist != {i: w[0] for i, w in roh_uuid.items() if len(w) == 1}:
+        problems.append("Katalogdatei: 'uuid' weicht von den alt-identifier-Eigenschaften des Katalogs ab")
+    if not all(isinstance(u, str) and UUID_RE.fullmatch(u) for u in uuid_ist.values()):
+        problems.append("Katalogdatei: eine 'uuid' fehlt oder hat nicht die Form einer UUID")
+    if len(set(uuid_ist.values())) != len(uuid_ist):
+        problems.append("Katalogdatei: zwei Anforderungen tragen dieselbe 'uuid'")
+    if not roh_param_uuid:
+        problems.append("UUID-Pruefung: keine Parameter-UUID gelesen, der Katalog hat sie sonst")
+    if set(uuid_ist.values()) & roh_param_uuid:
+        problems.append("Katalogdatei: eine 'uuid' ist die alt-identifier eines Parameters, nicht die der Anforderung")
 
     # Festlegungen gegen den Rohtext des Katalogs: jede Parameter-Definition ("<id>-prmN") ergibt genau
     # eine Zeile; die Zeilen verteilen sich auf die Anforderungen, deren Text die Parameter einsetzt, und
