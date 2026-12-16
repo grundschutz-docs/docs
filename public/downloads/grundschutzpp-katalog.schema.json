@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grundschutz-docs.de/downloads/grundschutzpp-katalog.schema.json",
+  "title": "grundschutzpp-katalog.json, schema_version 1",
+  "description": "Form der Datei grundschutzpp-katalog.json (ADR 0019). Unbekannte zusaetzliche Felder sind erlaubt: Neue Felder gelten nicht als Bruch, Leser muessen sie ignorieren. Entfernen, Umbenennen oder Umdeuten eines Feldes erhoeht schema_version. Das Schema beschreibt die Form, nicht den Inhalt des BSI-Katalogs.",
+  "type": "object",
+  "required": ["schema_version", "stand", "quelle", "lizenz", "praktiken", "anforderungen", "festlegungen", "dokumente"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "stand": { "type": "string", "pattern": "^[0-9]{2}\\.[0-9]{2}\\.[0-9]{4}$" },
+    "quelle": { "type": "string", "minLength": 1 },
+    "lizenz": {
+      "type": "object",
+      "required": ["stand", "urheber", "werk", "original", "lizenz", "lizenz_url", "aenderungen", "weitergabe", "hinweis"],
+      "properties": {
+        "stand": { "type": "string" },
+        "urheber": { "type": "string", "minLength": 1 },
+        "werk": { "type": "string" },
+        "original": { "type": "string", "pattern": "^https://" },
+        "lizenz": { "type": "string", "minLength": 1 },
+        "lizenz_url": { "type": "string", "pattern": "^https://" },
+        "aenderungen": { "type": "string", "minLength": 1 },
+        "weitergabe": { "type": "string" },
+        "hinweis": { "type": "string" }
+      }
+    },
+    "praktiken": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "titel"],
+        "properties": { "id": { "type": "string", "minLength": 1 }, "titel": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "anforderungen": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "uuid", "titel", "praktik_id", "praktik", "anforderung", "pflichtgrad", "stufe", "aufwand", "zielobjekte", "unterkategorien", "ergebnis", "dokument", "gefaehrdungen", "voraussetzungen", "vorgaenger", "seite"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Z]+(\\.[0-9]+)+$" },
+          "uuid": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+          "titel": { "type": "string", "minLength": 1 },
+          "praktik_id": { "type": "string", "minLength": 1 },
+          "praktik": { "type": "string", "minLength": 1 },
+          "anforderung": { "type": "string", "minLength": 1 },
+          "pflichtgrad": { "enum": ["MUSS", "SOLLTE", "KANN"] },
+          "stufe": { "type": "string", "minLength": 1 },
+          "aufwand": { "type": "string", "pattern": "^[0-9]+$" },
+          "zielobjekte": { "type": "array", "items": { "type": "string" } },
+          "unterkategorien": { "type": "array", "items": { "type": "string" } },
+          "ergebnis": { "type": "string", "minLength": 1 },
+          "dokument": { "type": "string" },
+          "gefaehrdungen": { "type": "array", "items": { "type": "string" } },
+          "voraussetzungen": { "type": "array", "items": { "type": "string" } },
+          "vorgaenger": { "type": "array", "items": { "type": "string" } },
+          "seite": { "type": "string", "pattern": "^https://" }
+        }
+      }
+    },
+    "festlegungen": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "nr", "platzhalter", "vorgabe"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Z]+(\\.[0-9]+)+$" },
+          "nr": { "type": "integer" },
+          "platzhalter": { "type": "string" },
+          "vorgabe": { "type": "string" }
+        }
+      }
+    },
+    "dokumente": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["dokument", "anzahl", "muss", "praktiken", "beschreibung", "kategorie", "zielgruppe", "zuordnung", "bsi_name"],
+        "properties": {
+          "dokument": { "type": "string", "minLength": 1 },
+          "anzahl": { "type": "integer" },
+          "muss": { "type": "integer" },
+          "praktiken": { "type": "array", "items": { "type": "string" } },
+          "beschreibung": { "type": "string" },
+          "kategorie": { "type": "string" },
+          "zielgruppe": { "type": "string" },
+          "zuordnung": { "type": "string" },
+          "bsi_name": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -78,8 +78,9 @@ For tools there is `public/downloads/grundschutzpp-katalog.json`: the same
 rows as the export, plus the catalog's `uuid` per requirement (it survives
 the BSI renumbering IDs) and a `schema_version`. New fields may appear at any
 time. Removing, renaming or re-meaning a field raises `schema_version`. The
-file name and the `uuid` stay. What the BSI changes in its source is outside
-this promise (ADR 0019, "Zusage").
+file name and the `uuid` stay. The shape is described by
+`public/downloads/grundschutzpp-katalog.schema.json` (JSON Schema, Draft
+2020-12). What the BSI changes in its source is outside this promise (ADR 0019, "Zusage").
 
 Reading the catalog this closely also surfaces places where it doesn't add
 up — overlapping requirements, mappings that don't quite hold, missing
