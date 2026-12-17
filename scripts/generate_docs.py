@@ -4490,6 +4490,11 @@ def write_mdx(path, frontmatter, body, section=None):
 # Historie (flacher Klon wie im Sync-Workflow bisher), bleibt die Datei unveraendert
 # und der Lauf sagt es.
 CHANGELOG_FILE = DATA_OUT_DIR / "changelog.json"
+# Format 2 (2026-12-18): Anforderungen werden ueber ihre UUID (alt-identifier) verglichen, nicht ueber die ID. Das
+# BSI vergibt IDs neu (am 2026-11-23 zeigten danach 13 IDs auf eine andere Anforderung). Format 1 hatte ueber die ID
+# verglichen und daraus 12 neue, 11 entfernte und 13 faelschlich "geaenderte" Anforderungen gemacht. Eine Datei in
+# einem anderen Format wird beim naechsten Lauf mit Historie vollstaendig neu berechnet.
+CHANGELOG_FORMAT = 2
 CHANGELOG_COMMIT_URL = "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/commit"
 
 # (Schluessel, Bezeichnung auf der Seite). Reihenfolge = Reihenfolge auf der Seite.
@@ -4535,7 +4540,9 @@ def changelog_load(top, rel, commit):
 
 
 def strip_internal(node):
-    # Die internen UUIDs ("alt-identifier") sind Verwaltungsangaben, kein Inhalt der Anforderung.
+    # Die "alt-identifier" sind die Identitaet, kein Inhalt: Verglichen wird ueber sie (changelog_normalize), im
+    # Inhaltsvergleich stehen sie deshalb nicht. Stabil sind sie bei Anforderungen und Parametern; die UUID des
+    # Katalogs selbst und die des Back-Matter wechseln mit jedem Stand, stehen aber nicht in den Knoten.
     if isinstance(node, dict):
         return {
             k: strip_internal([p for p in v if p.get("name") != "alt-identifier"] if k == "props" else v)
@@ -4546,16 +4553,62 @@ def strip_internal(node):
     return node
 
 
+def changelog_ids(catalog):
+    """(ID der Anforderung -> UUID, ID des Parameters -> Label) eines Stands."""
+    anf, par = {}, {}
+    for g in catalog["groups"]:
+        for c in collect_controls(g):
+            anf[c["id"]] = control_uuid(c)
+            for p in c.get("params", []) or []:
+                par[p["id"]] = "[" + p.get("label", p["id"]) + "]"
+    return anf, par
+
+
+def changelog_param_uuids(catalog):
+    """UUID der Anforderung -> UUIDs ihrer Parameter in der Reihenfolge von "params"."""
+    return {control_uuid(c): [param_uuid(p) for p in c.get("params", []) or []] for g in catalog["groups"] for c in collect_controls(g)}
+
+
+CHANGELOG_PARAM_RE = re.compile(r"(\{\{\s*insert:\s*param,\s*)([A-Za-z0-9._-]+)(\s*\}\})")
+
+
+def changelog_ohne_kennungen(node, anf, par):
+    """Der Knoten ohne alles, was nur der lesbaren ID folgt: die Schluessel "id" (Teile wie "DET.3.1.5_stm" und
+    Parameter wie "det.3.4-prm1" tragen die ID der Anforderung im Namen) fallen weg, Verweise "#<ID>" werden zur
+    UUID der Anforderung und Platzhalter in Texten zum Label ihres Parameters (par: Parameter-ID -> Label). Sonst saehe
+    eine Umnummerierung wie eine inhaltliche Aenderung aus. Die UUIDs der Parameter vergleicht changelog_entry()
+    eigens: Das BSI hat sie am 2026-08-13 einmal alle neu vergeben."""
+    if isinstance(node, dict):
+        out = {}
+        for k, v in node.items():
+            if k == "id":
+                continue
+            if k == "href" and isinstance(v, str) and v.startswith("#") and v[1:] in anf:
+                out[k] = "#" + anf[v[1:]]
+            else:
+                out[k] = changelog_ohne_kennungen(v, anf, par)
+        return out
+    if isinstance(node, list):
+        return [changelog_ohne_kennungen(x, anf, par) for x in node]
+    if isinstance(node, str) and "insert:" in node:
+        return CHANGELOG_PARAM_RE.sub(lambda m: m.group(1) + par.get(m.group(2), m.group(2)) + m.group(3), node)
+    return node
+
+
 def changelog_nodes(catalog):
-    """id -> Knoten ohne Unteranforderungen."""
-    return {c["id"]: {k: v for k, v in c.items() if k != "controls"} for g in catalog["groups"] for c in collect_controls(g)}
+    """UUID -> Knoten ohne Unteranforderungen, ohne die internen UUIDs und ohne alles, was nur der ID folgt."""
+    anf, par = changelog_ids(catalog)
+    return {
+        control_uuid(c): changelog_ohne_kennungen(strip_internal({k: v for k, v in c.items() if k != "controls"}), anf, par)
+        for g in catalog["groups"]
+        for c in collect_controls(g)
+    }
 
 
 def changelog_normalize(catalog):
-    """id -> {Feldschluessel: Wert} fuer die angezeigten Felder, plus Praktik und eine
-    Signatur des ganzen Knotens (ohne die internen UUIDs, die sich bei jedem Stand
-    aendern und kein Inhalt sind)."""
+    """UUID -> {"id", "praktik", "felder": angezeigte Felder, "signatur": der ganze Knoten ohne Kennungen}."""
     params = build_params_index(catalog)
+    nodes = changelog_nodes(catalog)
     out = {}
 
     def lst(value, sort=True):
@@ -4564,8 +4617,9 @@ def changelog_normalize(catalog):
 
     for group in catalog["groups"]:
         for c in collect_controls(group):
-            own = {k: v for k, v in c.items() if k != "controls"}
-            out[c["id"]] = {
+            u = control_uuid(c)
+            out[u] = {
+                "id": c["id"],
                 "praktik": group["id"],
                 "felder": {
                     "titel": c.get("title", ""),
@@ -4581,7 +4635,7 @@ def changelog_normalize(catalog):
                     "gefaehrdungen": lst(prop_value(c, "threats")),
                     "tags": lst(prop_value(c, "tags")),
                 },
-                "signatur": json.dumps(strip_internal(own), sort_keys=True, ensure_ascii=False),
+                "signatur": json.dumps(nodes[u], sort_keys=True, ensure_ascii=False),
             }
     return out
 
@@ -4647,11 +4701,21 @@ def changelog_value_at(node, path):
 
 
 def changelog_entry(old_cat, new_cat, new_commit, new_date, old_commit, threat_labels):
+    """Ein Eintrag des Aenderungsprotokolls. Identitaet ist die UUID der Anforderung (alt-identifier), nie die ID.
+
+    - neu / entfernt: UUIDs, die es nur im neuen / nur im alten Stand gibt (genannt mit ihrer ID dort).
+    - umnummeriert: dieselbe Anforderung traegt eine andere ID.
+    - neu_vergeben: eine ID, die es vorher und nachher gibt, bezeichnet jetzt eine andere Anforderung. Fuer wen die
+      ID in einer Tabelle steht, ist das der gefaehrlichste Fall.
+    - aenderungen: inhaltliche Aenderungen derselben Anforderung, unter ihrer neuen ID ("alte_id", wenn umnummeriert)."""
     old, new = changelog_normalize(old_cat), changelog_normalize(new_cat)
     old_nodes, new_nodes = changelog_nodes(old_cat), changelog_nodes(new_cat)
-    changes, technisch = [], {}
-    for cid in sorted(set(old) & set(new)):
-        o, n = old[cid], new[cid]
+    old_par, new_par = changelog_param_uuids(old_cat), changelog_param_uuids(new_cat)
+    changes, technisch, umnummeriert = [], {}, []
+    for u in sorted(set(old) & set(new), key=lambda x: new[x]["id"]):
+        o, n = old[u], new[u]
+        if o["id"] != n["id"]:
+            umnummeriert.append({"alt": o["id"], "neu": n["id"], "titel": n["felder"]["titel"], "uuid": u})
         felder = []
         for key, label in CHANGELOG_FIELDS:
             if o["felder"][key] != n["felder"][key]:
@@ -4663,27 +4727,49 @@ def changelog_entry(old_cat, new_cat, new_commit, new_date, old_commit, threat_l
                     f["bezeichnungen"] = {x: threat_labels[x] for x in dict.fromkeys(ids) if x in threat_labels}
                 felder.append(f)
         if felder:
-            changes.append({"id": cid, "titel": n["felder"]["titel"], "praktik": n["praktik"], "felder": felder})
-        elif o["signatur"] != n["signatur"]:
+            eintrag = {"id": n["id"], "uuid": u, "titel": n["felder"]["titel"], "praktik": n["praktik"], "felder": felder}
+            if o["id"] != n["id"]:
+                eintrag["alte_id"] = o["id"]
+            changes.append(eintrag)
+        elif o["signatur"] != n["signatur"] or old_par[u] != new_par[u]:
             # Der Knoten ist anders, aber nichts davon steht auf der Seite (z. B. ein
             # interner Klassenname). Nach Feldpfad zusammengefasst, mit einem Beispiel.
-            for pfad in changelog_paths(strip_internal(old_nodes[cid]), strip_internal(new_nodes[cid])):
+            if old_par[u] != new_par[u]:
+                t = technisch.setdefault("params[]/alt-identifier", {"pfad": "params[]/alt-identifier", "ids": [], "beispiel": None})
+                t["ids"].append(n["id"])
+                if t["beispiel"] is None:
+                    t["beispiel"] = {"id": n["id"], "alt": json.dumps(old_par[u]), "neu": json.dumps(new_par[u])}
+            for pfad in changelog_paths(old_nodes[u], new_nodes[u]):
                 allg = re.sub(r"\[\d+\]", "[]", pfad)
                 t = technisch.setdefault(allg, {"pfad": allg, "ids": [], "beispiel": None})
-                t["ids"].append(cid)
+                t["ids"].append(n["id"])
                 if t["beispiel"] is None:
                     t["beispiel"] = {
-                        "id": cid,
-                        "alt": json.dumps(changelog_value_at(strip_internal(old_nodes[cid]), pfad), ensure_ascii=False)[:160],
-                        "neu": json.dumps(changelog_value_at(strip_internal(new_nodes[cid]), pfad), ensure_ascii=False)[:160],
+                        "id": n["id"],
+                        "alt": json.dumps(changelog_value_at(old_nodes[u], pfad), ensure_ascii=False)[:160],
+                        "neu": json.dumps(changelog_value_at(new_nodes[u], pfad), ensure_ascii=False)[:160],
                     }
+    alt_je_id = {v["id"]: u for u, v in old.items()}
+    neu_je_id = {v["id"]: u for u, v in new.items()}
+    neu_vergeben = [
+        {
+            "id": i,
+            "vorher": old[alt_je_id[i]]["felder"]["titel"],
+            "vorher_jetzt": new[alt_je_id[i]]["id"] if alt_je_id[i] in new else None,
+            "jetzt": new[neu_je_id[i]]["felder"]["titel"],
+        }
+        for i in sorted(set(alt_je_id) & set(neu_je_id))
+        if alt_je_id[i] != neu_je_id[i]
+    ]
     return {
         "commit": new_commit,
         "veroeffentlicht": new_date,
         "vorgaenger": old_commit,
         "katalog_version": new_cat["metadata"].get("version"),
-        "neu": sorted(set(new) - set(old)),
-        "entfernt": sorted(set(old) - set(new)),
+        "neu": sorted(new[u]["id"] for u in set(new) - set(old)),
+        "entfernt": sorted(old[u]["id"] for u in set(old) - set(new)),
+        "umnummeriert": umnummeriert,
+        "neu_vergeben": neu_vergeben,
         "aenderungen": changes,
         "technische_aenderungen": [
             {**t, "anzahl": len(t["ids"])} for t in sorted(technisch.values(), key=lambda t: (-len(t["ids"]), t["pfad"]))
@@ -4696,6 +4782,19 @@ def update_changelog(catalog_file, threat_labels=None):
     threat_labels = load_basethreats() if threat_labels is None else threat_labels
     top, rel, history = changelog_history(catalog_file)
     data = json.loads(CHANGELOG_FILE.read_text()) if CHANGELOG_FILE.exists() else {"eintraege": []}
+    if data.get("format") != CHANGELOG_FORMAT and len(history) >= 2:
+        # Anderes Format: alles neu berechnen. Nur, wenn jeder bisherige Stand in der Historie liegt: Ein flacher
+        # Klon des BSI-Repos (so war der lokale Checkout bis 2026-12-18) wuerde die aelteren Eintraege still verwerfen.
+        vorhanden = {c for c, _ in history}
+        fehlt = [e["commit"][:7] for e in data["eintraege"] if e["commit"] not in vorhanden]
+        if data.get("basis") and data["basis"]["commit"] not in vorhanden:
+            fehlt.append(data["basis"]["commit"][:7])
+        if fehlt:
+            raise SystemExit(
+                f"changelog.json hat Format {data.get('format')} und muss neu berechnet werden, aber {len(fehlt)} Staende "
+                f"fehlen in der Historie des BSI-Repos ({', '.join(fehlt[:5])}). Flacher Klon? `git fetch --unshallow`."
+            )
+        data = {"format": CHANGELOG_FORMAT, "basis": data.get("basis"), "eintraege": []}
     known = {e["commit"] for e in data["eintraege"]} | ({data["basis"]["commit"]} if data.get("basis") else set())
     if len(history) < 2:
         print(
@@ -4722,6 +4821,7 @@ def update_changelog(catalog_file, threat_labels=None):
         known.add(c)
         added_commits.append(c)
     data["eintraege"].sort(key=lambda e: e["veroeffentlicht"], reverse=True)
+    data["format"] = CHANGELOG_FORMAT
     data["stand"] = {"commit": history[-1][0], "veroeffentlicht": history[-1][1]}
     CHANGELOG_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return {"neu": len(added_commits), "gesamt": len(data["eintraege"]), "commits": added_commits}
@@ -5365,6 +5465,35 @@ def handwritten_catalog_facts(catalog, mapping_data, stats):
         "stand_iso": stand,
         "stand_de": f"{tag:02d}.{monat:02d}.{jahr}",
         "stand_en": f"{tag} {_MONATE_EN[monat - 1]} {jahr}",
+        **changelog_facts(),
+    }
+
+
+def changelog_facts():
+    """Zahlen zum Stand vom 2026-11-23 (93fbe83) aus changelog.json, fuer den Befund zum Aenderungsprotokoll. Der
+    Eintrag aendert sich nicht mehr; die Pruefung haelt den Befund an der Datei fest, falls sie neu berechnet wird.
+    "ueber_id_neu"/"ueber_id_entfernt": was ein Vergleich ueber die ID gemeldet haette, aus denselben Listen gerechnet."""
+    if not CHANGELOG_FILE.exists():
+        return {}
+    data = json.loads(CHANGELOG_FILE.read_text(encoding="utf-8"))
+    e = next((x for x in data["eintraege"] if x["commit"].startswith("93fbe83")), None)
+    if e is None:
+        return {}
+    vergeben = {v["id"] for v in e.get("neu_vergeben", [])}
+    um = e.get("umnummeriert", [])
+    zugang = set(e["neu"]) | {u["neu"] for u in um}
+    abgang = set(e["entfernt"]) | {u["alt"] for u in um}
+    return {
+        "cl_neu": len(e["neu"]),
+        "cl_entfernt": len(e["entfernt"]),
+        "cl_umnummeriert": len(um),
+        "cl_neu_vergeben": len(vergeben),
+        "cl_ueber_id_neu": len(zugang - vergeben),
+        "cl_ueber_id_entfernt": len(abgang - vergeben),
+        "cl_staende": len(data["eintraege"]) + (1 if data.get("basis") else 0),
+        "cl_param_uuid_anforderungen": sum(
+            t["anzahl"] for x in data["eintraege"] for t in x["technische_aenderungen"] if t["pfad"] == "params[]/alt-identifier"
+        ),
     }
 
 
@@ -5429,6 +5558,19 @@ def handwritten_claims(f):
          [f["muss_alle_normal"], f["kann_alle_erhoeht"]]),
         ("en/rag.mdx", r"and (\d+) Bausteine have no mapping", [s(f["bausteine_ohne_zuordnung"])]),
         # befunde/drei-sollte-mit-stufe-erhoeht.mdx
+        # befunde/aenderungsprotokoll-ueber-id-statt-uuid.mdx (Stand vom 23.11.2026, aus changelog.json)
+        ("befunde/aenderungsprotokoll-ueber-id-statt-uuid.mdx", r"\n(\d+) Anforderungen bekamen eine neue ID, und \*\*(\d+) IDs bezeichnen",
+         [s(f["cl_umnummeriert"]), s(f["cl_neu_vergeben"])]),
+        ("befunde/aenderungsprotokoll-ueber-id-statt-uuid.mdx", r"- \*\*(\d+) neue Anforderungen\.\*\* Neu war (\w+)\. Die übrigen (\d+)",
+         [s(f["cl_ueber_id_neu"]), {1: "eine"}.get(f["cl_neu"], s(f["cl_neu"])), s(f["cl_ueber_id_neu"] - f["cl_neu"])]),
+        ("befunde/aenderungsprotokoll-ueber-id-statt-uuid.mdx", r"- \*\*(\d+) entfernte Anforderungen\.\*\* Entfernt wurde (\w+)\. Alle (\d+)",
+         [s(f["cl_ueber_id_entfernt"]), {0: "keine"}.get(f["cl_entfernt"], s(f["cl_entfernt"])), s(f["cl_ueber_id_entfernt"])]),
+        ("befunde/aenderungsprotokoll-ueber-id-statt-uuid.mdx", r"- \*\*(\d+) Änderungen, die zu einer anderen Anforderung gehören", [s(f["cl_neu_vergeben"])]),
+        ("befunde/aenderungsprotokoll-ueber-id-statt-uuid.mdx", r"Die\s+anderen\s+(\d+)\s+Stände\s+seit\s+Juli\s+2026", [s(f["cl_staende"] - 2)]),
+        ("befunde/aenderungsprotokoll-ueber-id-statt-uuid.mdx", r"Über\s+alle\s+(\d+)\s+Stände\s+seit\s+Juli\s+2026", [s(f["cl_staende"])]),
+        ("befunde/aenderungsprotokoll-ueber-id-statt-uuid.mdx", r"keine\s+entfallen,\s+(\d+)\s+mit\s+anderer\s+ID,\s+(\d+)\s+IDs\s+mit\s+anderer\s+UUID",
+         [s(f["cl_umnummeriert"]), s(f["cl_neu_vergeben"])]),
+        ("befunde/aenderungsprotokoll-ueber-id-statt-uuid.mdx", r"Parameter\s+neu\s+vergeben\s+\(bei\s+(\d+)\s+Anforderungen\)", [s(f["cl_param_uuid_anforderungen"])]),
         ("befunde/drei-sollte-mit-stufe-erhoeht.mdx", r"\(Version (\d{4}-\d\d-\d\d), ([\d.]+) Anforderungen\)",
          [_DatumBis(f["stand_iso"], str), de(f["gesamt"])]),
         ("befunde/drei-sollte-mit-stufe-erhoeht.mdx", r"\| MUSS \| normal-SdT \| (\d+) \|", [s(f["muss_normal"])]),
@@ -5485,6 +5627,11 @@ def check_changelog(catalog, nur=None):
       C. Die Wortvergleiche setzen sich zu alt und neu wieder zusammen.
       D. Der neueste Eintrag passt zum aktuell eingelesenen Katalog (wenn es derselbe
          Stand ist).
+      E. Identitaet ist die UUID (alt-identifier), auf eigenem Weg gelesen: neu, entfernt, umnummeriert und neu
+         vergebene IDs ergeben sich aus den beiden Staenden. Kennungen werden hier anders neutralisiert als im
+         Generator: jedes Wort im Knoten, das eine ID dieses Stands ist, wird zur UUID (der Generator ersetzt
+         gezielt Verweise und Platzhalter). Bis 2026-12-18 verglich auch diese Pruefung ueber die ID und teilte
+         damit den Fehler des Generators (Befund zum Aenderungsprotokoll).
     """
     problems = []
     if not CHANGELOG_FILE.exists():
@@ -5504,25 +5651,45 @@ def check_changelog(catalog, nur=None):
                 if isinstance(v, dict) and v.get("name") == "alt-identifier":
                     continue
                 # Elemente mit "name" (props, parts) heissen nach ihrem Namen, auch wenn sie
-                # zusaetzlich eine id tragen (z. B. "GC.3.1.1_stm" fuer parts[statement]).
-                key = (v.get("name") or v.get("id") or i) if isinstance(v, dict) else i
+                # zusaetzlich eine id tragen (z. B. "GC.3.1.1_stm" fuer parts[statement]). Parameter
+                # heissen nach ihrer UUID: ihre id folgt der ID der Anforderung.
+                if isinstance(v, dict) and not v.get("name") and v.get("id"):
+                    u = [p.get("value") for p in v.get("props", []) if p.get("name") == "alt-identifier"]
+                    key = u[0] if u else v["id"]
+                else:
+                    key = (v.get("name") or v.get("id") or i) if isinstance(v, dict) else i
                 out.update(flat(v, f"{pre}[{key}]"))
         else:
             out[pre] = node
         return out
 
     def tree(cat):
-        out, labels = {}, {}
+        """(UUID -> flache Tabelle, Parameter-ID -> Label, UUID -> ID, Tabelle ohne Kennungen je UUID)."""
+        out, labels, ids, kennung = {}, {}, {}, {}
         def walk(n):
             for p in n.get("params", []):
                 labels[p["id"]] = p.get("label", p["id"])
+                kennung[p["id"]] = next(x["value"] for x in p.get("props", []) if x.get("name") == "alt-identifier")
             for c in n.get("controls", []):
-                out[c["id"]] = flat(c)
+                u = next(x["value"] for x in c.get("props", []) if x.get("name") == "alt-identifier")
+                out[u] = flat(c)
+                ids[u] = c["id"]
+                kennung[c["id"]] = u
                 walk(c)
             for g in n.get("groups", []):
                 walk(g)
         walk(cat)
-        return out, labels
+        wort = re.compile(r"[A-Za-z0-9._-]+")
+        def neutral(fl):
+            res = {}
+            for pfad, wert in fl.items():
+                if pfad == "/id" or pfad.endswith("/id"):
+                    continue
+                if isinstance(wert, str):
+                    wert = wort.sub(lambda m: kennung.get(m.group(0), m.group(0)), wert)
+                res[pfad] = wert
+            return res
+        return out, labels, ids, {u: neutral(fl) for u, fl in out.items()}
 
     def subst(text, labels):
         if not text:
@@ -5563,23 +5730,43 @@ def check_changelog(catalog, nur=None):
             continue  # alter Eintrag, beim Anlegen geprueft (siehe Docstring)
         if e["commit"] not in by_commit or e["vorgaenger"] not in by_commit:
             continue  # Historie nicht (mehr) lokal da; nur Pruefungen, die ohne sie gehen
-        (o_tree, o_lab), (n_tree, n_lab) = tree(changelog_load(top, rel, e["vorgaenger"])), tree(changelog_load(top, rel, e["commit"]))
-        # A: alle Unterschiede, generisch gefunden
-        verschieden = {i for i in set(o_tree) & set(n_tree) if o_tree[i] != n_tree[i]}
-        sichtbar = {a["id"] for a in e["aenderungen"]}
-        technisch = {i for t in e["technische_aenderungen"] for i in t["ids"]}
+        (o_tree, o_lab, o_ids, o_neutral), (n_tree, n_lab, n_ids, n_neutral) = (
+            tree(changelog_load(top, rel, e["vorgaenger"])),
+            tree(changelog_load(top, rel, e["commit"])),
+        )
+        uuid_von = {i: u for u, i in n_ids.items()}
+        # A: alle Unterschiede, generisch gefunden, ueber die UUID
+        verschieden = {u for u in set(o_neutral) & set(n_neutral) if o_neutral[u] != n_neutral[u]}
+        sichtbar = {uuid_von.get(a["id"]) for a in e["aenderungen"]}
+        technisch = {uuid_von.get(i) for t in e["technische_aenderungen"] for i in t["ids"]}
         if verschieden != sichtbar | technisch:
-            fehlt = sorted(verschieden - sichtbar - technisch)[:3]
-            zuviel = sorted((sichtbar | technisch) - verschieden)[:3]
+            fehlt = sorted(n_ids[u] for u in verschieden - sichtbar - technisch)[:3]
+            zuviel = sorted(str(n_ids.get(u)) for u in (sichtbar | technisch) - verschieden)[:3]
             problems.append(f"{e['commit'][:7]}: Menge der geaenderten Anforderungen weicht ab (fehlt im Protokoll: {fehlt}, zuviel: {zuviel})")
-        if set(n_tree) - set(o_tree) != set(e["neu"]) or set(o_tree) - set(n_tree) != set(e["entfernt"]):
+        if {n_ids[u] for u in set(n_tree) - set(o_tree)} != set(e["neu"]) or {o_ids[u] for u in set(o_tree) - set(n_tree)} != set(e["entfernt"]):
             problems.append(f"{e['commit'][:7]}: neue/entfernte Anforderungen stimmen nicht")
+        um = {(o_ids[u], n_ids[u]) for u in set(o_ids) & set(n_ids) if o_ids[u] != n_ids[u]}
+        if um != {(x["alt"], x["neu"]) for x in e.get("umnummeriert", [])}:
+            problems.append(f"{e['commit'][:7]}: umnummerierte Anforderungen stimmen nicht")
+        o_von = {i: u for u, i in o_ids.items()}
+        vergeben = {i for i in set(o_von) & set(uuid_von) if o_von[i] != uuid_von[i]}
+        if vergeben != {x["id"] for x in e.get("neu_vergeben", [])}:
+            problems.append(f"{e['commit'][:7]}: neu vergebene IDs stimmen nicht")
+        for x in e.get("neu_vergeben", []):
+            if x["id"] in vergeben and (x["vorher_jetzt"] != n_ids.get(o_von[x["id"]])):
+                problems.append(f"{e['commit'][:7]} {x['id']}: 'vorher_jetzt' stimmt nicht")
         if len(sichtbar) != len(e["aenderungen"]):
             problems.append(f"{e['commit'][:7]}: eine Anforderung kommt doppelt vor")
-        # B und C: jede gemeldete Aenderung
+        # B und C: jede gemeldete Aenderung, ueber die UUID derselben Anforderung im alten Stand
         for a in e["aenderungen"]:
+            u = uuid_von.get(a["id"])
+            if u not in o_tree:
+                problems.append(f"{e['commit'][:7]} {a['id']}: als geaendert gefuehrt, aber im alten Stand nicht vorhanden")
+                continue
+            if a.get("alte_id", a["id"]) != o_ids[u]:
+                problems.append(f"{e['commit'][:7]} {a['id']}: 'alte_id' stimmt nicht")
             for f in a["felder"]:
-                alt, neu = pick(o_tree[a["id"]], o_lab, f["feld"]), pick(n_tree[a["id"]], n_lab, f["feld"])
+                alt, neu = pick(o_tree[u], o_lab, f["feld"]), pick(n_tree[u], n_lab, f["feld"])
                 if f["alt"] != alt or f["neu"] != neu:
                     problems.append(f"{e['commit'][:7]} {a['id']} {f['name']}: alt/neu stimmen nicht mit dem Stand ueberein")
                 if alt == neu:
@@ -5603,15 +5790,20 @@ def check_changelog(catalog, nur=None):
     # D: neuester Eintrag gegen den aktuellen Katalog
     if stand:
         e, n_tree, n_lab = stand
-        cur_tree, cur_lab = tree(json.loads(CATALOG_FILE.read_text())["catalog"])
+        cur_tree, cur_lab, cur_ids, _ = tree(json.loads(CATALOG_FILE.read_text())["catalog"])
+        cur_von = {i: u for u, i in cur_ids.items()}
         if e["commit"] == data["stand"]["commit"] and e["commit"] == history[-1][0] and cur_tree == n_tree:
             for a in e["aenderungen"]:
                 for f in a["felder"]:
-                    if pick(cur_tree[a["id"]], cur_lab, f["feld"]) != f["neu"]:
+                    if pick(cur_tree[cur_von[a["id"]]], cur_lab, f["feld"]) != f["neu"]:
                         problems.append(f"{a['id']} {f['name']}: neuer Wert im Protokoll weicht vom aktuellen Katalog ab")
-        for a in (x for en in data["eintraege"] for x in en["aenderungen"]):
-            if a["id"] not in cur_tree:
-                problems.append(f"{a['id']}: steht im Protokoll, aber nicht im aktuellen Katalog")
+        # Aeltere Eintraege nennen die ID von damals: die UUID dahinter muss es heute noch geben.
+        for en in data["eintraege"]:
+            for a in en["aenderungen"]:
+                if a.get("uuid") not in cur_ids:
+                    problems.append(f"{a['id']} ({en['commit'][:7]}): steht im Protokoll, aber die Anforderung nicht im aktuellen Katalog")
+    if data.get("format") != CHANGELOG_FORMAT:
+        problems.append(f"changelog.json hat Format {data.get('format')}, erwartet {CHANGELOG_FORMAT}")
     if problems:
         raise SystemExit("Aenderungsprotokoll passt nicht zum Katalog:\n  - " + "\n  - ".join(problems[:12]))
     n_ch = sum(len(e["aenderungen"]) for e in data["eintraege"])
