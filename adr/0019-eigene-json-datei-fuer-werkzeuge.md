@@ -43,6 +43,21 @@ Wer die Datei benutzt, darf sich auf Folgendes verlassen, und auf nicht mehr:
 - **Das Schema** `public/downloads/grundschutzpp-katalog.schema.json` (JSON Schema, Draft 2020-12) beschreibt die Form für Dritte: Pflichtfelder, Typen, Form von `id`, `uuid` und `aufwand`, `pflichtgrad` als MUSS/SOLLTE/KANN. Zusätzliche Felder sind erlaubt. `test_katalog_schema.py` prüft die Datei damit und lässt sich nicht von einem unbekannten Schlüsselwort täuschen. Es ist von Hand geschrieben (Quelle `scripts/grundschutzpp-katalog.schema.json`, der Generator kopiert es in die Downloads, weil er diesen Ordner bei jedem Lauf leert): Ändert sich die Form, ändert man es bewusst. Es zählt zur Zusage: Eine Änderung, die das Schema für eine bisher gültige Datei verschärft, erhöht `schema_version`.
 - **Was das Schema nicht prüft:** den Inhalt des BSI-Katalogs, und dass ein Feld "dasselbe bedeutet" wie vorher. Ein umgedeutetes Feld mit gleicher Form fällt nicht auf, das bleibt Sorgfalt beim Review.
 
+## Ergänzung 2026-12-17: Gruppen und Tags
+
+Die Datei nannte bisher nur die 20 Praktiken. Der Katalog gliedert die Anforderungen aber in Gruppen der zweiten Ebene mit Titel (zum Beispiel `NOT.4` "Datensicherung") und versieht Anforderungen mit Tags (`tags.csv` des BSI). Wer nach Themen gliedern oder filtern wollte, musste den OSCAL-Katalog selbst lesen. Die Datei enthält jetzt zusätzlich:
+
+- zwei oberste Felder: `gruppen` (`id`, `uuid`, `titel`, `praktik_id`) und `tags` (`tag`, `bedeutung`, die ganze Liste des BSI),
+- je Anforderung `gruppe_id` (die Gruppe der zweiten Ebene, auch für Unteranforderungen) und `tags` (in der Reihenfolge des Katalogs, leer, wenn es keine gibt).
+
+Das ist additiv, die `schema_version` bleibt 1, und die Datei der Seite bleibt byte-gleich. Im Schema stehen die Felder als **optional**, nicht als Pflicht: Ein Pflichtfeld würde frühere, gültige Dateien ablehnen, und das wäre nach der Zusage eine Erhöhung der Version. Der Generator schreibt sie ab jetzt immer. Wer sie braucht, prüft, ob sie vorhanden sind.
+
+**Eine Eigenschaft der Daten, die man kennen muss:** Die `id` einer Gruppe ist eindeutig, ihre `uuid` **nicht**. Gruppen mit demselben Titel in verschiedenen Praktiken tragen dieselbe `uuid` (Stand 04.12.2026: 120 UUIDs für 140 Gruppen, "Grundlagen" in 15 Praktiken, "Compliance-Management" in 4, "Risiko" in 3, "Freigabe" in 2). Die `uuid` benennt das Thema, nicht die einzelne Gruppe. Gleiche `uuid` bedeutet in diesem Stand immer gleichen Titel und umgekehrt, und der Generator prüft das. Wer eine einzelne Gruppe meint, nimmt die `id`.
+
+Geprüft am 2026-12-17: Der Generator liest Gruppen, Gruppenzugehörigkeit und Tags in `check_export` auf einem zweiten Weg aus dem Rohkatalog nach. Außerdem stimmen `jq` über den Rohkatalog und die Datei bei allen 140 Gruppen, allen 1001 Zugehörigkeiten und allen Tags überein (470 Anforderungen haben Tags). Fünf absichtliche Fehler im Generator (falsche Gruppe, leere Tags, immer dieselbe UUID, fehlende Gruppe, ein Feld nicht als nur für Werkzeuge geführt) brechen den Lauf ab. Die Datei wächst von 882 184 auf 953 143 Bytes (gzip 109 416 auf 122 971).
+
+**Nicht geprüft:** ob `id` und `uuid` der Gruppen zwischen zwei Katalogständen stabil bleiben. Der Vergleich zweier Stände wurde nur für Anforderungen gemacht.
+
 ## Alternativen
 
 - **A: Das Feld `uuid` in die bestehende Datei.** Zuerst umgesetzt, dann verworfen. Die Datei wüchse um 46 046 Bytes (roh, +5,5 Prozent) und um 28 149 Bytes gzip (+35 Prozent: UUIDs lassen sich kaum komprimieren), und die Exportseite lädt sie bei jedem Aufruf. Ich hatte das anfangs nur als 5,6 Prozent roh genannt, das war zu klein gerechnet.
