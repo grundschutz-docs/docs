@@ -1,0 +1,147 @@
+---
+title: Änderungsprotokoll und ID-Check verwechselten umnummerierte Anforderungen
+description: Ein eigener Fehler — Änderungsprotokoll, Feed und ID-Check verglichen Katalogstände über die ID statt über die UUID. Beim Stand vom 23. November 2026 meldeten sie deshalb 12 neue und 11 entfernte Anforderungen statt einer neuen, und 13 Änderungen gehörten zu einer anderen Anforderung.
+befund:
+  typ: fakt
+  status: behoben
+  gefunden: 2026-12-18
+  behoben: 2026-12-18
+  betrifft: []
+  quelle: scripts/generate_docs.py (changelog_entry(), check_changelog()), src/lib/id-check.ts
+  meldung:
+    kanal: Eigener Fehler, behoben im selben Repository
+    datum: 2026-12-18
+---
+
+import BefundMeta from '../../../components/BefundMeta.astro';
+
+<BefundMeta
+	typ="fakt"
+	status="behoben"
+	gefunden={new Date('2026-12-18')}
+	behoben={new Date('2026-12-18')}
+	betrifft={[]}
+	quelle="scripts/generate_docs.py (changelog_entry(), check_changelog()), src/lib/id-check.ts"
+	meldung={{ kanal: 'Eigener Fehler, behoben im selben Repository', datum: new Date('2026-12-18') }}
+/>
+
+## Befund
+
+Das [Änderungsprotokoll](/aenderungen/) vergleicht jeden veröffentlichten Stand des
+Katalogs mit dem vorigen. Es hat dabei Anforderungen über ihre ID gepaart, zum
+Beispiel `DET.3.4`. Das BSI vergibt IDs aber neu. Beim Stand vom 23. November 2026
+kam eine Anforderung hinzu (`DET.3.2`), und viele IDs dahinter rückten weiter:
+24 Anforderungen bekamen eine neue ID, und **13 IDs bezeichnen seitdem eine andere
+Anforderung**.
+
+Über die ID verglichen, stand für diesen Stand im Protokoll:
+
+- **12 neue Anforderungen.** Neu war eine. Die übrigen 11 gab es schon unter
+  anderer ID.
+- **11 entfernte Anforderungen.** Entfernt wurde keine. Alle 11 gibt es weiter
+  unter anderer ID.
+- **13 Änderungen, die zu einer anderen Anforderung gehören.** Beispiel: `ASST.2.4`
+  erschien als geänderte Anforderung, deren Titel von „Klassifizierung“ zu
+  „Software Bill of Materials (SBOM)“ wechselte, mitsamt neuem Text. Tatsächlich ist
+  die SBOM eine andere Anforderung, und die Klassifizierung gibt es unverändert
+  weiter, jetzt als `ASST.2.5`.
+
+Dieselben Zahlen standen im [Feed des Änderungsprotokolls](/aenderungen/feed.xml).
+
+Schwerer wiegt der [ID-Check](/id-check/), denn er beantwortet die Frage, die man
+sich nach einem Update stellt: Was hat sich an meinen Anforderungen geändert? Er
+las dieselben Daten. Wer zum Beispiel vor dem 23. November `DET.3.4` bewertet hatte,
+bekam „geändert: Titel, Anforderung …“ und die Änderungen einer anderen
+Anforderung. Die eigene heißt seitdem `DET.3.6`. Wer `ASST.2.3.2.1` bewertet hatte,
+bekam „entfernt“. Die Anforderung heißt jetzt `ASST.2.4.1`.
+
+Dieselben Daten speisen die Zeile „Zuletzt geändert“ unter jeder Anforderung auf den
+Katalogseiten. Sie suchte nach der heutigen ID. Bei einer neu vergebenen ID konnte sie
+deshalb die Änderung einer anderen Anforderung zeigen, und bei einer umnummerierten
+fehlten die Änderungen unter dem alten Namen.
+
+**Wenn Sie den ID-Check oder das Änderungsprotokoll für den Stand vom
+23. November 2026 genutzt haben, prüfen Sie die Ergebnisse bitte erneut.** Der
+ID-Check folgt jetzt der Anforderung über ihre neue ID und sagt dazu, wenn unter
+der alten ID heute eine andere Anforderung steht.
+
+Die anderen 11 Stände seit Juli 2026 waren davon nicht betroffen, ihre Einträge
+sind unverändert.
+
+## Wie es dazu kam
+
+### Verlauf
+
+| Datum | Was geschah |
+|---|---|
+| 28.10.2026 | Das Änderungsprotokoll entsteht. Verglichen wird über die ID. Die UUIDs (`alt-identifier`) werden ausgeblendet, mit der Begründung im Code, sie änderten sich bei jedem Stand. Nachgesehen haben wir das nicht. |
+| 31.10.2026 | Der Feed entsteht, aus denselben Daten. |
+| 01.11.2026 | Der ID-Check entsteht, aus denselben Daten. |
+| 23.11.2026 | Das BSI nummeriert um. Das Protokoll meldet 12 neue und 11 entfernte Anforderungen. Das fällt uns nicht auf. |
+| 03.12.2026 | Der [Befund zu den Vergleichsseiten](/befunde/vergleich-falsche-ziele-nach-neuvergabe/) stellt fest, dass IDs neu vergeben werden, und nennt die Annahme im Änderungsprotokoll „zu pauschal“. Behoben werden die Vergleichsseiten, das Änderungsprotokoll nicht. |
+| 18.12.2026 | Bei einer Auswertung aller Katalogstände zählen wir über die UUID eine neue und keine entfernte Anforderung und vergleichen mit dem Protokoll. Korrektur am selben Tag. |
+
+### Ursachen
+
+1. **Dieselbe ungeprüfte Annahme wie im Befund vom 3. Dezember:** Die ID galt als
+   dauerhafte Kennung. Die Behauptung im Code, die UUIDs änderten sich ständig,
+   stimmt für Anforderungen nicht. Über alle 13 Stände seit Juli 2026 ist keine UUID
+   einer Anforderung verschwunden.
+2. **Die Prüfung teilte die Annahme:** Das Protokoll wird bei jedem Lauf auf einem
+   zweiten Weg nachgerechnet, aber auch dieser zählte über die ID. Zwei Wege mit
+   derselben Voraussetzung bestätigen sich gegenseitig, auch im Fehler.
+3. **Ein bekannter Fehler wurde nur an einer Stelle behoben:** Der Befund vom
+   3. Dezember nannte das Änderungsprotokoll ausdrücklich. Wir haben nicht geprüft,
+   wo dieselbe Annahme sonst noch steckt.
+4. **Falsches sah plausibel aus:** 12 neue und 11 entfernte Anforderungen bei einem
+   großen Update fallen nicht auf. Jede falsch zugeordnete Änderung hatte einen
+   gültigen Link und einen echten Titel.
+
+## Nachprüfen
+
+Im Katalog des BSI (Stand-der-Technik-Bibliothek) die Anforderungen der Stände
+`10f3c22` (30.10.2026) und `93fbe83` (23.11.2026) über die Eigenschaft
+`alt-identifier` paaren: eine UUID neu, keine
+entfallen, 24 mit anderer ID, 13 IDs mit anderer UUID dahinter.
+
+Gezählt haben wir auf zwei Wegen: einmal mit einem eigenen Programm über die ganze
+Historie des Katalogs, unabhängig vom Generator dieser Seite, und einmal direkt gegen
+die bisherige Datei des Änderungsprotokolls.
+
+## Was daraus folgte
+
+Behoben:
+
+- Das Änderungsprotokoll paart Anforderungen über ihre UUID. Je Stand gibt es eigene
+  Listen: IDs, die jetzt eine andere Anforderung bezeichnen, umnummerierte
+  Anforderungen, neue und entfallene. Eine geänderte Anforderung, die umnummeriert
+  wurde, steht unter ihrer neuen ID mit „vorher …“.
+- Die Nachrechnung paart ebenfalls über die UUID, auf einem anderen Weg als der
+  Generator. Gegen die bisherige, über die ID berechnete Datei schlägt sie an.
+- Der ID-Check stellt fest, welche Anforderung eine ID am angegebenen Datum
+  bezeichnete, und folgt ihr über Umbenennungen. Änderungen, die unter der alten ID
+  zu einer anderen Anforderung gehören, zählen nicht mehr mit.
+- Feed und Seite nennen Umnummerierungen und neu vergebene IDs.
+- „Zuletzt geändert“ folgt der Anforderung, die heute die ID trägt, rückwärts über
+  ihre früheren IDs.
+- Das Neuberechnen des Protokolls bricht ab, wenn ältere Stände in der Historie
+  fehlen, statt sie still zu verwerfen. Beinahe wäre das bei dieser Korrektur passiert:
+  Unsere lokale Kopie des BSI-Repositorys reichte nur bis September zurück.
+
+Dabei aufgefallen: Am 13. August 2026 hat das BSI die UUIDs der Parameter neu vergeben (bei 208 Anforderungen), einige der alten UUIDs an andere Parameter. Seitdem sind sie stabil. Das
+Änderungsprotokoll führt das jetzt als technische Änderung. Die UUIDs der
+Anforderungen waren davon nicht betroffen.
+
+Was wir daraus für die Arbeit mitnehmen:
+
+- Nach einem Befund alle Stellen suchen, die dieselbe Annahme treffen, nicht nur die
+  gefundene.
+- Eine Gegenrechnung muss die Identität auf einem anderen Weg herstellen als das
+  geprüfte Programm, nicht nur die Werte anders lesen.
+
+## Grenzen
+
+Dass die UUID einer Anforderung dauerhaft dieselbe Anforderung bezeichnet, ist an
+13 Ständen gemessen, nicht vom BSI zugesagt. Teilungen und Zusammenlegungen von
+Anforderungen sind an UUIDs nicht zu erkennen. Ob jemand nach dem fehlerhaften Stand
+eine eigene Tabelle umgestellt hat, können wir nicht wissen.

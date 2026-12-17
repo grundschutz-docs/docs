@@ -35,6 +35,11 @@ Lessons from the wrong mapping targets (see the finding
   `export.py`; change both together.
 - For a second-path check, name the assumption both paths share. A recount that relies on the same identifier
   proves nothing about that identifier.
+- After a finding, search for every place that makes the same assumption, not only the one found. The change log,
+  its feed, the ID check and "Zuletzt geändert" kept comparing states by ID for two weeks after the finding on the
+  mapping targets (see `befunde/aenderungsprotokoll-ueber-id-statt-uuid.mdx`). `changelog.json` format 2 compares by UUID.
+- Requirement UUIDs have been stable across all catalog states since July 2026; parameter UUIDs were all reassigned
+  once (2026-08-13). Neither is promised by the BSI.
 - Do not just label an anomaly (a missing ID, a count that jumps). Find the cause first, or record the open
   question with a date to return to it.
 - If the generator stops because mapping UUIDs disappeared or moved, review the requirements it names before
