@@ -15,8 +15,12 @@ export type Eintrag = {
 	veroeffentlicht: string;
 	neu: unknown[];
 	entfernt: unknown[];
+	umnummeriert?: { alt: string; neu: string }[];
+	neu_vergeben?: { id: string }[];
 	aenderungen: Aenderung[];
 };
+const um = (e: Eintrag) => (e.umnummeriert ?? []).length;
+const vergeben = (e: Eintrag) => (e.neu_vergeben ?? []).length;
 
 const MAX_IDS = 12;
 
@@ -29,13 +33,14 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 
 // Einträge ohne Änderung (das BSI hat veröffentlicht, am Katalog hat sich nichts geändert)
 // sind für Abonnenten Rauschen und stehen nicht im Feed.
-export const hasChanges = (e: Eintrag) => e.neu.length + e.entfernt.length + e.aenderungen.length > 0;
+export const hasChanges = (e: Eintrag) => e.neu.length + e.entfernt.length + e.aenderungen.length + um(e) > 0;
 
 export function itemTitle(e: Eintrag) {
 	const parts = [];
 	if (e.aenderungen.length) parts.push(plural(e.aenderungen.length, 'geänderte Anforderung', 'geänderte Anforderungen'));
 	if (e.neu.length) parts.push(plural(e.neu.length, 'neue Anforderung', 'neue Anforderungen'));
 	if (e.entfernt.length) parts.push(plural(e.entfernt.length, 'entfernte Anforderung', 'entfernte Anforderungen'));
+	if (um(e)) parts.push(plural(um(e), 'umnummerierte Anforderung', 'umnummerierte Anforderungen'));
 	return `Katalogstand vom ${datumDe(e.veroeffentlicht)}: ${parts.join(', ')}`;
 }
 
@@ -52,6 +57,8 @@ export function itemText(e: Eintrag) {
 	}
 	if (e.neu.length) lines.push(`Neu im Katalog: ${e.neu.length}.`);
 	if (e.entfernt.length) lines.push(`Aus dem Katalog entfernt: ${e.entfernt.length}.`);
+	if (um(e)) lines.push(`Mit neuer ID, sonst dieselbe Anforderung: ${um(e)}.`);
+	if (vergeben(e)) lines.push(`Achtung: ${plural(vergeben(e), 'ID bezeichnet', 'IDs bezeichnen')} jetzt eine andere Anforderung.`);
 	lines.push(`Quelle: BSI Stand-der-Technik-Bibliothek (CC BY-SA 4.0), Commit ${e.commit.slice(0, 7)}.`);
 	return lines.join(' ');
 }
@@ -70,6 +77,8 @@ export function itemHtml(e: Eintrag, base: string) {
 	const counts: string[] = [];
 	if (e.neu.length) counts.push(`${e.neu.length} neu im Katalog`);
 	if (e.entfernt.length) counts.push(`${e.entfernt.length} aus dem Katalog entfernt`);
+	if (um(e)) counts.push(`${um(e)} mit neuer ID`);
+	if (vergeben(e)) counts.push(`${plural(vergeben(e), 'ID bezeichnet', 'IDs bezeichnen')} jetzt eine andere Anforderung`);
 	return [
 		`<p>${xmlEscape(itemTitle(e))}.${counts.length ? ` ${xmlEscape(counts.join(', '))}.` : ''}</p>`,
 		rows.length ? `<ul>${rows.join('')}</ul>` : '',

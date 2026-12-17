@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import changelog from '../../data/changelog.json';
 import katalog from '../../../public/downloads/grundschutzpp-anforderungen.json';
-import type { Aenderung, IdDaten, Markierung } from '../../lib/id-check';
+import type { Aenderung, IdDaten, Markierung, Umbenennung } from '../../lib/id-check';
 import { tag } from '../../lib/datum';
 
 // Die Daten für den ID-Check (/id-check/): je Anforderung, was das BSI wann geändert hat. Alles stammt aus
@@ -13,6 +13,7 @@ type Eintrag = {
 	aenderungen: { id: string; titel: string; praktik: string; felder: { name: string }[] }[];
 	neu: (string | { id: string })[];
 	entfernt: (string | { id: string })[];
+	umnummeriert?: { alt: string; neu: string }[];
 };
 
 const idVon = (x: string | { id: string }) => (typeof x === 'string' ? x : x.id);
@@ -25,15 +26,24 @@ export const GET: APIRoute = () => {
 		aenderungen: {},
 		neu: {},
 		entfernt: {},
+		umnummeriert: {},
+		umnummeriertZu: {},
 	};
-	const merke = (ziel: Record<string, Markierung[]>, id: string, e: Eintrag) =>
-		(ziel[id] ??= []).push({ datum: tag(e.veroeffentlicht), commit: e.commit.slice(0, 7) });
+	// Stelle in zeitlicher Reihenfolge: Zwei Stände desselben Tages (13.08.2026) sind sonst nicht zu unterscheiden.
+	const zeitlich = [...(changelog.eintraege as unknown as Eintrag[])].sort((a, b) => Date.parse(a.veroeffentlicht) - Date.parse(b.veroeffentlicht));
+	const pos = new Map(zeitlich.map((e, i) => [e.commit, i]));
+	const marke = (e: Eintrag): Markierung => ({ datum: tag(e.veroeffentlicht), commit: e.commit.slice(0, 7), pos: pos.get(e.commit) });
+	const merke = (ziel: Record<string, Markierung[]>, id: string, e: Eintrag) => (ziel[id] ??= []).push(marke(e));
 
 	for (const e of changelog.eintraege as unknown as Eintrag[]) {
+		for (const u of e.umnummeriert ?? []) {
+			const schritt: Umbenennung = { ...marke(e), alt: u.alt, neu: u.neu };
+			(daten.umnummeriert![u.alt] ??= []).push(schritt);
+			(daten.umnummeriertZu![u.neu] ??= []).push(schritt);
+		}
 		for (const a of e.aenderungen) {
 			const eintrag: Aenderung = {
-				datum: tag(e.veroeffentlicht),
-				commit: e.commit.slice(0, 7),
+				...marke(e),
 				titel: a.titel,
 				praktik: a.praktik,
 				felder: a.felder.map((f) => f.name),

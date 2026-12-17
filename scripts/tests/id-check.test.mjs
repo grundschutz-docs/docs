@@ -2,7 +2,7 @@
 // Aufruf: node --experimental-strip-types --test scripts/tests/id-check.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseIds, parseDatum, parseEingabe, pruefe, letzteAenderung, beschreibeEingabe } from '../../src/lib/id-check.ts';
+import { parseIds, parseDatum, parseEingabe, pruefe, letzteAenderung, aenderungenDerAnforderung, beschreibeEingabe } from '../../src/lib/id-check.ts';
 
 const daten = {
 	stand: { commit: 'x', veroeffentlicht: '2026-10-30T09:59:42Z' },
@@ -93,4 +93,97 @@ test('Der echte Export dieser Seite wird Zeile für Zeile richtig gelesen', asyn
 	assert.equal(e.eintraege.length, csv.split('\r\n').filter(Boolean).length - 1);
 	assert.equal(e.ungueltigeDaten, 0);
 	assert.equal(e.mitDatum, false); // die Spalte "Bewertet am" ist im Export leer
+});
+
+// Umnummerierung und Neuvergabe nach dem Muster des Stands vom 23.11.2026: Die Anforderung A trug DET.3.4 und heißt
+// danach DET.3.6; DET.3.4 bezeichnet ab demselben Stand die Anforderung B (vorher DET.3.2). Änderungen eines Stands
+// stehen im Protokoll unter der neuen ID. ASST.2.3.2.1 wird nur umbenannt, die alte ID ist danach frei.
+const mitNeuvergabe = {
+	stand: { commit: 'z', veroeffentlicht: '2026-12-08T00:00:00Z' },
+	beginn: '2026-07-27',
+	ids: ['DET.3.2', 'DET.3.4', 'DET.3.6', 'ASST.2.4.1'],
+	aenderungen: {
+		'DET.3.4': [
+			{ datum: '2026-10-30', commit: 'p1', pos: 1, titel: 'A', praktik: 'DET', felder: ['Erläuterung'] },
+			{ datum: '2026-11-23', commit: 'p2', pos: 2, titel: 'B', praktik: 'DET', felder: ['Titel'] },
+			{ datum: '2026-12-08', commit: 'p3', pos: 3, titel: 'B', praktik: 'DET', felder: ['Aufwand'] },
+		],
+		'DET.3.6': [{ datum: '2026-11-23', commit: 'p2', pos: 2, titel: 'A', praktik: 'DET', felder: ['Anforderung'] }],
+	},
+	neu: { 'DET.3.2': [{ datum: '2026-11-23', commit: 'p2', pos: 2 }] },
+	entfernt: {},
+	umnummeriert: {
+		'DET.3.4': [{ datum: '2026-11-23', commit: 'p2', pos: 2, alt: 'DET.3.4', neu: 'DET.3.6' }],
+		'DET.3.2': [{ datum: '2026-11-23', commit: 'p2', pos: 2, alt: 'DET.3.2', neu: 'DET.3.4' }],
+		'ASST.2.3.2.1': [{ datum: '2026-11-23', commit: 'p2', pos: 2, alt: 'ASST.2.3.2.1', neu: 'ASST.2.4.1' }],
+	},
+	umnummeriertZu: {
+		'DET.3.6': [{ datum: '2026-11-23', commit: 'p2', pos: 2, alt: 'DET.3.4', neu: 'DET.3.6' }],
+		'DET.3.4': [{ datum: '2026-11-23', commit: 'p2', pos: 2, alt: 'DET.3.2', neu: 'DET.3.4' }],
+		'ASST.2.4.1': [{ datum: '2026-11-23', commit: 'p2', pos: 2, alt: 'ASST.2.3.2.1', neu: 'ASST.2.4.1' }],
+	},
+};
+
+test('Bewertet vor der Neuvergabe: der Check folgt der Anforderung, nicht der ID', () => {
+	const [r] = pruefe(mitNeuvergabe, [{ id: 'DET.3.4', seit: '2026-10-01' }], '2026-07-27');
+	assert.equal(r.art, 'umnummeriert');
+	assert.equal(r.jetzt, 'DET.3.6');
+	assert.equal(r.idAnders, true);
+	// Erläuterung (vor dem Umbenennen, unter DET.3.4) und Anforderung (beim Umbenennen, unter DET.3.6). Titel und
+	// Aufwand unter DET.3.4 ab dem 23.11. gehören zu B und dürfen nicht erscheinen.
+	assert.deepEqual(r.aenderungen.map((a) => a.felder[0]), ['Erläuterung', 'Anforderung']);
+});
+
+test('Bewertet nach der Neuvergabe: die ID bezeichnet B, und nur deren spätere Änderungen zählen', () => {
+	const [r] = pruefe(mitNeuvergabe, [{ id: 'DET.3.4', seit: '2026-12-01' }], '2026-07-27');
+	assert.equal(r.art, 'geaendert');
+	assert.deepEqual(r.aenderungen.map((a) => a.felder[0]), ['Aufwand']);
+});
+
+test('Am Tag der Neuvergabe selbst zählt dieser Stand mit (einschließlich), also gilt die alte Bedeutung', () => {
+	const [r] = pruefe(mitNeuvergabe, [{ id: 'DET.3.4', seit: '2026-11-23' }], '2026-07-27');
+	assert.equal(r.art, 'umnummeriert');
+	assert.deepEqual(r.aenderungen.map((a) => a.felder[0]), ['Anforderung']);
+});
+
+test('Nur umbenannt: alte ID ist frei, keine Warnung vor einer anderen Anforderung', () => {
+	const [r] = pruefe(mitNeuvergabe, ['ASST.2.3.2.1'], '2026-08-01');
+	assert.equal(r.art, 'umnummeriert');
+	assert.equal(r.jetzt, 'ASST.2.4.1');
+	assert.equal(r.idAnders, false);
+	assert.equal(r.aenderungen.length, 0);
+});
+
+test('Eine ID, die erst durch Umnummerierung entstand, war am früheren Datum keine Anforderung', () => {
+	const r = pruefe(mitNeuvergabe, ['DET.3.6', 'ASST.2.4.1', 'DET.3.2'], '2026-08-01');
+	assert.deepEqual(r.map((x) => x.art), ['neu', 'neu', 'umnummeriert']);
+	assert.equal(r[2].jetzt, 'DET.3.4');
+});
+
+test('Echte Daten (gebaut): die Fälle vom 23.11.2026', async (t) => {
+	const { readFileSync, existsSync } = await import('node:fs');
+	const pfad = new URL('../../dist/aenderungen/ids.json', import.meta.url);
+	if (!existsSync(pfad)) return t.skip('dist/ fehlt, erst bauen');
+	const echt = JSON.parse(readFileSync(pfad, 'utf8'));
+	const [asst, det, det2] = pruefe(echt, ['ASST.2.3.2.1', 'DET.3.4', 'DET.3.2'], '2026-11-01');
+	assert.equal(asst.art, 'umnummeriert');
+	assert.equal(asst.jetzt, 'ASST.2.4.1');
+	assert.equal(det.art, 'umnummeriert');
+	assert.equal(det.jetzt, 'DET.3.6');
+	assert.equal(det.idAnders, true);
+	assert.equal(det2.art, 'umnummeriert');
+	assert.equal(det2.jetzt, 'DET.3.4');
+	// Nach dem 23.11. bezeichnet DET.3.2 die neue Anforderung, und es gibt sie erst seitdem.
+	const [neu] = pruefe(echt, ['DET.3.2'], '2026-12-01');
+	assert.notEqual(neu.art, 'umnummeriert');
+});
+
+test('"Zuletzt geändert" gehört zur Anforderung, die heute die ID trägt', () => {
+	const d = structuredClone(mitNeuvergabe);
+	// Eine Änderung unter DET.3.2, bevor B umbenannt wurde. Seit dem 23.11. trägt DET.3.2 eine neue Anforderung C.
+	d.aenderungen['DET.3.2'] = [{ datum: '2026-10-30', commit: 'p1', pos: 1, titel: 'B', praktik: 'DET', felder: ['Aufwand'] }];
+	assert.equal(letzteAenderung(d, 'DET.3.2'), undefined); // C ist neu, die Änderung gehörte B
+	assert.deepEqual(aenderungenDerAnforderung(d, 'DET.3.4').map((a) => a.felder[0]), ['Titel', 'Aufwand', 'Aufwand']); // B, auch als DET.3.2
+	assert.deepEqual(aenderungenDerAnforderung(d, 'DET.3.6').map((a) => a.felder[0]), ['Anforderung', 'Erläuterung']); // A, auch als DET.3.4
+	assert.equal(letzteAenderung(d, 'DET.3.6').felder[0], 'Anforderung');
 });
