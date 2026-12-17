@@ -33,6 +33,29 @@
         "properties": { "id": { "type": "string", "minLength": 1 }, "titel": { "type": "string", "minLength": 1 } }
       }
     },
+    "gruppen": {
+      "description": "Die Gruppen unterhalb der Praktiken (zweite Ebene des Katalogs). Die id ist eindeutig. Die uuid ist es NICHT: Gruppen mit demselben Titel in verschiedenen Praktiken (zum Beispiel Grundlagen) tragen dieselbe uuid, sie benennt das Thema und nicht die einzelne Gruppe. Optional, weil aeltere Dateien das Feld nicht haben.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "uuid", "titel", "praktik_id"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Z]+(\\.[0-9]+)+$" },
+          "uuid": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+          "titel": { "type": "string", "minLength": 1 },
+          "praktik_id": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "tags": {
+      "description": "Die Tags des BSI (tags.csv) mit ihrer Bedeutung. Nicht jeder Tag wird von einer Anforderung benutzt. Optional, weil aeltere Dateien das Feld nicht haben.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["tag", "bedeutung"],
+        "properties": { "tag": { "type": "string", "minLength": 1 }, "bedeutung": { "type": "string" } }
+      }
+    },
     "anforderungen": {
       "type": "array",
       "minItems": 1,
@@ -45,6 +68,8 @@
           "titel": { "type": "string", "minLength": 1 },
           "praktik_id": { "type": "string", "minLength": 1 },
           "praktik": { "type": "string", "minLength": 1 },
+          "gruppe_id": { "description": "Die id der Gruppe der zweiten Ebene, in der die Anforderung liegt (auch eine Unteranforderung). Optional, weil aeltere Dateien das Feld nicht haben.", "type": "string", "pattern": "^[A-Z]+(\\.[0-9]+)+$" },
+          "tags": { "description": "Die Tags der Anforderung in der Reihenfolge des Katalogs, leer wenn sie keine hat. Optional, weil aeltere Dateien das Feld nicht haben.", "type": "array", "items": { "type": "string" } },
           "anforderung": { "type": "string", "minLength": 1 },
           "pflichtgrad": { "enum": ["MUSS", "SOLLTE", "KANN"] },
           "stufe": { "type": "string", "minLength": 1 },

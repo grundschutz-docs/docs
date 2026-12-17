@@ -255,6 +255,39 @@ def control_uuid(control):
     return value
 
 
+def group_uuid(group):
+    """UUID einer Gruppe: die Eigenschaft alt-identifier der Gruppe. Wie bei der Anforderung bricht der Lauf ab,
+    wenn sie fehlt oder anders aussieht."""
+    value = prop_value(group, "alt-identifier")
+    if not value or not UUID_RE.fullmatch(value):
+        raise SystemExit(f"Gruppe {group.get('id')}: keine gueltige UUID in alt-identifier ({value!r})")
+    return value
+
+
+def katalog_gruppen(catalog):
+    """Die Gruppen unterhalb der Praktiken (zweite Ebene des Katalogs), in der Reihenfolge des Katalogs."""
+    return [
+        {"id": g["id"], "uuid": group_uuid(g), "titel": g.get("title", ""), "praktik_id": praktik["id"]}
+        for praktik in catalog["groups"]
+        for g in praktik.get("groups", []) or []
+    ]
+
+
+def gruppe_je_control(catalog):
+    """ID der Gruppe der zweiten Ebene je Anforderung, auch fuer Unteranforderungen."""
+    je = {}
+    for praktik in catalog["groups"]:
+        for g in praktik.get("groups", []) or []:
+            for c in collect_controls(g):
+                je[c["id"]] = g["id"]
+    return je
+
+
+def control_tags(control):
+    """Die Tags einer Anforderung in der Reihenfolge des Katalogs (Eigenschaft "tags", durch Komma getrennt)."""
+    return [t.strip() for t in (prop_value(control, "tags") or "").split(",") if t.strip()]
+
+
 def group_description(group):
     label_prop = prop(group, "label")
     if label_prop:
@@ -1392,6 +1425,8 @@ EXPORT_WORKSHEET_COLUMNS = ["Umsetzungsstatus", "Bewertet am", "Verantwortlich",
 EXPORT_SOURCE_COLUMN = "Quelle"
 # Version der Form von grundschutzpp-katalog.json. Eine Aenderung, die bestehende Leser bricht, erhoeht sie.
 KATALOG_SCHEMA_VERSION = 1
+# Felder, die nur die Zeilen der Datei fuer Werkzeuge haben. Die Datei der Seite bekommt keines davon.
+KATALOG_NUR_FELDER = ("uuid", "gruppe_id", "tags")
 KATALOG_SCHEMA_NAME = "grundschutzpp-katalog.schema.json"
 
 
@@ -1455,8 +1490,9 @@ def export_target_descendants():
     return {name: sorted(other for other in TARGETS if name in ancestors(other)) for name in TARGETS}
 
 
-def export_rows(catalog, params_by_id, basethreats_by_id, predecessor_index, mit_uuid=False):
+def export_rows(catalog, params_by_id, basethreats_by_id, predecessor_index, fuer_werkzeuge=False):
     descendants = export_target_descendants()
+    gruppen_von = gruppe_je_control(catalog) if fuer_werkzeuge else {}
     rows = []
     for group in catalog["groups"]:
         slug = group["id"].lower()
@@ -1491,9 +1527,21 @@ def export_rows(catalog, params_by_id, basethreats_by_id, predecessor_index, mit
                     "seite": f"{EXPORT_SITE_URL}/grundschutzpp/{slug}/#{cid}",
                 }
             )
-            if mit_uuid:
-                # Direkt hinter der ID, sonst gleiche Felder in gleicher Reihenfolge wie in der Datei der Seite.
-                zeile = {"id": cid, "uuid": control_uuid(control), **{k: v for k, v in zeile.items() if k != "id"}}
+            if fuer_werkzeuge:
+                # Zusaetzliche Felder nur fuer die Datei fuer Werkzeuge (KATALOG_NUR_FELDER): uuid direkt hinter der
+                # ID, gruppe_id und tags hinter praktik. Sonst gleiche Felder in gleicher Reihenfolge wie in der
+                # Datei der Seite, die davon nichts bekommt.
+                if cid not in gruppen_von:
+                    raise SystemExit(f"Anforderung {cid}: liegt in keiner Gruppe der zweiten Ebene")
+                neu = {}
+                for k, v in zeile.items():
+                    neu[k] = v
+                    if k == "id":
+                        neu["uuid"] = control_uuid(control)
+                    if k == "praktik":
+                        neu["gruppe_id"] = gruppen_von[cid]
+                        neu["tags"] = control_tags(control)
+                zeile = neu
             rows.append(zeile)
     return rows
 
@@ -1675,9 +1723,9 @@ def write_export_data(catalog, params_by_id, basethreats_by_id, predecessor_inde
     note = export_source_note(stand)
     lizenz = export_license(stand)
     rows = export_rows(catalog, params_by_id, basethreats_by_id, predecessor_index)
-    rows_katalog = export_rows(catalog, params_by_id, basethreats_by_id, predecessor_index, mit_uuid=True)
-    # Dieselbe Funktion, dieselben Zeilen: bis auf die UUID duerfen sie sich nicht unterscheiden.
-    assert [{k: v for k, v in z.items() if k != "uuid"} for z in rows_katalog] == rows
+    rows_katalog = export_rows(catalog, params_by_id, basethreats_by_id, predecessor_index, fuer_werkzeuge=True)
+    # Dieselbe Funktion, dieselben Zeilen: bis auf die Felder nur fuer Werkzeuge duerfen sie sich nicht unterscheiden.
+    assert [{k: v for k, v in z.items() if k not in KATALOG_NUR_FELDER} for z in rows_katalog] == rows
     praktik_order = [g["id"] for g in catalog["groups"]]
     dokumente = export_documents(rows, guidelines, praktik_order)
     festlegungen = export_festlegungen(catalog, param_details)
@@ -1723,6 +1771,8 @@ def write_export_data(catalog, params_by_id, basethreats_by_id, predecessor_inde
                 "quelle": note,
                 "lizenz": lizenz,
                 "praktiken": [{"id": g["id"], "titel": g["title"]} for g in catalog["groups"]],
+                "gruppen": katalog_gruppen(catalog),
+                "tags": [{"tag": t, "bedeutung": b} for t, b in load_tags().items()],
                 "anforderungen": rows_katalog,
                 "festlegungen": festlegungen,
                 "dokumente": dokumente,
@@ -1955,14 +2005,14 @@ def check_export(catalog):
     else:
         katalog = json.loads(katalog_pfad.read_text())
         # Die Datei der Seite bekommt nie eine UUID, die Datei fuer Werkzeuge gleicht ihr bis auf die UUID.
-        if any("uuid" in a for a in daten["anforderungen"]):
-            problems.append("grundschutzpp-anforderungen.json (Datei der Seite) enthaelt eine uuid")
+        if any(k in a for a in daten["anforderungen"] for k in KATALOG_NUR_FELDER) or "gruppen" in daten or "tags" in daten:
+            problems.append("grundschutzpp-anforderungen.json (Datei der Seite) enthaelt ein Feld nur fuer Werkzeuge")
         if katalog.get("schema_version") != KATALOG_SCHEMA_VERSION:
             problems.append("grundschutzpp-katalog.json: schema_version fehlt oder stimmt nicht")
-        if set(katalog) != {"schema_version", "stand", "quelle", "lizenz", "praktiken", "anforderungen", "festlegungen", "dokumente"}:
+        if set(katalog) != {"schema_version", "stand", "quelle", "lizenz", "praktiken", "gruppen", "tags", "anforderungen", "festlegungen", "dokumente"}:
             problems.append("grundschutzpp-katalog.json: die obersten Felder stimmen nicht")
-        if [{k: v for k, v in a.items() if k != "uuid"} for a in katalog["anforderungen"]] != daten["anforderungen"]:
-            problems.append("grundschutzpp-katalog.json weicht ohne die uuid von den Anforderungen der Seitendatei ab")
+        if [{k: v for k, v in a.items() if k not in KATALOG_NUR_FELDER} for a in katalog["anforderungen"]] != daten["anforderungen"]:
+            problems.append("grundschutzpp-katalog.json weicht ohne uuid, gruppe_id und tags von den Anforderungen der Seitendatei ab")
         if any(list(a)[:2] != ["id", "uuid"] for a in katalog["anforderungen"]):
             problems.append("grundschutzpp-katalog.json: uuid steht nicht direkt hinter id")
         for feld in ("stand", "quelle", "lizenz", "praktiken", "festlegungen", "dokumente"):
@@ -1982,6 +2032,59 @@ def check_export(catalog):
         problems.append("UUID-Pruefung: keine Parameter-UUID gelesen, der Katalog hat sie sonst")
     if set(uuid_ist.values()) & roh_param_uuid:
         problems.append("Katalogdatei: eine 'uuid' ist die alt-identifier eines Parameters, nicht die der Anforderung")
+
+    # Gruppen und Tags der Katalogdatei, auf einem eigenen Weg aus dem Rohbaum gelesen (nicht ueber katalog_gruppen(),
+    # gruppe_je_control() oder control_tags()): Die Gruppen der zweiten Ebene mit Titel und UUID, die Gruppe jeder
+    # Anforderung (auch der Unteranforderungen), ihre Tags, und die Tag-Liste gegen tags.csv.
+    roh_wurzel = json.loads(raw)["catalog"]
+    roh_gruppen, roh_gruppe_von, roh_tags = [], {}, {}
+
+    def sammle_anforderungen(knoten, gruppe_id):
+        for c in knoten.get("controls", []):
+            roh_gruppe_von[c["id"]] = gruppe_id
+            wert = next((q["value"] for q in c.get("props", []) if q.get("name") == "tags"), "")
+            roh_tags[c["id"]] = [t.strip() for t in wert.split(",") if t.strip()]
+            sammle_anforderungen(c, gruppe_id)
+        for g in knoten.get("groups", []):
+            sammle_anforderungen(g, gruppe_id)
+
+    for praktik in roh_wurzel["groups"]:
+        for g in praktik.get("groups", []):
+            werte = [q["value"] for q in g.get("props", []) if q.get("name") == "alt-identifier"]
+            roh_gruppen.append(
+                {"id": g["id"], "uuid": werte[0] if len(werte) == 1 else None, "titel": g["title"], "praktik_id": praktik["id"]}
+            )
+            sammle_anforderungen(g, g["id"])
+    if not roh_gruppen or not any(roh_tags.values()):
+        problems.append("Gruppen/Tags: der zweite Lesepfad hat keine Gruppen oder keine Tags gelesen")
+    if katalog.get("gruppen") != roh_gruppen:
+        problems.append("Katalogdatei: 'gruppen' weicht vom Rohkatalog ab")
+    if any(g["uuid"] is None or not UUID_RE.fullmatch(g["uuid"]) for g in roh_gruppen):
+        problems.append("Katalog: eine Gruppe traegt nicht genau eine alt-identifier-UUID")
+    # Die ID einer Gruppe ist eindeutig, ihre UUID nicht: Gruppen mit demselben Titel in verschiedenen Praktiken
+    # ("Grundlagen" in 15, "Compliance-Management" in 4, "Risiko" in 3, "Freigabe" in 2) tragen dieselbe UUID. Die UUID
+    # benennt das Thema, nicht die einzelne Gruppe. Zu pruefen ist deshalb: eine UUID hat immer denselben Titel.
+    if len({g["id"] for g in roh_gruppen}) != len(roh_gruppen):
+        problems.append("Katalog: zwei Gruppen tragen dieselbe ID")
+    titel_je_uuid = {}
+    for g in roh_gruppen:
+        titel_je_uuid.setdefault(g["uuid"], set()).add(g["titel"])
+    if any(len(t) != 1 for t in titel_je_uuid.values()):
+        problems.append("Katalog: dieselbe Gruppen-UUID mit verschiedenen Titeln")
+    if {g["uuid"] for g in roh_gruppen} & set(uuid_ist.values()):
+        problems.append("Katalog: die UUID einer Gruppe ist zugleich die einer Anforderung")
+    if set(roh_gruppe_von.values()) != {g["id"] for g in roh_gruppen}:
+        problems.append("Katalog: eine Gruppe ohne Anforderung, oder eine Anforderung in einer unbekannten Gruppe")
+    if {a["id"]: a.get("gruppe_id") for a in katalog["anforderungen"]} != roh_gruppe_von:
+        problems.append("Katalogdatei: 'gruppe_id' weicht vom Rohkatalog ab")
+    if {a["id"]: a.get("tags") for a in katalog["anforderungen"]} != roh_tags:
+        problems.append("Katalogdatei: 'tags' einer Anforderung weicht vom Rohkatalog ab")
+    with TAGS_FILE.open(newline="", encoding="utf-8") as f:
+        tags_csv = [{"tag": r["Tag"], "bedeutung": r["Bedeutung"]} for r in csv.DictReader(f)]
+    if katalog.get("tags") != tags_csv:
+        problems.append("Katalogdatei: 'tags' weicht von tags.csv ab")
+    if not {t for ts in roh_tags.values() for t in ts} <= {r["tag"] for r in tags_csv}:
+        problems.append("Ein Tag einer Anforderung steht nicht in tags.csv")
 
     # Festlegungen gegen den Rohtext des Katalogs: jede Parameter-Definition ("<id>-prmN") ergibt genau
     # eine Zeile; die Zeilen verteilen sich auf die Anforderungen, deren Text die Parameter einsetzt, und
