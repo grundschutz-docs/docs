@@ -163,6 +163,8 @@ class Gegenproben(unittest.TestCase):
         self.assertTrue(self.verdorben(lambda d: d.pop("stand_iso")))
         self.assertTrue(self.verdorben(lambda d: d.update(stand_iso=d["stand"])))  # deutsches Format statt ISO
         self.assertTrue(self.verdorben(lambda d: d.update(gruppen={})))
+        self.assertTrue(self.verdorben(lambda d: d["festlegungen"][0].pop("parameter_uuid")))
+        self.assertTrue(self.verdorben(lambda d: d["festlegungen"][0].update(parameter_uuid="x")))
 
     def test_andere_schema_version_faellt_auf(self):
         self.assertTrue(self.verdorben(lambda d: d.update(schema_version=2)))

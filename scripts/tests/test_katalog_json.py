@@ -8,6 +8,8 @@
    Anforderung im Rohkatalog, auf einem eigenen Weg gelesen (ein allgemeiner Gang durch den Baum, nicht der
    Gang des Generators). Vertauschte UUIDs bleiben eindeutig und fallen nur hier auf.
 3. Gegenproben: die Pruefung selbst muss anschlagen, wenn man die Daten absichtlich verdirbt.
+4. Festlegungen: in der Datei fuer Werkzeuge traegt jede Zeile die eigene UUID ihres Parameters (parameter_uuid),
+   die Datei der Seite nicht. Gegen den Rohkatalog in der Reihenfolge der Parameter je Anforderung gelesen.
 """
 import copy
 import json
@@ -23,6 +25,7 @@ JSON = ROOT / "public" / "downloads" / "grundschutzpp-katalog.json"
 OBERE_EBENE = {"schema_version", "stand", "stand_iso", "quelle", "lizenz", "praktiken", "gruppen", "tag_verzeichnis", "anforderungen", "festlegungen", "dokumente"}
 # Felder, die nur die Datei fuer Werkzeuge hat (KATALOG_NUR_FELDER im Generator).
 NUR_WERKZEUGE = ("uuid", "gruppe_id", "tags")
+NUR_WERKZEUGE_FESTLEGUNG = ("parameter_uuid",)
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 ID = re.compile(r"[A-Z]+(?:\.[0-9]+)+")
 
@@ -77,6 +80,45 @@ def parameter_uuids_im_rohkatalog(pfad):
             if "class" in knoten and isinstance(knoten.get("id"), str) and ID.fullmatch(knoten["id"]):
                 for par in knoten.get("params", []):
                     gefunden.update(p["value"] for p in par.get("props", []) if p.get("name") == "alt-identifier")
+            for wert in knoten.values():
+                gehe(wert)
+        elif isinstance(knoten, list):
+            for wert in knoten:
+                gehe(wert)
+
+    gehe(json.loads(Path(pfad).read_text(encoding="utf-8")))
+    return gefunden
+
+
+def pruefe_festlegungen(festlegungen, referenz=None):
+    """Probleme der parameter_uuid. referenz: Anforderungs-ID -> [(Platzhalter, UUID), ...] in der Reihenfolge der
+    Parameter im Rohkatalog (oder None)."""
+    probleme = []
+    uuids = [f.get("parameter_uuid") for f in festlegungen]
+    if any(not isinstance(u, str) or not UUID.fullmatch(u) for u in uuids):
+        probleme.append("eine parameter_uuid fehlt oder hat nicht die Form einer UUID")
+    if len(set(uuids)) != len(uuids):
+        probleme.append("eine parameter_uuid kommt zweimal vor")
+    if referenz is not None:
+        je_id = {}
+        for f in festlegungen:
+            je_id.setdefault(f["id"], []).append((f["platzhalter"], f.get("parameter_uuid")))
+        if je_id != referenz:
+            probleme.append("die parameter_uuid weicht vom Rohkatalog ab")
+    return probleme
+
+
+def parameter_im_rohkatalog(pfad):
+    """Anforderungs-ID -> [(label, alt-identifier), ...] je Parameter, in der Reihenfolge von "params"."""
+    gefunden = {}
+
+    def gehe(knoten):
+        if isinstance(knoten, dict):
+            if "class" in knoten and isinstance(knoten.get("id"), str) and ID.fullmatch(knoten["id"]) and knoten.get("params"):
+                gefunden[knoten["id"]] = [
+                    (par.get("label"), next(p["value"] for p in par.get("props", []) if p.get("name") == "alt-identifier"))
+                    for par in knoten["params"]
+                ]
             for wert in knoten.values():
                 gehe(wert)
         elif isinstance(knoten, list):
@@ -162,8 +204,10 @@ class UuidImExport(unittest.TestCase):
         seite = json.loads(SEITE.read_text(encoding="utf-8"))
         ohne = [{k: v for k, v in z.items() if k not in NUR_WERKZEUGE} for z in self.zeilen]
         self.assertEqual(ohne, seite["anforderungen"])
-        for feld in ("stand", "quelle", "lizenz", "praktiken", "festlegungen", "dokumente"):
+        for feld in ("stand", "quelle", "lizenz", "praktiken", "dokumente"):
             self.assertEqual(self.daten[feld], seite[feld], feld)
+        ohne_f = [{k: v for k, v in f.items() if k not in NUR_WERKZEUGE_FESTLEGUNG} for f in self.daten["festlegungen"]]
+        self.assertEqual(ohne_f, seite["festlegungen"])
         # Gruppen, das Tag-Verzeichnis und stand_iso gibt es nur in der Datei fuer Werkzeuge.
         for feld in ("gruppen", "tag_verzeichnis", "stand_iso"):
             self.assertNotIn(feld, seite)
@@ -187,6 +231,16 @@ class UuidImExport(unittest.TestCase):
         uuids = {g["uuid"] for g in self.daten["gruppen"]}
         self.assertLess(len(uuids), len(self.daten["gruppen"]))
         self.assertEqual(len({g["id"] for g in self.daten["gruppen"]}), len(self.daten["gruppen"]))
+
+    def test_festlegungen_tragen_eine_gueltige_eindeutige_parameter_uuid(self):
+        self.assertEqual(pruefe_festlegungen(self.daten["festlegungen"]), [])
+        self.assertEqual(len(self.daten["festlegungen"]), 225)
+        # Nicht die UUID einer Anforderung: das Feld heisst deshalb nicht "uuid".
+        self.assertFalse({f["parameter_uuid"] for f in self.daten["festlegungen"]} & {z["uuid"] for z in self.zeilen})
+
+    def test_datei_der_seite_hat_keine_parameter_uuid(self):
+        seite = json.loads(SEITE.read_text(encoding="utf-8"))
+        self.assertFalse(any(k in f for f in seite["festlegungen"] for k in NUR_WERKZEUGE_FESTLEGUNG))
 
     def test_datei_der_seite_hat_keine_uuid(self):
         seite = json.loads(SEITE.read_text(encoding="utf-8"))
@@ -263,6 +317,29 @@ class GegenprobenDerPruefung(unittest.TestCase):
         ohne = [{k: v for k, v in e.items() if k != "uuid"} for e in z]
         self.assertNotEqual(ohne, seite)
 
+    def test_festlegungen_gegenproben(self):
+        f = json.loads(JSON.read_text(encoding="utf-8"))["festlegungen"]
+        referenz = {}
+        for x in f:
+            referenz.setdefault(x["id"], []).append((x["platzhalter"], x["parameter_uuid"]))
+        self.assertEqual(pruefe_festlegungen(f, referenz), [])
+
+        def verdorben(aendere):
+            x = copy.deepcopy(f)
+            aendere(x)
+            return pruefe_festlegungen(x, referenz)
+
+        self.assertTrue(verdorben(lambda x: x[3].pop("parameter_uuid")))
+        self.assertTrue(verdorben(lambda x: x[3].update(parameter_uuid=x[3]["parameter_uuid"].upper())))
+        self.assertTrue(verdorben(lambda x: x[3].update(parameter_uuid=x[4]["parameter_uuid"])))
+        # Vertauscht: eindeutig und gueltig, faellt nur gegen die Referenz auf.
+        def tausche(x):
+            x[3]["parameter_uuid"], x[4]["parameter_uuid"] = x[4]["parameter_uuid"], x[3]["parameter_uuid"]
+        x = copy.deepcopy(f)
+        tausche(x)
+        self.assertEqual(pruefe_festlegungen(x), [])
+        self.assertTrue(verdorben(tausche))
+
     def test_vertauschte_uuids_fallen_nur_im_vergleich_mit_dem_rohkatalog_auf(self):
         z = copy.deepcopy(self.zeilen)
         z[3]["uuid"], z[4]["uuid"] = z[4]["uuid"], z[3]["uuid"]
@@ -288,6 +365,12 @@ class UuidGegenOscal(unittest.TestCase):
         zeilen = json.loads(JSON.read_text(encoding="utf-8"))["anforderungen"]
         self.assertEqual({z["id"]: z["uuid"] for z in zeilen}, referenz)
         self.assertEqual(pruefe(zeilen, referenz), [])
+
+    def test_parameter_uuid_ist_die_alt_identifier_desselben_parameters(self):
+        referenz = parameter_im_rohkatalog(os.environ["GRUNDSCHUTZPP_CATALOG"])
+        self.assertEqual(sum(len(v) for v in referenz.values()), 225)
+        f = json.loads(JSON.read_text(encoding="utf-8"))["festlegungen"]
+        self.assertEqual(pruefe_festlegungen(f, referenz), [])
 
     def test_keine_uuid_ist_die_eines_parameters(self):
         parameter = parameter_uuids_im_rohkatalog(os.environ["GRUNDSCHUTZPP_CATALOG"])
