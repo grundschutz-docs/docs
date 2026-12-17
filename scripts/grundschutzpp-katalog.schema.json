@@ -90,12 +90,13 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "nr", "platzhalter", "vorgabe"],
+        "required": ["id", "nr", "platzhalter", "vorgabe", "parameter_uuid"],
         "properties": {
           "id": { "type": "string", "pattern": "^[A-Z]+(\\.[0-9]+)+$" },
           "nr": { "type": "integer" },
           "platzhalter": { "type": "string" },
-          "vorgabe": { "type": "string" }
+          "vorgabe": { "type": "string" },
+          "parameter_uuid": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" }
         }
       }
     },

@@ -327,6 +327,50 @@ def titel_probleme(catalog):
     return [f"{n['id']} ({n['title']!r})" for n in knoten(catalog) if TITEL_SONDERZEICHEN.search(n.get("title", ""))]
 
 
+# Lesbare Kennungen, wie sie der Generator heute ueberall als Seitenadresse, Anker und Feld "id" benutzt.
+KENNUNG_GRUPPE = re.compile(r"[A-Z]+(?:\.[0-9]+)*")
+KENNUNG_ANFORDERUNG = re.compile(r"[A-Z]+(?:\.[0-9]+)+")
+KENNUNG_PARAMETER = re.compile(r"[a-z0-9.]+-prm[0-9]+")
+
+
+def kennungen_probleme(catalog):
+    """Gruppen, Anforderungen und Parameter, deren "id" keine lesbare Kennung ist.
+
+    Das BSI nennt als Zielbild "_<uuid>" als id und die lesbare Kennung im Prop "label" (Anleitungen zu
+    Profilen und Mapping-Collections der Stand-der-Technik-Bibliothek). Wie das label dann genau aussieht, ist
+    noch nicht stimmig: Untergruppen tragen heute als label nur eine laufende Nummer, und das label einer
+    Anforderung kann sich je Profil aendern. Deshalb wird hier nicht umgerechnet, sondern gemeldet."""
+    probleme = []
+
+    def gehe(knoten):
+        for g in knoten.get("groups", []) or []:
+            if not KENNUNG_GRUPPE.fullmatch(str(g.get("id"))):
+                probleme.append(f"Gruppe {g.get('id')!r}")
+            gehe(g)
+        for c in knoten.get("controls", []) or []:
+            if not KENNUNG_ANFORDERUNG.fullmatch(str(c.get("id"))):
+                probleme.append(f"Anforderung {c.get('id')!r}")
+            for par in c.get("params", []) or []:
+                if not KENNUNG_PARAMETER.fullmatch(str(par.get("id"))):
+                    probleme.append(f"Parameter {par.get('id')!r}")
+            gehe(c)
+
+    gehe(catalog)
+    return probleme
+
+
+def check_kennungen(catalog):
+    probleme = kennungen_probleme(catalog)
+    if probleme:
+        raise SystemExit(
+            f"{len(probleme)} Kennungen sind nicht mehr lesbar: {probleme[:5]}\n"
+            "Vermutlich hat das BSI auf \"_<uuid>\" als id umgestellt (Zielbild in der Stand-der-Technik-"
+            "Bibliothek, documentation/datamodel/OSCAL-Felder-BSI.md). Seitenadressen, Anker und das Feld \"id\" "
+            "der Exportdateien bauen auf der lesbaren Kennung auf. Erst klaeren, woher sie jetzt kommt (Prop "
+            "\"label\"?) und ob sie je Profil stabil ist, dann umbauen. Nicht still weiterbauen."
+        )
+
+
 def check_titel(catalog):
     probleme = titel_probleme(catalog)
     if probleme:
@@ -1222,14 +1266,27 @@ def build_params_index(catalog):
     return index
 
 
+def param_uuid(param):
+    """UUID eines Parameters: seine eigene Eigenschaft alt-identifier (nicht die der Anforderung). Wie bei der
+    Anforderung bricht der Lauf ab, wenn sie fehlt oder anders aussieht."""
+    value = prop_value(param, "alt-identifier")
+    if not value or not UUID_RE.fullmatch(value):
+        raise SystemExit(f"Parameter {param.get('id')}: keine gueltige UUID in alt-identifier ({value!r})")
+    return value
+
+
 def build_param_details(catalog):
-    """Parameter-ID -> {"label", "vorgabe"}. "vorgabe" ist der Wert, den der Katalog selbst festlegt
+    """Parameter-ID -> {"label", "vorgabe", "uuid"}. "vorgabe" ist der Wert, den der Katalog selbst festlegt
     (OSCAL "values"), sonst leer. Das trifft im Katalog nur auf zwei Parameter zu."""
     index = {}
 
     def walk(node):
         for p in node.get("params", []):
-            index[p["id"]] = {"label": p.get("label", p["id"]), "vorgabe": ", ".join(p.get("values") or [])}
+            index[p["id"]] = {
+                "label": p.get("label", p["id"]),
+                "vorgabe": ", ".join(p.get("values") or []),
+                "uuid": param_uuid(p),
+            }
         for c in node.get("controls", []):
             walk(c)
         for g in node.get("groups", []):
@@ -1427,6 +1484,8 @@ EXPORT_SOURCE_COLUMN = "Quelle"
 KATALOG_SCHEMA_VERSION = 1
 # Felder, die nur die Zeilen der Datei fuer Werkzeuge haben. Die Datei der Seite bekommt keines davon.
 KATALOG_NUR_FELDER = ("uuid", "gruppe_id", "tags")
+# Dasselbe fuer die Zeilen der Festlegungen.
+FESTLEGUNG_NUR_FELDER = ("parameter_uuid",)
 KATALOG_SCHEMA_NAME = "grundschutzpp-katalog.schema.json"
 
 
@@ -1546,17 +1605,23 @@ def export_rows(catalog, params_by_id, basethreats_by_id, predecessor_index, fue
     return rows
 
 
-def export_festlegungen(catalog, param_details):
+def export_festlegungen(catalog, param_details, fuer_werkzeuge=False):
     """Alle Parameter, die eine Organisation selbst festlegen muss: eine Zeile je Platzhalter, in der
     Reihenfolge der Anforderung und des Textes. Quelle ist der Katalog (OSCAL "params"), nicht der
-    Text der Anforderung. Hat der Katalog den Wert schon festgelegt, steht er unter "vorgabe"."""
+    Text der Anforderung. Hat der Katalog den Wert schon festgelegt, steht er unter "vorgabe".
+
+    fuer_werkzeuge: zusaetzlich "parameter_uuid", die eigene UUID des Parameters (FESTLEGUNG_NUR_FELDER).
+    Nicht "uuid": "id" ist hier die Kennung der Anforderung, ein Feld "uuid" daneben laese sich als deren UUID."""
     out = []
     for group in catalog["groups"]:
         for control in collect_controls(group):
             text = part_text(control, "statement") or ""
             for nr, m in enumerate(PARAM_RE.finditer(text), start=1):
                 detail = param_details[m.group(1)]
-                out.append({"id": control["id"], "nr": nr, "platzhalter": detail["label"], "vorgabe": detail["vorgabe"]})
+                zeile = {"id": control["id"], "nr": nr, "platzhalter": detail["label"], "vorgabe": detail["vorgabe"]}
+                if fuer_werkzeuge:
+                    zeile["parameter_uuid"] = detail["uuid"]
+                out.append(zeile)
     return out
 
 
@@ -1729,6 +1794,8 @@ def write_export_data(catalog, params_by_id, basethreats_by_id, predecessor_inde
     praktik_order = [g["id"] for g in catalog["groups"]]
     dokumente = export_documents(rows, guidelines, praktik_order)
     festlegungen = export_festlegungen(catalog, param_details)
+    festlegungen_katalog = export_festlegungen(catalog, param_details, fuer_werkzeuge=True)
+    assert [{k: v for k, v in z.items() if k not in FESTLEGUNG_NUR_FELDER} for z in festlegungen_katalog] == festlegungen
 
     EXPORT_OUT_DIR.mkdir(parents=True, exist_ok=True)
     for old in EXPORT_OUT_DIR.glob("*"):
@@ -1777,7 +1844,7 @@ def write_export_data(catalog, params_by_id, basethreats_by_id, predecessor_inde
                 # Nicht "tags": so heisst schon die Liste der Tag-Namen an jeder Anforderung.
                 "tag_verzeichnis": [{"tag": t, "bedeutung": b} for t, b in load_tags().items()],
                 "anforderungen": rows_katalog,
-                "festlegungen": festlegungen,
+                "festlegungen": festlegungen_katalog,
                 "dokumente": dokumente,
             },
             ensure_ascii=False,
@@ -1978,6 +2045,8 @@ def check_export(catalog):
     # alt-identifier. Gemeint ist die der Anforderung selbst. Wer "die erste alt-identifier nach der ID" liest,
     # nimmt bei 212 Anforderungen die des Parameters.
     roh_param_uuid = set()
+    # Fuer die Festlegungen: UUID eines Parameters -> (Kennung seiner Anforderung, label des Parameters).
+    roh_param = {}
 
     def lies_uuid(knoten):
         if isinstance(knoten, dict):
@@ -1990,6 +2059,10 @@ def check_export(catalog):
                     for p in par.get("props", [])
                     if p.get("name") == "alt-identifier"
                 )
+                for par in knoten.get("params", []):
+                    for p in par.get("props", []):
+                        if p.get("name") == "alt-identifier":
+                            roh_param.setdefault(p.get("value"), []).append((kennung, par.get("label")))
             for wert in knoten.values():
                 lies_uuid(wert)
         elif isinstance(knoten, list):
@@ -2018,9 +2091,14 @@ def check_export(catalog):
             problems.append("grundschutzpp-katalog.json weicht ohne uuid, gruppe_id und tags von den Anforderungen der Seitendatei ab")
         if any(list(a)[:2] != ["id", "uuid"] for a in katalog["anforderungen"]):
             problems.append("grundschutzpp-katalog.json: uuid steht nicht direkt hinter id")
-        for feld in ("stand", "quelle", "lizenz", "praktiken", "festlegungen", "dokumente"):
+        for feld in ("stand", "quelle", "lizenz", "praktiken", "dokumente"):
             if katalog.get(feld) != daten.get(feld):
                 problems.append(f"grundschutzpp-katalog.json: '{feld}' weicht von der Seitendatei ab")
+        fest_k = katalog.get("festlegungen") or []
+        if [{k: v for k, v in f.items() if k not in FESTLEGUNG_NUR_FELDER} for f in fest_k] != daten.get("festlegungen"):
+            problems.append("grundschutzpp-katalog.json: 'festlegungen' weichen ohne parameter_uuid von der Seitendatei ab")
+        if any(k in f for f in daten.get("festlegungen") or [] for k in FESTLEGUNG_NUR_FELDER):
+            problems.append("grundschutzpp-anforderungen.json (Datei der Seite) enthaelt eine parameter_uuid")
         # stand_iso auf dem umgekehrten Weg: das deutsche Datum der Seitendatei zurueck in ein Datum gerechnet.
         try:
             iso_aus_stand = datetime.strptime(daten.get("stand", ""), "%d.%m.%Y").date().isoformat()
@@ -2031,6 +2109,17 @@ def check_export(catalog):
     schema_quelle = Path(__file__).resolve().parent / KATALOG_SCHEMA_NAME
     if not (EXPORT_OUT_DIR / KATALOG_SCHEMA_NAME).exists() or (EXPORT_OUT_DIR / KATALOG_SCHEMA_NAME).read_bytes() != schema_quelle.read_bytes():
         problems.append(f"{KATALOG_SCHEMA_NAME} fehlt in den Downloads oder weicht von scripts/{KATALOG_SCHEMA_NAME} ab")
+    # parameter_uuid auf dem eigenen Weg (roh_param): jede genau einmal, jede die eines Parameters genau dieser
+    # Anforderung mit genau diesem Platzhalter, und alle Parameter kommen vor.
+    p_uuids = [f.get("parameter_uuid") for f in (katalog.get("festlegungen") or [])]
+    if len(set(p_uuids)) != len(p_uuids) or set(p_uuids) != set(roh_param):
+        problems.append("grundschutzpp-katalog.json: parameter_uuid fehlt, kommt doppelt vor oder deckt nicht alle Parameter ab")
+    if any(len(v) != 1 for v in roh_param.values()):
+        problems.append("Katalog: eine Parameter-UUID steht an mehr als einem Parameter")
+    for f in (katalog.get("festlegungen") or []):
+        if roh_param.get(f.get("parameter_uuid"), [None])[0] != (f["id"], f["platzhalter"]):
+            problems.append(f"grundschutzpp-katalog.json: parameter_uuid von {f['id']} Nr. {f['nr']} gehoert nicht zu diesem Platzhalter")
+            break
     uuid_ist = {a["id"]: a.get("uuid") for a in katalog["anforderungen"]}
     if uuid_ist != {i: w[0] for i, w in roh_uuid.items() if len(w) == 1}:
         problems.append("Katalogdatei: 'uuid' weicht von den alt-identifier-Eigenschaften des Katalogs ab")
@@ -5537,6 +5626,7 @@ def main():
     check_gruppenlisten(catalog)
     check_sidebar(catalog)
     check_titel(catalog)
+    check_kennungen(catalog)
     src = catalog_source(catalog)
     params_by_id = build_params_index(catalog)
     control_index = build_control_index(catalog)
