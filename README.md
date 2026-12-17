@@ -76,7 +76,8 @@ hand-transcribing it once and letting it rot.
 
 For tools there is `public/downloads/grundschutzpp-katalog.json`: the same
 rows as the export, plus the catalog's `uuid` per requirement (it survives
-the BSI renumbering IDs) and a `schema_version`. New fields may appear at any
+the BSI renumbering IDs), the group and the tags of each requirement, the list of groups and tags, and a
+`schema_version`. New fields may appear at any
 time. Removing, renaming or re-meaning a field raises `schema_version`. The
 file name and the `uuid` stay. The shape is described by
 `public/downloads/grundschutzpp-katalog.schema.json` (JSON Schema, Draft

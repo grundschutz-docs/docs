@@ -36,7 +36,8 @@ What a run writes:
   baustein lookup, and `changelog.json`
 - `public/downloads/` — the CSV files (all requirements and one per practice),
   the JSON the export page filters from, `LIZENZ.txt`, and `grundschutzpp-katalog.json`
-  for tools: the same data plus the catalog's `uuid` (`alt-identifier`) per requirement
+  for tools: the same data plus the catalog's `uuid` (`alt-identifier`) per requirement,
+  the group (`gruppe_id`) and the tags of each requirement, the lists of groups and tags,
   and a `schema_version`. The BSI reassigns IDs, the UUID stays with the requirement.
   The page never loads that file (ADR 0019)
 
