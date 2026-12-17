@@ -81,11 +81,12 @@ class KatalogSchema(unittest.TestCase):
 
     def test_schema_verlangt_alle_felder_der_datei(self):
         # Ein Feld, das die Datei hat und das Schema nicht kennt, wuerde unbemerkt aus dem Vertrag fallen.
-        # Pflicht ist nur, was auch aeltere Dateien hatten. gruppe_id, tags, gruppen und tags sind spaeter dazugekommen und
-        # stehen als optionale Eigenschaften im Schema: Ein Pflichtfeld wuerde fruehere gueltige Dateien ablehnen, und
-        # das waere nach der Zusage (ADR 0019) eine Erhoehung der schema_version.
+        # Pflicht ist nur, was auch aeltere Dateien hatten. gruppe_id, tags, gruppen und tag_verzeichnis sind spaeter
+        # dazugekommen und stehen als optionale Eigenschaften im Schema: Ein Pflichtfeld wuerde fruehere gueltige Dateien
+        # ablehnen, und das waere nach der Zusage (ADR 0019) eine Erhoehung der schema_version. stand_iso ist Pflicht: Es
+        # kam vor der ersten Veroeffentlichung dazu, eine fruehere veroeffentlichte Datei ohne das Feld gibt es nicht.
         optional_zeile = {"gruppe_id", "tags"}
-        optional_oben = {"gruppen", "tags"}
+        optional_oben = {"gruppen", "tag_verzeichnis"}
         zeile = self.schema["properties"]["anforderungen"]["items"]
         self.assertEqual(set(zeile["properties"]), set(self.daten["anforderungen"][0]))
         self.assertEqual(set(zeile["required"]), set(self.daten["anforderungen"][0]) - optional_zeile)
@@ -146,7 +147,7 @@ class Gegenproben(unittest.TestCase):
         # Die Zusage: ein neues Feld bricht keinen bisherigen Leser, und eine fruehere Datei bleibt gueltig.
         def alt(d):
             del d["gruppen"]
-            del d["tags"]
+            del d["tag_verzeichnis"]
             for z in d["anforderungen"]:
                 del z["gruppe_id"]
                 del z["tags"]
@@ -158,7 +159,9 @@ class Gegenproben(unittest.TestCase):
         self.assertTrue(self.verdorben(lambda d: d["anforderungen"][5].update(tags=[1])))
         self.assertTrue(self.verdorben(lambda d: d["gruppen"][0].pop("titel")))
         self.assertTrue(self.verdorben(lambda d: d["gruppen"][0].update(uuid="x")))
-        self.assertTrue(self.verdorben(lambda d: d["tags"][0].pop("bedeutung")))
+        self.assertTrue(self.verdorben(lambda d: d["tag_verzeichnis"][0].pop("bedeutung")))
+        self.assertTrue(self.verdorben(lambda d: d.pop("stand_iso")))
+        self.assertTrue(self.verdorben(lambda d: d.update(stand_iso=d["stand"])))  # deutsches Format statt ISO
         self.assertTrue(self.verdorben(lambda d: d.update(gruppen={})))
 
     def test_andere_schema_version_faellt_auf(self):
