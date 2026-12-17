@@ -14,12 +14,13 @@ import json
 import os
 import re
 import unittest
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 SEITE = ROOT / "public" / "downloads" / "grundschutzpp-anforderungen.json"
 JSON = ROOT / "public" / "downloads" / "grundschutzpp-katalog.json"
-OBERE_EBENE = {"schema_version", "stand", "quelle", "lizenz", "praktiken", "gruppen", "tags", "anforderungen", "festlegungen", "dokumente"}
+OBERE_EBENE = {"schema_version", "stand", "stand_iso", "quelle", "lizenz", "praktiken", "gruppen", "tag_verzeichnis", "anforderungen", "festlegungen", "dokumente"}
 # Felder, die nur die Datei fuer Werkzeuge hat (KATALOG_NUR_FELDER im Generator).
 NUR_WERKZEUGE = ("uuid", "gruppe_id", "tags")
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
@@ -90,7 +91,7 @@ def pruefe_gruppen_und_tags(daten):
     """Probleme der Gruppen und Tags in sich. Die ID einer Gruppe ist eindeutig, ihre UUID nicht: Gruppen mit demselben
     Titel in verschiedenen Praktiken tragen dieselbe UUID. Eine UUID hat aber immer denselben Titel."""
     probleme = []
-    gruppen, tags, zeilen = daten["gruppen"], daten["tags"], daten["anforderungen"]
+    gruppen, tags, zeilen = daten["gruppen"], daten["tag_verzeichnis"], daten["anforderungen"]
     ids = [g["id"] for g in gruppen]
     if len(set(ids)) != len(ids):
         probleme.append("zwei Gruppen tragen dieselbe id")
@@ -163,9 +164,20 @@ class UuidImExport(unittest.TestCase):
         self.assertEqual(ohne, seite["anforderungen"])
         for feld in ("stand", "quelle", "lizenz", "praktiken", "festlegungen", "dokumente"):
             self.assertEqual(self.daten[feld], seite[feld], feld)
-        # Gruppen und Tags gibt es nur in der Datei fuer Werkzeuge.
-        self.assertNotIn("gruppen", seite)
-        self.assertNotIn("tags", seite)
+        # Gruppen, das Tag-Verzeichnis und stand_iso gibt es nur in der Datei fuer Werkzeuge.
+        for feld in ("gruppen", "tag_verzeichnis", "stand_iso"):
+            self.assertNotIn(feld, seite)
+
+    def test_stand_iso_ist_dasselbe_datum_wie_stand(self):
+        # Auf eigenem Weg: das deutsche Datum zerlegt, nicht mit dem Code des Generators.
+        t, m, j = self.daten["stand"].split(".")
+        self.assertEqual(self.daten["stand_iso"], f"{j}-{m}-{t}")
+        date.fromisoformat(self.daten["stand_iso"])  # ein echtes Datum, nicht nur die Form
+
+    def test_tags_heisst_nur_die_liste_an_der_anforderung(self):
+        # Oben heisst die Liste der Tags mit Bedeutung tag_verzeichnis, damit "tags" nur eine Form hat.
+        self.assertNotIn("tags", self.daten)
+        self.assertTrue(all(isinstance(t, str) for z in self.zeilen for t in z["tags"]))
 
     def test_gruppen_und_tags_sind_in_sich_stimmig(self):
         self.assertEqual(pruefe_gruppen_und_tags(self.daten), [])
@@ -230,7 +242,7 @@ class GegenprobenDerPruefung(unittest.TestCase):
         self.assertTrue(verdorben(lambda x: x["gruppen"][0].update(uuid="nicht-eine-uuid")))
         self.assertTrue(verdorben(lambda x: x["gruppen"][0].update(uuid=x["anforderungen"][0]["uuid"])))
         self.assertTrue(verdorben(lambda x: x["anforderungen"][3].update(tags=["Gibt es nicht"])))
-        self.assertTrue(verdorben(lambda x: x["tags"].append(dict(x["tags"][0]))))
+        self.assertTrue(verdorben(lambda x: x["tag_verzeichnis"].append(dict(x["tag_verzeichnis"][0]))))
         self.assertTrue(verdorben(lambda x: x["gruppen"].append({"id": "ZZ.1", "uuid": "0" * 8 + "-0000-0000-0000-" + "0" * 12, "titel": "Leer", "praktik_id": "ZZ"})))
         # Zwei vertauschte gruppe_id sind in sich stimmig und fallen nur im Vergleich mit dem Rohkatalog auf:
         def tausche(x):

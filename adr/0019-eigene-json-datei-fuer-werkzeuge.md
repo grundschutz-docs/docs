@@ -47,7 +47,7 @@ Wer die Datei benutzt, darf sich auf Folgendes verlassen, und auf nicht mehr:
 
 Die Datei nannte bisher nur die 20 Praktiken. Der Katalog gliedert die Anforderungen aber in Gruppen der zweiten Ebene mit Titel (zum Beispiel `NOT.4` "Datensicherung") und versieht Anforderungen mit Tags (`tags.csv` des BSI). Wer nach Themen gliedern oder filtern wollte, musste den OSCAL-Katalog selbst lesen. Die Datei enthält jetzt zusätzlich:
 
-- zwei oberste Felder: `gruppen` (`id`, `uuid`, `titel`, `praktik_id`) und `tags` (`tag`, `bedeutung`, die ganze Liste des BSI),
+- zwei oberste Felder: `gruppen` (`id`, `uuid`, `titel`, `praktik_id`) und `tags` (`tag`, `bedeutung`, die ganze Liste des BSI; heißt seit der Ergänzung unten `tag_verzeichnis`),
 - je Anforderung `gruppe_id` (die Gruppe der zweiten Ebene, auch für Unteranforderungen) und `tags` (in der Reihenfolge des Katalogs, leer, wenn es keine gibt).
 
 Das ist additiv, die `schema_version` bleibt 1, und die Datei der Seite bleibt byte-gleich. Im Schema stehen die Felder als **optional**, nicht als Pflicht: Ein Pflichtfeld würde frühere, gültige Dateien ablehnen, und das wäre nach der Zusage eine Erhöhung der Version. Der Generator schreibt sie ab jetzt immer. Wer sie braucht, prüft, ob sie vorhanden sind.
@@ -57,6 +57,15 @@ Das ist additiv, die `schema_version` bleibt 1, und die Datei der Seite bleibt b
 Geprüft am 2026-12-17: Der Generator liest Gruppen, Gruppenzugehörigkeit und Tags in `check_export` auf einem zweiten Weg aus dem Rohkatalog nach. Außerdem stimmen `jq` über den Rohkatalog und die Datei bei allen 140 Gruppen, allen 1001 Zugehörigkeiten und allen Tags überein (470 Anforderungen haben Tags). Fünf absichtliche Fehler im Generator (falsche Gruppe, leere Tags, immer dieselbe UUID, fehlende Gruppe, ein Feld nicht als nur für Werkzeuge geführt) brechen den Lauf ab. Die Datei wächst von 882 184 auf 953 143 Bytes (gzip 109 416 auf 122 971).
 
 **Nicht geprüft:** ob `id` und `uuid` der Gruppen zwischen zwei Katalogständen stabil bleiben. Der Vergleich zweier Stände wurde nur für Anforderungen gemacht.
+
+## Ergänzung 2026-12-17: Feldnamen vor der ersten Veröffentlichung
+
+Vor dem ersten Deploy (die Datei war nie öffentlich, die URL lieferte 404) wurden zwei Dinge geändert, die danach eine Erhöhung von `schema_version` gekostet hätten:
+
+- **`tags` oben heißt jetzt `tag_verzeichnis`.** Vorher hieß ein Feld zweimal `tags`, in zwei Formen: oben eine Liste von Objekten (`tag`, `bedeutung`), an jeder Anforderung eine Liste von Namen. Wer die Datei liest, konnte die beiden verwechseln. An der Anforderung bleibt `tags`, wie das BSI die Eigenschaft nennt. Die Namen dort stehen im `tag_verzeichnis`.
+- **Neu ist `stand_iso`** (`2026-12-04`), dasselbe Datum wie `stand` (`04.12.2026`) nach ISO 8601. Werkzeuge rechnen und sortieren damit, ohne das deutsche Format umzuwandeln. `stand` bleibt, weil es gleich dem `stand` der Seitendatei ist und die Prüfung diese Gleichheit verlangt. Der Generator nimmt `stand_iso` direkt aus dem Katalog (`last-modified`), `check_export` rechnet es auf dem umgekehrten Weg aus `stand` nach. `stand_iso` ist im Schema Pflicht, weil es keine veröffentlichte Datei ohne das Feld gibt.
+
+`schema_version` bleibt `1`: Die Zusage gilt ab der Veröffentlichung. Die Seitendatei ist byte-gleich geblieben.
 
 ## Alternativen
 

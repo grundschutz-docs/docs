@@ -37,7 +37,8 @@ What a run writes:
 - `public/downloads/` — the CSV files (all requirements and one per practice),
   the JSON the export page filters from, `LIZENZ.txt`, and `grundschutzpp-katalog.json`
   for tools: the same data plus the catalog's `uuid` (`alt-identifier`) per requirement,
-  the group (`gruppe_id`) and the tags of each requirement, the lists of groups and tags,
+  the group (`gruppe_id`) and the tags of each requirement, the lists of groups and tags
+  (`gruppen`, `tag_verzeichnis`), the date as ISO 8601 (`stand_iso`),
   and a `schema_version`. The BSI reassigns IDs, the UUID stays with the requirement.
   The page never loads that file (ADR 0019)
 

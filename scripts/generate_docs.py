@@ -27,7 +27,7 @@ import subprocess
 import sys
 import urllib.parse
 from collections import Counter
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -1768,11 +1768,14 @@ def write_export_data(catalog, params_by_id, basethreats_by_id, predecessor_inde
             {
                 "schema_version": KATALOG_SCHEMA_VERSION,
                 "stand": stand,
+                # Dasselbe Datum fuer Werkzeuge in ISO 8601 (JJJJ-MM-TT), direkt aus dem Katalog, nicht aus "stand".
+                "stand_iso": catalog["metadata"]["last-modified"][:10],
                 "quelle": note,
                 "lizenz": lizenz,
                 "praktiken": [{"id": g["id"], "titel": g["title"]} for g in catalog["groups"]],
                 "gruppen": katalog_gruppen(catalog),
-                "tags": [{"tag": t, "bedeutung": b} for t, b in load_tags().items()],
+                # Nicht "tags": so heisst schon die Liste der Tag-Namen an jeder Anforderung.
+                "tag_verzeichnis": [{"tag": t, "bedeutung": b} for t, b in load_tags().items()],
                 "anforderungen": rows_katalog,
                 "festlegungen": festlegungen,
                 "dokumente": dokumente,
@@ -2005,11 +2008,11 @@ def check_export(catalog):
     else:
         katalog = json.loads(katalog_pfad.read_text())
         # Die Datei der Seite bekommt nie eine UUID, die Datei fuer Werkzeuge gleicht ihr bis auf die UUID.
-        if any(k in a for a in daten["anforderungen"] for k in KATALOG_NUR_FELDER) or "gruppen" in daten or "tags" in daten:
+        if any(k in a for a in daten["anforderungen"] for k in KATALOG_NUR_FELDER) or any(k in daten for k in ("gruppen", "tag_verzeichnis", "stand_iso")):
             problems.append("grundschutzpp-anforderungen.json (Datei der Seite) enthaelt ein Feld nur fuer Werkzeuge")
         if katalog.get("schema_version") != KATALOG_SCHEMA_VERSION:
             problems.append("grundschutzpp-katalog.json: schema_version fehlt oder stimmt nicht")
-        if set(katalog) != {"schema_version", "stand", "quelle", "lizenz", "praktiken", "gruppen", "tags", "anforderungen", "festlegungen", "dokumente"}:
+        if set(katalog) != {"schema_version", "stand", "stand_iso", "quelle", "lizenz", "praktiken", "gruppen", "tag_verzeichnis", "anforderungen", "festlegungen", "dokumente"}:
             problems.append("grundschutzpp-katalog.json: die obersten Felder stimmen nicht")
         if [{k: v for k, v in a.items() if k not in KATALOG_NUR_FELDER} for a in katalog["anforderungen"]] != daten["anforderungen"]:
             problems.append("grundschutzpp-katalog.json weicht ohne uuid, gruppe_id und tags von den Anforderungen der Seitendatei ab")
@@ -2018,6 +2021,13 @@ def check_export(catalog):
         for feld in ("stand", "quelle", "lizenz", "praktiken", "festlegungen", "dokumente"):
             if katalog.get(feld) != daten.get(feld):
                 problems.append(f"grundschutzpp-katalog.json: '{feld}' weicht von der Seitendatei ab")
+        # stand_iso auf dem umgekehrten Weg: das deutsche Datum der Seitendatei zurueck in ein Datum gerechnet.
+        try:
+            iso_aus_stand = datetime.strptime(daten.get("stand", ""), "%d.%m.%Y").date().isoformat()
+        except ValueError:
+            iso_aus_stand = None
+        if not isinstance(katalog.get("stand_iso"), str) or katalog.get("stand_iso") != iso_aus_stand:
+            problems.append("grundschutzpp-katalog.json: 'stand_iso' fehlt oder ist nicht dasselbe Datum wie 'stand'")
     schema_quelle = Path(__file__).resolve().parent / KATALOG_SCHEMA_NAME
     if not (EXPORT_OUT_DIR / KATALOG_SCHEMA_NAME).exists() or (EXPORT_OUT_DIR / KATALOG_SCHEMA_NAME).read_bytes() != schema_quelle.read_bytes():
         problems.append(f"{KATALOG_SCHEMA_NAME} fehlt in den Downloads oder weicht von scripts/{KATALOG_SCHEMA_NAME} ab")
@@ -2081,8 +2091,8 @@ def check_export(catalog):
         problems.append("Katalogdatei: 'tags' einer Anforderung weicht vom Rohkatalog ab")
     with TAGS_FILE.open(newline="", encoding="utf-8") as f:
         tags_csv = [{"tag": r["Tag"], "bedeutung": r["Bedeutung"]} for r in csv.DictReader(f)]
-    if katalog.get("tags") != tags_csv:
-        problems.append("Katalogdatei: 'tags' weicht von tags.csv ab")
+    if katalog.get("tag_verzeichnis") != tags_csv:
+        problems.append("Katalogdatei: 'tag_verzeichnis' weicht von tags.csv ab")
     if not {t for ts in roh_tags.values() for t in ts} <= {r["tag"] for r in tags_csv}:
         problems.append("Ein Tag einer Anforderung steht nicht in tags.csv")
 
