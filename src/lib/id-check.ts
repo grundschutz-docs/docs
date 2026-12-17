@@ -2,8 +2,12 @@
 // Der Check zeigt nur, was im Änderungsprotokoll steht: welche der eingegebenen Anforderungen das BSI
 // seit einem Datum geändert hat. Er bewertet nicht, ob eine Änderung für jemanden wichtig ist.
 
-export type Aenderung = { datum: string; commit: string; titel: string; praktik: string; felder: string[] };
-export type Markierung = { datum: string; commit: string };
+// pos ist die Stelle des Stands in zeitlicher Reihenfolge (0 = ältester). Zwei Stände können am selben Tag
+// erscheinen; die Reihenfolge innerhalb eines Tages entscheidet, welche Anforderung eine ID gerade bezeichnet.
+export type Aenderung = { datum: string; commit: string; pos?: number; titel: string; praktik: string; felder: string[] };
+export type Markierung = { datum: string; commit: string; pos?: number };
+// Eine Umbenennung: dieselbe Anforderung (dieselbe UUID beim BSI) trägt ab diesem Stand eine andere ID.
+export type Umbenennung = Markierung & { alt: string; neu: string };
 export type IdDaten = {
 	stand: { commit: string; veroeffentlicht: string };
 	beginn: string;
@@ -11,6 +15,10 @@ export type IdDaten = {
 	aenderungen: Record<string, Aenderung[]>;
 	neu: Record<string, Markierung[]>;
 	entfernt: Record<string, Markierung[]>;
+	// Nach alter ID und nach neuer ID. Das Änderungsprotokoll vergleicht über die UUID; eine ID kann deshalb
+	// wegfallen, ohne dass die Anforderung entfernt wurde, und eine ID kann eine andere Anforderung bezeichnen.
+	umnummeriert?: Record<string, Umbenennung[]>;
+	umnummeriertZu?: Record<string, Umbenennung[]>;
 };
 
 // Anforderungs-IDs sehen aus wie GC.5.1.1 oder BES.7.4.12: 2 bis 6 Buchstaben, dann Punkt und Zahl, mehrfach.
@@ -29,6 +37,9 @@ export type Eingabe = { id: string; seit?: string };
 
 export type Ergebnis = { id: string; ab: string; eigenesDatum: boolean } & (
 	| { art: 'geaendert'; aenderungen: Aenderung[] }
+	// Die Anforderung, die die ID am Datum bezeichnete, heißt jetzt anders. idAnders: Unter der eingegebenen ID steht
+	// heute eine andere Anforderung.
+	| { art: 'umnummeriert'; jetzt: string; schritte: Umbenennung[]; aenderungen: Aenderung[]; idAnders: boolean }
 	| { art: 'unveraendert' }
 	| { art: 'neu'; seit: Markierung }
 	| { art: 'entfernt'; seit: Markierung }
@@ -134,19 +145,72 @@ export function parseEingabe(text: string): Eingaben {
 // "Seit" heißt: ab diesem Tag einschließlich. Der Stand eines Tages kann vor oder nach der eigenen
 // Bewertung am selben Tag veröffentlicht worden sein; im Zweifel zeigen wir lieber eine Änderung zu viel.
 // Hat eine Zeile ein eigenes Datum, gilt dieses, sonst das allgemeine.
+//
+// Geprüft wird die Anforderung, die die ID am Datum bezeichnete, nicht die ID: Das BSI vergibt IDs neu (am 23.11.2026
+// bezeichneten danach 13 IDs eine andere Anforderung). Wird die Anforderung umbenannt, folgt der Check ihr unter dem
+// neuen Namen; Änderungen unter der alten ID ab diesem Stand gehören dann zu einer anderen Anforderung.
 export function pruefe(daten: IdDaten, eingaben: (string | Eingabe)[], seit: string): Ergebnis[] {
 	const bekannt = new Set(daten.ids);
+	const umVon = daten.umnummeriert ?? {};
+	const umZu = daten.umnummeriertZu ?? {};
+	// Ohne pos (ältere Daten) gilt das Datum; Stände desselben Tages sind dann nicht unterscheidbar.
+	const stelle = (x: Markierung) => x.pos ?? Number(x.datum.replaceAll('-', ''));
+	const alleMarken = [
+		...Object.values(daten.aenderungen).flat(),
+		...Object.values(daten.neu).flat(),
+		...Object.values(daten.entfernt).flat(),
+		...Object.values(umVon).flat(),
+	];
 	return eingaben.map((eingabe): Ergebnis => {
 		const { id, seit: eigenes } = typeof eingabe === 'string' ? { id: eingabe, seit: undefined } : eingabe;
 		const ab = eigenes ?? seit;
 		const basis = { id, ab, eigenesDatum: Boolean(eigenes) };
-		const nach = <T extends { datum: string }>(liste: T[] | undefined) => (liste ?? []).filter((x) => x.datum >= ab);
-		const entfernt = nach(daten.entfernt[id]);
-		if (entfernt.length) return { ...basis, art: 'entfernt', seit: entfernt[0] };
-		if (!bekannt.has(id) && !(daten.entfernt[id] ?? []).length) return { ...basis, art: 'unbekannt' };
-		const neu = nach(daten.neu[id]);
-		if (neu.length) return { ...basis, art: 'neu', seit: neu[0] };
-		const aenderungen = nach(daten.aenderungen[id]);
+		// Erste Stelle, die ab dem Datum zählt.
+		const ab_ = Math.min(...alleMarken.filter((x) => x.datum >= ab).map(stelle), Infinity);
+		const zaehlt = (x: Markierung) => stelle(x) >= ab_;
+
+		// Gab es die ID am Datum? Rückwärts von heute: Wer sie ab dem Datum bekam, hatte sie vorher nicht,
+		// wer sie verlor, hatte sie. Bei einer Neuvergabe im selben Stand hatte sie vorher eine andere Anforderung.
+		const ereignisse = [
+			...(daten.neu[id] ?? []).filter(zaehlt).map((x) => ({ s: stelle(x), bekommt: true, verliert: false, m: x })),
+			...(umZu[id] ?? []).filter(zaehlt).map((x) => ({ s: stelle(x), bekommt: true, verliert: false, m: x })),
+			...(daten.entfernt[id] ?? []).filter(zaehlt).map((x) => ({ s: stelle(x), bekommt: false, verliert: true, m: x })),
+			...(umVon[id] ?? []).filter(zaehlt).map((x) => ({ s: stelle(x), bekommt: false, verliert: true, m: x })),
+		].sort((a, b) => a.s - b.s);
+		let gab = bekannt.has(id);
+		for (const e of [...ereignisse].reverse()) {
+			const selbeStelle = ereignisse.filter((x) => x.s === e.s);
+			if (selbeStelle.some((x) => x.verliert)) gab = true;
+			else if (selbeStelle.some((x) => x.bekommt)) gab = false;
+		}
+		if (!gab) {
+			const zugang = ereignisse.find((x) => x.bekommt);
+			if (zugang) return { ...basis, art: 'neu', seit: zugang.m };
+			return { ...basis, art: 'unbekannt' };
+		}
+
+		// Der Anforderung folgen: je Abschnitt unter einem Namen die Änderungen und ein Entfernen sammeln.
+		let name = id;
+		let von = ab_;
+		const schritte: Umbenennung[] = [];
+		const aenderungen: Aenderung[] = [];
+		for (;;) {
+			// Im selben Stand wird nicht weiterverkettet: DET.3.2 → DET.3.4 und DET.3.4 → DET.3.6 am 23.11. sind zwei
+			// verschiedene Anforderungen, keine Kette.
+			const weiter = (umVon[name] ?? [])
+				.filter((x) => (schritte.length ? stelle(x) > von : stelle(x) >= von))
+				.sort((a, b) => stelle(a) - stelle(b))[0];
+			const bis = weiter ? stelle(weiter) : Infinity;
+			const imAbschnitt = (x: Markierung) => stelle(x) >= von && stelle(x) < bis;
+			aenderungen.push(...(daten.aenderungen[name] ?? []).filter(imAbschnitt));
+			const weg = (daten.entfernt[name] ?? []).find(imAbschnitt);
+			if (weg) return { ...basis, art: 'entfernt', seit: weg };
+			if (!weiter || schritte.length > 50) break;
+			schritte.push(weiter);
+			name = weiter.neu;
+			von = bis;
+		}
+		if (schritte.length) return { ...basis, art: 'umnummeriert', jetzt: name, schritte, aenderungen, idAnders: bekannt.has(id) };
 		return aenderungen.length ? { ...basis, art: 'geaendert', aenderungen } : { ...basis, art: 'unveraendert' };
 	});
 }
@@ -154,10 +218,31 @@ export function pruefe(daten: IdDaten, eingaben: (string | Eingabe)[], seit: str
 // Wie sie angezeigt werden, steht in datum.ts; hier bleibt der Name für die Aufrufer (Seite und Test).
 export { datumDe } from './datum.ts';
 
+// Alle Änderungen der Anforderung, die heute die ID trägt, auch unter früheren IDs. Rückwärts: Ab einer Umbenennung
+// auf diese ID gehört, was unter ihr steht, zu dieser Anforderung; davor stand sie unter dem alten Namen. Was vorher
+// unter der heutigen ID stand, gehörte einer anderen Anforderung. Mit einem Zugang als neue Anforderung endet die Suche.
+export function aenderungenDerAnforderung(daten: IdDaten, id: string): Aenderung[] {
+	const umZu = daten.umnummeriertZu ?? {};
+	const stelle = (x: Markierung) => x.pos ?? Number(x.datum.replaceAll('-', ''));
+	const out: Aenderung[] = [];
+	let name = id;
+	let bis = Infinity;
+	for (let n = 0; n < 50; n++) {
+		const vorher = (umZu[name] ?? []).filter((x) => stelle(x) < bis).sort((a, b) => stelle(b) - stelle(a))[0];
+		const neu = (daten.neu[name] ?? []).filter((x) => stelle(x) < bis).sort((a, b) => stelle(b) - stelle(a))[0];
+		const ab = Math.max(vorher ? stelle(vorher) : -Infinity, neu ? stelle(neu) : -Infinity);
+		out.push(...(daten.aenderungen[name] ?? []).filter((a) => stelle(a) >= ab && stelle(a) < bis));
+		if (!vorher || (neu && stelle(neu) >= stelle(vorher))) break;
+		name = vorher.alt;
+		bis = stelle(vorher);
+	}
+	return out;
+}
+
 // Die jüngste Änderung einer Anforderung laut Änderungsprotokoll, oder undefined, wenn dort keine steht.
 export function letzteAenderung(daten: IdDaten, id: string): Aenderung | undefined {
-	const liste = daten.aenderungen[id];
-	return liste?.reduce((a, b) => (b.datum >= a.datum ? b : a));
+	const liste = aenderungenDerAnforderung(daten, id);
+	return liste.length ? liste.reduce((a, b) => (b.datum >= a.datum ? b : a)) : undefined;
 }
 
 // Ein Satz dazu, was aus der Eingabe erkannt wurde, damit man vor dem Prüfen sieht, ob sie richtig gelesen wird.

@@ -4,6 +4,10 @@
 // schreibt (scripts/generate_docs.py, update_changelog). Diese Komponente rechnet
 // nichts nach und bewertet nichts: sie zeigt "vorher" und "nachher".
 //
+// Verglichen wird über die UUID des BSI (Format 2 von changelog.json), nicht über die ID: Das BSI vergibt IDs neu.
+// Deshalb gibt es je Stand neben den Änderungen eigene Listen: IDs, die jetzt eine andere Anforderung bezeichnen,
+// umnummerierte Anforderungen, neue und entfallene.
+//
 // Aufbau je Stand: Datum, Zahl der geänderten Anforderungen, Link auf den BSI-Commit.
 // Je geänderter Anforderung eine Zeile "−" mit dem alten und eine mit "+" dem neuen
 // Wortlaut, geänderte Wörter hervorgehoben. Listenfelder (Gefährdungen, Tags,
@@ -15,12 +19,18 @@ import { datumDe, tag } from '../lib/datum';
 
 type Seg = [string, string];
 type Feld = { feld: string; name: string; alt: string; neu: string; diff?: Seg[]; bezeichnungen?: Record<string, string> };
-type Aenderung = { id: string; titel: string; praktik: string; felder: Feld[] };
+type Aenderung = { id: string; alte_id?: string; titel: string; praktik: string; felder: Feld[] };
+type Umnummeriert = { alt: string; neu: string; titel: string };
+type NeuVergeben = { id: string; vorher: string; vorher_jetzt: string | null; jetzt: string };
 type Technisch = { pfad: string; anzahl: number; beispiel: { id: string; alt: string; neu: string } };
 type Eintrag = {
 	commit: string;
 	veroeffentlicht: string;
 	katalog_version: string;
+	neu: string[];
+	entfernt: string[];
+	umnummeriert?: Umnummeriert[];
+	neu_vergeben?: NeuVergeben[];
 	aenderungen: Aenderung[];
 	technische_aenderungen: Technisch[];
 };
@@ -62,6 +72,20 @@ const fieldCounts = (e: Eintrag) => {
 	return [...c.entries()].sort((a, b) => b[1] - a[1]);
 };
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const praktikVon = (id: string) => id.split('.')[0].toLowerCase();
+const nichts = (e: Eintrag) =>
+	e.aenderungen.length === 0 &&
+	e.technische_aenderungen.length === 0 &&
+	e.neu.length === 0 &&
+	e.entfernt.length === 0 &&
+	!(e.umnummeriert ?? []).length;
+const zahlen = (e: Eintrag) =>
+	[
+		e.aenderungen.length ? `${plural(e.aenderungen.length, 'Anforderung', 'Anforderungen')} geändert` : '',
+		(e.umnummeriert ?? []).length ? `${(e.umnummeriert ?? []).length} umnummeriert` : '',
+		e.neu.length ? `${e.neu.length} neu` : '',
+		e.entfernt.length ? `${e.entfernt.length} entfallen` : '',
+	].filter(Boolean).join(', ') || 'Keine Änderung an Anforderungen';
 ---
 
 <div class="cl">
@@ -71,7 +95,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 
 	{
 		entries.map((e, i) =>
-			e.aenderungen.length === 0 && e.technische_aenderungen.length === 0 ? (
+			nichts(e) ? (
 				<p class="cl-entry cl-entry-empty">
 					<span class="cl-date"><time datetime={tag(e.veroeffentlicht)}>{datumDe(e.veroeffentlicht)}</time></span>
 					<span class="cl-count">Keine Änderung an Anforderungen</span>
@@ -83,17 +107,66 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 				<details class="cl-entry" id={`stand-${e.commit.slice(0, 7)}`} open={i === 0}>
 					<summary>
 						<h2 class="cl-date"><time datetime={tag(e.veroeffentlicht)}>{datumDe(e.veroeffentlicht)}</time></h2>
-						<span class="cl-count">
-							{e.aenderungen.length > 0
-								? `${plural(e.aenderungen.length, 'Anforderung', 'Anforderungen')} geändert`
-								: 'Keine Änderung an Anforderungen'}
-						</span>
+						<span class="cl-count">{zahlen(e)}</span>
 						<span class="cl-fields">{fieldCounts(e).map(([n, c]) => `${n} ${c}`).join(' · ')}</span>
 					</summary>
 					<p class="cl-meta">
 						Katalogversion <code>{e.katalog_version ? tag(e.katalog_version) : undefined}</code>{' · '}
 						<a href={`${COMMIT_URL}/${e.commit}`} target="_blank" rel="noopener noreferrer">BSI-Commit {e.commit.slice(0, 7)}</a>
 					</p>
+
+					{(e.neu_vergeben ?? []).length > 0 && (
+						<div class="cl-tech cl-ids">
+							<div class="cl-field-name">IDs, die jetzt eine andere Anforderung bezeichnen</div>
+							<p class="cl-tech-item">
+								Wer eine dieser IDs in einer Tabelle führt, meint damit ab diesem Stand eine andere Anforderung. Die bisherige
+								heißt jetzt so, wie hinter dem Pfeil steht.
+							</p>
+							<ul>
+								{(e.neu_vergeben ?? []).map((v) => (
+									<li>
+										<strong>{v.id}</strong>: vorher „{v.vorher}“{' '}
+										{v.vorher_jetzt ? (
+											<>
+												(jetzt <a href={`/grundschutzpp/${praktikVon(v.vorher_jetzt)}/#${v.vorher_jetzt}`}>{v.vorher_jetzt}</a>)
+											</>
+										) : (
+											'(entfallen)'
+										)}
+										, jetzt „{v.jetzt}“
+									</li>
+								))}
+							</ul>
+						</div>
+					)}
+					{(e.umnummeriert ?? []).length > 0 && (
+						<details class="cl-tech cl-ids">
+							<summary class="cl-field-name">{plural((e.umnummeriert ?? []).length, 'Anforderung', 'Anforderungen')} mit neuer ID, sonst dieselbe</summary>
+							<ul>
+								{(e.umnummeriert ?? []).map((u) => (
+									<li>
+										{u.alt} → <a href={`/grundschutzpp/${praktikVon(u.neu)}/#${u.neu}`}>{u.neu}</a> {u.titel}
+									</li>
+								))}
+							</ul>
+						</details>
+					)}
+					{(e.neu.length > 0 || e.entfernt.length > 0) && (
+						<div class="cl-tech cl-ids">
+							{e.neu.length > 0 && (
+								<p class="cl-tech-item">
+									Neu im Katalog:{' '}
+									{e.neu.map((i, k) => (
+										<>
+											{k > 0 && ', '}
+											<a href={`/grundschutzpp/${praktikVon(i)}/#${i}`}>{i}</a>
+										</>
+									))}
+								</p>
+							)}
+							{e.entfernt.length > 0 && <p class="cl-tech-item">Entfallen: {e.entfernt.join(', ')}</p>}
+						</div>
+					)}
 
 					{e.aenderungen.map((a) => (
 						<article class="cl-change">
@@ -102,6 +175,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 								{/* Leerzeichen fuer die Suche: ohne es liest sie "DET.4.1Überwachung der Protokollierung" */}
 								{' '}
 								<span class="cl-title">{a.titel}</span>
+								{a.alte_id && <span class="cl-alt-id"> (vorher {a.alte_id})</span>}
 							</h3>
 							{a.felder.map((f) => {
 								const alt = items(f.alt);

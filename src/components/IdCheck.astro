@@ -82,7 +82,7 @@
 	function zeige(ergebnisse: Ergebnis[], d: IdDaten, ab: string, ungueltig: number) {
 		ausgabe.replaceChildren();
 		const zahl = (art: Ergebnis['art']) => ergebnisse.filter((x) => x.art === art).length;
-		const geaendert = zahl('geaendert') + zahl('neu') + zahl('entfernt');
+		const geaendert = zahl('geaendert') + zahl('umnummeriert') + zahl('neu') + zahl('entfernt');
 		const kopf = el('p', 'idc-summe');
 		kopf.append(
 			`${ergebnisse.length} ${ergebnisse.length === 1 ? 'ID' : 'IDs'} geprüft, Änderungen ${
@@ -106,27 +106,51 @@
 		const liste = el('ul', 'idc-liste');
 		// Unveränderte stehen getrennt: sind es viele, klappen sie ein, damit die Treffer oben nicht untergehen.
 		const ruhig = el('ul', 'idc-liste');
-		const reihenfolge = { geaendert: 0, neu: 1, entfernt: 2, unbekannt: 3, unveraendert: 4 } as const;
+		const reihenfolge = { umnummeriert: 0, geaendert: 1, neu: 2, entfernt: 3, unbekannt: 4, unveraendert: 5 } as const;
 		[...ergebnisse].sort((a, b) => reihenfolge[a.art] - reihenfolge[b.art]).forEach((x) => {
 			const li = el('li', `idc-eintrag idc-${x.art}`);
-			const id = x.art === 'unbekannt' ? el('span', 'idc-id', x.id) : katalogLink(x.id, praktikVon(x.id));
+			const id = x.art === 'unbekannt' || x.art === 'umnummeriert' ? el('span', 'idc-id', x.id) : katalogLink(x.id, praktikVon(x.id));
 			const status = el('span', 'idc-status');
-			if (x.art === 'geaendert') {
-				status.textContent =
-					(x.aenderungen.length === 1 ? 'Geändert' : `${x.aenderungen.length}-mal geändert`) +
-					(x.eigenesDatum ? ` seit deiner Bewertung am ${datumDe(x.ab)}` : '');
-				li.append(id, status);
-				const titel = el('span', 'idc-titel', x.aenderungen[0].titel);
-				li.append(titel);
+			const einzelAenderungen = (liste: { datum: string; commit: string; felder: string[] }[]) => {
 				const einzel = el('ul', 'idc-einzel');
-				x.aenderungen.forEach((a) => {
+				liste.forEach((a) => {
 					const zeile = el('li');
 					const link = el('a', undefined, datumDe(a.datum));
 					link.href = `/aenderungen/#stand-${a.commit}`;
 					zeile.append(link, `: ${a.felder.join(', ')}`);
 					einzel.append(zeile);
 				});
-				li.append(einzel);
+				return einzel;
+			};
+			if (x.art === 'umnummeriert') {
+				// Die Anforderung gibt es weiter, unter anderer ID. Das ist kein "entfernt" und kein "geändert".
+				status.textContent = `Heißt jetzt ${x.jetzt}` + (x.eigenesDatum ? ` (seit deiner Bewertung am ${datumDe(x.ab)})` : '');
+				li.append(id, status, ' ', katalogLink(x.jetzt, praktikVon(x.jetzt)));
+				const wege = el('ul', 'idc-einzel');
+				x.schritte.forEach((s) => {
+					const zeile = el('li');
+					const link = el('a', undefined, datumDe(s.datum));
+					link.href = `/aenderungen/#stand-${s.commit}`;
+					zeile.append(link, `: neue ID ${s.alt} → ${s.neu}`);
+					wege.append(zeile);
+				});
+				li.append(wege);
+				if (x.idAnders) {
+					li.append(el('p', 'idc-hinweis', `Achtung: Unter ${x.id} steht heute eine andere Anforderung. Wer die ID in einer Tabelle führt, sollte sie auf ${x.jetzt} ändern.`));
+				}
+				if (x.aenderungen.length) {
+					li.append(el('span', 'idc-titel', `Inhaltlich ${x.aenderungen.length === 1 ? 'einmal' : `${x.aenderungen.length}-mal`} geändert:`), einzelAenderungen(x.aenderungen));
+				} else {
+					li.append(el('span', 'idc-titel', 'Inhaltlich nicht geändert.'));
+				}
+			} else if (x.art === 'geaendert') {
+				status.textContent =
+					(x.aenderungen.length === 1 ? 'Geändert' : `${x.aenderungen.length}-mal geändert`) +
+					(x.eigenesDatum ? ` seit deiner Bewertung am ${datumDe(x.ab)}` : '');
+				li.append(id, status);
+				const titel = el('span', 'idc-titel', x.aenderungen[0].titel);
+				li.append(titel);
+				li.append(einzelAenderungen(x.aenderungen));
 			} else {
 				status.textContent =
 					x.art === 'neu'
