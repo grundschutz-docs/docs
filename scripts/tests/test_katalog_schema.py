@@ -81,10 +81,16 @@ class KatalogSchema(unittest.TestCase):
 
     def test_schema_verlangt_alle_felder_der_datei(self):
         # Ein Feld, das die Datei hat und das Schema nicht kennt, wuerde unbemerkt aus dem Vertrag fallen.
+        # Pflicht ist nur, was auch aeltere Dateien hatten. gruppe_id, tags, gruppen und tags sind spaeter dazugekommen und
+        # stehen als optionale Eigenschaften im Schema: Ein Pflichtfeld wuerde fruehere gueltige Dateien ablehnen, und
+        # das waere nach der Zusage (ADR 0019) eine Erhoehung der schema_version.
+        optional_zeile = {"gruppe_id", "tags"}
+        optional_oben = {"gruppen", "tags"}
         zeile = self.schema["properties"]["anforderungen"]["items"]
-        self.assertEqual(set(zeile["required"]), set(self.daten["anforderungen"][0]))
         self.assertEqual(set(zeile["properties"]), set(self.daten["anforderungen"][0]))
-        self.assertEqual(set(self.schema["required"]), set(self.daten))
+        self.assertEqual(set(zeile["required"]), set(self.daten["anforderungen"][0]) - optional_zeile)
+        self.assertEqual(set(self.schema["properties"]), set(self.daten))
+        self.assertEqual(set(self.schema["required"]), set(self.daten) - optional_oben)
 
     def test_datei_entspricht_dem_schema(self):
         self.assertEqual(pruefe(self.daten, self.schema), [])
@@ -135,6 +141,25 @@ class Gegenproben(unittest.TestCase):
         self.assertTrue(self.verdorben(lambda d: d["anforderungen"][5].update(aufwand="viel")))
         self.assertTrue(self.verdorben(lambda d: d["anforderungen"][5].update(id="gc.1")))
         self.assertTrue(self.verdorben(lambda d: d["anforderungen"][5].update(pflichtgrad="VIELLEICHT")))
+
+    def test_aelteres_format_ohne_gruppen_und_tags_ist_weiter_gueltig(self):
+        # Die Zusage: ein neues Feld bricht keinen bisherigen Leser, und eine fruehere Datei bleibt gueltig.
+        def alt(d):
+            del d["gruppen"]
+            del d["tags"]
+            for z in d["anforderungen"]:
+                del z["gruppe_id"]
+                del z["tags"]
+        self.assertEqual(self.verdorben(alt), [])
+
+    def test_falsche_form_der_neuen_felder_faellt_auf(self):
+        self.assertTrue(self.verdorben(lambda d: d["anforderungen"][5].update(gruppe_id="klein")))
+        self.assertTrue(self.verdorben(lambda d: d["anforderungen"][5].update(tags="Cryptography")))
+        self.assertTrue(self.verdorben(lambda d: d["anforderungen"][5].update(tags=[1])))
+        self.assertTrue(self.verdorben(lambda d: d["gruppen"][0].pop("titel")))
+        self.assertTrue(self.verdorben(lambda d: d["gruppen"][0].update(uuid="x")))
+        self.assertTrue(self.verdorben(lambda d: d["tags"][0].pop("bedeutung")))
+        self.assertTrue(self.verdorben(lambda d: d.update(gruppen={})))
 
     def test_andere_schema_version_faellt_auf(self):
         self.assertTrue(self.verdorben(lambda d: d.update(schema_version=2)))

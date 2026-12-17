@@ -19,7 +19,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 SEITE = ROOT / "public" / "downloads" / "grundschutzpp-anforderungen.json"
 JSON = ROOT / "public" / "downloads" / "grundschutzpp-katalog.json"
-OBERE_EBENE = {"schema_version", "stand", "quelle", "lizenz", "praktiken", "anforderungen", "festlegungen", "dokumente"}
+OBERE_EBENE = {"schema_version", "stand", "quelle", "lizenz", "praktiken", "gruppen", "tags", "anforderungen", "festlegungen", "dokumente"}
+# Felder, die nur die Datei fuer Werkzeuge hat (KATALOG_NUR_FELDER im Generator).
+NUR_WERKZEUGE = ("uuid", "gruppe_id", "tags")
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 ID = re.compile(r"[A-Z]+(?:\.[0-9]+)+")
 
@@ -84,6 +86,59 @@ def parameter_uuids_im_rohkatalog(pfad):
     return gefunden
 
 
+def pruefe_gruppen_und_tags(daten):
+    """Probleme der Gruppen und Tags in sich. Die ID einer Gruppe ist eindeutig, ihre UUID nicht: Gruppen mit demselben
+    Titel in verschiedenen Praktiken tragen dieselbe UUID. Eine UUID hat aber immer denselben Titel."""
+    probleme = []
+    gruppen, tags, zeilen = daten["gruppen"], daten["tags"], daten["anforderungen"]
+    ids = [g["id"] for g in gruppen]
+    if len(set(ids)) != len(ids):
+        probleme.append("zwei Gruppen tragen dieselbe id")
+    titel_je_uuid = {}
+    for g in gruppen:
+        titel_je_uuid.setdefault(g["uuid"], set()).add(g["titel"])
+    if any(len(t) != 1 for t in titel_je_uuid.values()):
+        probleme.append("dieselbe Gruppen-uuid mit verschiedenen Titeln")
+    if any(not UUID.fullmatch(g["uuid"]) for g in gruppen):
+        probleme.append("eine Gruppen-uuid hat nicht die Form einer UUID")
+    if {z["uuid"] for z in zeilen} & {g["uuid"] for g in gruppen}:
+        probleme.append("die uuid einer Gruppe ist die einer Anforderung")
+    if any(z["gruppe_id"] not in set(ids) for z in zeilen):
+        probleme.append("eine Anforderung nennt eine unbekannte Gruppe")
+    if {z["gruppe_id"] for z in zeilen} != set(ids):
+        probleme.append("eine Gruppe ohne Anforderung")
+    namen = [t["tag"] for t in tags]
+    if len(set(namen)) != len(namen):
+        probleme.append("ein Tag steht zweimal in der Tag-Liste")
+    if any(t not in set(namen) for z in zeilen for t in z["tags"]):
+        probleme.append("eine Anforderung nennt einen Tag, der nicht in der Liste steht")
+    if any(len(set(z["tags"])) != len(z["tags"]) for z in zeilen):
+        probleme.append("eine Anforderung nennt einen Tag zweimal")
+    return probleme
+
+
+def gruppen_im_rohkatalog(pfad):
+    """Auf eigenem Weg aus dem Rohbaum: (Gruppen der zweiten Ebene, Gruppe je Anforderung, Tags je Anforderung)."""
+    wurzel = json.loads(Path(pfad).read_text(encoding="utf-8"))["catalog"]
+    gruppen, gruppe_von, tags = [], {}, {}
+
+    def sammle(knoten, gid):
+        for c in knoten.get("controls", []):
+            gruppe_von[c["id"]] = gid
+            wert = next((p["value"] for p in c.get("props", []) if p.get("name") == "tags"), "")
+            tags[c["id"]] = [t.strip() for t in wert.split(",") if t.strip()]
+            sammle(c, gid)
+        for g in knoten.get("groups", []):
+            sammle(g, gid)
+
+    for praktik in wurzel["groups"]:
+        for g in praktik.get("groups", []):
+            u = [p["value"] for p in g.get("props", []) if p.get("name") == "alt-identifier"]
+            gruppen.append({"id": g["id"], "uuid": u[0], "titel": g["title"], "praktik_id": praktik["id"]})
+            sammle(g, g["id"])
+    return gruppen, gruppe_von, tags
+
+
 class UuidImExport(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -102,16 +157,28 @@ class UuidImExport(unittest.TestCase):
         self.assertEqual(self.daten["schema_version"], 1)
         self.assertEqual(set(self.daten), OBERE_EBENE)
 
-    def test_gleicht_der_datei_der_seite_bis_auf_die_uuid(self):
+    def test_gleicht_der_datei_der_seite_bis_auf_die_felder_fuer_werkzeuge(self):
         seite = json.loads(SEITE.read_text(encoding="utf-8"))
-        ohne = [{k: v for k, v in z.items() if k != "uuid"} for z in self.zeilen]
+        ohne = [{k: v for k, v in z.items() if k not in NUR_WERKZEUGE} for z in self.zeilen]
         self.assertEqual(ohne, seite["anforderungen"])
         for feld in ("stand", "quelle", "lizenz", "praktiken", "festlegungen", "dokumente"):
             self.assertEqual(self.daten[feld], seite[feld], feld)
+        # Gruppen und Tags gibt es nur in der Datei fuer Werkzeuge.
+        self.assertNotIn("gruppen", seite)
+        self.assertNotIn("tags", seite)
+
+    def test_gruppen_und_tags_sind_in_sich_stimmig(self):
+        self.assertEqual(pruefe_gruppen_und_tags(self.daten), [])
+
+    def test_gruppen_uuid_ist_nicht_eindeutig_aber_der_titel_je_uuid_schon(self):
+        # Eine Eigenschaft der BSI-Daten, die ein Verbraucher kennen muss: weniger UUIDs als Gruppen.
+        uuids = {g["uuid"] for g in self.daten["gruppen"]}
+        self.assertLess(len(uuids), len(self.daten["gruppen"]))
+        self.assertEqual(len({g["id"] for g in self.daten["gruppen"]}), len(self.daten["gruppen"]))
 
     def test_datei_der_seite_hat_keine_uuid(self):
         seite = json.loads(SEITE.read_text(encoding="utf-8"))
-        self.assertFalse(any("uuid" in z for z in seite["anforderungen"]))
+        self.assertFalse(any(k in z for z in seite["anforderungen"] for k in NUR_WERKZEUGE))
         self.assertNotIn("schema_version", seite)
 
 
@@ -148,6 +215,30 @@ class GegenprobenDerPruefung(unittest.TestCase):
         z[3]["uuid"] = "1334b334-6fad-4595-97eb-3bb27c13e64b"
         self.assertTrue(pruefe(z, parameter_uuids=parameter))
 
+    def test_gruppen_und_tags_gegenproben(self):
+        d = json.loads(JSON.read_text(encoding="utf-8"))
+        self.assertEqual(pruefe_gruppen_und_tags(d), [])
+
+        def verdorben(aendere):
+            x = copy.deepcopy(d)
+            aendere(x)
+            return pruefe_gruppen_und_tags(x)
+
+        self.assertTrue(verdorben(lambda x: x["anforderungen"][3].update(gruppe_id="ZZ.9")))
+        self.assertTrue(verdorben(lambda x: x["gruppen"].append(dict(x["gruppen"][0]))))  # dieselbe id zweimal
+        self.assertTrue(verdorben(lambda x: x["gruppen"][0].update(uuid=x["gruppen"][1]["uuid"])))  # eine UUID, zwei Titel
+        self.assertTrue(verdorben(lambda x: x["gruppen"][0].update(uuid="nicht-eine-uuid")))
+        self.assertTrue(verdorben(lambda x: x["gruppen"][0].update(uuid=x["anforderungen"][0]["uuid"])))
+        self.assertTrue(verdorben(lambda x: x["anforderungen"][3].update(tags=["Gibt es nicht"])))
+        self.assertTrue(verdorben(lambda x: x["tags"].append(dict(x["tags"][0]))))
+        self.assertTrue(verdorben(lambda x: x["gruppen"].append({"id": "ZZ.1", "uuid": "0" * 8 + "-0000-0000-0000-" + "0" * 12, "titel": "Leer", "praktik_id": "ZZ"})))
+        # Zwei vertauschte gruppe_id sind in sich stimmig und fallen nur im Vergleich mit dem Rohkatalog auf:
+        def tausche(x):
+            a, b = x["anforderungen"][0], x["anforderungen"][-1]
+            a["gruppe_id"], b["gruppe_id"] = b["gruppe_id"], a["gruppe_id"]
+        self.assertNotEqual(d["anforderungen"][0]["gruppe_id"], d["anforderungen"][-1]["gruppe_id"])
+        self.assertEqual(verdorben(tausche), [])
+
     def test_uuid_in_der_seitendatei_faellt_auf(self):
         seite = json.loads(SEITE.read_text(encoding="utf-8"))["anforderungen"]
         seite[3]["uuid"] = self.zeilen[3]["uuid"]
@@ -169,6 +260,17 @@ class GegenprobenDerPruefung(unittest.TestCase):
 
 @unittest.skipUnless(os.environ.get("GRUNDSCHUTZPP_CATALOG"), "GRUNDSCHUTZPP_CATALOG nicht gesetzt")
 class UuidGegenOscal(unittest.TestCase):
+    def test_gruppen_und_tags_gleichen_dem_rohkatalog(self):
+        gruppen, gruppe_von, tags = gruppen_im_rohkatalog(os.environ["GRUNDSCHUTZPP_CATALOG"])
+        d = json.loads(JSON.read_text(encoding="utf-8"))
+        self.assertEqual(d["gruppen"], gruppen)
+        self.assertEqual({z["id"]: z["gruppe_id"] for z in d["anforderungen"]}, gruppe_von)
+        self.assertEqual({z["id"]: z["tags"] for z in d["anforderungen"]}, tags)
+        # Der Katalog hat sie, sonst waere die Pruefung leer.
+        self.assertGreater(len(gruppen), 100)
+        self.assertGreater(sum(1 for t in tags.values() if t), 100)
+
+
     def test_uuid_ist_die_alt_identifier_derselben_anforderung(self):
         referenz = uuids_im_rohkatalog(os.environ["GRUNDSCHUTZPP_CATALOG"])
         zeilen = json.loads(JSON.read_text(encoding="utf-8"))["anforderungen"]
