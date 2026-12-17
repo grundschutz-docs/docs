@@ -4531,6 +4531,13 @@ def changelog_history(catalog_file):
     except RuntimeError:
         return None, None, []
     rel = path.relative_to(top.resolve()).as_posix()
+    # Ein flacher Klon zeigt eine verkuerzte Historie, ohne sich zu beschweren. So wurden am 2026-12-18 beim
+    # Neuberechnen beinahe sieben Eintraege verworfen, und eine Auswertung der Historie sah 6 statt 13 Staende.
+    if _git(top, "rev-parse", "--is-shallow-repository").strip() == "true":
+        raise SystemExit(
+            f"Das BSI-Repository unter {top} ist ein flacher Klon: die Historie des Katalogs ist unvollstaendig.\n"
+            "Erst `git -C <Pfad> fetch --unshallow`, dann neu starten (siehe CLAUDE.md, Generated files)."
+        )
     lines = _git(top, "log", "--format=%H%x09%cI", "--", rel).splitlines()
     return top, rel, [tuple(l.split("\t")) for l in reversed(lines) if l]
 
