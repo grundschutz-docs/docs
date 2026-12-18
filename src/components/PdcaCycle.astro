@@ -22,7 +22,7 @@ const { nodes, risk } = Astro.props;
 const risks = Array.isArray(risk) ? risk : [risk];
 // Hoehe der Mitte bei mehreren Praktiken: Beschriftung plus eine Zeile je Praktik. Bei vier Praktiken 134, also
 // innerhalb des Bogens mit Radius 95.
-const hubH = 30 + 26 * risks.length;
+const hubH = 34 + 26 * risks.length;
 
 // Feste Pentagon-Positionen (Kreismittelpunkt 210/210, Radius 150), Start bei
 // -90° (oben), im Uhrzeigersinn -- eine Ebene passend zu MANAGEMENT_CYCLE_IDS.
@@ -110,7 +110,7 @@ const nodeH = 72;
 				</foreignObject>
 			) : (
 				<foreignObject x={210 - 62} y={210 - hubH / 2} width={124} height={hubH}>
-					<div class="pdca-node pdca-hub">
+					<div class="pdca-hub pdca-hub-gruppe">
 						<span class="pdca-hub-caption">Risikomanagement, durchgehender Begleiter</span>
 						{risks.map((r) => (
 							<a class="pdca-hub-link" href={`/grundschutzpp/${r.slug}/`} title={r.title}>
@@ -232,11 +232,32 @@ const nodeH = 72;
 		text-decoration: none;
 	}
 
-	.pdca-hub-link:hover,
+	/* Die Mitte selbst ist kein Link: dieselbe Box wie ein Knoten, aber ohne dessen Hover. */
+	.pdca-hub-gruppe {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 0.15rem;
+		width: 100%;
+		height: 100%;
+		padding: 0.4rem 0.4rem 0.5rem;
+		border-radius: 1rem;
+		border: 1px dashed var(--sl-color-hairline);
+		box-sizing: border-box;
+		text-align: center;
+	}
+
+	.pdca-hub-link:hover {
+		background: var(--sl-color-bg-nav);
+	}
+
+	/* Rahmen nach innen, damit ihn der Rand der Box nicht abschneidet; accent-high hebt sich vom hellen
+	   accent-low der Mitte deutlicher ab als accent (dort etwa 3:1). */
 	.pdca-hub-link:focus-visible {
 		background: var(--sl-color-bg-nav);
-		outline: 2px solid var(--sl-color-accent);
-		outline-offset: 0;
+		outline: 2px solid var(--sl-color-accent-high);
+		outline-offset: -2px;
 	}
 
 	/* Die Mitte (Risikomanagement) hat den helleren accent-low-Hintergrund: gray-3 waere dort nur 3,8:1. */

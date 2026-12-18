@@ -73,7 +73,9 @@
 			return r.json() as Promise<IdDaten>;
 		}));
 
-	const katalogLink = (id: string, praktik: string) => {
+	// Ohne bekannte Praktik (die ID steht nicht im heutigen Katalog) kein Link: er liefe ins Leere.
+	const katalogLink = (id: string, praktik: string | undefined) => {
+		if (!praktik) return el('span', 'idc-id', id);
 		const a = el('a', 'idc-id', id);
 		a.href = `/grundschutzpp/${praktik.toLowerCase()}/#${id}`;
 		return a;
@@ -102,7 +104,8 @@
 			);
 		}
 
-		const praktikVon = (id: string) => d.praktik?.[id] ?? id.split('.')[0];
+		// Ältere Daten ohne d.praktik: wie bisher das Präfix der ID.
+		const praktikVon = (id: string) => (d.praktik ? d.praktik[id] : id.split('.')[0]);
 		const liste = el('ul', 'idc-liste');
 		// Unveränderte stehen getrennt: sind es viele, klappen sie ein, damit die Treffer oben nicht untergehen.
 		const ruhig = el('ul', 'idc-liste');

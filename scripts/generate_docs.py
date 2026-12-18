@@ -466,6 +466,24 @@ def normalisiere_mapping(mapping, catalog):
 _KATALOG_TEXT = {}
 
 
+def roher_knoten(uuid):
+    """Die Anforderung mit dieser UUID, wie sie in der Datei des BSI steht (ohne Uebersetzung)."""
+    def suche(knoten):
+        for teil in ("groups", "controls"):
+            for x in knoten.get(teil, []) or []:
+                if "class" in x and prop_value(x, "alt-identifier") == uuid:
+                    return x
+                gefunden = suche(x)
+                if gefunden:
+                    return gefunden
+        return None
+
+    gefunden = suche(json.loads(CATALOG_FILE.read_text())["catalog"])
+    if gefunden is None:
+        raise SystemExit(f"Beispiel der Startseite: UUID {uuid} nicht in der Datei des BSI")
+    return gefunden
+
+
 def katalog_text():
     """Der Rohtext des Katalogs fuer die Nachrechnungen, die bewusst nicht ueber collect_controls() gehen. Im Format
     seit 2026-12-18 ist es der Text des uebersetzten Katalogs (normalisiere_bsi_format), sonst die Datei, wie sie ist."""
@@ -477,6 +495,37 @@ def katalog_text():
             raw = json.dumps(daten, ensure_ascii=False, indent=2)
         _KATALOG_TEXT[CATALOG_FILE] = raw
     return _KATALOG_TEXT[CATALOG_FILE]
+
+
+# Anforderungen, deren statement-Prop "practice" nicht den Titel ihrer Praktik im Baum nennt. Jeder Eintrag gilt nur,
+# solange genau dieser Wert dort steht; aendert das BSI ihn oder kommt eine Abweichung dazu, bricht der Lauf ab.
+PRACTICE_PROP_ABWEICHUNG_BEKANNT = {
+    "RISK.1.1": "Risikomanagement",  # Baum: RRM Rahmenwerk des Risikomanagements (BSI-Stand 2026-12-18)
+    "RISK.1.3": "Risikomanagement",
+    "RISK.1.5": "Risikomanagement",
+    "RISK.1.10": "Risikomanagement",  # Baum: RBT Risikobehandlung
+}
+
+
+def practice_prop_probleme(catalog):
+    """Abweichungen zwischen dem Prop "practice" und dem Titel der Praktik, in der die Anforderung steht."""
+    gefunden = {}
+    for praktik in catalog["groups"]:
+        for c in collect_controls(praktik):
+            wert = part_prop_value(c, "statement", "practice")
+            if wert is not None and wert != praktik["title"]:
+                gefunden[c["id"]] = wert
+    if not gefunden and not any(part_prop_value(c, "statement", "practice") for c in collect_controls(catalog)):
+        return []  # Stand vor 2026-12-18: das Prop gibt es nicht
+    if gefunden != PRACTICE_PROP_ABWEICHUNG_BEKANNT:
+        return [f"gefunden {sorted(gefunden.items())}, bekannt {sorted(PRACTICE_PROP_ABWEICHUNG_BEKANNT.items())}"]
+    return []
+
+
+def check_practice_prop(catalog):
+    probleme = practice_prop_probleme(catalog)
+    if probleme:
+        raise SystemExit("Prop \"practice\" passt nicht zur Praktik im Baum (PRACTICE_PROP_ABWEICHUNG_BEKANNT): " + probleme[0])
 
 
 def check_kennungen(catalog):
@@ -899,7 +948,9 @@ def baustein_title(baustein_id, url):
 # Praktik ist Subjekt, aber "Umsetzung" ist kein Handelnder. Das betrifft alle
 # Anforderungen, laesst sich also nicht wegaufbereiten -- aber das Schaufenster
 # muss nicht ausgerechnet ein Exemplar zeigen, an dem es auffaellt.
-LANDING_SAMPLE_ID = "NOT.4.10"
+# Festgelegt ueber die UUID, nicht die ID: Am 2026-12-18 wurde "Getrennte Aufbewahrung" von NOT.4.10 zu NOT.4.6.1,
+# und NOT.4.10 bezeichnet seitdem eine andere Anforderung. Ueber die ID haette die Startseite still gewechselt.
+LANDING_SAMPLE_UUID = "c272387e-88de-4794-a223-c502c136a501"  # Getrennte Aufbewahrung
 
 # Ueberschriften der Rollenseiten mit Umlauten brauchen eine explizite,
 # transliterierte Anker-ID -- der Auto-Slugger wuerde "%C3%BC" erzeugen. Als
@@ -934,10 +985,6 @@ DESCRIPTION_OVERRIDES = {
     "REA": {
         "original": "Die Praktik Sicherheitsvorfallsbehandlung sorgt dafür, dass Informationssicherheitsvorfälle effizient erkannt, gemeldet, analysiert und behoben werden, um Schäden zu minimieren und den Normalbetrieb so schnell wie möglich wiederherzustellen.",
         "text": "Praktik Sicherheitsvorfallsbehandlung: Vorfälle effizient erkennen, melden, analysieren und beheben, um Schäden gering zu halten.",
-    },
-    "RISK": {
-        "original": "Risikomanagement ist ein systematischer, wiederkehrender Zyklus, mit dem Ziel, Risiken für die Vertraulichkeit, Integrität und Verfügbarkeit von Informationen zu identifizieren, zu bewerten, zu steuern und kontinuierlich zu überwachen.",
-        "text": "Risikomanagement als wiederkehrender Zyklus: Risiken für Vertraulichkeit, Integrität und Verfügbarkeit erkennen, bewerten, steuern und überwachen.",
     },
     "NOT": {
         "original": "Die Notfallplanung stellt sicher, dass bei schwerwiegenden Störungen oder Krisen schnell und koordiniert reagiert wird, um den Fortbestand kritischer Geschäftsprozesse und die Wiederherstellung der betroffenen Systeme zu gewährleisten.",
@@ -997,11 +1044,11 @@ def write_landing_data(catalog, control_index, by_baustein, all_mappings, params
     Wird generiert statt von Hand gepflegt, damit die Zahlen auf der
     Startseite nicht irgendwann etwas anderes behaupten als der Katalog.
     """
-    sample = find_control(catalog, LANDING_SAMPLE_ID)
+    sample = next((c for c in collect_controls(catalog) if control_uuid(c) == LANDING_SAMPLE_UUID), None)
     if sample is None:
         raise SystemExit(
-            f"Startseiten-Beispiel {LANDING_SAMPLE_ID} existiert im Katalog nicht mehr. "
-            "LANDING_SAMPLE_ID in scripts/generate_docs.py auf eine aktuelle, kurze "
+            f"Startseiten-Beispiel (UUID {LANDING_SAMPLE_UUID}) existiert im Katalog nicht mehr. "
+            "LANDING_SAMPLE_UUID in scripts/generate_docs.py auf eine aktuelle, kurze "
             "Anforderung setzen."
         )
 
@@ -1038,7 +1085,10 @@ def write_landing_data(catalog, control_index, by_baustein, all_mappings, params
             "modal_verb": part_prop_value(sample, "statement", "modal_verb") or "",
             "sec_level": prop_value(sample, "sec_level") or "",
             "effort_level": prop_value(sample, "effort_level") or "",
-            "raw": json.dumps(trim_prose(sample), indent=2, ensure_ascii=False),
+            # Der Auszug heisst auf der Startseite "Auszug aus dem Katalog" und verlinkt die Datei des BSI: er kommt
+            # deshalb aus der Datei, wie sie ist, nicht aus der Uebersetzung (normalisiere_bsi_format). Seit dem
+            # 2026-12-18 steht dort "_<uuid>" als id und die Kennung im Prop label.
+            "raw": json.dumps(trim_prose(roher_knoten(control_uuid(sample))), indent=2, ensure_ascii=False),
         },
     }
     DATA_OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -4557,7 +4607,7 @@ def render_gefaehrdung_pages(catalog, control_index):
             ).replace("  ", " ")
             + ".\n",
             f"## Anforderungen ({len(ids)}) {heading_anchor('anforderungen')}\n",
-            render_anforderungs_tabelle("anforderungen", ids, controls, control_index, lambda cid: f"Praktik {cid.split('.')[0]}"),
+            render_anforderungs_tabelle("anforderungen", ids, controls, control_index, lambda cid: f"Praktik {praktik_von(cid)}"),
             "Alle Gefährdungen: [Gefährdungen im Katalog](/gefaehrdungen/).\n",
         ]
         (GEFAEHRDUNGEN_OUT_DIR / f"{gefaehrdung_slug(tid)}.mdx").write_text("\n".join(lines))
@@ -4890,8 +4940,10 @@ def strip_internal(node):
     # Inhaltsvergleich stehen sie deshalb nicht. Stabil sind sie bei Anforderungen und Parametern; die UUID des
     # Katalogs selbst und die des Back-Matter wechseln mit jedem Stand, stehen aber nicht in den Knoten.
     if isinstance(node, dict):
-        # "practice" (seit 2026-12-18 an jeder Anforderung) nennt die Praktik, in der die Anforderung steht. Es folgt
-        # der Struktur wie die id; im Vergleich saehe sonst jede Anforderung des ersten Stands damit geaendert aus.
+        # "practice" (seit 2026-12-18 an jeder Anforderung) nennt den Titel der Praktik. Kein eigener Inhalt der
+        # Anforderung, sondern eine zweite Angabe des BSI zu ihrer Stelle; im Vergleich saehe sonst jede Anforderung des
+        # ersten Stands damit geaendert aus. Dass sie zum Baum passt, prueft check_practice_prop() (vier bekannte
+        # Ausnahmen: RISK.1.x sagen "Risikomanagement", der Baum RRM bzw. RBT).
         # Die Reihenfolge der props ist kein Inhalt: am 2026-12-18 hat das BSI sie bei 905 Anforderungen umgestellt,
         # sonst unveraendert. Sortiert wird stabil nach dem Namen.
         return {
@@ -6043,7 +6095,8 @@ def check_changelog(catalog, nur=None):
                 out.update(flat(v, f"{pre}/{k}"))
         elif isinstance(node, list):
             for i, v in enumerate(node):
-                # "practice" (seit 2026-12-18) folgt der Struktur und ist kein Inhalt, wie im ersten Weg (strip_internal).
+                # "practice" (seit 2026-12-18) ist kein Inhalt der Anforderung, wie im ersten Weg (strip_internal);
+                # dass es zum Baum passt, prueft check_practice_prop().
                 # Das ist eine gemeinsame Festlegung beider Wege, keine unabhaengige Pruefung dieser einen Frage.
                 if isinstance(v, dict) and v.get("name") in ("alt-identifier", "practice"):
                     continue
@@ -6220,6 +6273,7 @@ def main():
     check_sidebar(catalog)
     check_titel(catalog)
     check_kennungen(catalog)
+    check_practice_prop(catalog)
     src = catalog_source(catalog)
     params_by_id = build_params_index(catalog)
     control_index = build_control_index(catalog)
@@ -6254,6 +6308,10 @@ def main():
     management, risiko, themenfelder = [], [], []
     group_titles = {}
     groups_by_id = {group["id"]: group for group in catalog["groups"]}
+    # Eine Kuerzung fuer eine Praktik, die es nicht mehr gibt, waere toter Text (RISK bis 2026-12-17).
+    veraltet = sorted(set(DESCRIPTION_OVERRIDES) - {g["id"] for g in catalog["groups"]})
+    if veraltet:
+        raise SystemExit(f"DESCRIPTION_OVERRIDES nennt Praktiken, die es nicht mehr gibt: {veraltet}. Eintraege entfernen.")
     for group in catalog["groups"]:
         slug = group["id"].lower()
         group_titles[group["id"]] = group["title"]
@@ -6310,8 +6368,8 @@ def main():
     # der description kommen aus denselben Listen, die ohnehin schon fuer
     # die Index-Abschnitte gebaut werden -- keine neue Datenquelle.
     index_summary = (
-        f"Alle {len(management)} Praktiken des Managementsystems (PDCA-Zyklus) "
-        + (f"und des Risikomanagements ({len(risiko)}) " if risiko else "")
+        f"Alle {len(management)} Praktiken des Managementsystems (PDCA-Zyklus)"
+        + (f", {len(risiko)} des Risikomanagements " if risiko else " ")
         + f"und {len(themenfelder)} operativen Themenfelder von Grundschutz++ im "
         "Überblick, mit direktem Zugriff auf jede Anforderung."
     )

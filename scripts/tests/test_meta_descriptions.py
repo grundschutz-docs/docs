@@ -53,6 +53,15 @@ class Vergleichsbeschreibungen(unittest.TestCase):
             k = offen.pop()
             offen += k.get("groups", []) + k.get("controls", [])
             nach_uuid.update({p["value"]: k["id"] for p in k.get("props", []) if p["name"] == "alt-identifier"})
+        # Praktik je Anforderung aus dem Baum, nicht aus dem Praefix der ID (RISK.1.x stehen seit 2026-12-18 in RRM/RBT).
+        praktik_von = {}
+        for praktik in katalog["groups"]:
+            offen2 = [praktik]
+            while offen2:
+                k = offen2.pop()
+                offen2 += k.get("groups", []) + k.get("controls", [])
+                if "class" in k:
+                    praktik_von[k["id"]] = praktik["id"]
         felder = {}  # alter Baustein -> neue ID -> Themenfeld
         for gruppe in mapping["mapping-collection"]["mappings"]:
             for m in gruppe.get("maps", []):
@@ -69,7 +78,8 @@ class Vergleichsbeschreibungen(unittest.TestCase):
             cls.anzahl[baustein.lower().replace(".", "-")] = len(neue)
             zaehler = {}
             for n in neue:
-                zaehler[n.split(".")[0]] = zaehler.get(n.split(".")[0], 0) + 1
+                feld = praktik_von.get(n, n.split(".")[0])  # Ziel nicht im Katalog: wie der Generator das Praefix
+                zaehler[feld] = zaehler.get(feld, 0) + 1
             cls.erwartet[baustein.lower().replace(".", "-")] = sorted(zaehler.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
 
     def test_beschreibung_nennt_das_haupt_themenfeld(self):
