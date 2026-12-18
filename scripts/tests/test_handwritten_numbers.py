@@ -31,6 +31,8 @@ class HandgeschriebeneZahlen(unittest.TestCase):
         spec.loader.exec_module(cls.g)
         cls.g.TARGETS.update(cls.g.load_targets())
         cls.catalog = json.loads(cls.g.CATALOG_FILE.read_text())["catalog"]
+        # Wie main(): die Einordnung der Praktiken kommt aus practices.csv des BSI (GRUNDSCHUTZPP_PRACTICES).
+        cls.g.check_gruppenlisten(cls.catalog)
         cls.mapping = json.loads(cls.g.MAPPING_FILE.read_text())
         cls.stats = json.loads((ROOT / "src" / "data" / "landing.json").read_text())["stats"]
 
@@ -84,7 +86,11 @@ class HandgeschriebeneZahlen(unittest.TestCase):
             g.render_devs_page(themen, gruppen)
             self.assertIn("Die sechs Praktiken im Detail", (g.ROLLEN_OUT_DIR / "isb.mdx").read_text())
             self.assertIn(f"(BSI, {len(definitionen)} Stück)", (g.ROLLEN_OUT_DIR / "isb.mdx").read_text())
-            self.assertIn(f"nur die {len(themen)} Themenfelder", (g.ROLLEN_OUT_DIR / "devs.mdx").read_text())
+            devs = (g.ROLLEN_OUT_DIR / "devs.mdx").read_text()
+            # Jedes Themenfeld steht genau einmal auf der Seite, und die Einteilung nennt ihre Quelle (das BSI).
+            self.assertEqual(devs.count('<span class="practice-id">'), len(themen))
+            self.assertIn("Spalte „Schwerpunkt“", devs)
+            self.assertNotIn("keine offizielle BSI-Kategorie", devs)
             g.PDCA_SEQUENCE = alt[1] + ["XTRA"]
             g.DEV_ORG_GROUPS = alt[2] + ["XTRA"]
             g.load_basethreat_definitions = lambda: {**definitionen, "G 0.99": ("Neu", "Neue Gefaehrdung.")}
@@ -94,7 +100,7 @@ class HandgeschriebeneZahlen(unittest.TestCase):
             self.assertIn("Die sieben Praktiken im Detail", isb)
             self.assertIn("Dieselben sieben Praktiken als Liste", isb)
             self.assertIn(f"(BSI, {len(definitionen) + 1} Stück)", isb)
-            self.assertIn(f"nur die {len(themen) + 1} Themenfelder", (g.ROLLEN_OUT_DIR / "devs.mdx").read_text())
+            self.assertEqual((g.ROLLEN_OUT_DIR / "devs.mdx").read_text().count('<span class="practice-id">'), len(themen) + 1)
         finally:
             g.ROLLEN_OUT_DIR, g.PDCA_SEQUENCE, g.DEV_ORG_GROUPS, g.load_basethreat_definitions = alt
 
