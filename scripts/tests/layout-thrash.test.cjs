@@ -8,6 +8,12 @@
 // bleiben. Vorher 2.800 ms, nachher rund 100 bis 140 ms (lokal, M-Chip); die Grenze liegt dazwischen und
 // lässt einer langsameren CI-Maschine Luft (Lighthouse misst dort etwa das 1,5-Fache).
 //
+// Gewertet wird der Median der längsten Aufgabe aus drei Läufen, nicht das Maximum (bis 2026-12-18: Maximum aus zwei).
+// Grund: Auf den CI-Rechnern schwankt die Messung stark. In 13 Läufen lag konf zwischen 334 und 811 ms; einmal, mit
+// unverändertem Inhalt, bei 1152 ms, und im selben Lauf auch arch auf seinem Höchstwert (langsamer Rechner, keine
+// Verschlechterung der Seite). Der echte Fehler, gegen den der Test schützt, lag in jedem Lauf bei rund 2.800 ms und
+// fällt im Median genauso durch. Die Grenze bleibt 1000 ms.
+//
 // Gegenprobe: Lauf gegen einen Build mit der alten Schleife MUSS fehlschlagen, zum Beispiel
 //   git stash; git checkout <commit vor der Korrektur> -- src/components/ScrollBereiche.astro; pnpm run build
 // oder gegen eine Kopie dieses Builds. Beim Schreiben so geprüft: alter Build 2.783 bis 2.815 ms.
@@ -24,7 +30,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
 // Seiten mit vielen Tabellen/Codeblöcken: konf war der Ausreißer, arch ist die nächstgrößte.
 const SEITEN = ['/grundschutzpp/konf/', '/grundschutzpp/arch/'];
 const GRENZE_MS = 1000; // längste Aufgabe, gedrosselt (CPU x4)
-const LAEUFE = 2;
+const LAEUFE = 3;
 
 function serve() {
 	const server = http.createServer((req, res) => {
@@ -47,7 +53,7 @@ function serve() {
 	};
 	try {
 		for (const seite of SEITEN) {
-			let laengste = 0;
+			const jeLauf = [];
 			for (let lauf = 0; lauf < LAEUFE; lauf++) {
 				const ctx = await browser.newContext({ viewport: { width: 412, height: 823 }, isMobile: true });
 				const page = await ctx.newPage();
@@ -60,10 +66,14 @@ function serve() {
 				await page.goto(base + seite, { waitUntil: 'load' });
 				await page.waitForTimeout(2500); // das Skript läuft bei "load" und beim ersten ResizeObserver-Aufruf
 				const aufgaben = await page.evaluate(() => window.__langeAufgaben);
-				laengste = Math.max(laengste, ...aufgaben, 0);
+				jeLauf.push(Math.max(...aufgaben, 0));
 				await ctx.close();
 			}
-			check(laengste < GRENZE_MS, `${seite}: längste Aufgabe ${Math.round(laengste)} ms (Grenze ${GRENZE_MS} ms, CPU x4)`);
+			const median = [...jeLauf].sort((a, b) => a - b)[Math.floor(LAEUFE / 2)];
+			check(
+				median < GRENZE_MS,
+				`${seite}: längste Aufgabe im Median ${Math.round(median)} ms (Läufe: ${jeLauf.map(Math.round).join(', ')} ms; Grenze ${GRENZE_MS} ms, CPU x4)`,
+			);
 		}
 	} finally {
 		await browser.close();
