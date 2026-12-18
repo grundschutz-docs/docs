@@ -6,6 +6,3845 @@
  },
  "eintraege": [
   {
+   "commit": "91e640d02c7297417fa2bdee15b0b6084416e964",
+   "veroeffentlicht": "2026-12-18T08:12:12Z",
+   "vorgaenger": "c770407b9fe32bc3115ee390ab764b8a1a73a85a",
+   "katalog_version": "2026-12-18T06:16:03.590758+00:00",
+   "neu": [
+    "ASST.5.8",
+    "BER.5.1.2",
+    "DET.3.2.7",
+    "DET.3.6",
+    "DET.4.5",
+    "DET.5.8.2",
+    "KONF.4.6",
+    "NOT.3.4",
+    "NOT.3.5.1",
+    "NOT.3.6",
+    "REA.2.6.2.2",
+    "REA.2.7",
+    "SENS.2.9"
+   ],
+   "entfernt": [],
+   "umnummeriert": [
+    {
+     "alt": "BER.3.20",
+     "neu": "BER.3.16",
+     "titel": "Zwischenspeicherung von Zugangsdaten",
+     "uuid": "13d83a70-bce9-4027-8d4b-d16ee051cfd5"
+    },
+    {
+     "alt": "BER.3.21",
+     "neu": "BER.3.17",
+     "titel": "Dienstekonten",
+     "uuid": "403fac1f-a78a-4548-858e-a06168253dea"
+    },
+    {
+     "alt": "BER.3.22",
+     "neu": "BER.3.18",
+     "titel": "Notfallzugang",
+     "uuid": "abdd8f32-ec02-491a-a39b-7b0b25a597ca"
+    },
+    {
+     "alt": "BER.3.23",
+     "neu": "BER.3.19",
+     "titel": "Notfallzugang Verzeichnisdienst",
+     "uuid": "7cd7ca02-458d-4348-ae2f-0b096d4078e3"
+    },
+    {
+     "alt": "BER.3.24",
+     "neu": "BER.3.20",
+     "titel": "Alternative Authentifizierung am IT-System",
+     "uuid": "060c8ecc-d3c5-4777-954f-c4fa28708c66"
+    },
+    {
+     "alt": "BER.3.25",
+     "neu": "BER.3.21",
+     "titel": "Alternative Authentifizierung an der Anwendung",
+     "uuid": "7d8e0d79-751c-4afe-bbe5-124004f01577"
+    },
+    {
+     "alt": "BER.3.16",
+     "neu": "BER.3.5.1",
+     "titel": "Keine Gruppenkonten",
+     "uuid": "78e70d76-b423-4707-a3c4-27f416fa7d14"
+    },
+    {
+     "alt": "BER.3.17",
+     "neu": "BER.3.5.2",
+     "titel": "Gruppenkonten - MFA",
+     "uuid": "d59c4b33-c1d6-446a-bb0f-047fe832974d"
+    },
+    {
+     "alt": "BER.3.18",
+     "neu": "BER.3.5.3",
+     "titel": "Gruppenkonten - Wechsel dokumentieren",
+     "uuid": "8a3e8298-6e99-4fe7-9924-72a910207f4f"
+    },
+    {
+     "alt": "BER.3.19",
+     "neu": "BER.3.5.4",
+     "titel": "Gruppenkonten - Passwortwechsel bei Weggang",
+     "uuid": "08b7177e-98ce-435f-b9bb-44eade12366b"
+    },
+    {
+     "alt": "BER.5.12",
+     "neu": "BER.5.1.3",
+     "titel": "Zugang nur durch zwei Personen",
+     "uuid": "cc01c015-42f4-4e42-a986-ad7c954733db"
+    },
+    {
+     "alt": "BER.5.13",
+     "neu": "BER.5.2.1",
+     "titel": "Identität vor Zurücksetzung und Ersetzung",
+     "uuid": "fb946aab-b392-49b1-bb88-44902c331955"
+    },
+    {
+     "alt": "BER.5.14",
+     "neu": "BER.5.3.1",
+     "titel": "Kompromittierte Authentifizierungsmittel",
+     "uuid": "7dbede94-beea-430f-b058-3ff2f9f6b90c"
+    },
+    {
+     "alt": "DET.3.6",
+     "neu": "DET.3.9",
+     "titel": "Speicherkapazität",
+     "uuid": "558dc6ab-ba8e-47bb-ba24-ddf09be49ec0"
+    },
+    {
+     "alt": "DET.4.9",
+     "neu": "DET.4.10",
+     "titel": "Manipulations-Checkup",
+     "uuid": "77b66ddb-2066-47f6-b6f7-b5b447287b59"
+    },
+    {
+     "alt": "DET.4.10",
+     "neu": "DET.4.11",
+     "titel": "Host-basierte Köder",
+     "uuid": "dcdb44ac-280a-424b-bd4f-9264137d6895"
+    },
+    {
+     "alt": "DET.4.11",
+     "neu": "DET.4.12",
+     "titel": "Anomalien in Netzen und am Perimeter",
+     "uuid": "e6cf2c48-c49f-4c10-9cca-252d903b0979"
+    },
+    {
+     "alt": "DET.4.11.1",
+     "neu": "DET.4.12.1",
+     "titel": "Authentifizierungsversuche an externen Schnittstellen",
+     "uuid": "1fc84b56-0931-439d-9b5a-4642926e0d04"
+    },
+    {
+     "alt": "DET.4.11.2",
+     "neu": "DET.4.12.2",
+     "titel": "Netzwerk-Honeypots",
+     "uuid": "7715c6ec-8cf9-446c-807a-783d61ebd539"
+    },
+    {
+     "alt": "DET.4.11.3",
+     "neu": "DET.4.12.3",
+     "titel": "Netzverkehrsfluss",
+     "uuid": "80109af2-9ed7-4aca-807e-aae712dc8e18"
+    },
+    {
+     "alt": "DET.4.12",
+     "neu": "DET.4.13",
+     "titel": "Monitoring der Netzverfügbarkeit",
+     "uuid": "3757d23d-e17e-4bae-857e-c045505d579a"
+    },
+    {
+     "alt": "DET.4.12.1",
+     "neu": "DET.4.13.1",
+     "titel": "Auslastung des Netzes",
+     "uuid": "c17dd877-0922-4ca8-a38b-1d2f9ae04f0d"
+    },
+    {
+     "alt": "DET.4.13",
+     "neu": "DET.4.14",
+     "titel": "Verfügbarkeit des Hostsystems",
+     "uuid": "b186a9e9-cce6-4bb5-8e70-ac17499c71d8"
+    },
+    {
+     "alt": "DET.4.14",
+     "neu": "DET.4.15",
+     "titel": "Verfügbarkeit der Anwendung",
+     "uuid": "170aaef0-d7a1-49be-a219-7ef13c8be738"
+    },
+    {
+     "alt": "DET.4.15",
+     "neu": "DET.4.16",
+     "titel": "Ressourcenauslastung von Hostsystemen",
+     "uuid": "7cfa26e7-7fe5-4a6a-999b-489c9785821e"
+    },
+    {
+     "alt": "DET.4.16",
+     "neu": "DET.4.17",
+     "titel": "Ressourcenauslastung der Server-Dienste",
+     "uuid": "f094dca7-3bfb-477b-8a50-da1587033e4d"
+    },
+    {
+     "alt": "DET.4.17",
+     "neu": "DET.4.18",
+     "titel": "Anwendungsbasiertes Kapazitätsmanagement",
+     "uuid": "93561982-927d-461c-a0eb-c9aec0b1159d"
+    },
+    {
+     "alt": "DET.4.18",
+     "neu": "DET.4.19",
+     "titel": "Öffentliche Blocklisten",
+     "uuid": "e180774d-4880-4ef4-bc08-5c06e034dbc9"
+    },
+    {
+     "alt": "DET.4.19",
+     "neu": "DET.4.20",
+     "titel": "Unautorisierte Sendeanlagen",
+     "uuid": "d85d0d64-bc5c-4a11-91d8-7c567abd5b21"
+    },
+    {
+     "alt": "DET.4.5",
+     "neu": "DET.4.6",
+     "titel": "Unerwünschte Datenabflüsse",
+     "uuid": "67fb7507-f287-48da-a16d-f07d46b0aeb0"
+    },
+    {
+     "alt": "DET.4.6",
+     "neu": "DET.4.7",
+     "titel": "Anomale Nutzung der Anwendung",
+     "uuid": "e0194ca3-39a2-4c07-9e7e-c4aad16597c6"
+    },
+    {
+     "alt": "DET.4.6.1",
+     "neu": "DET.4.7.1",
+     "titel": "Verhaltensanalyse von Zugangskonten",
+     "uuid": "cd3e1fde-3095-4518-b906-ca18824839b8"
+    },
+    {
+     "alt": "DET.4.7",
+     "neu": "DET.4.8",
+     "titel": "Auslaufen von Domains",
+     "uuid": "631793e6-cc3f-49cf-a6aa-f7672688f007"
+    },
+    {
+     "alt": "DET.4.8",
+     "neu": "DET.4.9",
+     "titel": "Ausstellung neuer HTTPS-Zertifikate",
+     "uuid": "25f3ecb6-15f9-483f-a195-a976e36e89b8"
+    },
+    {
+     "alt": "NOT.3.2",
+     "neu": "NOT.3.1",
+     "titel": "Geschäftsfortführungsplan",
+     "uuid": "8bc54377-0002-4533-bbdd-44777e4f5d2f"
+    },
+    {
+     "alt": "NOT.3.5",
+     "neu": "NOT.3.2",
+     "titel": "Ausweich-Telekommunikation",
+     "uuid": "c5c11340-1ae0-4244-8277-b5a5c69d919f"
+    },
+    {
+     "alt": "NOT.3.6",
+     "neu": "NOT.3.3",
+     "titel": "Sicherheitsmechanismen",
+     "uuid": "f0645a33-62db-46f5-9153-1ee8833eba34"
+    },
+    {
+     "alt": "NOT.3.1",
+     "neu": "NOT.3.5",
+     "titel": "Wiederanlaufplan",
+     "uuid": "cf62902b-ea95-4721-a4be-e58a8a98d0bc"
+    },
+    {
+     "alt": "NOT.3.3",
+     "neu": "NOT.3.7",
+     "titel": "Sensibilisierung zum Vorgehen im Notfall",
+     "uuid": "eaee617b-d2db-48b3-8042-67098ad56bc5"
+    },
+    {
+     "alt": "NOT.3.4",
+     "neu": "NOT.3.8",
+     "titel": "Funktionstest",
+     "uuid": "0c39ea3f-c7aa-47dc-9adb-dfaeac52d716"
+    },
+    {
+     "alt": "NOT.4.11",
+     "neu": "NOT.4.10",
+     "titel": "Datenträgerarchiv",
+     "uuid": "a7779b58-de2c-4f8c-aedd-008bdffcc823"
+    },
+    {
+     "alt": "NOT.4.12",
+     "neu": "NOT.4.11",
+     "titel": "Georedundanz",
+     "uuid": "d0538604-ab92-44f7-a018-a1b32195bc22"
+    },
+    {
+     "alt": "NOT.4.13",
+     "neu": "NOT.4.12",
+     "titel": "Datensouveränität",
+     "uuid": "13789041-edcf-4270-a8d1-49bdd0d54ab4"
+    },
+    {
+     "alt": "NOT.4.14",
+     "neu": "NOT.4.13",
+     "titel": "Offline-Kopie",
+     "uuid": "3772a701-e5d0-4aee-a393-ad539482eb72"
+    },
+    {
+     "alt": "NOT.4.15",
+     "neu": "NOT.4.14",
+     "titel": "Vorgehen zur Wiederherstellung",
+     "uuid": "895e5e39-01ca-4da0-86aa-d7c2594f7270"
+    },
+    {
+     "alt": "NOT.4.16",
+     "neu": "NOT.4.15",
+     "titel": "Test der Datensicherung",
+     "uuid": "09fe99af-64b5-478f-80c0-c4ea6f6d4561"
+    },
+    {
+     "alt": "NOT.4.16.1",
+     "neu": "NOT.4.15.1",
+     "titel": "Test der Wiederherstellung",
+     "uuid": "77286239-41b4-49e0-86f7-1b64364d9759"
+    },
+    {
+     "alt": "NOT.4.17",
+     "neu": "NOT.4.16",
+     "titel": "Anwendungstest",
+     "uuid": "97025637-17d4-48fc-ace6-67f20e7ccee6"
+    },
+    {
+     "alt": "NOT.4.10",
+     "neu": "NOT.4.6.1",
+     "titel": "Getrennte Aufbewahrung",
+     "uuid": "c272387e-88de-4794-a223-c502c136a501"
+    }
+   ],
+   "neu_vergeben": [
+    {
+     "id": "BER.3.16",
+     "vorher": "Keine Gruppenkonten",
+     "vorher_jetzt": "BER.3.5.1",
+     "jetzt": "Zwischenspeicherung von Zugangsdaten"
+    },
+    {
+     "id": "BER.3.17",
+     "vorher": "Gruppenkonten - MFA",
+     "vorher_jetzt": "BER.3.5.2",
+     "jetzt": "Dienstekonten"
+    },
+    {
+     "id": "BER.3.18",
+     "vorher": "Gruppenkonten - Wechsel dokumentieren",
+     "vorher_jetzt": "BER.3.5.3",
+     "jetzt": "Notfallzugang"
+    },
+    {
+     "id": "BER.3.19",
+     "vorher": "Gruppenkonten - Passwortwechsel bei Weggang",
+     "vorher_jetzt": "BER.3.5.4",
+     "jetzt": "Notfallzugang Verzeichnisdienst"
+    },
+    {
+     "id": "BER.3.20",
+     "vorher": "Zwischenspeicherung von Zugangsdaten",
+     "vorher_jetzt": "BER.3.16",
+     "jetzt": "Alternative Authentifizierung am IT-System"
+    },
+    {
+     "id": "BER.3.21",
+     "vorher": "Dienstekonten",
+     "vorher_jetzt": "BER.3.17",
+     "jetzt": "Alternative Authentifizierung an der Anwendung"
+    },
+    {
+     "id": "DET.3.6",
+     "vorher": "Speicherkapazität",
+     "vorher_jetzt": "DET.3.9",
+     "jetzt": "Gesonderte Aufbewahrung"
+    },
+    {
+     "id": "DET.4.10",
+     "vorher": "Host-basierte Köder",
+     "vorher_jetzt": "DET.4.11",
+     "jetzt": "Manipulations-Checkup"
+    },
+    {
+     "id": "DET.4.11",
+     "vorher": "Anomalien in Netzen und am Perimeter",
+     "vorher_jetzt": "DET.4.12",
+     "jetzt": "Host-basierte Köder"
+    },
+    {
+     "id": "DET.4.12",
+     "vorher": "Monitoring der Netzverfügbarkeit",
+     "vorher_jetzt": "DET.4.13",
+     "jetzt": "Anomalien in Netzen und am Perimeter"
+    },
+    {
+     "id": "DET.4.12.1",
+     "vorher": "Auslastung des Netzes",
+     "vorher_jetzt": "DET.4.13.1",
+     "jetzt": "Authentifizierungsversuche an externen Schnittstellen"
+    },
+    {
+     "id": "DET.4.13",
+     "vorher": "Verfügbarkeit des Hostsystems",
+     "vorher_jetzt": "DET.4.14",
+     "jetzt": "Monitoring der Netzverfügbarkeit"
+    },
+    {
+     "id": "DET.4.14",
+     "vorher": "Verfügbarkeit der Anwendung",
+     "vorher_jetzt": "DET.4.15",
+     "jetzt": "Verfügbarkeit des Hostsystems"
+    },
+    {
+     "id": "DET.4.15",
+     "vorher": "Ressourcenauslastung von Hostsystemen",
+     "vorher_jetzt": "DET.4.16",
+     "jetzt": "Verfügbarkeit der Anwendung"
+    },
+    {
+     "id": "DET.4.16",
+     "vorher": "Ressourcenauslastung der Server-Dienste",
+     "vorher_jetzt": "DET.4.17",
+     "jetzt": "Ressourcenauslastung von Hostsystemen"
+    },
+    {
+     "id": "DET.4.17",
+     "vorher": "Anwendungsbasiertes Kapazitätsmanagement",
+     "vorher_jetzt": "DET.4.18",
+     "jetzt": "Ressourcenauslastung der Server-Dienste"
+    },
+    {
+     "id": "DET.4.18",
+     "vorher": "Öffentliche Blocklisten",
+     "vorher_jetzt": "DET.4.19",
+     "jetzt": "Anwendungsbasiertes Kapazitätsmanagement"
+    },
+    {
+     "id": "DET.4.19",
+     "vorher": "Unautorisierte Sendeanlagen",
+     "vorher_jetzt": "DET.4.20",
+     "jetzt": "Öffentliche Blocklisten"
+    },
+    {
+     "id": "DET.4.5",
+     "vorher": "Unerwünschte Datenabflüsse",
+     "vorher_jetzt": "DET.4.6",
+     "jetzt": "Integrität von Daten"
+    },
+    {
+     "id": "DET.4.6",
+     "vorher": "Anomale Nutzung der Anwendung",
+     "vorher_jetzt": "DET.4.7",
+     "jetzt": "Unerwünschte Datenabflüsse"
+    },
+    {
+     "id": "DET.4.7",
+     "vorher": "Auslaufen von Domains",
+     "vorher_jetzt": "DET.4.8",
+     "jetzt": "Anomale Nutzung der Anwendung"
+    },
+    {
+     "id": "DET.4.8",
+     "vorher": "Ausstellung neuer HTTPS-Zertifikate",
+     "vorher_jetzt": "DET.4.9",
+     "jetzt": "Auslaufen von Domains"
+    },
+    {
+     "id": "DET.4.9",
+     "vorher": "Manipulations-Checkup",
+     "vorher_jetzt": "DET.4.10",
+     "jetzt": "Ausstellung neuer HTTPS-Zertifikate"
+    },
+    {
+     "id": "NOT.3.1",
+     "vorher": "Wiederanlaufplan",
+     "vorher_jetzt": "NOT.3.5",
+     "jetzt": "Geschäftsfortführungsplan"
+    },
+    {
+     "id": "NOT.3.2",
+     "vorher": "Geschäftsfortführungsplan",
+     "vorher_jetzt": "NOT.3.1",
+     "jetzt": "Ausweich-Telekommunikation"
+    },
+    {
+     "id": "NOT.3.3",
+     "vorher": "Sensibilisierung zum Vorgehen im Notfall",
+     "vorher_jetzt": "NOT.3.7",
+     "jetzt": "Sicherheitsmechanismen"
+    },
+    {
+     "id": "NOT.3.4",
+     "vorher": "Funktionstest",
+     "vorher_jetzt": "NOT.3.8",
+     "jetzt": "Physischer Zutritt in Notfällen"
+    },
+    {
+     "id": "NOT.3.5",
+     "vorher": "Ausweich-Telekommunikation",
+     "vorher_jetzt": "NOT.3.2",
+     "jetzt": "Wiederanlaufplan"
+    },
+    {
+     "id": "NOT.3.6",
+     "vorher": "Sicherheitsmechanismen",
+     "vorher_jetzt": "NOT.3.3",
+     "jetzt": "Automatische Wiederherstellung von Daten"
+    },
+    {
+     "id": "NOT.4.10",
+     "vorher": "Getrennte Aufbewahrung",
+     "vorher_jetzt": "NOT.4.6.1",
+     "jetzt": "Datenträgerarchiv"
+    },
+    {
+     "id": "NOT.4.11",
+     "vorher": "Datenträgerarchiv",
+     "vorher_jetzt": "NOT.4.10",
+     "jetzt": "Georedundanz"
+    },
+    {
+     "id": "NOT.4.12",
+     "vorher": "Georedundanz",
+     "vorher_jetzt": "NOT.4.11",
+     "jetzt": "Datensouveränität"
+    },
+    {
+     "id": "NOT.4.13",
+     "vorher": "Datensouveränität",
+     "vorher_jetzt": "NOT.4.12",
+     "jetzt": "Offline-Kopie"
+    },
+    {
+     "id": "NOT.4.14",
+     "vorher": "Offline-Kopie",
+     "vorher_jetzt": "NOT.4.13",
+     "jetzt": "Vorgehen zur Wiederherstellung"
+    },
+    {
+     "id": "NOT.4.15",
+     "vorher": "Vorgehen zur Wiederherstellung",
+     "vorher_jetzt": "NOT.4.14",
+     "jetzt": "Test der Datensicherung"
+    },
+    {
+     "id": "NOT.4.16",
+     "vorher": "Test der Datensicherung",
+     "vorher_jetzt": "NOT.4.15",
+     "jetzt": "Anwendungstest"
+    }
+   ],
+   "aenderungen": [
+    {
+     "id": "BER.3.19",
+     "uuid": "7cd7ca02-458d-4348-ae2f-0b096d4078e3",
+     "titel": "Notfallzugang Verzeichnisdienst",
+     "praktik": "BER",
+     "felder": [
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Ein Notfallzugangskonto (sog. Break Glass Account) ist ein Zugang mit privilegierten Berechtigungen, der bei Notfällen als letztes Mittel zum Zugang zu wichtigen Systemen verwendet werden kann, z.B. Verzeichnisdienste, Cloud-Infrastrukturen. Verwenden Sie für diese Konten lange Passwörter und bewahren Sie diese z.B. in einem Safe oder aufgeteilt auf mehrere Administrierende auf.",
+       "neu": "Ein Notfallzugangskonto (engl. Emergency Access Account oder Break Glass Account) ist ein eigens für Notfallsituationen vorgesehenes, privilegiertes Benutzerkonto, das einen administrativen Zugriff auf Verzeichnisdienste auch bei Ausfall oder Nichtverfügbarkeit regulärer administrativer Zugangs- und Authentifizierungsmechanismen ermöglicht. Es zeichnet sich durch eine möglichst weitgehende Unabhängigkeit von den technischen und organisatorischen Abhängigkeiten regulärer Administrationskonten aus und verfügt über die zur Wiederherstellung der administrativen Handlungsfähigkeit erforderlichen Berechtigungen. Ohne ein Notfallzugangskonto könnte die Institution infolge fehlerhafter Zugriffskonfigurationen, der Sperrung administrativer Konten oder des Ausfalls externer Authentifizierungsdienste die Kontrolle über ihre Verzeichnisdienste verlieren. Ein Notfallzugangskonto kann die administrative Handlungsfähigkeit in solchen Situationen sicherstellen und eine zeitnahe Wiederherstellung des regulären Betriebs ermöglichen. Gleichzeitig sind Notfallzugangskonten ein beliebtes Ziel für Hackerangriffe oder könnten aufgrund ihrer weiten Berechtigungen im Dauerbetrieb zweckentfremdet werden. Daher ist besonders bei diesen Konten eine Protokollierung der Anmeldung mit automatischer Alarmierung, sowie eine besonders geschützte Aufbewahrung der Zugangsdaten sinnvoll, z.B. in einem Safe oder aufgeteilt auf mehrere Administrierende.",
+       "diff": [
+        [
+         "=",
+         "Ein Notfallzugangskonto "
+        ],
+        [
+         "-",
+         "(sog."
+        ],
+        [
+         "+",
+         "(engl. Emergency Access Account oder"
+        ],
+        [
+         "=",
+         " Break Glass Account) ist ein "
+        ],
+        [
+         "-",
+         "Zugang"
+        ],
+        [
+         "+",
+         "eigens für Notfallsituationen vorgesehenes, privilegiertes Benutzerkonto, das einen administrativen Zugriff auf Verzeichnisdienste auch bei Ausfall oder Nichtverfügbarkeit regulärer administrativer Zugangs- und Authentifizierungsmechanismen ermöglicht. Es zeichnet sich durch eine möglichst weitgehende Unabhängigkeit von den technischen und organisatorischen Abhängigkeiten regulärer Administrationskonten aus und verfügt über die zur Wiederherstellung der administrativen Handlungsfähigkeit erforderlichen Berechtigungen. Ohne ein Notfallzugangskonto könnte die Institution infolge fehlerhafter Zugriffskonfigurationen, der Sperrung administrativer Konten oder des Ausfalls externer Authentifizierungsdienste die Kontrolle über ihre Verzeichnisdienste verlieren. Ein Notfallzugangskonto kann die administrative Handlungsfähigkeit in solchen Situationen sicherstellen und eine zeitnahe Wiederherstellung des regulären Betriebs ermöglichen. Gleichzeitig sind Notfallzugangskonten ein beliebtes Ziel für Hackerangriffe oder könnten aufgrund ihrer weiten Berechtigungen im Dauerbetrieb zweckentfremdet werden. Daher ist besonders bei diesen Konten eine Protokollierung der Anmeldung"
+        ],
+        [
+         "=",
+         " mit "
+        ],
+        [
+         "-",
+         "privilegierten Berechtigungen,"
+        ],
+        [
+         "+",
+         "automatischer Alarmierung, sowie eine besonders geschützte Aufbewahrung"
+        ],
+        [
+         "=",
+         " der "
+        ],
+        [
+         "-",
+         "bei Notfällen als letztes Mittel zum Zugang zu wichtigen Systemen verwendet werden kann, z.B. Verzeichnisdienste, Cloud-Infrastrukturen. Verwenden Sie für diese Konten lange Passwörter und bewahren Sie diese"
+        ],
+        [
+         "+",
+         "Zugangsdaten sinnvoll,"
+        ],
+        [
+         "=",
+         " z.B. in einem Safe oder aufgeteilt auf mehrere "
+        ],
+        [
+         "-",
+         "Administrierende auf."
+        ],
+        [
+         "+",
+         "Administrierende."
+        ]
+       ]
+      }
+     ],
+     "alte_id": "BER.3.23"
+    },
+    {
+     "id": "BER.3.5",
+     "uuid": "3aee31a9-78e2-453e-8bce-d4212130dbf7",
+     "titel": "Eindeutigkeit von Zugangskonten",
+     "praktik": "BER",
+     "felder": [
+      {
+       "feld": "titel",
+       "name": "Titel",
+       "alt": "Identität-Zugangskonto",
+       "neu": "Eindeutigkeit von Zugangskonten",
+       "diff": [
+        [
+         "-",
+         "Identität-Zugangskonto"
+        ],
+        [
+         "+",
+         "Eindeutigkeit von Zugangskonten"
+        ]
+       ]
+      },
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Wenn ein Zugangskonto genau einer Identität zugewiesen ist erleichtert dies die Vergabe von Berechtigungen nach dem Need-to-know-Prinzip. Außerdem kann so bei einem Vorfall nachvollzogen werden, welche Person welche Befehle ausgeführt hat, z.B. mittels des Audit Logs. Anders herum können einer Identität auch mehrere Zugangskonten zugewiesen sein, z.B. ein normalen Nutzungskonto und ein Zugangskonto für die Systemadministration.",
+       "neu": "Die Eindeutigkeit von Zugangskonten bezeichnet deren zweifelsfreie Unterscheidbarkeit innerhalb des maßgeblichen Identitäts- und Berechtigungsraums anhand eindeutiger Identifikatoren (engl. Unique Identifiers, UID) sowie deren unmissverständliche Zuordnung zu genau einer Identität. Wenn ein Zugangskonto genau einer Identität zugewiesen ist erleichtert dies die Vergabe von Berechtigungen nach dem Need-to-know-Prinzip. Außerdem kann so bei einem Vorfall nachvollzogen werden, welche Person welche Befehle ausgeführt hat, z.B. mittels des Audit Logs. Anders herum können einer Identität auch mehrere Zugangskonten zugewiesen sein, z.B. ein normalen Nutzungskonto und ein Zugangskonto für die Systemadministration. Dabei schließt die Eindeutigkeit andersherum nicht aus, dass einer Identität mehrere unterscheidbare Zugangskonten, beispielsweise für unterschiedliche Aufgaben oder Privilegierungsstufen, zugeordnet sind.",
+       "diff": [
+        [
+         "+",
+         "Die Eindeutigkeit von Zugangskonten bezeichnet deren zweifelsfreie Unterscheidbarkeit innerhalb des maßgeblichen Identitäts- und Berechtigungsraums anhand eindeutiger Identifikatoren (engl. Unique Identifiers, UID) sowie deren unmissverständliche Zuordnung zu genau einer Identität. "
+        ],
+        [
+         "=",
+         "Wenn ein Zugangskonto genau einer Identität zugewiesen ist erleichtert dies die Vergabe von Berechtigungen nach dem Need-to-know-Prinzip. Außerdem kann so bei einem Vorfall nachvollzogen werden, welche Person welche Befehle ausgeführt hat, z.B. mittels des Audit Logs. Anders herum können einer Identität auch mehrere Zugangskonten zugewiesen sein, z.B. ein normalen Nutzungskonto und ein Zugangskonto für die Systemadministration."
+        ],
+        [
+         "+",
+         " Dabei schließt die Eindeutigkeit andersherum nicht aus, dass einer Identität mehrere unterscheidbare Zugangskonten, beispielsweise für unterschiedliche Aufgaben oder Privilegierungsstufen, zugeordnet sind."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "BER.3.5.2",
+     "uuid": "d59c4b33-c1d6-446a-bb0f-047fe832974d",
+     "titel": "Gruppenkonten - MFA",
+     "praktik": "BER",
+     "felder": [
+      {
+       "feld": "anforderung",
+       "name": "Anforderung",
+       "alt": "Berechtigung SOLLTE für Gruppenkonten die Mehr-Faktor-Authentisierung aktivieren.",
+       "neu": "Berechtigung SOLLTE für Gruppenkonten die Mehr-Faktor-Authentisierung verankern.",
+       "diff": [
+        [
+         "=",
+         "Berechtigung SOLLTE für Gruppenkonten die Mehr-Faktor-Authentisierung "
+        ],
+        [
+         "-",
+         "aktivieren."
+        ],
+        [
+         "+",
+         "verankern."
+        ]
+       ]
+      }
+     ],
+     "alte_id": "BER.3.17"
+    },
+    {
+     "id": "BER.5.9",
+     "uuid": "55b70084-f446-42af-908b-0f514a72f380",
+     "titel": "Mehr-Faktor-Authentisierung für weitreichende Berechtigungen",
+     "praktik": "BER",
+     "felder": [
+      {
+       "feld": "anforderung",
+       "name": "Anforderung",
+       "alt": "Berechtigung SOLLTE Mehr-Faktor-Authentisierung für weitreichende Berechtigungen aktivieren.",
+       "neu": "Berechtigung SOLLTE Mehr-Faktor-Authentisierung für weitreichende Berechtigungen verankern.",
+       "diff": [
+        [
+         "=",
+         "Berechtigung SOLLTE Mehr-Faktor-Authentisierung für weitreichende Berechtigungen "
+        ],
+        [
+         "-",
+         "aktivieren."
+        ],
+        [
+         "+",
+         "verankern."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "DET.4.6",
+     "uuid": "67fb7507-f287-48da-a16d-f07d46b0aeb0",
+     "titel": "Unerwünschte Datenabflüsse",
+     "praktik": "DET",
+     "felder": [
+      {
+       "feld": "anforderung",
+       "name": "Anforderung",
+       "alt": "Detektion KANN unerwünschte Datenabflüsse überwachen.",
+       "neu": "Detektion für Daten KANN unerwünschte Datenabflüsse überwachen.",
+       "diff": [
+        [
+         "=",
+         "Detektion"
+        ],
+        [
+         "+",
+         " für Daten"
+        ],
+        [
+         "=",
+         " KANN unerwünschte Datenabflüsse überwachen."
+        ]
+       ]
+      },
+      {
+       "feld": "zielobjekte",
+       "name": "Zielobjektkategorien",
+       "alt": "",
+       "neu": "Daten"
+      }
+     ],
+     "alte_id": "DET.4.5"
+    },
+    {
+     "id": "DET.5.8.1",
+     "uuid": "42bf3e91-d270-4a79-8ae9-a22918f94ad7",
+     "titel": "Automatische Auswertung öffentlicher Quellen",
+     "praktik": "DET",
+     "felder": [
+      {
+       "feld": "titel",
+       "name": "Titel",
+       "alt": "Auswertung öffentlicher Quellen",
+       "neu": "Automatische Auswertung öffentlicher Quellen",
+       "diff": [
+        [
+         "+",
+         "Automatische "
+        ],
+        [
+         "=",
+         "Auswertung öffentlicher Quellen"
+        ]
+       ]
+      },
+      {
+       "feld": "anforderung",
+       "name": "Anforderung",
+       "alt": "Detektion KANN öffentliche Quellen auf Hinweise zu eigenen Schwachstellen anhand von [Kriterien zur Suche] [regelmäßig] überprüfen.",
+       "neu": "Detektion KANN öffentliche Quellen auf Hinweise zu eigenen Schwachstellen anhand von [Suchkriterien] überwachen.",
+       "diff": [
+        [
+         "=",
+         "Detektion KANN öffentliche Quellen auf Hinweise zu eigenen Schwachstellen anhand von "
+        ],
+        [
+         "-",
+         "[Kriterien zur Suche] [regelmäßig] überprüfen."
+        ],
+        [
+         "+",
+         "[Suchkriterien] überwachen."
+        ]
+       ]
+      },
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Öffentliche Quellen können Hinweise zu aktuellen Schwachstellen geben oder sogar auf die Vorbereitung von Angriffen geben, beispielsweise auf die Nachahmung von Webseiten oder Marken, sowie Typosquatting. Auch Datenleaks wie API-Keys oder falsch konfigurierte Cloud-Systeme können hierüber aufgedeckt werden. Relevante öffentliche Quellen können z.B. Schwachstellendatenbanken, Fachmedien, Security Mailing Listen, Dark Web Foren, Code Repositories, Suchmaschinen oder Soziale Medien sein. Als Kriterien zur Auswahl können verschiedene Suchbegriffe oder Suchmuster herangezogen werden, z.B. Bezeichnungen verwendeter Betriebssysteme oder Komponenten, eigene DNS-Domains, E-Mailadressen, API-Schnittstellen, Markennamen. Die Umsetzung kann durch eigenes Personal oder Threat Intelligence Dienstleister erfolgen.",
+       "neu": "Öffentliche Quellen können Hinweise zu aktuellen Schwachstellen geben oder sogar auf die Vorbereitung von Angriffen geben, beispielsweise auf die Nachahmung von Webseiten oder Marken, sowie Typosquatting. Hierzu gehören insbesondere Security Advisories (Sicherheitshinweis) von Herstellern und Dienstleistern . Ein Security Advisory warnt vor bekannten Sicherheitslücken in Software, Hardware oder Diensten. Meistens nennen solche Meldungen betroffene Versionen, den Schweregrad, eine CVE-Nummer sowie Patches oder Workarounds zur Behebung oder Eindämmung von Auswirkungen. Auch Datenleaks wie API-Keys oder falsch konfigurierte Cloud-Systeme können durch die Überprüfung öffentlicher Informationen aufgedeckt werden. Relevante öffentliche Quellen können z.B. Schwachstellendatenbanken, Fachmedien, Security Mailing Listen, Dark Web Foren, Code Repositories, Suchmaschinen oder Soziale Medien sein. Als Kriterien zur Auswahl können verschiedene Suchbegriffe oder Suchmuster herangezogen werden, z.B. Bezeichnungen verwendeter Betriebssysteme oder Komponenten, eigene DNS-Domains, E-Mailadressen, API-Schnittstellen, Markennamen. Die Umsetzung kann durch eigenes Personal oder Threat Intelligence Dienstleister erfolgen.",
+       "diff": [
+        [
+         "=",
+         "Öffentliche Quellen können Hinweise zu aktuellen Schwachstellen geben oder sogar auf die Vorbereitung von Angriffen geben, beispielsweise auf die Nachahmung von Webseiten oder Marken, sowie Typosquatting. "
+        ],
+        [
+         "+",
+         "Hierzu gehören insbesondere Security Advisories (Sicherheitshinweis) von Herstellern und Dienstleistern . Ein Security Advisory warnt vor bekannten Sicherheitslücken in Software, Hardware oder Diensten. Meistens nennen solche Meldungen betroffene Versionen, den Schweregrad, eine CVE-Nummer sowie Patches oder Workarounds zur Behebung oder Eindämmung von Auswirkungen. "
+        ],
+        [
+         "=",
+         "Auch Datenleaks wie API-Keys oder falsch konfigurierte Cloud-Systeme können "
+        ],
+        [
+         "-",
+         "hierüber"
+        ],
+        [
+         "+",
+         "durch die Überprüfung öffentlicher Informationen"
+        ],
+        [
+         "=",
+         " aufgedeckt werden. Relevante öffentliche Quellen können z.B. Schwachstellendatenbanken, Fachmedien, Security Mailing Listen, Dark Web Foren, Code Repositories, Suchmaschinen oder Soziale Medien sein. Als Kriterien zur Auswahl können verschiedene Suchbegriffe oder Suchmuster herangezogen werden, z.B. Bezeichnungen verwendeter Betriebssysteme oder Komponenten, eigene DNS-Domains, E-Mailadressen, API-Schnittstellen, Markennamen. Die Umsetzung kann durch eigenes Personal oder Threat Intelligence Dienstleister erfolgen."
+        ]
+       ]
+      },
+      {
+       "feld": "ergebnis_zusatz",
+       "name": "Ergebnis, Zusatz",
+       "alt": "anhand von {{Kriterien zur Suche}} {{regelmäßig}}",
+       "neu": "anhand von [Suchkriterien]",
+       "diff": [
+        [
+         "=",
+         "anhand von "
+        ],
+        [
+         "-",
+         "{{Kriterien zur Suche}} {{regelmäßig}}"
+        ],
+        [
+         "+",
+         "[Suchkriterien]"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "DET.5.9",
+     "uuid": "cb35b6b0-15c3-488f-8759-ad66fe4883fa",
+     "titel": "Koordinierte Offenlegung von Sicherheitslücken",
+     "praktik": "DET",
+     "felder": [
+      {
+       "feld": "titel",
+       "name": "Titel",
+       "alt": "Externe Schwachstellenmeldungen",
+       "neu": "Koordinierte Offenlegung von Sicherheitslücken",
+       "diff": [
+        [
+         "-",
+         "Externe Schwachstellenmeldungen"
+        ],
+        [
+         "+",
+         "Koordinierte Offenlegung von Sicherheitslücken"
+        ]
+       ]
+      },
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Ohne klar geregelten Umgang könnte eine Institution wertvolle Hinweise übersehen oder verzögert reagieren, was die Wahrscheinlichkeit eines Angriffs auf ungepatchte Ziele erhöht. Denkbar sind etwa Szenarien, in denen eine unbekannte Schwachstelle in einer öffentlich erreichbaren Webanwendung durch Dritte entdeckt wird und die Institution zwar kontaktiert wird, aber ohne geregelten Prozess keine Reaktion erfolgt – was einen erfolgreichen Angriff begünstigen könnte. Eine Institution kann diese Anforderung umsetzen, indem sie z. B. eine leicht auffindbare Kontaktmöglichkeit für Schwachstellenmeldungen bereitstellt – etwa eine dedizierte E-Mail-Adresse wie security@…, ein webbasiertes Formular oder die Eintragung eines „Security.txt“-Hinweises im Webauftritt (nach IETF RFC 9116). Sinnvoll kann es sein, klare Erwartungshaltungen zu kommunizieren, etwa welche Informationen eine Meldung enthalten sollte oder wie Rückmeldungen an Hinweisgeber erfolgen können. Auch ein internes Verfahren zur Kategorisierung und Priorisierung der eingehenden Hinweise kann helfen, Meldungen effizient zu bearbeiten. Eine Institution kann zudem in Erwägung ziehen, standardisierte Rückmeldungen vorzubereiten, um zeitnah bestätigen zu können, dass eine Meldung eingegangen ist, selbst wenn die inhaltliche Analyse noch aussteht. Sinnvoll ist auch ein freiwilliger Verhaltenskodex (z. B. ein „Responsible Disclosure Policy“-Hinweis) auf der eigenen Website, um Hinweisgebern einen rechtlich sicheren Rahmen für ihre Meldungen zu verdeutlichen. So entsteht ein klarer, reproduzierbarer Prozess, der externe Informationen in die eigene Sicherheitsarbeit einbindet und das Risiko minimiert, dass relevante Hinweise verloren gehen oder ungenutzt bleiben. Für Details siehe ISO/IEC 29147.",
+       "neu": "Externe Schwachstellenmeldungen (engl. Vulnerability Reports) sind Hinweise von außerhalb der Institution stehenden Personen oder Stellen, beispielsweise von Sicherheitsforschenden, Kunden, Lieferanten oder Computer Emergency Response Teams (CERTs), auf tatsächliche oder vermutete Schwachstellen in den von der Institution betriebenen oder bereitgestellten IT-Systemen, Anwendungen, Produkten oder Diensten. Die koordinierte Offenlegung von Schwachstellen (engl. Coordinated Vulnerability Disclosure, CVD) bezeichnet hierbei die abgestimmte Kommunikation zwischen den Meldenden und den für die Behandlung der Schwachstelle verantwortlichen Stellen, insbesondere hinsichtlich einer möglichen Veröffentlichung der Schwachstelleninformationen. Ohne geregelte Entgegennahme und Behandlung könnte eine extern gemeldete Schwachstelle unbemerkt bleiben, verspätet bearbeitet oder durch eine vorzeitige Offenlegung gezielt ausgenutzt werden. Eine definierte Vorgehensweise kann externe Erkenntnisquellen erschließen, die frühzeitige Erkennung bislang unbekannter Schwachstellen unterstützen und das Zeitfenster für deren Ausnutzung verkürzen. Zu einem geregelten Verfahren gehören insbesondere (1) eindeutig ausgewiesene Meldekanäle wie eine Sicherheitskontaktadresse, ein Meldeformular oder eine security.txt-Datei (nach IETF RFC 9116), (2) eine Vulnerability Disclosure Policy (VDP) mit Angaben zum Meldeumfang, zur vertraulichen Übermittlung und zu erwartbaren Rückmeldefristen sowie (3) einen geregelten Bearbeitungsablauf zur Eingangsbestätigung, Validierung, Risikobewertung, Weiterleitung an zuständige Stellen, Nachverfolgung und abgestimmten Kommunikation mit den Meldenden. Als international anerkannte Referenzen für die koordinierte Offenlegung von Schwachstellen können die ISO/IEC 29147 (Vulnerability Disclosure) zur Entgegennahme von Schwachstellenmeldungen und zur Offenlegung von Schwachstelleninformationen sowie die ISO/IEC 30111 (Vulnerability Handling Processes) zur internen Untersuchung, Bewertung und Behebung gemeldeter Schwachstellen herangezogen werden. Ergänzend bietet der CERT Guide to Coordinated Vulnerability Disclosure praxisorientierte Hinweise zur Zusammenarbeit zwischen Meldenden, betroffenen Herstellern, Betreibern und gegebenenfalls koordinierenden Stellen.",
+       "diff": [
+        [
+         "+",
+         "Externe Schwachstellenmeldungen (engl. Vulnerability Reports) sind Hinweise von außerhalb der Institution stehenden Personen oder Stellen, beispielsweise von Sicherheitsforschenden, Kunden, Lieferanten oder Computer Emergency Response Teams (CERTs), auf tatsächliche oder vermutete Schwachstellen in den von der Institution betriebenen oder bereitgestellten IT-Systemen, Anwendungen, Produkten oder Diensten. Die koordinierte Offenlegung von Schwachstellen (engl. Coordinated Vulnerability Disclosure, CVD) bezeichnet hierbei die abgestimmte Kommunikation zwischen den Meldenden und den für die Behandlung der Schwachstelle verantwortlichen Stellen, insbesondere hinsichtlich einer möglichen Veröffentlichung der Schwachstelleninformationen. "
+        ],
+        [
+         "=",
+         "Ohne "
+        ],
+        [
+         "-",
+         "klar geregelten Umgang"
+        ],
+        [
+         "+",
+         "geregelte Entgegennahme und Behandlung"
+        ],
+        [
+         "=",
+         " könnte eine "
+        ],
+        [
+         "-",
+         "Institution wertvolle Hinweise übersehen"
+        ],
+        [
+         "+",
+         "extern gemeldete Schwachstelle unbemerkt bleiben, verspätet bearbeitet"
+        ],
+        [
+         "=",
+         " oder "
+        ],
+        [
+         "-",
+         "verzögert reagieren, was"
+        ],
+        [
+         "+",
+         "durch eine vorzeitige Offenlegung gezielt ausgenutzt werden. Eine definierte Vorgehensweise kann externe Erkenntnisquellen erschließen,"
+        ],
+        [
+         "=",
+         " die "
+        ],
+        [
+         "-",
+         "Wahrscheinlichkeit eines Angriffs auf ungepatchte Ziele erhöht. Denkbar sind etwa Szenarien, in denen"
+        ],
+        [
+         "+",
+         "frühzeitige Erkennung bislang unbekannter Schwachstellen unterstützen und das Zeitfenster für deren Ausnutzung verkürzen. Zu einem geregelten Verfahren gehören insbesondere (1) eindeutig ausgewiesene Meldekanäle wie"
+        ],
+        [
+         "=",
+         " eine "
+        ],
+        [
+         "-",
+         "unbekannte Schwachstelle in einer öffentlich erreichbaren Webanwendung durch Dritte entdeckt wird und die Institution zwar kontaktiert wird, aber ohne geregelten Prozess keine Reaktion erfolgt – was einen erfolgreichen Angriff begünstigen könnte. Eine Institution kann diese Anforderung umsetzen, indem sie z. B."
+        ],
+        [
+         "+",
+         "Sicherheitskontaktadresse, ein Meldeformular oder"
+        ],
+        [
+         "=",
+         " eine "
+        ],
+        [
+         "-",
+         "leicht auffindbare Kontaktmöglichkeit für Schwachstellenmeldungen bereitstellt – etwa eine dedizierte E-Mail-Adresse wie security@…, ein webbasiertes Formular oder die Eintragung eines „Security.txt“-Hinweises im Webauftritt"
+        ],
+        [
+         "+",
+         "security.txt-Datei"
+        ],
+        [
+         "=",
+         " (nach IETF RFC "
+        ],
+        [
+         "-",
+         "9116). Sinnvoll kann es sein, klare Erwartungshaltungen"
+        ],
+        [
+         "+",
+         "9116), (2) eine Vulnerability Disclosure Policy (VDP) mit Angaben zum Meldeumfang, zur vertraulichen Übermittlung und"
+        ],
+        [
+         "=",
+         " zu "
+        ],
+        [
+         "-",
+         "kommunizieren, etwa welche Informationen eine Meldung enthalten sollte oder wie Rückmeldungen"
+        ],
+        [
+         "+",
+         "erwartbaren Rückmeldefristen sowie (3) einen geregelten Bearbeitungsablauf zur Eingangsbestätigung, Validierung, Risikobewertung, Weiterleitung"
+        ],
+        [
+         "=",
+         " an "
+        ],
+        [
+         "-",
+         "Hinweisgeber erfolgen können. Auch ein internes Verfahren"
+        ],
+        [
+         "+",
+         "zuständige Stellen, Nachverfolgung und abgestimmten Kommunikation mit den Meldenden. Als international anerkannte Referenzen für die koordinierte Offenlegung von Schwachstellen können die ISO/IEC 29147 (Vulnerability Disclosure)"
+        ],
+        [
+         "=",
+         " zur "
+        ],
+        [
+         "-",
+         "Kategorisierung"
+        ],
+        [
+         "+",
+         "Entgegennahme von Schwachstellenmeldungen"
+        ],
+        [
+         "=",
+         " und "
+        ],
+        [
+         "-",
+         "Priorisierung"
+        ],
+        [
+         "+",
+         "zur Offenlegung von Schwachstelleninformationen sowie die ISO/IEC 30111 (Vulnerability Handling Processes) zur internen Untersuchung, Bewertung und Behebung gemeldeter Schwachstellen herangezogen werden. Ergänzend bietet"
+        ],
+        [
+         "=",
+         " der "
+        ],
+        [
+         "-",
+         "eingehenden"
+        ],
+        [
+         "+",
+         "CERT Guide to Coordinated Vulnerability Disclosure praxisorientierte"
+        ],
+        [
+         "=",
+         " Hinweise "
+        ],
+        [
+         "-",
+         "kann helfen, Meldungen effizient zu bearbeiten. Eine Institution kann zudem in Erwägung ziehen, standardisierte Rückmeldungen vorzubereiten, um zeitnah bestätigen zu können, dass eine Meldung eingegangen ist, selbst wenn die inhaltliche Analyse noch aussteht. Sinnvoll ist auch ein freiwilliger Verhaltenskodex (z. B. ein „Responsible Disclosure Policy“-Hinweis) auf der eigenen Website, um Hinweisgebern einen rechtlich sicheren Rahmen für ihre Meldungen zu verdeutlichen. So entsteht ein klarer, reproduzierbarer Prozess, der externe Informationen in die eigene Sicherheitsarbeit einbindet"
+        ],
+        [
+         "+",
+         "zur Zusammenarbeit zwischen Meldenden, betroffenen Herstellern, Betreibern"
+        ],
+        [
+         "=",
+         " und "
+        ],
+        [
+         "-",
+         "das Risiko minimiert, dass relevante Hinweise verloren gehen oder ungenutzt bleiben. Für Details siehe ISO/IEC 29147."
+        ],
+        [
+         "+",
+         "gegebenenfalls koordinierenden Stellen."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "GC.1.1",
+     "uuid": "80351189-6ffc-495e-a995-6219b9704724",
+     "titel": "Errichtung und Aufrechterhaltung eines ISMS",
+     "praktik": "GC",
+     "felder": [
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Diese Anforderung ist der Ausgangs- und Endpunkt für ein Informationssicherheitsmanagementsystem (ISMS). Ein ISMS besteht aus Verfahren (d.h. bestimmten Abläufen, die mit Zuständigkeiten und Ressourcen versehen sind) und Regelungen (also festgelegten Regeln, die von allen Mitarbeitenden und sonstigen Verpflichteten einzuhalten oder technisch umgesetzt sind). Die Anforderung ist erst dann als erfüllt anzusehen, wenn die komplette Vorgehensweise mindestens einmal vollständig durchlaufen wurde. Unter „etabliert“ bzw. „errichtet“ ist hier zu verstehen, dass die Anforderungen an das ISMS standardkonform umgesetzt wurden. Unter \"aufrechterhalten\" ist hier zu verstehen, dass die Einhaltung der Anforderungen kontinuierlich überprüft wird und bei Bedarf Gegenmaßnahmen eingeleitet werden. Die bei der Festlegung der Verfahren und Regelungen im Einzelnen zu berücksichtigenden Inhalte ergeben sich aus den weiteren Anforderungen dieses Anwenderkataloges.",
+       "neu": "Diese Anforderung ist der Ausgangs- und Endpunkt für ein Informationssicherheitsmanagementsystem (ISMS). Ein ISMS besteht aus Verfahren (d.h. bestimmten Abläufen, die mit Zuständigkeiten und Ressourcen versehen sind) und Regelungen (also festgelegten Regeln, die von allen Mitarbeitenden und sonstigen Verpflichteten einzuhalten oder technisch umgesetzt sind). Die Anforderung ist erst dann als erfüllt anzusehen, wenn die komplette Vorgehensweise mindestens einmal vollständig durchlaufen wurde. Unter „etabliert“ bzw. „errichtet“ ist hier zu verstehen, dass die Anforderungen an das ISMS standardkonform umgesetzt wurden. Unter \"aufrechterhalten\" ist hier zu verstehen, dass die Einhaltung der Anforderungen kontinuierlich überprüft wird und bei Bedarf Gegenmaßnahmen eingeleitet werden. Die bei der Festlegung der Verfahren und Regelungen im Einzelnen zu berücksichtigenden Inhalte ergeben sich aus den weiteren Anforderungen dieses Anwenderkataloges. Die Verantwortung der Informationssicherheit liegt immer bei der Institutionsleitung und kann nicht delegiert werden. Die Aufgaben und Zuständigkeiten werden im Rahmen der Informationssicherheitsorganisation des ISMS delegiert.",
+       "diff": [
+        [
+         "=",
+         "Diese Anforderung ist der Ausgangs- und Endpunkt für ein Informationssicherheitsmanagementsystem (ISMS). Ein ISMS besteht aus Verfahren (d.h. bestimmten Abläufen, die mit Zuständigkeiten und Ressourcen versehen sind) und Regelungen (also festgelegten Regeln, die von allen Mitarbeitenden und sonstigen Verpflichteten einzuhalten oder technisch umgesetzt sind). Die Anforderung ist erst dann als erfüllt anzusehen, wenn die komplette Vorgehensweise mindestens einmal vollständig durchlaufen wurde. Unter „etabliert“ bzw. „errichtet“ ist hier zu verstehen, dass die Anforderungen an das ISMS standardkonform umgesetzt wurden. Unter \"aufrechterhalten\" ist hier zu verstehen, dass die Einhaltung der Anforderungen kontinuierlich überprüft wird und bei Bedarf Gegenmaßnahmen eingeleitet werden. Die bei der Festlegung der Verfahren und Regelungen im Einzelnen zu berücksichtigenden Inhalte ergeben sich aus den weiteren Anforderungen dieses Anwenderkataloges."
+        ],
+        [
+         "+",
+         " Die Verantwortung der Informationssicherheit liegt immer bei der Institutionsleitung und kann nicht delegiert werden. Die Aufgaben und Zuständigkeiten werden im Rahmen der Informationssicherheitsorganisation des ISMS delegiert."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "GC.2.1",
+     "uuid": "7adcac0b-cc2c-43d4-8528-28d78beed631",
+     "titel": "Festlegung des externen Kontextes der Institution",
+     "praktik": "GC",
+     "felder": [
+      {
+       "feld": "anforderung",
+       "name": "Anforderung",
+       "alt": "Governance und Compliance MUSS alle für das Informationssicherheitsmanagement relevanten externen Rahmenbedingungen analysieren.",
+       "neu": "Governance und Compliance MUSS alle für das Informationssicherheitsmanagement relevanten externen Einflussfaktoren analysieren.",
+       "diff": [
+        [
+         "=",
+         "Governance und Compliance MUSS alle für das Informationssicherheitsmanagement relevanten externen "
+        ],
+        [
+         "-",
+         "Rahmenbedingungen"
+        ],
+        [
+         "+",
+         "Einflussfaktoren"
+        ],
+        [
+         "=",
+         " analysieren."
+        ]
+       ]
+      },
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Alle externen Faktoren, die einen Einfluss auf die Informationssicherheitsziele und -strategie der Institution haben, werden systematisch analysiert und dokumentiert. Dazu zählen insbesondere Faktoren, die von außen auf die Institution einwirken wie z.B. gesellschaftliche und kulturelle Faktoren, die die Erwartungen an die Institution prägen; rechtliche und regulatorische Rahmenbedingungen auf nationaler und internationaler Ebene; technologische Entwicklungen und deren Auswirkungen auf die Informationssicherheit; wirtschaftliche Bedingungen im relevanten Marktumfeld und ökologische und physische Umweltbedingungen am Standort der Institution.",
+       "neu": "Alle externen Faktoren, die einen Einfluss auf die Informationssicherheitsziele und -strategie der Institution haben, werden systematisch analysiert und dokumentiert. Dazu zählen insbesondere Faktoren, die von außen auf die Institution einwirken wie z.B. gesellschaftliche und kulturelle Faktoren, die die Erwartungen an die Institution prägen; rechtliche und regulatorische Rahmenbedingungen auf nationaler und internationaler Ebene; technologische Entwicklungen und deren Auswirkungen auf die Informationssicherheit; geopolitische Rahmenbedingungen mit Einfluss auf die Informationssicherheit; wirtschaftliche Bedingungen im relevanten Marktumfeld und ökologische und physische Umweltbedingungen am Standort der Institution.",
+       "diff": [
+        [
+         "=",
+         "Alle externen Faktoren, die einen Einfluss auf die Informationssicherheitsziele und -strategie der Institution haben, werden systematisch analysiert und dokumentiert. Dazu zählen insbesondere Faktoren, die von außen auf die Institution einwirken wie z.B. gesellschaftliche und kulturelle Faktoren, die die Erwartungen an die Institution prägen; rechtliche und regulatorische Rahmenbedingungen auf nationaler und internationaler Ebene; technologische Entwicklungen und deren Auswirkungen auf die Informationssicherheit; "
+        ],
+        [
+         "+",
+         "geopolitische Rahmenbedingungen mit Einfluss auf die Informationssicherheit; "
+        ],
+        [
+         "=",
+         "wirtschaftliche Bedingungen im relevanten Marktumfeld und ökologische und physische Umweltbedingungen am Standort der Institution."
+        ]
+       ]
+      },
+      {
+       "feld": "ergebnis",
+       "name": "Ergebnis",
+       "alt": "alle für das Informationssicherheitsmanagement relevanten externen Rahmenbedingungen",
+       "neu": "alle für das Informationssicherheitsmanagement relevanten externen Einflussfaktoren",
+       "diff": [
+        [
+         "=",
+         "alle für das Informationssicherheitsmanagement relevanten externen "
+        ],
+        [
+         "-",
+         "Rahmenbedingungen"
+        ],
+        [
+         "+",
+         "Einflussfaktoren"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "GC.2.2",
+     "uuid": "facd5982-78f3-46d4-ae07-ae1ede72ab46",
+     "titel": "Festlegung des internen Kontextes der Institution",
+     "praktik": "GC",
+     "felder": [
+      {
+       "feld": "anforderung",
+       "name": "Anforderung",
+       "alt": "Governance und Compliance MUSS alle für das Informationssicherheitsmanagement relevanten internen Rahmenbedingungen analysieren.",
+       "neu": "Governance und Compliance MUSS alle für das Informationssicherheitsmanagement relevanten internen Einflussfaktoren analysieren.",
+       "diff": [
+        [
+         "=",
+         "Governance und Compliance MUSS alle für das Informationssicherheitsmanagement relevanten internen "
+        ],
+        [
+         "-",
+         "Rahmenbedingungen"
+        ],
+        [
+         "+",
+         "Einflussfaktoren"
+        ],
+        [
+         "=",
+         " analysieren."
+        ]
+       ]
+      },
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Alle internen Faktoren, die einen Einfluss auf die Informationssicherheitsziele und -strategie der Institution haben, werden systematisch analysiert und dokumentiert. Dazu zählen institutionseigene Faktoren wie z.B. vorhandene Institutionsstrategien, Werte und Institutionsziele; die Institutionsstruktur mit Hierarchien, Abteilungen und Zuständigkeitsbereichen; die in Ihrer Institution etablierte Prozesse und Arbeitsabläufe; vorhandene IT-Infrastruktur und Informationssysteme und die Institutionskultur und Einstellungen zur Sicherheit.",
+       "neu": "Alle internen Faktoren, die einen Einfluss auf die Informationssicherheitsziele und -strategie der Institution haben, werden systematisch analysiert und dokumentiert. Dazu zählen institutionseigene Faktoren wie z.B. vorhandene Institutionsstrategien, Werte und Institutionsziele; die Institutionsstruktur mit Hierarchien, Abteilungen und Zuständigkeitsbereichen; die in Ihrer Institution etablierten Prozesse und Arbeitsabläufe; Ressourcenmangel; vorhandene IT-Infrastruktur und Informationssysteme und die Institutionskultur und Einstellungen zur Sicherheit.",
+       "diff": [
+        [
+         "=",
+         "Alle internen Faktoren, die einen Einfluss auf die Informationssicherheitsziele und -strategie der Institution haben, werden systematisch analysiert und dokumentiert. Dazu zählen institutionseigene Faktoren wie z.B. vorhandene Institutionsstrategien, Werte und Institutionsziele; die Institutionsstruktur mit Hierarchien, Abteilungen und Zuständigkeitsbereichen; die in Ihrer Institution "
+        ],
+        [
+         "-",
+         "etablierte"
+        ],
+        [
+         "+",
+         "etablierten"
+        ],
+        [
+         "=",
+         " Prozesse und Arbeitsabläufe;"
+        ],
+        [
+         "+",
+         " Ressourcenmangel;"
+        ],
+        [
+         "=",
+         " vorhandene IT-Infrastruktur und Informationssysteme und die Institutionskultur und Einstellungen zur Sicherheit."
+        ]
+       ]
+      },
+      {
+       "feld": "ergebnis",
+       "name": "Ergebnis",
+       "alt": "alle für das Informationssicherheitsmanagement relevanten internen Rahmenbedingungen",
+       "neu": "alle für das Informationssicherheitsmanagement relevanten internen Einflussfaktoren",
+       "diff": [
+        [
+         "=",
+         "alle für das Informationssicherheitsmanagement relevanten internen "
+        ],
+        [
+         "-",
+         "Rahmenbedingungen"
+        ],
+        [
+         "+",
+         "Einflussfaktoren"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "GC.3.1",
+     "uuid": "de07bcb3-2a0b-44d4-bd3f-eca08ce44992",
+     "titel": "Verfahren und Regelungen",
+     "praktik": "GC",
+     "felder": [
+      {
+       "feld": "anforderung",
+       "name": "Anforderung",
+       "alt": "Governance und Compliance MUSS ein Verfahren zur systematischen Erfassung und Verwaltung von Compliance-Verpflichtungen unter Einbezug der jeweiligen Priorität für das ISMS verankern.",
+       "neu": "Governance und Compliance MUSS ein Verfahren zur systematischen Erfassung und Verwaltung der für das ISMS relevanten Compliance-Verpflichtungen verankern.",
+       "diff": [
+        [
+         "=",
+         "Governance und Compliance MUSS ein Verfahren zur systematischen Erfassung und Verwaltung "
+        ],
+        [
+         "-",
+         "von Compliance-Verpflichtungen unter Einbezug "
+        ],
+        [
+         "=",
+         "der"
+        ],
+        [
+         "-",
+         " jeweiligen Priorität"
+        ],
+        [
+         "=",
+         " für das ISMS "
+        ],
+        [
+         "+",
+         "relevanten Compliance-Verpflichtungen "
+        ],
+        [
+         "=",
+         "verankern."
+        ]
+       ]
+      },
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Die systematische Erfassung der informationssicherheitsrelevanten Compliance-Anforderungen ist Grundlage für eine wirksame Umsetzung. Das Compliance Management stellt sicher, dass alle gesetzlichen, regulatorischen und vertraglichen Verpflichtungen im Bereich der Informationssicherheit eingehalten werden. Aufgrund der hohen Komplexität des modernen Rechts ist für die Rechtspflege eine eigene Rechtsabteilung oder die Beauftragung von Mitgliedern der rechtsberatenden Berufe zweckmäßig. Die bei der Festlegung des Verfahrens im Einzelnen zu berücksichtigenden Inhalte ergeben sich aus den Anforderungen dieser Praktik. Die systematische Erfassung und Verwaltung von Compliance-Verpflichtungen für Informationssicherheit bilden die Grundlage für deren wirksame Umsetzung und kontinuierliche Überwachung.",
+       "neu": "Die systematische Erfassung der informationssicherheitsrelevanten Compliance-Anforderungen unter Einbezug der jeweiligen Priorität ist Grundlage für eine wirksame Umsetzung. Das Compliance Management stellt sicher, dass alle gesetzlichen, regulatorischen und vertraglichen Verpflichtungen im Bereich der Informationssicherheit eingehalten werden. Aufgrund der hohen Komplexität des modernen Rechts ist für die Rechtspflege eine eigene Rechtsabteilung oder die Beauftragung von Mitgliedern der rechtsberatenden Berufe zweckmäßig. Die bei der Festlegung des Verfahrens im Einzelnen zu berücksichtigenden Inhalte ergeben sich aus den Anforderungen dieser Praktik. Die systematische Erfassung und Verwaltung von Compliance-Verpflichtungen für Informationssicherheit bilden die Grundlage für deren wirksame Umsetzung und kontinuierliche Überwachung.",
+       "diff": [
+        [
+         "=",
+         "Die systematische Erfassung der informationssicherheitsrelevanten Compliance-Anforderungen"
+        ],
+        [
+         "+",
+         " unter Einbezug der jeweiligen Priorität"
+        ],
+        [
+         "=",
+         " ist Grundlage für eine wirksame Umsetzung. Das Compliance Management stellt sicher, dass alle gesetzlichen, regulatorischen und vertraglichen Verpflichtungen im Bereich der Informationssicherheit eingehalten werden. Aufgrund der hohen Komplexität des modernen Rechts ist für die Rechtspflege eine eigene Rechtsabteilung oder die Beauftragung von Mitgliedern der rechtsberatenden Berufe zweckmäßig. Die bei der Festlegung des Verfahrens im Einzelnen zu berücksichtigenden Inhalte ergeben sich aus den Anforderungen dieser Praktik. Die systematische Erfassung und Verwaltung von Compliance-Verpflichtungen für Informationssicherheit bilden die Grundlage für deren wirksame Umsetzung und kontinuierliche Überwachung."
+        ]
+       ]
+      },
+      {
+       "feld": "ergebnis",
+       "name": "Ergebnis",
+       "alt": "ein Verfahren zur systematischen Erfassung und Verwaltung von Compliance-Verpflichtungen",
+       "neu": "ein Verfahren zur systematischen Erfassung und Verwaltung der für das ISMS relevanten Compliance-Verpflichtungen",
+       "diff": [
+        [
+         "=",
+         "ein Verfahren zur systematischen Erfassung und Verwaltung "
+        ],
+        [
+         "-",
+         "von"
+        ],
+        [
+         "+",
+         "der für das ISMS relevanten"
+        ],
+        [
+         "=",
+         " Compliance-Verpflichtungen"
+        ]
+       ]
+      },
+      {
+       "feld": "ergebnis_zusatz",
+       "name": "Ergebnis, Zusatz",
+       "alt": "unter Einbezug der jeweiligen Priorität für das ISMS",
+       "neu": ""
+      }
+     ]
+    },
+    {
+     "id": "GC.3.1.1",
+     "uuid": "02747a0f-cd38-4815-9eec-351ae89dbdfe",
+     "titel": "Gesetzliche Verpflichtungen",
+     "praktik": "GC",
+     "felder": [
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Gesetzliche Verpflichtungen, welche die Verarbeitung von Informationen durch die Institution betreffen, sind dokumentiert. Gesetzliche Verpflichtungen meint alle Pflichten, die sich unmittelbar aus dem Recht ergeben, inklusive des Verfassungsrechts, Europarechts und Verordnungen. Relevante gesetzliche Verpflichtungen können sich je nach Institution z. B. aus Grundrechten, Cyber Resilience Act, Data Act, Digital Markets Act, NIS, DSGVO, BDSG, TKG, TDDDG oder GeschGehG ergeben. Hierbei werden Verpflichtungen, die sich mittelbar auswirken wie die Arbeitsstättenverordnung oder allgemeine Regelungen zur Fürsorgepflicht, auch beachtet.",
+       "neu": "Gesetzliche Verpflichtungen, welche die Verarbeitung von Informationen durch die Institution betreffen, sind umzusetzen und zu dokumentieren. Gesetzliche Verpflichtungen meint alle Pflichten, die sich unmittelbar aus dem Recht ergeben, inklusive des Verfassungsrechts, Europarechts und Verordnungen. Relevante gesetzliche Verpflichtungen können sich je nach Institution z. B. aus Grundrechten, Cyber Resilience Act, Data Act, Digital Markets Act, NIS, DSGVO, BDSG, TKG, TDDDG oder GeschGehG ergeben. Hierbei werden Verpflichtungen, die sich mittelbar auswirken wie die Arbeitsstättenverordnung oder allgemeine Regelungen zur Fürsorgepflicht, auch beachtet.",
+       "diff": [
+        [
+         "=",
+         "Gesetzliche Verpflichtungen, welche die Verarbeitung von Informationen durch die Institution betreffen, sind "
+        ],
+        [
+         "-",
+         "dokumentiert."
+        ],
+        [
+         "+",
+         "umzusetzen und zu dokumentieren."
+        ],
+        [
+         "=",
+         " Gesetzliche Verpflichtungen meint alle Pflichten, die sich unmittelbar aus dem Recht ergeben, inklusive des Verfassungsrechts, Europarechts und Verordnungen. Relevante gesetzliche Verpflichtungen können sich je nach Institution z. B. aus Grundrechten, Cyber Resilience Act, Data Act, Digital Markets Act, NIS, DSGVO, BDSG, TKG, TDDDG oder GeschGehG ergeben. Hierbei werden Verpflichtungen, die sich mittelbar auswirken wie die Arbeitsstättenverordnung oder allgemeine Regelungen zur Fürsorgepflicht, auch beachtet."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "GC.3.1.4",
+     "uuid": "6874056a-4f01-497d-8ef4-0411a55671e7",
+     "titel": "Prävention von Verstößen",
+     "praktik": "GC",
+     "felder": [
+      {
+       "feld": "anforderung",
+       "name": "Anforderung",
+       "alt": "Governance und Compliance SOLLTE Verfahren zur Prävention gegen Verstöße verankern.",
+       "neu": "Governance und Compliance MUSS Verfahren zur Prävention gegen Verstöße verankern.",
+       "diff": [
+        [
+         "=",
+         "Governance und Compliance "
+        ],
+        [
+         "-",
+         "SOLLTE"
+        ],
+        [
+         "+",
+         "MUSS"
+        ],
+        [
+         "=",
+         " Verfahren zur Prävention gegen Verstöße verankern."
+        ]
+       ]
+      },
+      {
+       "feld": "pflichtgrad",
+       "name": "Pflichtgrad",
+       "alt": "SOLLTE",
+       "neu": "MUSS"
+      }
+     ]
+    },
+    {
+     "id": "GC.4.1",
+     "uuid": "834c85a0-f793-4d6a-8eba-5f26f38979cd",
+     "titel": "Analyse der externen interessierten Parteien",
+     "praktik": "GC",
+     "felder": [
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Alle relevanten externen interessierten Parteien werden ermittelt. Die externen interessierten Parteien umfassen beispielsweise: Gesetzgeber, Aufsichtsbehörden, Kunden, Dienstleister, Gesellschaft/Öffentlichkeit. Die Relevanz und Priorität der identifizierten Anforderungen werden bewertet und auf Grundlage dessen wird festgelegt, welche dieser Anforderungen als verbindliche Verpflichtungen in das ISMS aufgenommen werden.",
+       "neu": "Alle relevanten externen interessierten Parteien werden ermittelt. Die externen interessierten Parteien umfassen beispielsweise: Gesetzgeber, Aufsichtsbehörden, Kunden, Dienstleister, Gesellschaft/Öffentlichkeit. Die Relevanz und Priorität der identifizierten Anforderungen werden bewertet und auf Grundlage dessen wird in Abstimmung mit der Institutionsleitung festgelegt, welche dieser Anforderungen als verbindliche Verpflichtungen in das ISMS aufgenommen werden.",
+       "diff": [
+        [
+         "=",
+         "Alle relevanten externen interessierten Parteien werden ermittelt. Die externen interessierten Parteien umfassen beispielsweise: Gesetzgeber, Aufsichtsbehörden, Kunden, Dienstleister, Gesellschaft/Öffentlichkeit. Die Relevanz und Priorität der identifizierten Anforderungen werden bewertet und auf Grundlage dessen wird "
+        ],
+        [
+         "+",
+         "in Abstimmung mit der Institutionsleitung "
+        ],
+        [
+         "=",
+         "festgelegt, welche dieser Anforderungen als verbindliche Verpflichtungen in das ISMS aufgenommen werden."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "GC.5.1",
+     "uuid": "551fec73-dce4-4f34-b41d-555142b09cf7",
+     "titel": "Festlegung von Zielen für die Informationssicherheit",
+     "praktik": "GC",
+     "felder": [
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Die Ziele sollten Bezug zu den Geschäftszielen der Institution aufweisen und müssen messbar und konkret sein, z. B.: 98% der aktiven Endgeräte im Netzwerk der Institution verfügen über eine aktuelle Antivirensoftware, deren Signaturdatenbank nicht älter als 24 Stunden ist. Die Ziele sollten die Anforderungen der interessierten Parteien sowie den Kontext berücksichtigen.",
+       "neu": "Die Ziele sollten Bezug zu den Geschäftszielen der Institution aufweisen und müssen messbar und konkret sein und sollten die Anforderungen der interessierten Parteien sowie den Kontext berücksichtigen. Die Informationssicherheitsleitlinie als zentrales Dokument des ISMS beschreibt die Informationssicherheitsziele sowie die Informationssicherheitsstrategie. Insbesondere legt sie die Verpflichtung und Verantwortung der Institutionsleitung fest.",
+       "diff": [
+        [
+         "=",
+         "Die Ziele sollten Bezug zu den Geschäftszielen der Institution aufweisen und müssen messbar und konkret "
+        ],
+        [
+         "-",
+         "sein, z. B.: 98% der aktiven Endgeräte im Netzwerk der Institution verfügen über eine aktuelle Antivirensoftware, deren Signaturdatenbank nicht älter als 24 Stunden ist. Die Ziele"
+        ],
+        [
+         "+",
+         "sein und"
+        ],
+        [
+         "=",
+         " sollten die Anforderungen der interessierten Parteien sowie den Kontext berücksichtigen."
+        ],
+        [
+         "+",
+         " Die Informationssicherheitsleitlinie als zentrales Dokument des ISMS beschreibt die Informationssicherheitsziele sowie die Informationssicherheitsstrategie. Insbesondere legt sie die Verpflichtung und Verantwortung der Institutionsleitung fest."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "GC.5.1.1",
+     "uuid": "a13fb400-1756-4708-b212-502d284c4308",
+     "titel": "Festlegung einer Informationssicherheitsstrategie",
+     "praktik": "GC",
+     "felder": [
+      {
+       "feld": "titel",
+       "name": "Titel",
+       "alt": "Festlegung einer Sicherheitsstrategie",
+       "neu": "Festlegung einer Informationssicherheitsstrategie",
+       "diff": [
+        [
+         "=",
+         "Festlegung einer "
+        ],
+        [
+         "-",
+         "Sicherheitsstrategie"
+        ],
+        [
+         "+",
+         "Informationssicherheitsstrategie"
+        ]
+       ]
+      },
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Die Sicherheitsstrategie legt fest, wie die Organisation die Ziele erreichen möchte und fokussiert inbesondere den übergeordneten Ansatz und die Prinzipien.",
+       "neu": "Die Informationssicherheitsstrategie dient als Orientierung für alle sicherheitsrelevanten Entscheidungen und Aktivitäten innerhalb einer Institution und fördert ein gemeinsames Verständnis der Bedeutung und Ausrichtung der Informationssicherheit. Sie legt fest, wie die Organisation die Ziele erreichen möchte und fokussiert insbesondere den übergeordneten Ansatz und die Prinzipien.",
+       "diff": [
+        [
+         "=",
+         "Die "
+        ],
+        [
+         "-",
+         "Sicherheitsstrategie"
+        ],
+        [
+         "+",
+         "Informationssicherheitsstrategie dient als Orientierung für alle sicherheitsrelevanten Entscheidungen und Aktivitäten innerhalb einer Institution und fördert ein gemeinsames Verständnis der Bedeutung und Ausrichtung der Informationssicherheit. Sie"
+        ],
+        [
+         "=",
+         " legt fest, wie die Organisation die Ziele erreichen möchte und fokussiert "
+        ],
+        [
+         "-",
+         "inbesondere"
+        ],
+        [
+         "+",
+         "insbesondere"
+        ],
+        [
+         "=",
+         " den übergeordneten Ansatz und die Prinzipien."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "GC.5.1.3",
+     "uuid": "af7b68e3-ac36-4876-a1ea-80d38407f1c1",
+     "titel": "Erstellung einer Informationssicherheitsleitlinie",
+     "praktik": "GC",
+     "felder": [
+      {
+       "feld": "titel",
+       "name": "Titel",
+       "alt": "Erstellung einer Sicherheitsleitlinie",
+       "neu": "Erstellung einer Informationssicherheitsleitlinie",
+       "diff": [
+        [
+         "=",
+         "Erstellung einer "
+        ],
+        [
+         "-",
+         "Sicherheitsleitlinie"
+        ],
+        [
+         "+",
+         "Informationssicherheitsleitlinie"
+        ]
+       ]
+      },
+      {
+       "feld": "anforderung",
+       "name": "Anforderung",
+       "alt": "Governance und Compliance MUSS eine für die Institution passende Sicherheitsleitlinie festlegen.",
+       "neu": "Governance und Compliance MUSS eine für die Institution passende Informationssicherheitsleitlinie festlegen.",
+       "diff": [
+        [
+         "=",
+         "Governance und Compliance MUSS eine für die Institution passende "
+        ],
+        [
+         "-",
+         "Sicherheitsleitlinie"
+        ],
+        [
+         "+",
+         "Informationssicherheitsleitlinie"
+        ],
+        [
+         "=",
+         " festlegen."
+        ]
+       ]
+      },
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Die Sicherheitsleitlinie dient als zentrale Weisung und als Orientierung für alle sicherheitsrelevanten Entscheidungen und Aktivitäten und fördert ein gemeinsames Verständnis der Bedeutung und Ausrichtung der Informationssicherheit. Die Leitlinie für Informationssicherheit enthält insbesondere die Gesamtverantwortung und Verpflichtung der Institutionsleitung, Informationssicherheitsziele, eine Informationssicherheitsstrategie, die Benennung der Rollen und Zuständigkeiten sowie die Verpflichtung zur kontinuierlichen Verbesserung.",
+       "neu": "Die Informationssicherheitsleitlinie ist das zentrale Dokument des ISMS. Sie dient als zentrale Weisung und als Orientierung für alle sicherheitsrelevanten Entscheidungen und Aktivitäten und fördert ein gemeinsames Verständnis der Bedeutung und Ausrichtung der Informationssicherheit. Die Leitlinie für Informationssicherheit enthält insbesondere - die Gesamtverantwortung und Verpflichtung der Institutionsleitung - Informationssicherheitsziele - eine Informationssicherheitsstrategie - die Benennung der Rollen und Zuständigkeiten - die Forderung zur Erfüllung und Einhaltung relevanter Anforderungen sowie die Verpflichtung zur kontinuierlichen Verbesserung.",
+       "diff": [
+        [
+         "=",
+         "Die "
+        ],
+        [
+         "-",
+         "Sicherheitsleitlinie"
+        ],
+        [
+         "+",
+         "Informationssicherheitsleitlinie ist das zentrale Dokument des ISMS. Sie"
+        ],
+        [
+         "=",
+         " dient als zentrale Weisung und als Orientierung für alle sicherheitsrelevanten Entscheidungen und Aktivitäten und fördert ein gemeinsames Verständnis der Bedeutung und Ausrichtung der Informationssicherheit. Die Leitlinie für Informationssicherheit enthält insbesondere "
+        ],
+        [
+         "+",
+         "- "
+        ],
+        [
+         "=",
+         "die Gesamtverantwortung und Verpflichtung der "
+        ],
+        [
+         "-",
+         "Institutionsleitung, Informationssicherheitsziele,"
+        ],
+        [
+         "+",
+         "Institutionsleitung - Informationssicherheitsziele -"
+        ],
+        [
+         "=",
+         " eine "
+        ],
+        [
+         "-",
+         "Informationssicherheitsstrategie,"
+        ],
+        [
+         "+",
+         "Informationssicherheitsstrategie -"
+        ],
+        [
+         "=",
+         " die Benennung der Rollen und Zuständigkeiten "
+        ],
+        [
+         "+",
+         "- die Forderung zur Erfüllung und Einhaltung relevanter Anforderungen "
+        ],
+        [
+         "=",
+         "sowie die Verpflichtung zur kontinuierlichen Verbesserung."
+        ]
+       ]
+      },
+      {
+       "feld": "ergebnis",
+       "name": "Ergebnis",
+       "alt": "eine für die Institution passende Sicherheitsleitlinie",
+       "neu": "eine für die Institution passende Informationssicherheitsleitlinie",
+       "diff": [
+        [
+         "=",
+         "eine für die Institution passende "
+        ],
+        [
+         "-",
+         "Sicherheitsleitlinie"
+        ],
+        [
+         "+",
+         "Informationssicherheitsleitlinie"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "GC.5.1.4",
+     "uuid": "230dbdf5-8328-4629-8734-1b2f4288d5eb",
+     "titel": "Freigabe der Informationssicherheitsleitlinie",
+     "praktik": "GC",
+     "felder": [
+      {
+       "feld": "titel",
+       "name": "Titel",
+       "alt": "Freigabe der Sicherheitsleitlinie",
+       "neu": "Freigabe der Informationssicherheitsleitlinie",
+       "diff": [
+        [
+         "=",
+         "Freigabe der "
+        ],
+        [
+         "-",
+         "Sicherheitsleitlinie"
+        ],
+        [
+         "+",
+         "Informationssicherheitsleitlinie"
+        ]
+       ]
+      },
+      {
+       "feld": "anforderung",
+       "name": "Anforderung",
+       "alt": "Governance und Compliance MUSS die festgelegte Sicherheitsleitlinie durch die Institutionsleitung autorisieren.",
+       "neu": "Governance und Compliance MUSS die festgelegte Informationssicherheitsleitlinie durch die Institutionsleitung autorisieren.",
+       "diff": [
+        [
+         "=",
+         "Governance und Compliance MUSS die festgelegte "
+        ],
+        [
+         "-",
+         "Sicherheitsleitlinie"
+        ],
+        [
+         "+",
+         "Informationssicherheitsleitlinie"
+        ],
+        [
+         "=",
+         " durch die Institutionsleitung autorisieren."
+        ]
+       ]
+      },
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Diese Autorisierung muss dokumentiert werden.",
+       "neu": "Eine Autorisierung der Informationssicherheitsleitlinie durch die Institutionsleitung erfolgt durch Freigabe (Unterschrift) und anschließende Bekanntgabe.",
+       "diff": [
+        [
+         "-",
+         "Diese"
+        ],
+        [
+         "+",
+         "Eine"
+        ],
+        [
+         "=",
+         " Autorisierung "
+        ],
+        [
+         "-",
+         "muss dokumentiert werden."
+        ],
+        [
+         "+",
+         "der Informationssicherheitsleitlinie durch die Institutionsleitung erfolgt durch Freigabe (Unterschrift) und anschließende Bekanntgabe."
+        ]
+       ]
+      },
+      {
+       "feld": "ergebnis",
+       "name": "Ergebnis",
+       "alt": "die festgelegte Sicherheitsleitlinie",
+       "neu": "die festgelegte Informationssicherheitsleitlinie",
+       "diff": [
+        [
+         "=",
+         "die festgelegte "
+        ],
+        [
+         "-",
+         "Sicherheitsleitlinie"
+        ],
+        [
+         "+",
+         "Informationssicherheitsleitlinie"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "GC.6.1",
+     "uuid": "ebff4c7b-77b1-4d08-bc57-37d3ca16242c",
+     "titel": "Festlegung des Anwendungsbereichs",
+     "praktik": "GC",
+     "felder": [
+      {
+       "feld": "titel",
+       "name": "Titel",
+       "alt": "Festlegung des Geltungsbereichs",
+       "neu": "Festlegung des Anwendungsbereichs",
+       "diff": [
+        [
+         "=",
+         "Festlegung des "
+        ],
+        [
+         "-",
+         "Geltungsbereichs"
+        ],
+        [
+         "+",
+         "Anwendungsbereichs"
+        ]
+       ]
+      },
+      {
+       "feld": "anforderung",
+       "name": "Anforderung",
+       "alt": "Governance und Compliance MUSS den nachvollziehbar abgegrenzten Geltungsbereich nach Freigabe der Institutionsleitung festlegen.",
+       "neu": "Governance und Compliance MUSS den nachvollziehbar abgegrenzten Anwendungsbereich nach Freigabe der Institutionsleitung festlegen.",
+       "diff": [
+        [
+         "=",
+         "Governance und Compliance MUSS den nachvollziehbar abgegrenzten "
+        ],
+        [
+         "-",
+         "Geltungsbereich"
+        ],
+        [
+         "+",
+         "Anwendungsbereich"
+        ],
+        [
+         "=",
+         " nach Freigabe der Institutionsleitung festlegen."
+        ]
+       ]
+      },
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Der Geltungsbereich legt den formalen und organisatorischen Umfang (Scope) fest, in dem das ISMS angewendet wird. Es wird festgelegt, welche Institutionsbereiche und Tätigkeiten formell zum Geltungsbereich gehören und infrastrukturell abgegrenzt, welche Standorte und Systeme innerhalb des Geltungsbereichs liegen; welche externen Partner oder Dienstleister in das ISMS einzubeziehen sind und welche Bereiche bewusst nicht Bestandteil des Geltungsbereichs sind.",
+       "neu": "Der Anwendungsbereich legt den formalen und organisatorischen Umfang (Scope) fest, in dem das ISMS angewendet wird. Es wird festgelegt, welche Institutionsbereiche und Tätigkeiten formell zum Anwendungsbereich gehören und es wird infrastrukturell abgegrenzt, welche Standorte und Systeme innerhalb des Anwendungsbereichs liegen; welche externen Partner oder Dienstleister in das ISMS einzubeziehen sind und welche Bereiche bewusst nicht Bestandteil des Anwendungsbereichs sind. Bei der Festlegung des Anwendungsbereichs ist außerdem wichtig, dass die betrachteten Geschäftsprozesse vollständig enthalten sind. Ein Anwendungsbereich kann einen oder mehrere Informationsverbünde enthalten. Ausgeschlossene Bereiche müssen gegenüber dem Anwendungsbereich wirksam abgegrenzt sein. Eine Abgrenzung, die nur dokumentiert, aber organisatorisch und technisch nicht durchgesetzt ist, ist keine Abgrenzung im Sinne dieser Anforderung.",
+       "diff": [
+        [
+         "=",
+         "Der "
+        ],
+        [
+         "-",
+         "Geltungsbereich"
+        ],
+        [
+         "+",
+         "Anwendungsbereich"
+        ],
+        [
+         "=",
+         " legt den formalen und organisatorischen Umfang (Scope) fest, in dem das ISMS angewendet wird. Es wird festgelegt, welche Institutionsbereiche und Tätigkeiten formell zum "
+        ],
+        [
+         "-",
+         "Geltungsbereich"
+        ],
+        [
+         "+",
+         "Anwendungsbereich"
+        ],
+        [
+         "=",
+         " gehören und"
+        ],
+        [
+         "+",
+         " es wird"
+        ],
+        [
+         "=",
+         " infrastrukturell abgegrenzt, welche Standorte und Systeme innerhalb des "
+        ],
+        [
+         "-",
+         "Geltungsbereichs"
+        ],
+        [
+         "+",
+         "Anwendungsbereichs"
+        ],
+        [
+         "=",
+         " liegen; welche externen Partner oder Dienstleister in das ISMS einzubeziehen sind und welche Bereiche bewusst nicht Bestandteil des "
+        ],
+        [
+         "-",
+         "Geltungsbereichs"
+        ],
+        [
+         "+",
+         "Anwendungsbereichs"
+        ],
+        [
+         "=",
+         " sind."
+        ],
+        [
+         "+",
+         " Bei der Festlegung des Anwendungsbereichs ist außerdem wichtig, dass die betrachteten Geschäftsprozesse vollständig enthalten sind. Ein Anwendungsbereich kann einen oder mehrere Informationsverbünde enthalten. Ausgeschlossene Bereiche müssen gegenüber dem Anwendungsbereich wirksam abgegrenzt sein. Eine Abgrenzung, die nur dokumentiert, aber organisatorisch und technisch nicht durchgesetzt ist, ist keine Abgrenzung im Sinne dieser Anforderung."
+        ]
+       ]
+      },
+      {
+       "feld": "ergebnis",
+       "name": "Ergebnis",
+       "alt": "den nachvollziehbar abgegrenzten Geltungsbereich",
+       "neu": "den nachvollziehbar abgegrenzten Anwendungsbereich",
+       "diff": [
+        [
+         "=",
+         "den nachvollziehbar abgegrenzten "
+        ],
+        [
+         "-",
+         "Geltungsbereich"
+        ],
+        [
+         "+",
+         "Anwendungsbereich"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "GC.7.1",
+     "uuid": "bdbc4d9b-c0d7-4f5a-8e07-ba12b4049625",
+     "titel": "Vorgehen bei der Informationssicherheitseinstufung",
+     "praktik": "GC",
+     "felder": [
+      {
+       "feld": "anforderung",
+       "name": "Anforderung",
+       "alt": "Governance und Compliance MUSS ein Verfahren für die Festlegung von Geschäftsprozessen und die Einstufung des Schutzbedarfs dieser Geschäftsprozesse oder den hierbei verarbeiteten Informationen verankern.",
+       "neu": "Governance und Compliance MUSS ein Verfahren für die Identifikation von Geschäftsprozessen und die Einstufung des Schutzbedarfs dieser Geschäftsprozesse oder der hierbei verarbeiteten Informationen verankern.",
+       "diff": [
+        [
+         "=",
+         "Governance und Compliance MUSS ein Verfahren für die "
+        ],
+        [
+         "-",
+         "Festlegung"
+        ],
+        [
+         "+",
+         "Identifikation"
+        ],
+        [
+         "=",
+         " von Geschäftsprozessen und die Einstufung des Schutzbedarfs dieser Geschäftsprozesse oder "
+        ],
+        [
+         "-",
+         "den"
+        ],
+        [
+         "+",
+         "der"
+        ],
+        [
+         "=",
+         " hierbei verarbeiteten Informationen verankern."
+        ]
+       ]
+      },
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Die Informationssicherheitseinstufung dient der systematischen Identifikation des Schutzbedarfs von Geschäftsprozessen und verarbeiteten Informationen. Hierbei wird zwischen dem Schutzbedarf „normal“ und „hoch“ unterschieden. Der prozessorientierte Ansatz stellt die Verbindung zwischen Geschäftsprozessen und Informationen in den Vordergrund. Die konkrete Ausgestaltung dieses Verfahrens obliegt der Instution(-sleitung).",
+       "neu": "Die Informationssicherheitseinstufung dient der systematischen Identifikation des Schutzbedarfs von Geschäftsprozessen und verarbeiteten Informationen. Hierbei wird zwischen dem Schutzbedarf „normal“ und „hoch“ unterschieden. Der prozessorientierte Ansatz stellt die Verbindung zwischen Geschäftsprozessen und Informationen in den Vordergrund. Die konkrete Ausgestaltung dieses Verfahrens obliegt der Institution(-sleitung).",
+       "diff": [
+        [
+         "=",
+         "Die Informationssicherheitseinstufung dient der systematischen Identifikation des Schutzbedarfs von Geschäftsprozessen und verarbeiteten Informationen. Hierbei wird zwischen dem Schutzbedarf „normal“ und „hoch“ unterschieden. Der prozessorientierte Ansatz stellt die Verbindung zwischen Geschäftsprozessen und Informationen in den Vordergrund. Die konkrete Ausgestaltung dieses Verfahrens obliegt der "
+        ],
+        [
+         "-",
+         "Instution(-sleitung)."
+        ],
+        [
+         "+",
+         "Institution(-sleitung)."
+        ]
+       ]
+      },
+      {
+       "feld": "ergebnis",
+       "name": "Ergebnis",
+       "alt": "ein Verfahren für die Festlegung von Geschäftsprozessen und die Einstufung des Schutzbedarfs",
+       "neu": "ein Verfahren für die Identifikation von Geschäftsprozessen und die Einstufung des Schutzbedarfs",
+       "diff": [
+        [
+         "=",
+         "ein Verfahren für die "
+        ],
+        [
+         "-",
+         "Festlegung"
+        ],
+        [
+         "+",
+         "Identifikation"
+        ],
+        [
+         "=",
+         " von Geschäftsprozessen und die Einstufung des Schutzbedarfs"
+        ]
+       ]
+      },
+      {
+       "feld": "ergebnis_zusatz",
+       "name": "Ergebnis, Zusatz",
+       "alt": "dieser Geschäftsprozesse oder den hierbei verarbeiteten Informationen",
+       "neu": "dieser Geschäftsprozesse oder der hierbei verarbeiteten Informationen",
+       "diff": [
+        [
+         "=",
+         "dieser Geschäftsprozesse oder "
+        ],
+        [
+         "-",
+         "den"
+        ],
+        [
+         "+",
+         "der"
+        ],
+        [
+         "=",
+         " hierbei verarbeiteten Informationen"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "GC.7.1.1",
+     "uuid": "b75cea5b-dc1e-4b96-b34a-5053242dabc1",
+     "titel": "Festlegung der Geschäftsprozesse",
+     "praktik": "GC",
+     "felder": [
+      {
+       "feld": "anforderung",
+       "name": "Anforderung",
+       "alt": "Governance und Compliance MUSS die Geschäftsprozesse oder Informationen die für den Geltungsbereich relevant sind festlegen.",
+       "neu": "Governance und Compliance MUSS die Geschäftsprozesse, die für den Anwendungsbereich relevant sind, festlegen.",
+       "diff": [
+        [
+         "=",
+         "Governance und Compliance MUSS die "
+        ],
+        [
+         "-",
+         "Geschäftsprozesse oder Informationen"
+        ],
+        [
+         "+",
+         "Geschäftsprozesse,"
+        ],
+        [
+         "=",
+         " die für den "
+        ],
+        [
+         "-",
+         "Geltungsbereich"
+        ],
+        [
+         "+",
+         "Anwendungsbereich"
+        ],
+        [
+         "=",
+         " relevant "
+        ],
+        [
+         "-",
+         "sind"
+        ],
+        [
+         "+",
+         "sind,"
+        ],
+        [
+         "=",
+         " festlegen."
+        ]
+       ]
+      },
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Hierbei kann oft auf bestehende Prozesslandkarten und Managementsysteme zurückgegriffen werden. Besteht noch keine Prozessübersicht in der Institution, so können die technischen und organisatorischen Praktiken als Ausgangsvorschlag für relevante Prozesse herangezogen werden (siehe Prozessschritt 2 - Anforderungsanalyse).",
+       "neu": "Hierbei kann oft auf bestehende Prozesslandkarten und Managementsysteme zurückgegriffen werden. Besteht noch keine Prozessübersicht in der Institution, kann auf eine vereinfachte Methode zur Geschäftsprozessanalyse zurückgegriffen werden. Geschäftsprozesse bilden die Grundlage für die Schutzbedarfsfeststellung, die Identifizierung der Assets der Institution sowie für die Risikobetrachtung.",
+       "diff": [
+        [
+         "=",
+         "Hierbei kann oft auf bestehende Prozesslandkarten und Managementsysteme zurückgegriffen werden. Besteht noch keine Prozessübersicht in der Institution, "
+        ],
+        [
+         "-",
+         "so können"
+        ],
+        [
+         "+",
+         "kann auf eine vereinfachte Methode zur Geschäftsprozessanalyse zurückgegriffen werden. Geschäftsprozesse bilden"
+        ],
+        [
+         "=",
+         " die "
+        ],
+        [
+         "-",
+         "technischen und organisatorischen Praktiken als Ausgangsvorschlag"
+        ],
+        [
+         "+",
+         "Grundlage"
+        ],
+        [
+         "=",
+         " für "
+        ],
+        [
+         "-",
+         "relevante Prozesse herangezogen werden (siehe Prozessschritt 2 - Anforderungsanalyse)."
+        ],
+        [
+         "+",
+         "die Schutzbedarfsfeststellung, die Identifizierung der Assets der Institution sowie für die Risikobetrachtung."
+        ]
+       ]
+      },
+      {
+       "feld": "ergebnis",
+       "name": "Ergebnis",
+       "alt": "die Geschäftsprozesse oder Informationen",
+       "neu": "die Geschäftsprozesse",
+       "diff": [
+        [
+         "=",
+         "die Geschäftsprozesse"
+        ],
+        [
+         "-",
+         " oder Informationen"
+        ]
+       ]
+      },
+      {
+       "feld": "ergebnis_zusatz",
+       "name": "Ergebnis, Zusatz",
+       "alt": "die für den Geltungsbereich relevant sind",
+       "neu": ", die für den Anwendungsbereich relevant sind,",
+       "diff": [
+        [
+         "+",
+         ", "
+        ],
+        [
+         "=",
+         "die für den "
+        ],
+        [
+         "-",
+         "Geltungsbereich"
+        ],
+        [
+         "+",
+         "Anwendungsbereich"
+        ],
+        [
+         "=",
+         " relevant "
+        ],
+        [
+         "-",
+         "sind"
+        ],
+        [
+         "+",
+         "sind,"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "GC.7.1.2",
+     "uuid": "7a951196-bf44-463f-91b6-8cf140c97e4c",
+     "titel": "Festlegung des Schutzbedarfs",
+     "praktik": "GC",
+     "felder": [
+      {
+       "feld": "anforderung",
+       "name": "Anforderung",
+       "alt": "Governance und Compliance MUSS eine Einstufung des Schutzbedarfs der relevanten Geschäftsprozesse oder Informationen unter Berücksichtigung der Geschäftsziele und in Absprache mit der Institutionsleitung festlegen.",
+       "neu": "Governance und Compliance MUSS eine Einstufung des Schutzbedarfs der identifizierten Geschäftsprozesse unter Berücksichtigung der Geschäftsziele und in Absprache mit der Institutionsleitung festlegen.",
+       "diff": [
+        [
+         "=",
+         "Governance und Compliance MUSS eine Einstufung des Schutzbedarfs der "
+        ],
+        [
+         "-",
+         "relevanten"
+        ],
+        [
+         "+",
+         "identifizierten"
+        ],
+        [
+         "=",
+         " Geschäftsprozesse"
+        ],
+        [
+         "-",
+         " oder Informationen"
+        ],
+        [
+         "=",
+         " unter Berücksichtigung der Geschäftsziele und in Absprache mit der Institutionsleitung festlegen."
+        ]
+       ]
+      },
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Das Ergebnis der Schutzbedarfsfeststellung ist eine Übersicht des Schutzbedarfs der zu verarbeitenden Informationen, sowie der Relevanz der Geschäftsprozesse. Die Einstufung erfolgt dabei in den Stufen „normal“ oder „hoch“. Die Einstufung richtet sich nach der Bedeutung des Geschäftsprozess für die Geschäftsziele oder den gesetzlichen Auftrag der Institution. Priorität für die weitere Abarbeitung hat zunächst der wichtigste Geschäftsprozess, d.h. derjenige Geschäftsprozess, dessen Informationsschutz für den Fortbestand der Institution von essentieller Bedeutung ist. Die Entscheidung darüber, welcher Geschäftsprozess am wichtigsten ist, obliegt der Institutionsleitung. Droht bei einer Verletzung der Vertraulichkeit, Integrität oder Verfügbarkeit von Informationen in diesem Geschäftsprozess ein existenzbedrohender finanzieller oder existenzbedrohender Reputationsschaden oder sind folgenschwere Auswirkungen einer Verletzung der Sicherheitsziele auf die Geschäftsziele oder bestehende Verpflichtungen zu befürchten, so ist der Schutzbedarf des Prozesses als hoch einzustufen. Das gleiche gilt, wenn innerhalb eines Geschäftsprozesses Informationen verarbeitet werden, die als besonders vertraulich eingestuft werden.",
+       "neu": "Das Ergebnis der Schutzbedarfsfeststellung ist eine Übersicht des Schutzbedarfs der identifizierten Geschäftsprozesse. Bei der Schutzbedarfsfeststellung wird für die erfassten Geschäftsprozesse entschieden, welchen Schutzbedarf sie bezüglich der Grundwerte Vertraulichkeit, Integrität und Verfügbarkeit besitzen. Institutionen können eigene Grundwerte nach Bedarf hinzufügen. Hierbei sind die im Geschäftsprozess verarbeiteten Informationen heranzuziehen. Der Schutzbedarf orientiert sich an den möglichen Schäden, die mit einer Beeinträchtigung der jeweiligen Geschäftsprozesse verbunden sind. Die Einstufung richtet sich nach der Bedeutung des Geschäftsprozesses für die Geschäftsziele oder den gesetzlichen Auftrag der Institution und erfolgt dabei in den Stufen „normal“ (die Auswirkungen sind begrenzt und überschaubar) oder „hoch“ (die Auswirkungen können beträchtlich sein). Priorität für die weitere Abarbeitung hat zunächst der wichtigste Geschäftsprozess, d.h. derjenige Geschäftsprozess, dessen Informationsschutz für den Fortbestand der Institution von essentieller Bedeutung ist. Die Entscheidung darüber, welcher Geschäftsprozess am wichtigsten ist, obliegt der Institutionsleitung. Droht bei einer Verletzung der Vertraulichkeit, Integrität oder Verfügbarkeit von Informationen in diesem Geschäftsprozess ein existenzbedrohender finanzieller oder existenzbedrohender Reputationsschaden oder sind folgenschwere Auswirkungen einer Verletzung der Sicherheitsziele auf die Geschäftsziele oder bestehende Verpflichtungen zu befürchten, so ist der Schutzbedarf des Prozesses als hoch einzustufen. Das Gleiche gilt, wenn innerhalb eines Geschäftsprozesses Informationen verarbeitet werden, die als besonders vertraulich eingestuft werden. Die Institution kann darüber hinaus optional weitere eigene Schutzbedarfskategorien für sich definieren. Die eigenen Schutzbedarfskategorien sind hierbei auf die regulären Schutzbedarfskategorien des Grundschutzes zu mappen. Im Ergebnis muss für ein zertifizierbares ISMS in der niedrigsten Kategorie stets der Stand der Technik eingehalten werden. Die Zielobjekte, die ein Geschäftsprozess nutzt, erben seinen Schutzbedarf. Nutzen mehrere Geschäftsprozesse dasselbe Zielobjekt, erhält das Zielobjekt je Grundwert den höchsten Schutzbedarf dieser Geschäftsprozesse (Maximumprinzip). Von diesem Ergebnis darf die Institution in zwei Fällen mit dokumentierter Begründung abweichen: Verarbeitet ein Zielobjekt Informationen mehrerer Geschäftsprozesse mit normalem Schutzbedarf, kann die Häufung zu einem hohen Schutzbedarf des Zielobjekts führen (Kumulationseffekt). Verteilt sich die Verarbeitung eines Geschäftsprozesses mit hohem Schutzbedarf so auf mehrere Zielobjekte, dass ein einzelnes Zielobjekt nur einen unwesentlichen Teil trägt, kann der Schutzbedarf dieses Zielobjekts normal sein (Verteilungseffekt).",
+       "diff": [
+        [
+         "=",
+         "Das Ergebnis der Schutzbedarfsfeststellung ist eine Übersicht des Schutzbedarfs der "
+        ],
+        [
+         "-",
+         "zu verarbeitenden Informationen, sowie"
+        ],
+        [
+         "+",
+         "identifizierten Geschäftsprozesse. Bei"
+        ],
+        [
+         "=",
+         " der "
+        ],
+        [
+         "-",
+         "Relevanz"
+        ],
+        [
+         "+",
+         "Schutzbedarfsfeststellung wird für die erfassten Geschäftsprozesse entschieden, welchen Schutzbedarf sie bezüglich"
+        ],
+        [
+         "=",
+         " der "
+        ],
+        [
+         "-",
+         "Geschäftsprozesse. Die Einstufung erfolgt dabei in"
+        ],
+        [
+         "+",
+         "Grundwerte Vertraulichkeit, Integrität und Verfügbarkeit besitzen. Institutionen können eigene Grundwerte nach Bedarf hinzufügen. Hierbei sind die im Geschäftsprozess verarbeiteten Informationen heranzuziehen. Der Schutzbedarf orientiert sich an"
+        ],
+        [
+         "=",
+         " den "
+        ],
+        [
+         "-",
+         "Stufen „normal“ oder „hoch“."
+        ],
+        [
+         "+",
+         "möglichen Schäden, die mit einer Beeinträchtigung der jeweiligen Geschäftsprozesse verbunden sind."
+        ],
+        [
+         "=",
+         " Die Einstufung richtet sich nach der Bedeutung des "
+        ],
+        [
+         "-",
+         "Geschäftsprozess"
+        ],
+        [
+         "+",
+         "Geschäftsprozesses"
+        ],
+        [
+         "=",
+         " für die Geschäftsziele oder den gesetzlichen Auftrag der "
+        ],
+        [
+         "-",
+         "Institution."
+        ],
+        [
+         "+",
+         "Institution und erfolgt dabei in den Stufen „normal“ (die Auswirkungen sind begrenzt und überschaubar) oder „hoch“ (die Auswirkungen können beträchtlich sein)."
+        ],
+        [
+         "=",
+         " Priorität für die weitere Abarbeitung hat zunächst der wichtigste Geschäftsprozess, d.h. derjenige Geschäftsprozess, dessen Informationsschutz für den Fortbestand der Institution von essentieller Bedeutung ist. Die Entscheidung darüber, welcher Geschäftsprozess am wichtigsten ist, obliegt der Institutionsleitung. Droht bei einer Verletzung der Vertraulichkeit, Integrität oder Verfügbarkeit von Informationen in diesem Geschäftsprozess ein existenzbedrohender finanzieller oder existenzbedrohender Reputationsschaden oder sind folgenschwere Auswirkungen einer Verletzung der Sicherheitsziele auf die Geschäftsziele oder bestehende Verpflichtungen zu befürchten, so ist der Schutzbedarf des Prozesses als hoch einzustufen. Das "
+        ],
+        [
+         "-",
+         "gleiche"
+        ],
+        [
+         "+",
+         "Gleiche"
+        ],
+        [
+         "=",
+         " gilt, wenn innerhalb eines Geschäftsprozesses Informationen verarbeitet werden, die als besonders vertraulich eingestuft werden."
+        ],
+        [
+         "+",
+         " Die Institution kann darüber hinaus optional weitere eigene Schutzbedarfskategorien für sich definieren. Die eigenen Schutzbedarfskategorien sind hierbei auf die regulären Schutzbedarfskategorien des Grundschutzes zu mappen. Im Ergebnis muss für ein zertifizierbares ISMS in der niedrigsten Kategorie stets der Stand der Technik eingehalten werden. Die Zielobjekte, die ein Geschäftsprozess nutzt, erben seinen Schutzbedarf. Nutzen mehrere Geschäftsprozesse dasselbe Zielobjekt, erhält das Zielobjekt je Grundwert den höchsten Schutzbedarf dieser Geschäftsprozesse (Maximumprinzip). Von diesem Ergebnis darf die Institution in zwei Fällen mit dokumentierter Begründung abweichen: Verarbeitet ein Zielobjekt Informationen mehrerer Geschäftsprozesse mit normalem Schutzbedarf, kann die Häufung zu einem hohen Schutzbedarf des Zielobjekts führen (Kumulationseffekt). Verteilt sich die Verarbeitung eines Geschäftsprozesses mit hohem Schutzbedarf so auf mehrere Zielobjekte, dass ein einzelnes Zielobjekt nur einen unwesentlichen Teil trägt, kann der Schutzbedarf dieses Zielobjekts normal sein (Verteilungseffekt)."
+        ]
+       ]
+      },
+      {
+       "feld": "ergebnis",
+       "name": "Ergebnis",
+       "alt": "eine Einstufung des Schutzbedarfs der relevanten Geschäftsprozesse oder Informationen",
+       "neu": "eine Einstufung des Schutzbedarfs der identifizierten Geschäftsprozesse",
+       "diff": [
+        [
+         "=",
+         "eine Einstufung des Schutzbedarfs der "
+        ],
+        [
+         "-",
+         "relevanten"
+        ],
+        [
+         "+",
+         "identifizierten"
+        ],
+        [
+         "=",
+         " Geschäftsprozesse"
+        ],
+        [
+         "-",
+         " oder Informationen"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "GC.7.2",
+     "uuid": "c86010f0-6e07-429a-a203-529ebdc6c99a",
+     "titel": "Geschäftsprozesse mit hohem Schutzbedarf",
+     "praktik": "GC",
+     "felder": [
+      {
+       "feld": "anforderung",
+       "name": "Anforderung",
+       "alt": "Governance und Compliance MUSS eine dedizierte Risikobetrachtung von Geschäftsprozessen oder Informationen mit hohem Schutzbedarf entsprechend der gewählten Methodik für das Informationssicherheitsrisikomanagement ausführen.",
+       "neu": "Governance und Compliance MUSS für Geschäftsprozesse mit hohem Schutzbedarf eine Risikobetrachtung ausführen.",
+       "diff": [
+        [
+         "=",
+         "Governance und Compliance MUSS "
+        ],
+        [
+         "-",
+         "eine dedizierte Risikobetrachtung von Geschäftsprozessen oder Informationen"
+        ],
+        [
+         "+",
+         "für Geschäftsprozesse"
+        ],
+        [
+         "=",
+         " mit hohem Schutzbedarf "
+        ],
+        [
+         "-",
+         "entsprechend der gewählten Methodik für das Informationssicherheitsrisikomanagement"
+        ],
+        [
+         "+",
+         "eine Risikobetrachtung"
+        ],
+        [
+         "=",
+         " ausführen."
+        ]
+       ]
+      },
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Diese Anforderung stellt den Aussprungpunkt in die Risikobetrachtung dar, deren konkrete Ausgestaltung nicht durch den GS++ vorgegeben wird. Gängige Standards als Basis für ein Risikomanagement sind die ISO27005, die ISO31000 oder der BSI Standard 200-3.",
+       "neu": "Diese Anforderung stellt den Aussprungpunkt in die Risikobetrachtung dar, deren konkrete Ausgestaltung nicht durch den Grundschutz vorgegeben wird. Gängige Standards als Basis für ein Risikomanagement sind die ISO 27005, die ISO 31000 oder der BSI Standard 200-3. Als Hilfestellung zur Ermittlung eines hohen Schutzbedarfs können aber die nachfolgenden Schadensszenarien herangezogen werden: • Verstoß gegen Gesetze/Vorschriften/Verträge, bei denen der Verstoß eine existenzbedrohende Konsequenz für die Institution nach sich zieht • Beeinträchtigung des informationellen Selbstbestimmungsrechts, wenn dies zu einem erheblichen Reputationsschaden führt • Beeinträchtigung der persönlichen Unversehrtheit • Negative Innen- oder Außenwirkung, wenn die Reputation der Institution dadurch nachhaltig geschädigt wird • Finanzielle Auswirkungen, welche ein existenzbedrohendes Ausmaß annehmen",
+       "diff": [
+        [
+         "=",
+         "Diese Anforderung stellt den Aussprungpunkt in die Risikobetrachtung dar, deren konkrete Ausgestaltung nicht durch den "
+        ],
+        [
+         "-",
+         "GS++"
+        ],
+        [
+         "+",
+         "Grundschutz"
+        ],
+        [
+         "=",
+         " vorgegeben wird. Gängige Standards als Basis für ein Risikomanagement sind die "
+        ],
+        [
+         "-",
+         "ISO27005,"
+        ],
+        [
+         "+",
+         "ISO 27005,"
+        ],
+        [
+         "=",
+         " die "
+        ],
+        [
+         "-",
+         "ISO31000"
+        ],
+        [
+         "+",
+         "ISO 31000"
+        ],
+        [
+         "=",
+         " oder der BSI Standard 200-3."
+        ],
+        [
+         "+",
+         " Als Hilfestellung zur Ermittlung eines hohen Schutzbedarfs können aber die nachfolgenden Schadensszenarien herangezogen werden: • Verstoß gegen Gesetze/Vorschriften/Verträge, bei denen der Verstoß eine existenzbedrohende Konsequenz für die Institution nach sich zieht • Beeinträchtigung des informationellen Selbstbestimmungsrechts, wenn dies zu einem erheblichen Reputationsschaden führt • Beeinträchtigung der persönlichen Unversehrtheit • Negative Innen- oder Außenwirkung, wenn die Reputation der Institution dadurch nachhaltig geschädigt wird • Finanzielle Auswirkungen, welche ein existenzbedrohendes Ausmaß annehmen"
+        ]
+       ]
+      },
+      {
+       "feld": "ergebnis",
+       "name": "Ergebnis",
+       "alt": "eine dedizierte Risikobetrachtung von Geschäftsprozessen oder Informationen mit hohem Schutzbedarf",
+       "neu": "eine Risikobetrachtung",
+       "diff": [
+        [
+         "=",
+         "eine "
+        ],
+        [
+         "-",
+         "dedizierte "
+        ],
+        [
+         "=",
+         "Risikobetrachtung"
+        ],
+        [
+         "-",
+         " von Geschäftsprozessen oder Informationen mit hohem Schutzbedarf"
+        ]
+       ]
+      },
+      {
+       "feld": "ergebnis_zusatz",
+       "name": "Ergebnis, Zusatz",
+       "alt": "entsprechend der gewählten Methodik für das Informationssicherheitsrisikomanagement",
+       "neu": "für Geschäftsprozesse mit hohem Schutzbedarf",
+       "diff": [
+        [
+         "-",
+         "entsprechend der gewählten Methodik "
+        ],
+        [
+         "=",
+         "für "
+        ],
+        [
+         "-",
+         "das Informationssicherheitsrisikomanagement"
+        ],
+        [
+         "+",
+         "Geschäftsprozesse mit hohem Schutzbedarf"
+        ]
+       ]
+      },
+      {
+       "feld": "dokument",
+       "name": "Dokumentiert in",
+       "alt": "Risikobetrachtung",
+       "neu": ""
+      }
+     ]
+    },
+    {
+     "id": "GC.8.1",
+     "uuid": "4378f5ac-3387-408e-974a-b04e5079c372",
+     "titel": "Verfahren zur Ressourcenplanung",
+     "praktik": "GC",
+     "felder": [
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Die Ressourcenplanung berücksichtigt die personellen, finanziellen und materiellen bzw. technischen Ressourcen.",
+       "neu": "Die Ressourcenplanung berücksichtigt die personellen, finanziellen und materiellen bzw. technischen Ressourcen. Die Institutionsleitung trägt die Verantwortung, die für das ISMS erforderlichen Ressourcen bereitzustellen.",
+       "diff": [
+        [
+         "=",
+         "Die Ressourcenplanung berücksichtigt die personellen, finanziellen und materiellen bzw. technischen Ressourcen."
+        ],
+        [
+         "+",
+         " Die Institutionsleitung trägt die Verantwortung, die für das ISMS erforderlichen Ressourcen bereitzustellen."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "GC.9.1.1.1",
+     "uuid": "96ebe8f3-2419-45d0-b981-dc973d21c17c",
+     "titel": "Informationssicherheitsbeauftragter",
+     "praktik": "GC",
+     "felder": [
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Informationssicherheit liegt in der Verantwortung der Institutionsleitung. Die operative Aufgabe „Informationssicherheit“ wird an einen Informationssicherheitsbeauftragten (ISB) delegiert, der diese Aufgabe innerhalb der Institution koordiniert und vorantreibt. Daher ist diese Rolle in jeder Institution (unabhängig von Art und Größe) zu besetzen. Je nach Art und Ausrichtung der Institution wird der ISB anders genannt. Häufige Titel sind neben dem Informationssicherheitsbeauftragten, Chief Information Security Officer (CISO) oder Informationssicherheitsmanager (ISM). Die Hauptaufgabe des ISB besteht darin, die Institutionsleitung bei deren Aufgabenwahrnehmung bezüglich der Informationssicherheit zu beraten und diese bei der Umsetzung zu unterstützen. Zu den ISB-Aufgaben gehört es u.a., den Sicherheitsprozess operativ zu steuern und zu koordinieren, die Institutionsleitung bei der Erstellung der Sicherheitsleitlinie zu unterstützen, die Erstellung des Sicherheitskonzepts und zugehöriger Teilkonzepte und Richtlinien zu koordinieren, den Umsetzungsplan für Sicherheitsmaßnahmen anzufertigen, sowie ihre Umsetzung zu initiieren und zu überprüfen, der Institutionsleitung und anderen Sicherheitsverantwortlichen über den Status der Informationssicherheit zu berichten, sicherheitsrelevante Projekte zu koordinieren, sicherheitsrelevante Vorfälle zu untersuchen, sowie Sensibilisierungen und Schulungen zur Informationssicherheit zu initiieren und zu koordinieren.",
+       "neu": "Informationssicherheit liegt in der Verantwortung der Institutionsleitung. Die operative Aufgabe „Informationssicherheit“ wird an einen Informationssicherheitsbeauftragten (ISB) delegiert, der diese Aufgabe innerhalb der Institution koordiniert und vorantreibt. Daher ist diese Rolle in jeder Institution (unabhängig von Art und Größe) zu besetzen. Je nach Art und Ausrichtung der Institution wird der ISB anders genannt. Häufige Titel sind neben dem Informationssicherheitsbeauftragten, Chief Information Security Officer (CISO) oder Informationssicherheitsmanager (ISM). Die Hauptaufgabe des ISB besteht darin, die Institutionsleitung bei deren Aufgabenwahrnehmung bezüglich der Informationssicherheit zu beraten und diese bei der Umsetzung zu unterstützen. Zu den ISB-Aufgaben gehört es u.a., den Sicherheitsprozess operativ zu steuern und zu koordinieren, die Institutionsleitung bei der Erstellung der Sicherheitsleitlinie zu unterstützen, die Erstellung des Sicherheitskonzepts und zugehöriger Teilkonzepte und Richtlinien zu koordinieren, den Umsetzungsplan für Sicherheitsmaßnahmen anzufertigen, sowie ihre Umsetzung zu initiieren und zu überprüfen, der Institutionsleitung und anderen Sicherheitsverantwortlichen über den Status der Informationssicherheit zu berichten, sicherheitsrelevante Projekte zu koordinieren, sicherheitsrelevante Vorfälle zu untersuchen, sowie Sensibilisierungen und Schulungen zur Informationssicherheit zu initiieren und zu koordinieren. Der ISB oder eine andere Rolle aus der Sicherheitsorganisation muss in sicherheitsrelevanten Projekten, beispielsweise bei der Einführung eines neuen Systems oder einer neuen Software, eingebunden und über die wesentlichen Inhalte informiert werden. Dies bedeutet nicht, dass der ISB eine aktive Rolle in allen sicherheitsrelevanten Projekten übernimmt. Es wird festgelegt, wann eine Beteiligung des ISBs erfolgt.",
+       "diff": [
+        [
+         "=",
+         "Informationssicherheit liegt in der Verantwortung der Institutionsleitung. Die operative Aufgabe „Informationssicherheit“ wird an einen Informationssicherheitsbeauftragten (ISB) delegiert, der diese Aufgabe innerhalb der Institution koordiniert und vorantreibt. Daher ist diese Rolle in jeder Institution (unabhängig von Art und Größe) zu besetzen. Je nach Art und Ausrichtung der Institution wird der ISB anders genannt. Häufige Titel sind neben dem Informationssicherheitsbeauftragten, Chief Information Security Officer (CISO) oder Informationssicherheitsmanager (ISM). Die Hauptaufgabe des ISB besteht darin, die Institutionsleitung bei deren Aufgabenwahrnehmung bezüglich der Informationssicherheit zu beraten und diese bei der Umsetzung zu unterstützen. Zu den ISB-Aufgaben gehört es u.a., den Sicherheitsprozess operativ zu steuern und zu koordinieren, die Institutionsleitung bei der Erstellung der Sicherheitsleitlinie zu unterstützen, die Erstellung des Sicherheitskonzepts und zugehöriger Teilkonzepte und Richtlinien zu koordinieren, den Umsetzungsplan für Sicherheitsmaßnahmen anzufertigen, sowie ihre Umsetzung zu initiieren und zu überprüfen, der Institutionsleitung und anderen Sicherheitsverantwortlichen über den Status der Informationssicherheit zu berichten, sicherheitsrelevante Projekte zu koordinieren, sicherheitsrelevante Vorfälle zu untersuchen, sowie Sensibilisierungen und Schulungen zur Informationssicherheit zu initiieren und zu koordinieren."
+        ],
+        [
+         "+",
+         " Der ISB oder eine andere Rolle aus der Sicherheitsorganisation muss in sicherheitsrelevanten Projekten, beispielsweise bei der Einführung eines neuen Systems oder einer neuen Software, eingebunden und über die wesentlichen Inhalte informiert werden. Dies bedeutet nicht, dass der ISB eine aktive Rolle in allen sicherheitsrelevanten Projekten übernimmt. Es wird festgelegt, wann eine Beteiligung des ISBs erfolgt."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "GC.9.1.1.1.1",
+     "uuid": "b04f2734-0b3f-400f-92cb-08a49fb2960f",
+     "titel": "Ressourcen für den Informationssicherheitsbeauftragten",
+     "praktik": "GC",
+     "felder": [
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Zu den Aufgaben des ISB gehören beispielsweise die Beratung der Institutionsleitung zur Informationssicherheit, die Koordinierung der Erstellung von Richtlinien und Sicherheitskonzepten und die Untersuchung von Sicherheitsvorfällen. Ohne ausreichende Ressourcen, können diese Aufgaben nicht wirksam und nachhaltig wahrgenommen werden, was zu Sicherheitsrisiken führen kann. In kleinen Institutionen kann die Funktion des ISB auch von einem qualifizierten Mitarbeiter neben anderen Aufgaben wahrgenommen werden. Maßgeblich ist, dass dem ISB ausreichend Zeit für seine Aufgaben zugebilligt wird und er in keinem Interessenskonflikt mit anderen Aufgaben steht. In größeren Instituionen kann ein höherer Bedarf an Personal- und Sachkosten erforderlich sein.",
+       "neu": "Ohne ausreichende Ressourcen können diese Aufgaben nicht wirksam und nachhaltig wahrgenommen werden, was zu Sicherheitsrisiken führen kann. In kleinen Institutionen kann die Funktion des ISB auch von einem qualifizierten Mitarbeiter neben anderen Aufgaben wahrgenommen werden. Maßgeblich ist, dass dem ISB ausreichend Zeit für seine Aufgaben zugebilligt wird und er in keinem Interessenskonflikt mit anderen Aufgaben steht. In größeren Institutionen kann ein höherer Bedarf an Personal- und Sachkosten erforderlich sein.",
+       "diff": [
+        [
+         "-",
+         "Zu den Aufgaben des ISB gehören beispielsweise die Beratung der Institutionsleitung zur Informationssicherheit, die Koordinierung der Erstellung von Richtlinien und Sicherheitskonzepten und die Untersuchung von Sicherheitsvorfällen. "
+        ],
+        [
+         "=",
+         "Ohne ausreichende "
+        ],
+        [
+         "-",
+         "Ressourcen,"
+        ],
+        [
+         "+",
+         "Ressourcen"
+        ],
+        [
+         "=",
+         " können diese Aufgaben nicht wirksam und nachhaltig wahrgenommen werden, was zu Sicherheitsrisiken führen kann. In kleinen Institutionen kann die Funktion des ISB auch von einem qualifizierten Mitarbeiter neben anderen Aufgaben wahrgenommen werden. Maßgeblich ist, dass dem ISB ausreichend Zeit für seine Aufgaben zugebilligt wird und er in keinem Interessenskonflikt mit anderen Aufgaben steht. In größeren "
+        ],
+        [
+         "-",
+         "Instituionen"
+        ],
+        [
+         "+",
+         "Institutionen"
+        ],
+        [
+         "=",
+         " kann ein höherer Bedarf an Personal- und Sachkosten erforderlich sein."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "GC.9.1.1.1.2",
+     "uuid": "2daf1f95-862a-4b5e-9d63-90723384a0df",
+     "titel": "Verantwortung und Vorspracherecht des Informationssicherheitsbeauftragten",
+     "praktik": "GC",
+     "felder": [
+      {
+       "feld": "titel",
+       "name": "Titel",
+       "alt": "Vorspracherecht",
+       "neu": "Verantwortung und Vorspracherecht des Informationssicherheitsbeauftragten",
+       "diff": [
+        [
+         "+",
+         "Verantwortung und "
+        ],
+        [
+         "=",
+         "Vorspracherecht"
+        ],
+        [
+         "+",
+         " des Informationssicherheitsbeauftragten"
+        ]
+       ]
+      },
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Das Vorspracherecht trägt dazu bei, dass die Institutionsleitung ein vollständiges und unverfälschtes Bild über den Stand der Informationssicherheit erhält. Ohne dieses direkte Vorsprachrecht kann es passieren, dass andere Organisationseinheiten sicherheitsrelevante Informationen in der Weitergabe beeinflussen. Zum Beispiel könnte ein ISB dem Leitungsstab zugeordnet sein.",
+       "neu": "Das Vorspracherecht trägt dazu bei, dass die Institutionsleitung ein vollständiges und unverfälschtes Bild über den Stand der Informationssicherheit erhält. Ohne dieses direkte Vorspracherecht kann es passieren, dass andere Organisationseinheiten sicherheitsrelevante Informationen in der Weitergabe beeinflussen. Der ISB ist deshalb unmittelbar der Institutionsleitung zu unterstellen.",
+       "diff": [
+        [
+         "=",
+         "Das Vorspracherecht trägt dazu bei, dass die Institutionsleitung ein vollständiges und unverfälschtes Bild über den Stand der Informationssicherheit erhält. Ohne dieses direkte "
+        ],
+        [
+         "-",
+         "Vorsprachrecht"
+        ],
+        [
+         "+",
+         "Vorspracherecht"
+        ],
+        [
+         "=",
+         " kann es passieren, dass andere Organisationseinheiten sicherheitsrelevante Informationen in der Weitergabe beeinflussen. "
+        ],
+        [
+         "-",
+         "Zum Beispiel könnte ein"
+        ],
+        [
+         "+",
+         "Der"
+        ],
+        [
+         "=",
+         " ISB "
+        ],
+        [
+         "-",
+         "dem Leitungsstab zugeordnet sein."
+        ],
+        [
+         "+",
+         "ist deshalb unmittelbar der Institutionsleitung zu unterstellen."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "GC.9.1.1.3",
+     "uuid": "e57f0e21-92f1-4ddb-8248-e74613905d7d",
+     "titel": "Vermeidung von Interessenkonflikten",
+     "praktik": "GC",
+     "felder": [
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Für die Vermeidung von Interessenkonflikten wird insbesondere die Zuordnung konkurrierender Rollen (bspw. ausführender und prüfender oder freigebender Rollen) vermieden. Dies erfolgt beispielsweise durch eine entsprechende Etablierung von Rollen in der Aufbauorganisation (z. B. Informationssicherheitsbeauftragter als Stabtelle). Es können aber auch weitere Maßnahmen (z. B. Vier-Augen-Prinzip) genutzt werden.",
+       "neu": "Für die Vermeidung von Interessenkonflikten wird insbesondere die Zuordnung konkurrierender Rollen (bspw. ausführender und prüfender oder freigebender Rollen) vermieden. Dies erfolgt beispielsweise durch eine entsprechende Etablierung von Rollen in der Aufbauorganisation (z. B. Informationssicherheitsbeauftragter als Stabstelle). Es können auch weitere Maßnahmen (z. B. Vier-Augen-Prinzip) genutzt werden.",
+       "diff": [
+        [
+         "=",
+         "Für die Vermeidung von Interessenkonflikten wird insbesondere die Zuordnung konkurrierender Rollen (bspw. ausführender und prüfender oder freigebender Rollen) vermieden. Dies erfolgt beispielsweise durch eine entsprechende Etablierung von Rollen in der Aufbauorganisation (z. B. Informationssicherheitsbeauftragter als "
+        ],
+        [
+         "-",
+         "Stabtelle)."
+        ],
+        [
+         "+",
+         "Stabstelle)."
+        ],
+        [
+         "=",
+         " Es können"
+        ],
+        [
+         "-",
+         " aber"
+        ],
+        [
+         "=",
+         " auch weitere Maßnahmen (z. B. Vier-Augen-Prinzip) genutzt werden."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "GC.9.1.1.4",
+     "uuid": "09da6b52-1efc-4c44-98b3-4d9b094fd107",
+     "titel": "Sicherstellung der Qualifikation",
+     "praktik": "GC",
+     "felder": [
+      {
+       "feld": "anforderung",
+       "name": "Anforderung",
+       "alt": "Governance und Compliance MUSS für jeden Rollen- und Verantwortungsträger die erforderlichen Anforderungen und Fähigkeiten festlegen.",
+       "neu": "Governance und Compliance MUSS für informationssicherheitsrelevante Rollen die erforderlichen Qualifikationsanforderungen festlegen.",
+       "diff": [
+        [
+         "=",
+         "Governance und Compliance MUSS für "
+        ],
+        [
+         "-",
+         "jeden Rollen- und Verantwortungsträger"
+        ],
+        [
+         "+",
+         "informationssicherheitsrelevante Rollen"
+        ],
+        [
+         "=",
+         " die erforderlichen "
+        ],
+        [
+         "-",
+         "Anforderungen und Fähigkeiten"
+        ],
+        [
+         "+",
+         "Qualifikationsanforderungen"
+        ],
+        [
+         "=",
+         " festlegen."
+        ]
+       ]
+      },
+      {
+       "feld": "ergebnis",
+       "name": "Ergebnis",
+       "alt": "für jeden Rollen- und Verantwortungsträger die erforderlichen Anforderungen und Fähigkeiten",
+       "neu": "für informationssicherheitsrelevante Rollen die erforderlichen Qualifikationsanforderungen",
+       "diff": [
+        [
+         "=",
+         "für "
+        ],
+        [
+         "-",
+         "jeden Rollen- und Verantwortungsträger"
+        ],
+        [
+         "+",
+         "informationssicherheitsrelevante Rollen"
+        ],
+        [
+         "=",
+         " die erforderlichen "
+        ],
+        [
+         "-",
+         "Anforderungen und Fähigkeiten"
+        ],
+        [
+         "+",
+         "Qualifikationsanforderungen"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "KONF.2.2",
+     "uuid": "e4570c64-4790-4a5c-95e4-4c168d447566",
+     "titel": "Kryptographische Verfahren in IT-Systemen",
+     "praktik": "KONF",
+     "felder": [
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Kryptographie wird für die Authentifizierung, Verschlüsselung und Integritätprüfung in Systemen verwendet, z.B. bei der Verschlüsselung von Speichermedien, bei der Anmeldung am System, Transportverschlüsselung von Systemupdates oder Integritätsprüfung von Systemfunktionen. Die Formulierung \"im Einklang mit den zugehörigen Anforderungen zum Identitäts- und Berechtigungsmanagement\" bedeutet, dass die Funktionen so zu konfigurieren sind, wie in der Praktik Berechtigung (BER) festgelegt. Hierzu gehört insbesondere die Verwendung aktueller kryptographischer Verfahren, wie sie im Thema Kryptographie zu finden ist.",
+       "neu": "Kryptographie wird für die Authentifizierung, Verschlüsselung und Integritätprüfung in Systemen verwendet, z.B. bei der Verschlüsselung von Speichermedien, bei der Anmeldung am System, Transportverschlüsselung von Systemupdates oder Integritätsprüfung von Systemfunktionen. Die Formulierung \"im Einklang mit den zugehörigen Anforderungen zum Identitäts- und Berechtigungsmanagement\" bedeutet, dass die Funktionen so zu konfigurieren sind, wie in der Praktik Berechtigung (BER) festgelegt. Hierzu gehört insbesondere die Verwendung aktueller kryptographischer Verfahren. Aktuelle etablierte Algorithmen sind in der Reihe BSI TR-02102 zu finden. Für weitere Details zur Implementierung siehe Detailspezifikation kryptografischer Abläufe und Mechanismen des BSI.",
+       "diff": [
+        [
+         "=",
+         "Kryptographie wird für die Authentifizierung, Verschlüsselung und Integritätprüfung in Systemen verwendet, z.B. bei der Verschlüsselung von Speichermedien, bei der Anmeldung am System, Transportverschlüsselung von Systemupdates oder Integritätsprüfung von Systemfunktionen. Die Formulierung \"im Einklang mit den zugehörigen Anforderungen zum Identitäts- und Berechtigungsmanagement\" bedeutet, dass die Funktionen so zu konfigurieren sind, wie in der Praktik Berechtigung (BER) festgelegt. Hierzu gehört insbesondere die Verwendung aktueller kryptographischer "
+        ],
+        [
+         "-",
+         "Verfahren, wie sie im Thema Kryptographie"
+        ],
+        [
+         "+",
+         "Verfahren. Aktuelle etablierte Algorithmen sind in der Reihe BSI TR-02102"
+        ],
+        [
+         "=",
+         " zu "
+        ],
+        [
+         "-",
+         "finden ist."
+        ],
+        [
+         "+",
+         "finden. Für weitere Details zur Implementierung siehe Detailspezifikation kryptografischer Abläufe und Mechanismen des BSI."
+        ]
+       ]
+      },
+      {
+       "feld": "ergebnis_zusatz",
+       "name": "Ergebnis, Zusatz",
+       "alt": "nach {{anerkannten Standards}} im Einklang mit den zugehörigen Anforderungen zum Identitäts- und Berechtigungsmanagement",
+       "neu": "nach [anerkannten Standards] im Einklang mit den zugehörigen Anforderungen zum Identitäts- und Berechtigungsmanagement",
+       "diff": [
+        [
+         "=",
+         "nach "
+        ],
+        [
+         "-",
+         "{{anerkannten Standards}}"
+        ],
+        [
+         "+",
+         "[anerkannten Standards]"
+        ],
+        [
+         "=",
+         " im Einklang mit den zugehörigen Anforderungen zum Identitäts- und Berechtigungsmanagement"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "NOT.3.1",
+     "uuid": "8bc54377-0002-4533-bbdd-44777e4f5d2f",
+     "titel": "Geschäftsfortführungsplan",
+     "praktik": "NOT",
+     "felder": [
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Ein Geschäftsfortführungsplan (GFP) legt fest, wie ein Geschäftsprozess in einem Notfall in einem Notbetrieb durchgeführt wird. Der Notbetrieb weicht in der Regel vom Normalbetrieb ab, z.B. indem ein geringes Geschäftsniveau (Notbetriebsniveau) angesetzt wird und/oder abweichende Ressourcen eingesetzt werden. Abweichende Ressourcen könnten darin bestehen, dass ein zuvor digital unterstützter Prozess wieder analog durchgeführt wird. Geschäftsfortführungspläne liegen in der grundlegenden Verantwortung eines BCMS und sind daher im Rahmen des ISMS nur optional. Die Ausgestaltung, Planung und näheren Anforderungen der Geschäftsfortführung werden in der Regel im Rahmen des BCMS durchgeführt. Nähere Informationen können dem BSI-Standard 200-4 Kapitel 11 Geschäftsfortführungsplanung (R+AS) entnommen werden.",
+       "neu": "Ein Geschäftsfortführungsplan (GFP) legt fest, wie ein Geschäftsprozess in einem Notfall in einem Notbetrieb durchgeführt wird. Der Notbetrieb weicht in der Regel vom Normalbetrieb ab, z.B. indem ein geringes Geschäftsniveau (Notbetriebsniveau) angesetzt wird und/oder abweichende Ressourcen eingesetzt werden. Abweichende Ressourcen könnten darin bestehen, dass ein zuvor digital unterstützter Prozess wieder analog durchgeführt wird oder auf vorbereitete Ausweichsitze zurückgreift. Geschäftsfortführungspläne liegen in der grundlegenden Verantwortung eines BCMS und sind daher im Rahmen des ISMS nur optional. Die Ausgestaltung, Planung und näheren Anforderungen der Geschäftsfortführung werden in der Regel im Rahmen des BCMS durchgeführt. Nähere Informationen können dem BSI-Standard 200-4 Kapitel 11 Geschäftsfortführungsplanung (R+AS) entnommen werden.",
+       "diff": [
+        [
+         "=",
+         "Ein Geschäftsfortführungsplan (GFP) legt fest, wie ein Geschäftsprozess in einem Notfall in einem Notbetrieb durchgeführt wird. Der Notbetrieb weicht in der Regel vom Normalbetrieb ab, z.B. indem ein geringes Geschäftsniveau (Notbetriebsniveau) angesetzt wird und/oder abweichende Ressourcen eingesetzt werden. Abweichende Ressourcen könnten darin bestehen, dass ein zuvor digital unterstützter Prozess wieder analog durchgeführt "
+        ],
+        [
+         "-",
+         "wird."
+        ],
+        [
+         "+",
+         "wird oder auf vorbereitete Ausweichsitze zurückgreift."
+        ],
+        [
+         "=",
+         " Geschäftsfortführungspläne liegen in der grundlegenden Verantwortung eines BCMS und sind daher im Rahmen des ISMS nur optional. Die Ausgestaltung, Planung und näheren Anforderungen der Geschäftsfortführung werden in der Regel im Rahmen des BCMS durchgeführt. Nähere Informationen können dem BSI-Standard 200-4 Kapitel 11 Geschäftsfortführungsplanung (R+AS) entnommen werden."
+        ]
+       ]
+      }
+     ],
+     "alte_id": "NOT.3.2"
+    },
+    {
+     "id": "RISK.1.1",
+     "uuid": "b6f7870d-6113-4039-974b-df571540c2f3",
+     "titel": "Methodik für das Risikomanagement",
+     "praktik": "RRM",
+     "felder": [
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Diese Methoden müssen den Kontext der Institution und die Anforderungen interessierter Parteien sowie die hieraus abgeleiteten Ziele berücksichtigen. Die Methoden können frei gewählt werden.",
+       "neu": "Die Methoden berücksichtigen den institutionellen Kontext, die Anforderungen interessierter Parteien und die daraus abgeleiteten Ziele. Die Auswahl der Methoden bleibt frei. Die Verfahren zur Risikoidentifikation, Risikoanalyse, Risikobewertung und Risikobehandlung werden nachvollziehbar dokumentiert. Die Methodik unterstützt szenariobasierte Analysen, den Umgang mit Unsicherheit sowie die Betrachtung von Abhängigkeiten und Gesamtrisiken. Die Auswahl richtet sich nach Tragweite der Entscheidung und Datenlage.",
+       "diff": [
+        [
+         "-",
+         "Diese"
+        ],
+        [
+         "+",
+         "Die"
+        ],
+        [
+         "=",
+         " Methoden "
+        ],
+        [
+         "-",
+         "müssen"
+        ],
+        [
+         "+",
+         "berücksichtigen"
+        ],
+        [
+         "=",
+         " den "
+        ],
+        [
+         "-",
+         "Kontext der Institution und"
+        ],
+        [
+         "+",
+         "institutionellen Kontext,"
+        ],
+        [
+         "=",
+         " die Anforderungen interessierter Parteien "
+        ],
+        [
+         "+",
+         "und die daraus abgeleiteten Ziele. Die Auswahl der Methoden bleibt frei. Die Verfahren zur Risikoidentifikation, Risikoanalyse, Risikobewertung und Risikobehandlung werden nachvollziehbar dokumentiert. Die Methodik unterstützt szenariobasierte Analysen, den Umgang mit Unsicherheit "
+        ],
+        [
+         "=",
+         "sowie die "
+        ],
+        [
+         "-",
+         "hieraus abgeleiteten Ziele berücksichtigen."
+        ],
+        [
+         "+",
+         "Betrachtung von Abhängigkeiten und Gesamtrisiken."
+        ],
+        [
+         "=",
+         " Die "
+        ],
+        [
+         "-",
+         "Methoden können frei gewählt werden."
+        ],
+        [
+         "+",
+         "Auswahl richtet sich nach Tragweite der Entscheidung und Datenlage."
+        ]
+       ]
+      },
+      {
+       "feld": "ergebnis_zusatz",
+       "name": "Ergebnis, Zusatz",
+       "alt": "nach {{einem anerkannten Standard}}",
+       "neu": "nach [einem anerkannten Standard]",
+       "diff": [
+        [
+         "=",
+         "nach "
+        ],
+        [
+         "-",
+         "{{einem"
+        ],
+        [
+         "+",
+         "[einem"
+        ],
+        [
+         "=",
+         " anerkannten "
+        ],
+        [
+         "-",
+         "Standard}}"
+        ],
+        [
+         "+",
+         "Standard]"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "RISK.1.10",
+     "uuid": "6162c7df-8813-47d4-bbad-4f182c810292",
+     "titel": "Freigabe der Umsetzungsplanung",
+     "praktik": "RBT",
+     "felder": [
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Auf der Grundlage des Umsetzungsplans ist eine systematische und transparente Umsetzung der Anforderung bzw. Sicherheitsmaßnahmen möglich. Der Umsetzungsplan enthält z. B. die Anforderungsbeschreibung, das Zielobjekt bzw. den Anwendungsbereich, die verantwortliche Stelle, Start und Zieldatum (Fristen), Prioritäten, Status der Umsetzung, ergänzende Aktivitäten (z. B. Schulungen), Risiken inkl. Begründung (Was bleibt offen? Was wurde nicht umgesetzt und warum?), Ressourcenplanung, Abhängigkeiten zu anderen Anforderungen, Datum der Freigabe und Unterschrift des Risikoeigentümers. Der Umsetzungsplan dient als Grundlage für die Fortschrittskontrolle, die Berichterstattung und Audits.",
+       "neu": "Der Umsetzungsplan enthält insbesondere Anforderungen, Geltungsbereich, Verantwortliche, Fristen, Priorität, Status, ergänzende Aktivitäten, begründete offene Risiken, Ressourcen, Abhängigkeiten und die dokumentierte Freigabe mit Unterschrift. Er dient der Fortschrittskontrolle, dem Reporting und Audits. Die Freigabe ersetzt keine Risikoakzeptanz nach RBT.8.1.",
+       "diff": [
+        [
+         "-",
+         "Auf der Grundlage des Umsetzungsplans ist eine systematische und transparente Umsetzung der Anforderung bzw. Sicherheitsmaßnahmen möglich. "
+        ],
+        [
+         "=",
+         "Der Umsetzungsplan enthält "
+        ],
+        [
+         "-",
+         "z. B."
+        ],
+        [
+         "+",
+         "insbesondere Anforderungen, Geltungsbereich, Verantwortliche, Fristen, Priorität, Status, ergänzende Aktivitäten, begründete offene Risiken, Ressourcen, Abhängigkeiten und"
+        ],
+        [
+         "=",
+         " die "
+        ],
+        [
+         "-",
+         "Anforderungsbeschreibung, das Zielobjekt bzw. den Anwendungsbereich, die verantwortliche Stelle, Start und Zieldatum (Fristen), Prioritäten, Status"
+        ],
+        [
+         "+",
+         "dokumentierte Freigabe mit Unterschrift. Er dient"
+        ],
+        [
+         "=",
+         " der "
+        ],
+        [
+         "-",
+         "Umsetzung, ergänzende Aktivitäten (z. B. Schulungen), Risiken inkl. Begründung (Was bleibt offen? Was wurde nicht umgesetzt und warum?), Ressourcenplanung, Abhängigkeiten zu anderen Anforderungen, Datum der Freigabe und Unterschrift des Risikoeigentümers. Der Umsetzungsplan dient als Grundlage für die "
+        ],
+        [
+         "=",
+         "Fortschrittskontrolle, "
+        ],
+        [
+         "-",
+         "die Berichterstattung"
+        ],
+        [
+         "+",
+         "dem Reporting"
+        ],
+        [
+         "=",
+         " und Audits."
+        ],
+        [
+         "+",
+         " Die Freigabe ersetzt keine Risikoakzeptanz nach RBT.8.1."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "RISK.1.3",
+     "uuid": "1a225ac3-6072-44ba-bfd6-b30e52477dd4",
+     "titel": "Risikoeigentümer",
+     "praktik": "RRM",
+     "felder": [
+      {
+       "feld": "anforderung",
+       "name": "Anforderung",
+       "alt": "Risikomanagement MUSS die Rolle des Risikoeigentümers mit den notwendigen Aufgaben und Befugnissen verankern.",
+       "neu": "Risikomanagement MUSS die Rolle des Risikoeigentümers mit den notwendigen Aufgaben, Zuständigkeiten und Entscheidungsbefugnissen mit den notwendigen Aufgaben und Befugnissen verankern.",
+       "diff": [
+        [
+         "=",
+         "Risikomanagement MUSS die Rolle des Risikoeigentümers mit den notwendigen "
+        ],
+        [
+         "+",
+         "Aufgaben, Zuständigkeiten und Entscheidungsbefugnissen mit den notwendigen "
+        ],
+        [
+         "=",
+         "Aufgaben und Befugnissen verankern."
+        ]
+       ]
+      },
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Der Risikoeigentümer trägt die Verantwortung für die Behandlung von Risiken. Er verfügt über die Befugnis, Entscheidungen über eine geeignete Risikobehandlung zu treffen.",
+       "neu": "Risikoeigentümer überwachen die ihnen zugeordneten Risiken, wählen Behandlungsoptionen aus und geben die Umsetzungsplanung im Rahmen ihrer Befugnisse frei. In der Regel übernimmt der Eigentümer des betroffenen Geschäftsprozesses diese Rolle; bei übergreifenden Risiken richtet sich die Zuordnung nach den Verantwortungsbereichen und Befugnissen. Die Befugnisse richten sich nach RRM.5; darüber hinausgehende Entscheidungen werden eskaliert. Operative Maßnahmenumsetzung und Autorisierung der Risikoakzeptanz (RBT.8.1) sind davon zu unterscheiden. Die Zuordnung wird im individuellen Risikoregister dokumentiert und aktuell gehalten. Risikoeigentümer beurteilen auch Veränderungen der ihnen zugeordneten Risiken und veranlassen erforderliche Anpassungen der Behandlung im Rahmen ihrer Befugnisse.",
+       "diff": [
+        [
+         "-",
+         "Der"
+        ],
+        [
+         "+",
+         "Risikoeigentümer überwachen die ihnen zugeordneten Risiken, wählen Behandlungsoptionen aus und geben die Umsetzungsplanung im Rahmen ihrer Befugnisse frei. In der Regel übernimmt der Eigentümer des betroffenen Geschäftsprozesses diese Rolle; bei übergreifenden Risiken richtet sich die Zuordnung nach den Verantwortungsbereichen und Befugnissen. Die Befugnisse richten sich nach RRM.5; darüber hinausgehende Entscheidungen werden eskaliert. Operative Maßnahmenumsetzung und Autorisierung der Risikoakzeptanz (RBT.8.1) sind davon zu unterscheiden. Die Zuordnung wird im individuellen Risikoregister dokumentiert und aktuell gehalten."
+        ],
+        [
+         "=",
+         " Risikoeigentümer "
+        ],
+        [
+         "-",
+         "trägt die Verantwortung für die"
+        ],
+        [
+         "+",
+         "beurteilen auch Veränderungen der ihnen zugeordneten Risiken und veranlassen erforderliche Anpassungen der"
+        ],
+        [
+         "=",
+         " Behandlung "
+        ],
+        [
+         "-",
+         "von Risiken. Er verfügt über die Befugnis, Entscheidungen über eine geeignete Risikobehandlung zu treffen."
+        ],
+        [
+         "+",
+         "im Rahmen ihrer Befugnisse."
+        ]
+       ]
+      },
+      {
+       "feld": "ergebnis",
+       "name": "Ergebnis",
+       "alt": "die Rolle des Risikoeigentümers",
+       "neu": "die Rolle des Risikoeigentümers mit den notwendigen Aufgaben, Zuständigkeiten und Entscheidungsbefugnissen",
+       "diff": [
+        [
+         "=",
+         "die Rolle des Risikoeigentümers"
+        ],
+        [
+         "+",
+         " mit den notwendigen Aufgaben, Zuständigkeiten und Entscheidungsbefugnissen"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "RISK.1.5",
+     "uuid": "75cea6b4-d254-462e-9d20-09085e81f1dc",
+     "titel": "Freigabe des Risikomanagements",
+     "praktik": "RRM",
+     "felder": [
+      {
+       "feld": "anforderung",
+       "name": "Anforderung",
+       "alt": "Risikomanagement MUSS Verfahren, Rollendefinitionen und Kriterien durch die Institutionsleitung autorisieren.",
+       "neu": "Risikomanagement MUSS die Risikomanagementstrategie, Verfahren, Rollendefinitionen, Zuständigkeiten und Befugnisse, Risikokriterien sowie den Risikoappetit und die Risikotoleranz durch die Institutionsleitung autorisieren.",
+       "diff": [
+        [
+         "=",
+         "Risikomanagement MUSS "
+        ],
+        [
+         "+",
+         "die Risikomanagementstrategie, "
+        ],
+        [
+         "=",
+         "Verfahren, "
+        ],
+        [
+         "-",
+         "Rollendefinitionen"
+        ],
+        [
+         "+",
+         "Rollendefinitionen, Zuständigkeiten"
+        ],
+        [
+         "=",
+         " und "
+        ],
+        [
+         "-",
+         "Kriterien"
+        ],
+        [
+         "+",
+         "Befugnisse, Risikokriterien sowie den Risikoappetit und die Risikotoleranz"
+        ],
+        [
+         "=",
+         " durch die Institutionsleitung autorisieren."
+        ]
+       ]
+      },
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Diese Dokumentation der Autorisierung dient der Nachvollziehbarkeit und Verbindlichkeit.",
+       "neu": "Die Autorisierung umfasst die Verfahren zur Risikoidentifikation, Risikoanalyse, Risikobewertung, Risikobehandlung und zum Reporting sowie Rollen, Befugnisse, Risikokriterien, Akzeptanz- und Eskalationsgrenzen, Risikoappetit und Risikotoleranz. Sie kann im Rahmen der Strategie erfolgen und wird bei wesentlichen Änderungen erneuert. Sie ist von der Autorisierung einzelner Risikoakzeptanzentscheidungen nach RBT.8.1 zu unterscheiden.",
+       "diff": [
+        [
+         "-",
+         "Diese Dokumentation"
+        ],
+        [
+         "+",
+         "Die Autorisierung umfasst die Verfahren zur Risikoidentifikation, Risikoanalyse, Risikobewertung, Risikobehandlung und zum Reporting sowie Rollen, Befugnisse, Risikokriterien, Akzeptanz- und Eskalationsgrenzen, Risikoappetit und Risikotoleranz. Sie kann im Rahmen der Strategie erfolgen und wird bei wesentlichen Änderungen erneuert. Sie ist von"
+        ],
+        [
+         "=",
+         " der Autorisierung "
+        ],
+        [
+         "-",
+         "dient der Nachvollziehbarkeit und Verbindlichkeit."
+        ],
+        [
+         "+",
+         "einzelner Risikoakzeptanzentscheidungen nach RBT.8.1 zu unterscheiden."
+        ]
+       ]
+      },
+      {
+       "feld": "ergebnis",
+       "name": "Ergebnis",
+       "alt": "Verfahren, Rollendefinitionen und Kriterien",
+       "neu": "die Risikomanagementstrategie, Verfahren, Rollendefinitionen, Zuständigkeiten und Befugnisse, Risikokriterien sowie den Risikoappetit und die Risikotoleranz",
+       "diff": [
+        [
+         "+",
+         "die Risikomanagementstrategie, "
+        ],
+        [
+         "=",
+         "Verfahren, "
+        ],
+        [
+         "-",
+         "Rollendefinitionen"
+        ],
+        [
+         "+",
+         "Rollendefinitionen, Zuständigkeiten"
+        ],
+        [
+         "=",
+         " und "
+        ],
+        [
+         "-",
+         "Kriterien"
+        ],
+        [
+         "+",
+         "Befugnisse, Risikokriterien sowie den Risikoappetit und die Risikotoleranz"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "STM.2.1.6",
+     "uuid": "2806a793-8638-4b0b-9247-22252cae48f6",
+     "titel": "Aufgrund anforderungsloser Assets",
+     "praktik": "STM",
+     "felder": [
+      {
+       "feld": "anforderung",
+       "name": "Anforderung",
+       "alt": "Strukturmodellierung MUSS für Assets, für die es noch keine passenden GS++-Anforderungen gibt, zusätzliche Anforderungen dem Anforderungspaket zuweisen.",
+       "neu": "Strukturmodellierung MUSS für Assets, für die es noch keine passenden Anforderungen gibt, zusätzliche Anforderungen dem Anforderungspaket zuweisen.",
+       "diff": [
+        [
+         "=",
+         "Strukturmodellierung MUSS für Assets, für die es noch keine passenden "
+        ],
+        [
+         "-",
+         "GS++-Anforderungen"
+        ],
+        [
+         "+",
+         "Anforderungen"
+        ],
+        [
+         "=",
+         " gibt, zusätzliche Anforderungen dem Anforderungspaket zuweisen."
+        ]
+       ]
+      },
+      {
+       "feld": "ergebnis",
+       "name": "Ergebnis",
+       "alt": "für Assets, für die es noch keine passenden GS++-Anforderungen gibt, zusätzliche Anforderungen",
+       "neu": "für Assets, für die es noch keine passenden Anforderungen gibt, zusätzliche Anforderungen",
+       "diff": [
+        [
+         "=",
+         "für Assets, für die es noch keine passenden "
+        ],
+        [
+         "-",
+         "GS++-Anforderungen"
+        ],
+        [
+         "+",
+         "Anforderungen"
+        ],
+        [
+         "=",
+         " gibt, zusätzliche Anforderungen"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "STM.4.1",
+     "uuid": "42cc5d6f-e4f8-4247-a8fa-f90988af02cb",
+     "titel": "Durchführung der Risikobetrachtung",
+     "praktik": "STM",
+     "felder": [
+      {
+       "feld": "anforderung",
+       "name": "Anforderung",
+       "alt": "Strukturmodellierung MUSS eine Risikobetrachtung bei durch die GS++-Methodik festgeleger Notwendigkeit ausführen.",
+       "neu": "Strukturmodellierung MUSS eine Risikobetrachtung bei durch die Methodik festgelegter Notwendigkeit ausführen.",
+       "diff": [
+        [
+         "=",
+         "Strukturmodellierung MUSS eine Risikobetrachtung bei durch die "
+        ],
+        [
+         "-",
+         "GS++-Methodik festgeleger"
+        ],
+        [
+         "+",
+         "Methodik festgelegter"
+        ],
+        [
+         "=",
+         " Notwendigkeit ausführen."
+        ]
+       ]
+      },
+      {
+       "feld": "ergebnis_zusatz",
+       "name": "Ergebnis, Zusatz",
+       "alt": "bei durch die GS++-Methodik festgeleger Notwendigkeit",
+       "neu": "bei durch die Methodik festgelegter Notwendigkeit",
+       "diff": [
+        [
+         "=",
+         "bei durch die "
+        ],
+        [
+         "-",
+         "GS++-Methodik festgeleger"
+        ],
+        [
+         "+",
+         "Methodik festgelegter"
+        ],
+        [
+         "=",
+         " Notwendigkeit"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "TEST.5.2",
+     "uuid": "1a332c02-bbc6-49f5-a123-ad41532409ac",
+     "titel": "Verschlüsselte Bereitstellung",
+     "praktik": "TEST",
+     "felder": [
+      {
+       "feld": "erlaeuterung",
+       "name": "Erläuterung",
+       "alt": "Das Konzept der Bereitstellung (engl. Deployment oder Provisioning) bezieht sich hier auf den Vorgang des Übertragens, Installierens oder Aktivierens von Software-Artefakten, Konfigurationen, Skripten oder anderen digitalen Gütern von einer gesicherten Umgebung (z.B. Test- oder Staging-Umgebung) in die Ziel- oder Produktionsumgebung. Die Verschlüsselung dieser Bereitstellung meint dabei die kryptografische Sicherung des Datenstroms oder der übertragenen Daten während des Transports, sodass diese für unbefugte Dritte unlesbar sind. Diese Vorschrift dient primär dem Schutz vor der Offenlegung sensibler Daten oder der Manipulation der ausgelieferten Artefakte: Ein Angreifer, der den Übertragungsweg abhört, könnte ohne Verschlüsselung leicht auf vertrauliche Informationen zugreifen, etwa proprietären Quellcode oder sensible Konfigurationsparameter (wie Passwörter oder API-Schlüssel), was zur Geheimhaltung (Confidentiality) in der Institution im Widerspruch stünde. Außerdem könnte ein Man-in-the-Middle-Angriff die übertragenen Daten manipulieren und so bösartigen Code in die Produktionsumgebung einschleusen, bevor die Integrity-Checks greifen, was die Integrität der bereitgestellten Lösungen gefährden könnte. Technisch kann die Institution dies gewährleisten, indem alle Deployment-Pipelines ausschließlich gesicherte Kommunikationsprotokolle nutzen. Zusätzlich ist es sinnvoll die Bereitstellungs-Artefakte digital zu signieren und diese Signatur erst nach erfolgreicher End-zu-End-Integritätsprüfung (z.B. durch Prüfsummen wie SHA-256) auf dem Zielsystem zur Installation freigeben, was einen Manipulationsversuch im Transit erschwert.",
+       "neu": "Das Konzept der Bereitstellung (engl. Deployment oder Provisioning) bezieht sich hier auf den Vorgang des Übertragens, Installierens oder Aktivierens von Software-Artefakten, Konfigurationen, Skripten oder anderen digitalen Gütern von einer gesicherten Umgebung (z.B. Test- oder Staging-Umgebung) in die Ziel- oder Produktionsumgebung. Die Verschlüsselung dieser Bereitstellung meint dabei die kryptografische Sicherung des Datenstroms oder der übertragenen Daten während des Transports, sodass diese für unbefugte Dritte unlesbar sind. Aktuelle etablierte Algorithmen sind in BSI TR-02102 zu finden. Für weitere Details zur Implementierung siehe Detailspezifikation kryptografischer Abläufe und Mechanismen des BSI. Diese Vorschrift dient primär dem Schutz vor der Offenlegung sensibler Daten oder der Manipulation der ausgelieferten Artefakte: Ein Angreifer, der den Übertragungsweg abhört, könnte ohne Verschlüsselung leicht auf vertrauliche Informationen zugreifen, etwa proprietären Quellcode oder sensible Konfigurationsparameter (wie Passwörter oder API-Schlüssel), was zur Geheimhaltung (Confidentiality) in der Institution im Widerspruch stünde. Außerdem könnte ein Man-in-the-Middle-Angriff die übertragenen Daten manipulieren und so bösartigen Code in die Produktionsumgebung einschleusen, bevor die Integrity-Checks greifen, was die Integrität der bereitgestellten Lösungen gefährden könnte. Technisch kann die Institution dies gewährleisten, indem alle Deployment-Pipelines ausschließlich gesicherte Kommunikationsprotokolle nutzen. Zusätzlich ist es sinnvoll die Bereitstellungs-Artefakte digital zu signieren und diese Signatur erst nach erfolgreicher End-zu-End-Integritätsprüfung (z.B. durch Prüfsummen wie SHA-256) auf dem Zielsystem zur Installation freigeben, was einen Manipulationsversuch im Transit erschwert.",
+       "diff": [
+        [
+         "=",
+         "Das Konzept der Bereitstellung (engl. Deployment oder Provisioning) bezieht sich hier auf den Vorgang des Übertragens, Installierens oder Aktivierens von Software-Artefakten, Konfigurationen, Skripten oder anderen digitalen Gütern von einer gesicherten Umgebung (z.B. Test- oder Staging-Umgebung) in die Ziel- oder Produktionsumgebung. Die Verschlüsselung dieser Bereitstellung meint dabei die kryptografische Sicherung des Datenstroms oder der übertragenen Daten während des Transports, sodass diese für unbefugte Dritte unlesbar sind."
+        ],
+        [
+         "+",
+         " Aktuelle etablierte Algorithmen sind in BSI TR-02102 zu finden. Für weitere Details zur Implementierung siehe Detailspezifikation kryptografischer Abläufe und Mechanismen des BSI."
+        ],
+        [
+         "=",
+         " Diese Vorschrift dient primär dem Schutz vor der Offenlegung sensibler Daten oder der Manipulation der ausgelieferten Artefakte: Ein Angreifer, der den Übertragungsweg abhört, könnte ohne Verschlüsselung leicht auf vertrauliche Informationen zugreifen, etwa proprietären Quellcode oder sensible Konfigurationsparameter (wie Passwörter oder API-Schlüssel), was zur Geheimhaltung (Confidentiality) in der Institution im Widerspruch stünde. Außerdem könnte ein Man-in-the-Middle-Angriff die übertragenen Daten manipulieren und so bösartigen Code in die Produktionsumgebung einschleusen, bevor die Integrity-Checks greifen, was die Integrität der bereitgestellten Lösungen gefährden könnte. Technisch kann die Institution dies gewährleisten, indem alle Deployment-Pipelines ausschließlich gesicherte Kommunikationsprotokolle nutzen. Zusätzlich ist es sinnvoll die Bereitstellungs-Artefakte digital zu signieren und diese Signatur erst nach erfolgreicher End-zu-End-Integritätsprüfung (z.B. durch Prüfsummen wie SHA-256) auf dem Zielsystem zur Installation freigeben, was einen Manipulationsversuch im Transit erschwert."
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "technische_aenderungen": [
+    {
+     "pfad": "props[]/value",
+     "ids": [
+      "ARCH.1.1.1",
+      "ARCH.2.1",
+      "ARCH.2.2",
+      "ARCH.2.2.1",
+      "ARCH.2.2.10",
+      "ARCH.2.2.11",
+      "ARCH.2.2.12",
+      "ARCH.2.2.3",
+      "ARCH.2.2.4",
+      "ARCH.2.2.5",
+      "ARCH.2.2.7",
+      "ARCH.2.2.8",
+      "ARCH.2.2.9",
+      "ARCH.2.3",
+      "ARCH.2.5",
+      "ARCH.2.6",
+      "ARCH.3.2",
+      "ARCH.3.4",
+      "ARCH.5.1",
+      "ARCH.5.1.10",
+      "ARCH.5.1.10.1",
+      "ARCH.5.1.10.2",
+      "ARCH.5.1.10.3",
+      "ARCH.5.1.5",
+      "ARCH.5.1.8",
+      "ARCH.5.1.9",
+      "ARCH.5.2",
+      "ARCH.6.1",
+      "ARCH.6.2",
+      "ARCH.7.1",
+      "ARCH.7.2",
+      "ARCH.7.3",
+      "ARCH.8.1",
+      "ARCH.8.2",
+      "ARCH.8.3",
+      "ARCH.9.4",
+      "ARCH.9.5",
+      "ASST.2.1",
+      "ASST.2.1.1",
+      "ASST.2.2",
+      "ASST.2.2.1",
+      "ASST.2.3",
+      "ASST.2.3.1",
+      "ASST.2.4",
+      "ASST.2.4.1",
+      "ASST.2.5",
+      "ASST.4.1",
+      "ASST.4.2",
+      "ASST.4.3",
+      "ASST.4.4",
+      "ASST.4.5",
+      "ASST.5.1",
+      "ASST.5.2",
+      "ASST.5.3",
+      "ASST.5.4",
+      "ASST.5.5",
+      "ASST.5.6",
+      "ASST.5.7",
+      "ASST.7.1",
+      "ASST.7.2",
+      "ASST.7.2.1",
+      "ASST.7.3",
+      "ASST.7.3.1",
+      "ASST.7.3.2",
+      "ASST.7.3.3",
+      "ASST.7.4",
+      "ASST.7.5",
+      "ASST.7.6",
+      "ASST.7.7",
+      "BER.2.1",
+      "BER.2.2",
+      "BER.2.3",
+      "BER.2.4",
+      "BER.2.5",
+      "BER.2.6",
+      "BER.3.1",
+      "BER.3.10",
+      "BER.3.11",
+      "BER.3.12",
+      "BER.3.13",
+      "BER.3.15",
+      "BER.3.16",
+      "BER.3.17",
+      "BER.3.18",
+      "BER.3.2",
+      "BER.3.20",
+      "BER.3.21",
+      "BER.3.3",
+      "BER.3.4",
+      "BER.3.5.1",
+      "BER.3.5.3",
+      "BER.3.5.4",
+      "BER.3.6",
+      "BER.3.7",
+      "BER.3.8",
+      "BER.3.9",
+      "BER.4.1",
+      "BER.4.1.1",
+      "BER.4.1.2",
+      "BER.4.2",
+      "BER.4.3",
+      "BER.4.4",
+      "BER.4.4.1",
+      "BER.4.5",
+      "BER.4.6",
+      "BER.4.7",
+      "BER.4.8",
+      "BER.5.1.3",
+      "BER.5.3.1",
+      "BER.5.5",
+      "BER.5.6",
+      "BER.5.7",
+      "BER.5.8",
+      "BER.6.1",
+      "BER.6.2",
+      "BER.6.3",
+      "BER.6.4",
+      "BER.6.5",
+      "BER.6.6",
+      "BER.7.10",
+      "BER.7.11",
+      "BER.7.16.2",
+      "BES.4.2",
+      "BES.4.5.2",
+      "BES.4.6.3",
+      "BES.4.7",
+      "BES.4.8.2",
+      "BES.5.10",
+      "BES.5.11",
+      "BES.5.9.1",
+      "BES.6.2.1",
+      "BES.7.1",
+      "BES.7.1.1",
+      "BES.7.1.2",
+      "BES.7.4",
+      "BES.7.4.10",
+      "BES.7.4.12",
+      "BES.7.4.2",
+      "BES.7.4.3",
+      "BES.7.4.4.1",
+      "BES.7.4.5",
+      "BES.7.4.7",
+      "BES.7.4.8",
+      "BES.7.4.9",
+      "DET.2.1",
+      "DET.2.1.1",
+      "DET.2.1.3",
+      "DET.2.2",
+      "DET.2.3",
+      "DET.3.1",
+      "DET.3.1.1",
+      "DET.3.1.2",
+      "DET.3.1.3",
+      "DET.3.1.4",
+      "DET.3.1.5",
+      "DET.3.2",
+      "DET.3.2.1",
+      "DET.3.2.2",
+      "DET.3.2.3",
+      "DET.3.2.4",
+      "DET.3.2.5",
+      "DET.3.2.6",
+      "DET.3.4",
+      "DET.3.5",
+      "DET.3.8",
+      "DET.3.9",
+      "DET.4.1",
+      "DET.4.10",
+      "DET.4.11",
+      "DET.4.12",
+      "DET.4.12.3",
+      "DET.4.13.1",
+      "DET.4.14",
+      "DET.4.15",
+      "DET.4.16",
+      "DET.4.17",
+      "DET.4.18",
+      "DET.4.2",
+      "DET.4.20",
+      "DET.4.3",
+      "DET.4.4",
+      "DET.4.7",
+      "DET.4.7.1",
+      "DET.5.1",
+      "DET.5.1.1",
+      "DET.5.10",
+      "DET.5.10.1",
+      "DET.5.10.2",
+      "DET.5.10.3",
+      "DET.5.11",
+      "DET.5.12",
+      "DET.5.2",
+      "DET.5.3",
+      "DET.5.3.1",
+      "DET.5.3.2",
+      "DET.5.3.3",
+      "DET.5.5",
+      "DET.5.8",
+      "DET.5.9.1",
+      "DET.6.1",
+      "DET.6.1.1",
+      "DET.6.1.2",
+      "DET.6.1.3",
+      "DET.6.2",
+      "DET.6.2.1",
+      "DET.6.2.2",
+      "DEV.1.1.1",
+      "DEV.2.1",
+      "DEV.2.3",
+      "DEV.2.5",
+      "DEV.2.6",
+      "DEV.3.2",
+      "DEV.3.3",
+      "DEV.3.4",
+      "DEV.4.1",
+      "DEV.4.10",
+      "DEV.4.11",
+      "DEV.4.2",
+      "DEV.5.1",
+      "DLS.2.1",
+      "DLS.2.2",
+      "DLS.2.3",
+      "DLS.3.1",
+      "DLS.3.1.1",
+      "GEB.10.2",
+      "GEB.2.1",
+      "GEB.2.2",
+      "GEB.2.3",
+      "GEB.2.4",
+      "GEB.3.1",
+      "GEB.3.1.1",
+      "GEB.3.1.2",
+      "GEB.3.2",
+      "GEB.3.3",
+      "GEB.3.3.1",
+      "GEB.3.3.2",
+      "GEB.3.3.3",
+      "GEB.3.4",
+      "GEB.3.5",
+      "GEB.3.6",
+      "GEB.3.7",
+      "GEB.4.1",
+      "GEB.4.2",
+      "GEB.4.3",
+      "GEB.4.4",
+      "GEB.5.1",
+      "GEB.5.2",
+      "GEB.5.3",
+      "GEB.6.4",
+      "GEB.9.1",
+      "GEB.9.1.3",
+      "GEB.9.2",
+      "GEB.9.4",
+      "KONF.10.3",
+      "KONF.10.4",
+      "KONF.10.5",
+      "KONF.10.5.1",
+      "KONF.11.1.2",
+      "KONF.11.3",
+      "KONF.11.4",
+      "KONF.11.7",
+      "KONF.11.7.1",
+      "KONF.11.8",
+      "KONF.12.1",
+      "KONF.12.1.10",
+      "KONF.12.1.11",
+      "KONF.12.1.2",
+      "KONF.12.1.6",
+      "KONF.12.1.7",
+      "KONF.12.1.9",
+      "KONF.12.11",
+      "KONF.12.12",
+      "KONF.12.14",
+      "KONF.12.3",
+      "KONF.12.6",
+      "KONF.12.7",
+      "KONF.12.8",
+      "KONF.13.1",
+      "KONF.13.1.2",
+      "KONF.13.10",
+      "KONF.13.11",
+      "KONF.13.2",
+      "KONF.13.2.1",
+      "KONF.13.7",
+      "KONF.14.1",
+      "KONF.14.1.1",
+      "KONF.14.1.2",
+      "KONF.14.2",
+      "KONF.14.3",
+      "KONF.2.3",
+      "KONF.2.4.1",
+      "KONF.2.5",
+      "KONF.2.5.1",
+      "KONF.2.6",
+      "KONF.2.8",
+      "KONF.3.2",
+      "KONF.3.3",
+      "KONF.3.6",
+      "KONF.3.6.1",
+      "KONF.3.7",
+      "KONF.3.8",
+      "KONF.4.1.1",
+      "KONF.4.2.1",
+      "KONF.5.1.1",
+      "KONF.5.1.2",
+      "KONF.6.1",
+      "KONF.6.1.2",
+      "KONF.6.13",
+      "KONF.6.14",
+      "KONF.6.15",
+      "KONF.6.4",
+      "KONF.6.5",
+      "KONF.6.7",
+      "KONF.6.8",
+      "KONF.7.1",
+      "KONF.7.14",
+      "KONF.7.15",
+      "KONF.7.16",
+      "KONF.7.16.1",
+      "KONF.7.2",
+      "KONF.7.3",
+      "KONF.7.4",
+      "KONF.7.5",
+      "KONF.7.6",
+      "KONF.7.7",
+      "KONF.7.8",
+      "KONF.7.9",
+      "NOT.4.1",
+      "NOT.4.10",
+      "NOT.4.11",
+      "NOT.4.12",
+      "NOT.4.13",
+      "NOT.4.14",
+      "NOT.4.15",
+      "NOT.4.15.1",
+      "NOT.4.16",
+      "NOT.4.2",
+      "NOT.4.3",
+      "NOT.4.4",
+      "NOT.4.5",
+      "NOT.4.5.1",
+      "NOT.4.5.2",
+      "NOT.4.6",
+      "NOT.4.6.1",
+      "NOT.4.7",
+      "NOT.4.8",
+      "NOT.4.9",
+      "PERS.2.1",
+      "PERS.2.2",
+      "PERS.2.3",
+      "PERS.2.3.1",
+      "PERS.2.3.2",
+      "PERS.2.3.3",
+      "PERS.2.3.4",
+      "PERS.2.4",
+      "PERS.3.1",
+      "PERS.3.2",
+      "PERS.3.3",
+      "PERS.3.4",
+      "PERS.3.5",
+      "PERS.3.6",
+      "PERS.3.6.1",
+      "PERS.3.7",
+      "REA.2.1",
+      "REA.2.2",
+      "REA.2.3",
+      "REA.2.4",
+      "REA.2.5",
+      "REA.2.6",
+      "REA.2.6.1",
+      "REA.2.6.3",
+      "REA.2.6.5",
+      "SENS.10.1",
+      "SENS.10.2",
+      "SENS.10.3",
+      "SENS.10.4",
+      "SENS.10.5",
+      "SENS.4.1",
+      "SENS.4.1.1",
+      "SENS.4.1.2",
+      "SENS.4.1.3",
+      "SENS.4.1.4",
+      "SENS.4.1.5",
+      "SENS.4.1.6",
+      "SENS.4.2",
+      "SENS.4.3",
+      "SENS.5.1",
+      "SENS.5.2",
+      "SENS.5.3",
+      "SENS.5.4",
+      "SENS.5.5",
+      "SENS.5.6",
+      "SENS.7.20",
+      "SENS.8.4",
+      "SENS.9.7",
+      "TEST.1.3",
+      "TEST.2.2.3",
+      "TEST.3.1",
+      "TEST.3.1.1",
+      "TEST.3.1.10",
+      "TEST.3.1.11",
+      "TEST.3.1.2",
+      "TEST.3.1.3",
+      "TEST.3.1.5",
+      "TEST.3.1.6",
+      "TEST.3.1.7",
+      "TEST.3.2",
+      "TEST.4.1.2",
+      "TEST.4.2",
+      "TEST.5.4"
+     ],
+     "beispiel": {
+      "id": "ARCH.1.1.1",
+      "alt": "\"G 0.18, G 0.37, G 0.29\"",
+      "neu": "\"G 0.18, G 0.29, G 0.37\""
+     },
+     "anzahl": 410
+    },
+    {
+     "pfad": "links",
+     "ids": [
+      "BER.3.4",
+      "BER.4.4",
+      "DET.6.1.2",
+      "KONF.7.5",
+      "NOT.1.1",
+      "NOT.1.2",
+      "NOT.2.1.2",
+      "NOT.3.3",
+      "NOT.3.5",
+      "NOT.3.7",
+      "NOT.4.14",
+      "PERS.5.2",
+      "REA.1.1.3",
+      "SENS.10.3",
+      "SENS.4.1.6"
+     ],
+     "beispiel": {
+      "id": "BER.3.4",
+      "alt": "null",
+      "neu": "[{\"href\": \"#a71bbf22-4b3a-41d0-8ec8-6de7a9790040\", \"rel\": \"related\"}, {\"href\": \"#cd3e1fde-3095-4518-b906-ca18824839b8\", \"rel\": \"related\"}]"
+     },
+     "anzahl": 15
+    }
+   ]
+  },
+  {
    "commit": "c770407b9fe32bc3115ee390ab764b8a1a73a85a",
    "veroeffentlicht": "2026-12-08T09:33:32Z",
    "vorgaenger": "93fbe8319db7995bb03924beacfa9e933f3a2498",
@@ -6611,7 +10450,7 @@
   }
  ],
  "stand": {
-  "commit": "c770407b9fe32bc3115ee390ab764b8a1a73a85a",
-  "veroeffentlicht": "2026-12-08T09:33:32Z"
+  "commit": "91e640d02c7297417fa2bdee15b0b6084416e964",
+  "veroeffentlicht": "2026-12-18T08:12:12Z"
  }
 }

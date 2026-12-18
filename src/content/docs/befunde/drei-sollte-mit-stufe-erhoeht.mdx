@@ -1,11 +1,11 @@
 ---
 title: Drei SOLLTE-Anforderungen tragen die Stufe „erhöht“, der Standard 300-1 sagt KANN
-description: Im Anwenderkatalog sind BES.1.4, DET.4.12.1 und REA.2.5 SOLLTE-Anforderungen der Stufe „erhöht“. Alle 224 anderen Anforderungen dieser Stufe sind KANN, und der Standard 300-1 sagt, „erhöht“ beinhalte KANN.
+description: Im Anwenderkatalog sind BES.1.4, DET.4.13.1 und REA.2.5 SOLLTE-Anforderungen der Stufe „erhöht“. Alle 227 anderen Anforderungen dieser Stufe sind KANN, und der Standard 300-1 sagt, „erhöht“ beinhalte KANN.
 befund:
   typ: fakt
   status: gemeldet
   gefunden: 2026-10-27
-  betrifft: [BES.1.4, DET.4.12.1, REA.2.5]
+  betrifft: [BES.1.4, DET.4.13.1, REA.2.5]
   quelle: https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/blob/main/control_layer/Grundschutz++/Grundschutz++-resolved_catalog.json
   meldung:
     kanal: E-Mail an das Team Stand der Technik (BSI), Kopie an Referat S 13 und das Service Center
@@ -18,7 +18,7 @@ import BefundMeta from '../../../components/BefundMeta.astro';
 	typ="fakt"
 	status="gemeldet"
 	gefunden={new Date('2026-10-27')}
-	betrifft={['BES.1.4', 'DET.4.12.1', 'REA.2.5']}
+	betrifft={['BES.1.4', 'DET.4.13.1', 'REA.2.5']}
 	quelle="https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/blob/main/control_layer/Grundschutz++/Grundschutz++-resolved_catalog.json"
 	meldung={{ kanal: 'E-Mail an das Team Stand der Technik (BSI), Kopie an Referat S 13 und das Service Center', datum: new Date('2026-10-29') }}
 />
@@ -33,26 +33,28 @@ Katalog davon abweicht. Er bewertet das BSI nicht.
 Der Standard sagt in 3.4.2: „Anforderungen mit dem Sicherheitsniveau ‚erhöht‘
 beinhalten das Modalverb ‚KANN‘ und sind optional zu erfüllen.“
 
-Im Katalog (Version 2026-11-19, 1.001 Anforderungen) verteilen sich Modalverb
+Im Katalog (Version 2026-12-18, 1.014 Anforderungen) verteilen sich Modalverb
 und Niveau so:
 
 | Modalverb | Niveau | Anzahl |
 |---|---|---|
-| MUSS | normal-SdT | 149 |
-| SOLLTE | normal-SdT | 625 |
-| KANN | erhöht | 224 |
+| MUSS | normal-SdT | 150 |
+| SOLLTE | normal-SdT | 634 |
+| KANN | erhöht | 227 |
 | **SOLLTE** | **erhöht** | **3** |
 
 Die drei Ausnahmen sind:
 
 - **BES.1.4**, Outsourcing-Strategie
-- **DET.4.12.1**, Auslastung des Netzes
+- **DET.4.13.1**, Auslastung des Netzes (bis zum Stand vom 18.12.2026 hieß sie DET.4.12.1; diese Kennung trägt seitdem eine andere Anforderung)
 - **REA.2.5**, IT-Forensik
 
 ## Nachprüfen
 
-Mit einem Klon der Stand-der-Technik-Bibliothek, Commit `dc44ea4` vom
-23. November 2026, und `jq`.
+Mit einem Klon der Stand-der-Technik-Bibliothek, Commit `6d4a2b8` vom
+18. Dezember 2026, und `jq`. Seit diesem Stand steht die lesbare Kennung im Prop `label`, die `id` ist eine UUID. Der
+Befehl liest deshalb das `label` und nimmt die `id` nur, wenn es keins gibt; so gibt er auch für ältere Stände
+(etwa Commit `dc44ea4` vom 23. November 2026) die Kennungen aus, dort mit DET.4.12.1.
 
 ```sh
 F=control_layer/Grundschutz++/Grundschutz++-resolved_catalog.json
@@ -62,9 +64,9 @@ jq -r '.. | objects | select(has("id") and has("parts"))
        | select(any(.props[]?; .name=="sec_level" and .value=="erhöht"))
        | select(any(.parts[]?; .name=="statement"
                  and any(.props[]?; .name=="modal_verb" and .value!="KANN")))
-       | .id' $F
+       | ([.props[]? | select(.name=="label") | .value][0] // .id)' $F
 # BES.1.4
-# DET.4.12.1
+# DET.4.13.1
 # REA.2.5
 ```
 

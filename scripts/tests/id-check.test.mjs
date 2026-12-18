@@ -169,7 +169,8 @@ test('Echte Daten (gebaut): die Fälle vom 23.11.2026', async (t) => {
 	assert.equal(asst.art, 'umnummeriert');
 	assert.equal(asst.jetzt, 'ASST.2.4.1');
 	assert.equal(det.art, 'umnummeriert');
-	assert.equal(det.jetzt, 'DET.3.6');
+	// Am 23.11. wurde DET.3.4 zu DET.3.6, am 18.12. noch einmal zu DET.3.9 (über die UUID nachgesehen).
+	assert.equal(det.jetzt, 'DET.3.9');
 	assert.equal(det.idAnders, true);
 	assert.equal(det2.art, 'umnummeriert');
 	assert.equal(det2.jetzt, 'DET.3.4');

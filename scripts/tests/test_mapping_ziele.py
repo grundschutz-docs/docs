@@ -16,6 +16,8 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
+import bsi_roh  # Rohdaten des BSI lesbar machen, ohne den Generator (Format seit 2026-12-18)
+
 DOCS = Path(__file__).resolve().parent.parent.parent / "src" / "content" / "docs"
 ZEILE = re.compile(r'<tr><td><(?:a|span) class="old-id"[^>]*>([^<]+)<.*?<(?:a|span) class="new-id"[^>]*>([^<]+)<(.*?)</tr>', re.S)
 
@@ -33,7 +35,7 @@ class MappingZiele(unittest.TestCase):
     def setUpClass(cls):
         if not os.environ.get("GRUNDSCHUTZPP_CATALOG"):
             raise RuntimeError("GRUNDSCHUTZPP_CATALOG nicht gesetzt")
-        katalog = json.loads(Path(os.environ["GRUNDSCHUTZPP_CATALOG"]).read_text())["catalog"]
+        katalog = bsi_roh.lesbar(json.loads(Path(os.environ["GRUNDSCHUTZPP_CATALOG"]).read_text())["catalog"])
         nach_uuid = {
             p["value"]: c["id"] for c in anforderungen(katalog) for p in c.get("props", []) if p["name"] == "alt-identifier"
         }
@@ -47,6 +49,10 @@ class MappingZiele(unittest.TestCase):
                     continue
                 uuid = next((p["value"] for p in ziel[0].get("props", []) if p["name"] == "alt-identifier"), None)
                 im_mapping = ziel[0]["id-ref"]
+                # Seit 2026-12-18 verweist das Mapping ueber "_<uuid>": die Kennung ist dann die der Anforderung mit
+                # dieser UUID, eine Abweichung zwischen Mapping und Katalog gibt es nicht.
+                if bsi_roh.UUID_ID.fullmatch(im_mapping):
+                    im_mapping = nach_uuid.get(im_mapping[1:], im_mapping)
                 cls.erwartet.append((quelle[0]["id-ref"], nach_uuid.get(uuid, im_mapping), im_mapping, uuid in nach_uuid))
         cls.zeilen = [m.groups() for s in sorted((DOCS / "vergleich").glob("*.mdx")) for m in ZEILE.finditer(s.read_text(encoding="utf-8"))]
 
@@ -92,8 +98,9 @@ class UuidWechsel(unittest.TestCase):
         spec.loader.exec_module(cls.g)
 
     def setUp(self):
-        self.katalog = json.loads(Path(os.environ["GRUNDSCHUTZPP_CATALOG"]).read_text())["catalog"]
-        self.mapping = json.loads(Path(os.environ["GRUNDSCHUTZPP_MAPPING"]).read_text())
+        # Wie main(): Katalog und Mapping im Format seit 2026-12-18 erst uebersetzen.
+        self.katalog = self.g.normalisiere_bsi_format(json.loads(Path(os.environ["GRUNDSCHUTZPP_CATALOG"]).read_text())["catalog"])
+        self.mapping = self.g.normalisiere_mapping(json.loads(Path(os.environ["GRUNDSCHUTZPP_MAPPING"]).read_text()), self.katalog)
         ziele, _ = self.g.mapping_fingerabdruecke(self.mapping, self.katalog)
         self.zwei = [
             p for c in self.g.collect_controls(self.katalog) for p in c.get("props", [])

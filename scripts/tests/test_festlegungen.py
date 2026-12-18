@@ -11,6 +11,8 @@ import re
 import unittest
 from pathlib import Path
 
+import bsi_roh  # Rohdaten des BSI lesbar machen, ohne den Generator (Format seit 2026-12-18)
+
 ROOT = Path(__file__).resolve().parent.parent.parent
 JSON = ROOT / "public" / "downloads" / "grundschutzpp-anforderungen.json"
 KLAMMER = re.compile(r"\[([^\]]+)\]")
@@ -45,19 +47,24 @@ class FestlegungenImExport(unittest.TestCase):
         )
 
     def test_zahlen_aus_der_analyse(self):
-        self.assertEqual((len(self.f), len({x["id"] for x in self.f})), (225, 212))
+        # BSI-Stand vom 2026-12-18 (vorher 225 und 212).
+        self.assertEqual((len(self.f), len({x["id"] for x in self.f})), (226, 214))
 
 
 @unittest.skipUnless(os.environ.get("GRUNDSCHUTZPP_CATALOG"), "GRUNDSCHUTZPP_CATALOG nicht gesetzt")
 class FestlegungenGegenOscal(unittest.TestCase):
     def test_gegen_die_parameter_im_rohkatalog(self):
-        cat = json.loads(Path(os.environ["GRUNDSCHUTZPP_CATALOG"]).read_text(encoding="utf-8"))["catalog"]
+        cat = bsi_roh.lesbar(json.loads(Path(os.environ["GRUNDSCHUTZPP_CATALOG"]).read_text(encoding="utf-8"))["catalog"])
         raw = {}
 
         def walk(node):
             for c in node.get("controls", []) or []:
-                if c.get("params"):
-                    raw[c["id"]] = [(p.get("label"), ", ".join(p.get("values") or [])) for p in c["params"]]
+                # Nur Parameter, die das Statement einsetzt: seit 2026-12-18 definiert das BSI zwei, die in keinem
+                # Text stehen (DET.5.8.1 "regelmäßig", REA.2.7). Sie sind keine Festlegung.
+                text = " ".join(t.get("prose", "") for t in c.get("parts", []) if t.get("name") == "statement")
+                eingesetzt = [p for p in c.get("params", []) or [] if f"insert: param, {p['id']} " in text]
+                if eingesetzt:
+                    raw[c["id"]] = [(p.get("label"), ", ".join(p.get("values") or [])) for p in eingesetzt]
                 walk(c)
             for g in node.get("groups", []) or []:
                 walk(g)

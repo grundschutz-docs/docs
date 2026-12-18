@@ -15,6 +15,8 @@ import re
 import unittest
 from pathlib import Path
 
+import bsi_roh  # Rohdaten des BSI lesbar machen, ohne den Generator (Format seit 2026-12-18)
+
 ROOT = Path(__file__).resolve().parent.parent.parent
 VERGLEICH = ROOT / "src" / "content" / "docs" / "vergleich"
 BADGE = "nicht im aktuellen Katalog"
@@ -34,7 +36,7 @@ class ToteMappingIds(unittest.TestCase):
     def setUpClass(cls):
         if not os.environ.get("GRUNDSCHUTZPP_CATALOG"):
             raise RuntimeError("GRUNDSCHUTZPP_CATALOG nicht gesetzt")
-        uuids = set(katalog_uuids(json.loads(Path(os.environ["GRUNDSCHUTZPP_CATALOG"]).read_text())["catalog"]))
+        uuids = set(katalog_uuids(bsi_roh.lesbar(json.loads(Path(os.environ["GRUNDSCHUTZPP_CATALOG"]).read_text())["catalog"])))
         mapping = json.loads(Path(os.environ["GRUNDSCHUTZPP_MAPPING"]).read_text())
         ziele = set()
         for gruppe in mapping["mapping-collection"]["mappings"]:

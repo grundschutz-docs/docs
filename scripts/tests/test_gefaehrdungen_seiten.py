@@ -52,7 +52,7 @@ class GefaehrdungsSeiten(unittest.TestCase):
 
     def test_zahlen_der_analyse(self):
         self.assertEqual(len(self.je), 47)
-        self.assertEqual(len(self.je["G 0.18"]), 385)
+        self.assertEqual(len(self.je["G 0.18"]), 389)  # BSI-Stand vom 2026-12-18 (vorher 385), aus OSCAL nachgezaehlt
 
 
 if __name__ == "__main__":
