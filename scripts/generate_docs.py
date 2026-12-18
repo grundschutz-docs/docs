@@ -25,6 +25,7 @@ import os
 import re
 import subprocess
 import sys
+import unicodedata
 import urllib.parse
 from collections import Counter
 from datetime import date, datetime, timedelta
@@ -1880,6 +1881,45 @@ def write_export_data(catalog, params_by_id, basethreats_by_id, predecessor_inde
         "dokumente": len(dokumente),
         "stand": stand,
     }
+
+
+# Zeichen, die in Daten fuer Werkzeuge nichts verloren haben: Steuerzeichen (ausser Zeilenumbruch) und die
+# Richtungszeichen, mit denen sich Text in einer Konsole oder einem Editor anders anzeigen laesst, als er ist
+# ("Trojan Source"). Der Katalog hatte am 2026-12-18 keines davon.
+RICHTUNGSZEICHEN = set("\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069\u200e\u200f\u061c")
+ZEICHEN_DATEIEN = ("grundschutzpp-katalog.json", "grundschutzpp-anforderungen.json")
+
+
+def unsichere_zeichen(wert, pfad="$"):
+    """Liste "Pfad: U+XXXX an Stelle N" fuer jedes unzulaessige Zeichen in Schluesseln und Werten."""
+    funde = []
+    if isinstance(wert, dict):
+        for k, v in wert.items():
+            funde += unsichere_zeichen(k, f"{pfad}.<schluessel>")
+            funde += unsichere_zeichen(v, f"{pfad}.{k}")
+    elif isinstance(wert, list):
+        for i, v in enumerate(wert):
+            funde += unsichere_zeichen(v, f"{pfad}[{i}]")
+    elif isinstance(wert, str):
+        for i, z in enumerate(wert):
+            if (unicodedata.category(z) == "Cc" and z != "\n") or z in RICHTUNGSZEICHEN:
+                funde.append(f"{pfad}: U+{ord(z):04X} an Stelle {i}")
+    return funde
+
+
+def check_zeichen():
+    """Liest die Dateien fuer Werkzeuge und das Aenderungsprotokoll zurueck und bricht bei einem unzulaessigen Zeichen
+    ab. Ein BSI-Update, das eines einschleppt, soll nicht still an Werkzeuge anderer weitergehen."""
+    probleme = []
+    for pfad in [EXPORT_OUT_DIR / n for n in ZEICHEN_DATEIEN] + [CHANGELOG_FILE]:
+        if pfad.exists():
+            probleme += [f"{pfad.name} {f}" for f in unsichere_zeichen(json.loads(pfad.read_text(encoding="utf-8")))]
+    if probleme:
+        raise SystemExit(
+            f"{len(probleme)} unzulaessige Zeichen (Steuer- oder Richtungszeichen) in Dateien fuer Werkzeuge:\n  - "
+            + "\n  - ".join(probleme[:10])
+            + "\nHerkunft im BSI-Katalog pruefen, dann entscheiden, ob und wie das Zeichen ersetzt wird."
+        )
 
 
 def check_export(catalog):
@@ -6018,6 +6058,7 @@ def main():
         by_baustein,
     )
     check_export(catalog)
+    check_zeichen()
     check_zielobjekte(catalog)
     check_dokumente(catalog)
     check_gefaehrdungen(catalog)
