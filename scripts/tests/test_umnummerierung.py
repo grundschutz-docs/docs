@@ -146,3 +146,34 @@ class Umnummerierung(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipUnless(os.environ.get("GRUNDSCHUTZPP_CATALOG"), "GRUNDSCHUTZPP_CATALOG nicht gesetzt")
+class UuidWechsel(unittest.TestCase):
+    """Bekommt eine unveraenderte Anforderung eine neue UUID, haelt das Aenderungsprotokoll an (changelog_entry())."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.alt = json.loads(Path(os.environ["GRUNDSCHUTZPP_CATALOG"]).read_text(encoding="utf-8"))["catalog"]
+
+    def neue_uuid(self, katalog, wie_viele):
+        k = copy.deepcopy(katalog)
+        controls = [c for gr in k["groups"] for c in g.collect_controls(gr)]
+        for n, c in enumerate(controls[:wie_viele]):
+            p = next(p for p in c["props"] if p["name"] == "alt-identifier")
+            p["value"] = f"00000000-0000-4000-8000-{n:012d}"
+        return k
+
+    def test_gleicher_inhalt_unter_neuer_uuid_haelt_an(self):
+        with self.assertRaises(SystemExit) as fehler:
+            g.changelog_entry(self.alt, self.neue_uuid(self.alt, 2), "neu", "2030-01-02T00:00:00Z", "alt", {})
+        self.assertIn("neue UUID", str(fehler.exception))
+
+    def test_wirklich_neue_anforderung_haelt_nicht_an(self):
+        # Neue UUID UND anderer Text: das ist eine neue Anforderung (wie DET.3.2 am 23.11.2026), kein Wechsel.
+        k = self.neue_uuid(self.alt, 1)
+        erste = next(c for gr in k["groups"] for c in g.collect_controls(gr))
+        erste["title"] = erste["title"] + " (neu gefasst)"
+        e = g.changelog_entry(self.alt, k, "neu", "2030-01-02T00:00:00Z", "alt", {})
+        self.assertEqual(len(e["neu"]), 1)
+        self.assertEqual(len(e["entfernt"]), 1)
