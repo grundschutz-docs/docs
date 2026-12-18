@@ -85,7 +85,8 @@ class KatalogSchema(unittest.TestCase):
         # dazugekommen und stehen als optionale Eigenschaften im Schema: Ein Pflichtfeld wuerde fruehere gueltige Dateien
         # ablehnen, und das waere nach der Zusage (ADR 0019) eine Erhoehung der schema_version. stand_iso ist Pflicht: Es
         # kam vor der ersten Veroeffentlichung dazu, eine fruehere veroeffentlichte Datei ohne das Feld gibt es nicht.
-        optional_zeile = {"gruppe_id", "tags"}
+        # erlaeuterung und ergebnis_zusatz (2026-12-18) ebenso, nachdem die Datei schon veroeffentlicht war.
+        optional_zeile = {"gruppe_id", "tags", "erlaeuterung", "ergebnis_zusatz"}
         optional_oben = {"gruppen", "tag_verzeichnis"}
         zeile = self.schema["properties"]["anforderungen"]["items"]
         self.assertEqual(set(zeile["properties"]), set(self.daten["anforderungen"][0]))
@@ -151,6 +152,8 @@ class Gegenproben(unittest.TestCase):
             for z in d["anforderungen"]:
                 del z["gruppe_id"]
                 del z["tags"]
+                del z["erlaeuterung"]
+                del z["ergebnis_zusatz"]
         self.assertEqual(self.verdorben(alt), [])
 
     def test_falsche_form_der_neuen_felder_faellt_auf(self):
@@ -165,6 +168,8 @@ class Gegenproben(unittest.TestCase):
         self.assertTrue(self.verdorben(lambda d: d.update(gruppen={})))
         self.assertTrue(self.verdorben(lambda d: d["festlegungen"][0].pop("parameter_uuid")))
         self.assertTrue(self.verdorben(lambda d: d["festlegungen"][0].update(parameter_uuid="x")))
+        self.assertTrue(self.verdorben(lambda d: d["anforderungen"][5].update(erlaeuterung=None)))
+        self.assertTrue(self.verdorben(lambda d: d["anforderungen"][5].update(ergebnis_zusatz=["x"])))
 
     def test_andere_schema_version_faellt_auf(self):
         self.assertTrue(self.verdorben(lambda d: d.update(schema_version=2)))
