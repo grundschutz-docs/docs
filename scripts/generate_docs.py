@@ -49,6 +49,13 @@ BASETHREATS_FILE = (
     Path(os.environ["GRUNDSCHUTZPP_BASETHREATS"]) if os.environ.get("GRUNDSCHUTZPP_BASETHREATS") else DEFAULT_BASETHREATS_FILE
 )
 TAGS_FILE = Path(os.environ["GRUNDSCHUTZPP_TAGS"]) if os.environ.get("GRUNDSCHUTZPP_TAGS") else DEFAULT_TAGS_FILE
+# Die Praktiken mit ihrem Schwerpunkt (Methodik, Organisatorisch, Technisch, ...) und ihrer Reihenfolge. Die Einordnung
+# auf den Rollenseiten kommt von hier, nicht aus einer Liste von Hand (die wich bis 2026-12-18 bei ASST, TEST und NOT
+# vom BSI ab, und die Devs-Seite behauptete, das BSI kenne diese Einteilung nicht).
+DEFAULT_PRACTICES_FILE = REPO_ROOT / "Grundschutz-PlusPlus" / "documentation" / "namespaces" / "practices.csv"
+PRACTICES_FILE = (
+    Path(os.environ["GRUNDSCHUTZPP_PRACTICES"]) if os.environ.get("GRUNDSCHUTZPP_PRACTICES") else DEFAULT_PRACTICES_FILE
+)
 DEFAULT_TARGETS_FILE = (
     REPO_ROOT / "Grundschutz-PlusPlus" / "documentation" / "namespaces" / "target_object_categories.csv"
 )
@@ -223,9 +230,10 @@ TIMELINE = [
     ),
 ]
 
-# Wie im OSS-Repo: der Katalog selbst nennt diese sechs Praktiken den
-# PDCA-Managementzyklus (z. B. VRB: "schließt den PDCA-Zyklus ab").
-MANAGEMENT_CYCLE_IDS = {"GC", "STM", "UMS", "VRB", "PERF", "RISK"}
+# Die Praktiken des Managementsystems: Schwerpunkt "Methodik" in practices.csv des BSI. main() fuellt die Menge
+# (praktiken_einordnung). Fuenf davon nennt der Katalog den PDCA-Zyklus (z. B. VRB: "schließt den PDCA-Zyklus ab"),
+# siehe PDCA_SEQUENCE.
+MANAGEMENT_CYCLE_IDS = set()
 
 
 def prop(node, name):
@@ -2980,50 +2988,66 @@ def render_isb_page(management, groups_by_id):
     (ROLLEN_OUT_DIR / "isb.mdx").write_text("".join(lines))
 
 
-# Redaktionelle Zweiteilung der 14 operativen Themenfelder (keine
-# BSI-eigene Kategorie -- deshalb auf der Seite selbst als Einordnung
-# gekennzeichnet, nicht als Katalog-Fakt). Kriterium: setzt ein Dev/eine
-# Dev-nahe Rolle das direkt um (Code, Config, Systeme), oder ist es
-# Prozess/Personal/Einkauf/Gebäude, das einen Dev nur indirekt betrifft.
-# ASST ist ein Grenzfall -- Datenklassifizierung wirkt sich direkt auf den
-# Umgang mit Daten im Code aus, daher hier bei "technisch" einsortiert.
-DEV_TECHNICAL_GROUPS = ["ARCH", "KONF", "DEV", "BER", "DET", "NOT", "REA", "TEST", "ASST"]
-DEV_ORG_GROUPS = ["PERS", "BES", "DLS", "GEB", "SENS"]
+# Schwerpunkt "Technisch" und "Organisatorisch" in practices.csv des BSI, in dessen Reihenfolge ("Nummerierung").
+# main() fuellt beide Listen (praktiken_einordnung). Bis 2026-12-18 standen sie hier von Hand und wichen ab: ASST,
+# TEST und NOT standen unter technisch, das BSI fuehrt sie als organisatorisch.
+DEV_TECHNICAL_GROUPS = []
+DEV_ORG_GROUPS = []
+
+# Schwerpunkte, fuer die die Seiten einen Platz haben. Ein neuer Schwerpunkt des BSI braucht eine redaktionelle
+# Entscheidung (Rollenseiten, ISB-Seite, Sidebar), deshalb bricht der Lauf ab, statt ihn still irgendwo einzusortieren.
+SCHWERPUNKT_PLATZ = {"Methodik": "management", "Technisch": "technisch", "Organisatorisch": "organisatorisch"}
 
 
-def gruppenlisten_probleme(katalog_ids):
-    """Abweichungen zwischen den Praktiken im Katalog und den fest eingetragenen Listen.
+def load_practices():
+    """[(Kuerzel, Schwerpunkt, Nummerierung)] aus practices.csv des BSI, in der Reihenfolge der Datei."""
+    with PRACTICES_FILE.open(newline="", encoding="utf-8-sig") as f:
+        return [(r["Kürzel"].strip(), r["Schwerpunkt"].strip(), r["Nummerierung"].strip()) for r in csv.DictReader(f)]
 
-    Die Rollenseiten ordnen jede Praktik von Hand ein: Managementsystem (MANAGEMENT_CYCLE_IDS, PDCA_SEQUENCE)
-    oder Themenfeld, und dort technisch oder organisatorisch (DEV_*_GROUPS). Eine neue Praktik des BSI fehlte
-    sonst still auf der Devs-Seite; erst die Zahl "14 Themenfelder" in handwritten_claims() schlug an, und
-    deren Meldung legt nahe, nur die Zahl zu aendern. Eine weggefallene Praktik endete in einem KeyError.
-    """
-    probleme = []
-    themen = DEV_TECHNICAL_GROUPS + DEV_ORG_GROUPS
-    doppelt = sorted({g for g in themen if themen.count(g) > 1} | (MANAGEMENT_CYCLE_IDS & set(themen)))
-    if doppelt:
-        probleme.append(f"mehrfach eingeordnet: {doppelt}")
-    if MANAGEMENT_CYCLE_IDS != set(PDCA_SEQUENCE) | {"RISK"}:
-        probleme.append("MANAGEMENT_CYCLE_IDS und PDCA_SEQUENCE (+ RISK) nennen nicht dieselben Praktiken")
-    eingeordnet = MANAGEMENT_CYCLE_IDS | set(themen)
-    neu = sorted(set(katalog_ids) - eingeordnet)
-    if neu:
+
+def praktiken_einordnung(zeilen, katalog_ids):
+    """Ordnet die Praktiken des Katalogs nach dem Schwerpunkt, den das BSI ihnen in practices.csv gibt.
+
+    zeilen: [(Kuerzel, Schwerpunkt, Nummerierung)], katalog_ids: die Praktiken des Katalogs.
+    Rueckgabe: (methodik, technisch, organisatorisch, probleme); die Listen in der Reihenfolge der Nummerierung,
+    nur Praktiken, die im Katalog stehen (die Tabelle nennt auch angekuendigte). Probleme statt Raten: eine Praktik
+    ohne Zeile, eine doppelte Zeile, eine Nummer, die keine Zahl ist, ein Schwerpunkt ohne Platz auf den Seiten."""
+    probleme, je = [], {}
+    for kuerzel, schwerpunkt, nummer in zeilen:
+        if kuerzel in je:
+            probleme.append(f"practices.csv nennt {kuerzel} zweimal")
+        if not nummer.isdigit():
+            probleme.append(f"practices.csv: Nummerierung von {kuerzel} ist keine Zahl ({nummer!r})")
+            nummer = "0"
+        je[kuerzel] = (schwerpunkt, int(nummer))
+    fehlt = sorted(set(katalog_ids) - set(je))
+    if fehlt:
+        probleme.append(f"im Katalog, aber nicht in practices.csv: {fehlt}")
+    ohne_platz = sorted(f"{k} ({je[k][0]})" for k in katalog_ids if k in je and je[k][0] not in SCHWERPUNKT_PLATZ)
+    if ohne_platz:
         probleme.append(
-            f"neu im Katalog, noch nicht eingeordnet: {neu}. Entscheiden: Managementpraktik "
-            "(MANAGEMENT_CYCLE_IDS und PDCA_SEQUENCE) oder Themenfeld (DEV_TECHNICAL_GROUPS oder DEV_ORG_GROUPS), "
-            "dann in den passenden Abschnitt der Sidebar in astro.config.mjs eintragen (mit englischer Uebersetzung)"
+            f"Schwerpunkt ohne Platz auf den Seiten: {ohne_platz}. Entscheiden, wo er auf den Rollenseiten, der "
+            "ISB-Seite und in der Sidebar (astro.config.mjs, mit englischer Uebersetzung) steht, dann SCHWERPUNKT_PLATZ "
+            "erweitern"
         )
-    weg = sorted(eingeordnet - set(katalog_ids))
-    if weg:
-        probleme.append(f"eingeordnet, aber nicht mehr im Katalog: {weg}. Aus den Listen nehmen und Rollenseiten pruefen")
-    return probleme
+    im_katalog = sorted((je[k][1], k) for k in katalog_ids if k in je)
+    nach = {platz: [k for _, k in im_katalog if SCHWERPUNKT_PLATZ.get(je[k][0]) == platz] for platz in set(SCHWERPUNKT_PLATZ.values())}
+    methodik = set(nach["management"])
+    # Die ISB-Seite zeigt den PDCA-Zyklus und daneben genau eine weitere Methodik-Praktik (RISK).
+    if methodik != set(PDCA_SEQUENCE) | {"RISK"} and not ohne_platz:
+        probleme.append(f"Methodik laut BSI {sorted(methodik)}, die ISB-Seite erwartet PDCA_SEQUENCE + RISK")
+    return methodik, nach["technisch"], nach["organisatorisch"], probleme
 
 
 def check_gruppenlisten(catalog):
-    probleme = gruppenlisten_probleme([g["id"] for g in catalog["groups"]])
+    """Fuellt MANAGEMENT_CYCLE_IDS, DEV_TECHNICAL_GROUPS und DEV_ORG_GROUPS aus practices.csv des BSI oder bricht ab."""
+    methodik, technisch, organisatorisch, probleme = praktiken_einordnung(load_practices(), [g["id"] for g in catalog["groups"]])
     if probleme:
-        raise SystemExit("Praktiken im Katalog passen nicht zu den Listen der Rollenseiten:\n  - " + "\n  - ".join(probleme))
+        raise SystemExit("Praktiken im Katalog passen nicht zur Tabelle der Praktiken des BSI:\n  - " + "\n  - ".join(probleme))
+    MANAGEMENT_CYCLE_IDS.clear()
+    MANAGEMENT_CYCLE_IDS.update(methodik)
+    DEV_TECHNICAL_GROUPS[:] = technisch
+    DEV_ORG_GROUPS[:] = organisatorisch
 
 
 ASTRO_CONFIG = Path(__file__).resolve().parent.parent / "astro.config.mjs"
@@ -3110,13 +3134,12 @@ def render_devs_page(themenfelder, groups_by_id):
         ),
         render_index_section(
             "Organisatorisch",
-            "Betrifft dich eher indirekt (z. B. wenn ein Dienstleister Zugriff "
-            "auf dein System bekommt) — der Vollständigkeit halber trotzdem aufgeführt.",
+            "Abläufe und Zuständigkeiten. Manches davon betrifft dich direkt, anderes eher indirekt "
+            "(z. B. wenn ein Dienstleister Zugriff auf dein System bekommt).",
             entries_for(DEV_ORG_GROUPS),
         ),
-        "Die Zweiteilung oben ist eine redaktionelle Einordnung dieser "
-        "Seite, keine offizielle BSI-Kategorie — der Katalog selbst kennt "
-        f"nur die {len(themenfelder)} Themenfelder ohne diese Unterscheidung.\n",
+        "Die Einteilung in technisch und organisatorisch ist die des BSI: die Spalte „Schwerpunkt“ in der "
+        f"[Tabelle der Praktiken]({PRAKTIKEN_QUELLE_URL}). Die Reihenfolge ist die des BSI.\n",
     ]
     ROLLEN_OUT_DIR.mkdir(parents=True, exist_ok=True)
     (ROLLEN_OUT_DIR / "devs.mdx").write_text("".join(lines))
@@ -4027,6 +4050,9 @@ def render_zielobjekt_pages(catalog, control_index):
 # Ergebnis festzuhalten. Es ist weder ein Nachweis noch eine Pruefvorgabe, und `result` wird
 # nicht als Nachweis ausgegeben (ADR-0012). Beschreibung, Kategorie und Zielgruppe stehen nur
 # da, wo export_documents() sie der BSI-Tabelle zuordnen konnte.
+PRAKTIKEN_QUELLE_URL = (
+    "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/blob/main/documentation/namespaces/practices.csv"
+)
 DOKUMENT_QUELLE_URL = (
     "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/blob/main/"
     "documentation/namespaces/documentation_guidelines.csv"
@@ -5387,12 +5413,12 @@ def update_upstream_stand():
     laesst den Generator laufen und vergleicht mit dem, was im Repo steht. Dafuer muss der Stand
     festgehalten sein; ohne ihn waere "gleich" eine Frage des Tages.
 
-    Es ist der juengste Commit, der eine der sechs Eingabedateien aendert, nicht der HEAD des BSI-Repos.
+    Es ist der juengste Commit, der eine der sieben Eingabedateien aendert, nicht der HEAD des BSI-Repos.
     Sonst wuerde jede Aenderung an einer anderen Datei dort (README, andere Kataloge) einen Sync-PR
     ausloesen, in dem sich nur dieser Hash aendert. Liegen die Eingaben nicht in einem Git-Repo (lokal mit
     Standardpfaden ohne Klon) oder hat die Arbeitskopie ungespeicherte Aenderungen an ihnen, wird nichts
     geschrieben und das laut gesagt: ein Stand, den niemand wiederherstellen kann, waere schlimmer als keiner."""
-    dateien = [CATALOG_FILE, BASETHREATS_FILE, MAPPING_FILE, TAGS_FILE, TARGETS_FILE, DOCUMENTATION_FILE]
+    dateien = [CATALOG_FILE, BASETHREATS_FILE, MAPPING_FILE, TAGS_FILE, TARGETS_FILE, DOCUMENTATION_FILE, PRACTICES_FILE]
     try:
         top = Path(_git(CATALOG_FILE.resolve().parent, "rev-parse", "--show-toplevel").strip()).resolve()
         rels = [f.resolve().relative_to(top).as_posix() for f in dateien]

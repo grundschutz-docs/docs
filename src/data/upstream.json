@@ -7,6 +7,7 @@
 		"control_layer/Mappings/IT-GS2023-zu-GSpp/ITGS-to-GS++-mapping_collection.json",
 		"documentation/namespaces/tags.csv",
 		"documentation/namespaces/target_object_categories.csv",
-		"documentation/namespaces/documentation_guidelines.csv"
+		"documentation/namespaces/documentation_guidelines.csv",
+		"documentation/namespaces/practices.csv"
 	]
 }

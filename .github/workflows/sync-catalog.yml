@@ -58,6 +58,7 @@ jobs:
           GRUNDSCHUTZPP_TAGS: upstream/documentation/namespaces/tags.csv
           GRUNDSCHUTZPP_TARGETS: upstream/documentation/namespaces/target_object_categories.csv
           GRUNDSCHUTZPP_DOCUMENTATION: upstream/documentation/namespaces/documentation_guidelines.csv
+          GRUNDSCHUTZPP_PRACTICES: upstream/documentation/namespaces/practices.csv
         # The output is kept in a file for the issue of a failed run. shell: bash sets pipefail, so a failing
         # generator still fails the step through tee.
         shell: bash
