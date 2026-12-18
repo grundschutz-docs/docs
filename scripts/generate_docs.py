@@ -2999,10 +2999,26 @@ DEV_ORG_GROUPS = []
 SCHWERPUNKT_PLATZ = {"Methodik": "management", "Technisch": "technisch", "Organisatorisch": "organisatorisch"}
 
 
+PRAKTIKEN_SPALTEN = ("Kürzel", "Schwerpunkt", "Nummerierung")
+
+
 def load_practices():
-    """[(Kuerzel, Schwerpunkt, Nummerierung)] aus practices.csv des BSI, in der Reihenfolge der Datei."""
+    """[(Kuerzel, Schwerpunkt, Nummerierung)] aus practices.csv des BSI, in der Reihenfolge der Datei. Fehlt eine
+    Spalte oder ein Feld, bricht der Lauf mit einer Meldung ab statt mit einem KeyError."""
     with PRACTICES_FILE.open(newline="", encoding="utf-8-sig") as f:
-        return [(r["Kürzel"].strip(), r["Schwerpunkt"].strip(), r["Nummerierung"].strip()) for r in csv.DictReader(f)]
+        leser = csv.DictReader(f)
+        spalten = [str(x).strip() for x in (leser.fieldnames or [])]
+        fehlen = [x for x in PRAKTIKEN_SPALTEN if x not in spalten]
+        if fehlen:
+            raise SystemExit(f"{PRACTICES_FILE.name}: Spalten fehlen: {fehlen} (vorhanden: {spalten})")
+        leser.fieldnames = spalten
+        zeilen = []
+        for nr, r in enumerate(leser, start=2):
+            werte = [r.get(x) for x in PRAKTIKEN_SPALTEN]
+            if any(w is None for w in werte):
+                raise SystemExit(f"{PRACTICES_FILE.name}, Zeile {nr}: zu wenige Felder")
+            zeilen.append(tuple(w.strip() for w in werte))
+        return zeilen
 
 
 def praktiken_einordnung(zeilen, katalog_ids):
@@ -3020,6 +3036,11 @@ def praktiken_einordnung(zeilen, katalog_ids):
             probleme.append(f"practices.csv: Nummerierung von {kuerzel} ist keine Zahl ({nummer!r})")
             nummer = "0"
         je[kuerzel] = (schwerpunkt, int(nummer))
+    nummern = [je[k][1] for k in katalog_ids if k in je]
+    doppelte_nummern = sorted({n for n in nummern if nummern.count(n) > 1})
+    if doppelte_nummern:
+        # Die Seite nennt die Reihenfolge die des BSI; bei gleicher Nummer gaebe es keine.
+        probleme.append(f"practices.csv: Nummerierung mehrfach vergeben: {doppelte_nummern}")
     fehlt = sorted(set(katalog_ids) - set(je))
     if fehlt:
         probleme.append(f"im Katalog, aber nicht in practices.csv: {fehlt}")
@@ -3034,7 +3055,7 @@ def praktiken_einordnung(zeilen, katalog_ids):
     nach = {platz: [k for _, k in im_katalog if SCHWERPUNKT_PLATZ.get(je[k][0]) == platz] for platz in set(SCHWERPUNKT_PLATZ.values())}
     methodik = set(nach["management"])
     # Die ISB-Seite zeigt den PDCA-Zyklus und daneben genau eine weitere Methodik-Praktik (RISK).
-    if methodik != set(PDCA_SEQUENCE) | {"RISK"} and not ohne_platz:
+    if methodik != set(PDCA_SEQUENCE) | {"RISK"} and not ohne_platz and not fehlt:
         probleme.append(f"Methodik laut BSI {sorted(methodik)}, die ISB-Seite erwartet PDCA_SEQUENCE + RISK")
     return methodik, nach["technisch"], nach["organisatorisch"], probleme
 
@@ -3139,7 +3160,7 @@ def render_devs_page(themenfelder, groups_by_id):
             entries_for(DEV_ORG_GROUPS),
         ),
         "Die Einteilung in technisch und organisatorisch ist die des BSI: die Spalte „Schwerpunkt“ in der "
-        f"[Tabelle der Praktiken]({PRAKTIKEN_QUELLE_URL}). Die Reihenfolge ist die des BSI.\n",
+        f"[Tabelle der Praktiken]({praktiken_quelle_url()}). Die Reihenfolge ist die des BSI.\n",
     ]
     ROLLEN_OUT_DIR.mkdir(parents=True, exist_ok=True)
     (ROLLEN_OUT_DIR / "devs.mdx").write_text("".join(lines))
@@ -4050,9 +4071,14 @@ def render_zielobjekt_pages(catalog, control_index):
 # Ergebnis festzuhalten. Es ist weder ein Nachweis noch eine Pruefvorgabe, und `result` wird
 # nicht als Nachweis ausgegeben (ADR-0012). Beschreibung, Kategorie und Zielgruppe stehen nur
 # da, wo export_documents() sie der BSI-Tabelle zuordnen konnte.
-PRAKTIKEN_QUELLE_URL = (
-    "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/blob/main/documentation/namespaces/practices.csv"
-)
+def praktiken_quelle_url():
+    """Die Tabelle der Praktiken im BSI-Stand dieser Seiten (src/data/upstream.json), nicht in main: dort steht
+    schon eine neuere Fassung, die der Seite widersprechen kann (2026-12-18: neuer Schwerpunkt "Risiko")."""
+    try:
+        commit = json.loads((DATA_OUT_DIR / "upstream.json").read_text())["commit"]
+    except (OSError, ValueError, KeyError):
+        commit = "main"
+    return f"https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/blob/{commit}/documentation/namespaces/practices.csv"
 DOKUMENT_QUELLE_URL = (
     "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/blob/main/"
     "documentation/namespaces/documentation_guidelines.csv"

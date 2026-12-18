@@ -60,6 +60,8 @@ class GeschaeftsfuehrungSeite(unittest.TestCase):
             raise RuntimeError("GRUNDSCHUTZPP_CATALOG nicht gesetzt: ohne Katalog laesst sich nichts pruefen")
         cls.catalog = json.loads(Path(catalog_path).read_text())["catalog"]
         generator = load_generator()
+        # Wie main(): die Einordnung der Praktiken kommt aus practices.csv des BSI (GRUNDSCHUTZPP_PRACTICES).
+        generator.check_gruppenlisten(cls.catalog)
         cls.tmp = tempfile.TemporaryDirectory()
         generator.ROLLEN_OUT_DIR = Path(cls.tmp.name)
         groups = cls.catalog["groups"]
