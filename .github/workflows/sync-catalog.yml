@@ -16,6 +16,9 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      # For the issue that reports a failed run (last two steps). A scheduled run that fails is otherwise only a red
+      # mark in the Actions tab, and a new state of the BSI goes unnoticed (found 2026-12-18).
+      issues: write
     steps:
       - name: Checkout this repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -55,7 +58,10 @@ jobs:
           GRUNDSCHUTZPP_TAGS: upstream/documentation/namespaces/tags.csv
           GRUNDSCHUTZPP_TARGETS: upstream/documentation/namespaces/target_object_categories.csv
           GRUNDSCHUTZPP_DOCUMENTATION: upstream/documentation/namespaces/documentation_guidelines.csv
-        run: python3 scripts/generate_docs.py
+        # The output is kept in a file for the issue of a failed run. shell: bash sets pipefail, so a failing
+        # generator still fails the step through tee.
+        shell: bash
+        run: python3 scripts/generate_docs.py 2>&1 | tee generate.log
 
       # Short-lived token (one hour) of the GitHub App "grundschutz-docs-sync", owned by the organisation, with
       # contents and pull requests access only. A PR opened with it starts CI, unlike one opened with
@@ -106,3 +112,55 @@ jobs:
             src/content/docs/gefaehrdungen/**
             src/data/*.json
             public/downloads/**
+
+      # A failed scheduled or manual run opens an issue, or comments on the open one when the error is new, so that a
+      # failure is noticed. The issue says where it stopped and shows the end of the generator's output; the output
+      # quotes the catalogue of the BSI, so it goes into a fenced block, where an @name does not notify anyone.
+      - name: Report a failure as an issue
+        if: failure() && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Sync upstream catalog failed"
+          fence='~~~~~~~~~~' # written once: the fence of the block and the pattern that finds it again must match
+          if [ -s generate.log ]; then
+            tail -n 30 generate.log | cut -c1-400 > shown.txt
+          else
+            echo "(the run stopped before the generator wrote anything; see the run)" > shown.txt
+          fi
+          {
+            echo "The daily sync with the BSI catalog failed: $RUN_URL"
+            echo
+            echo "Often this means the BSI changed something the generator checks for. Until it is fixed, the site"
+            echo "stays on the last state that passed. This issue is closed by the next run that passes."
+            echo
+            echo "$fence"
+            cat shown.txt
+            echo "$fence"
+          } > body.md
+          open=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ -z "$open" ]; then
+            gh issue create --title "$title" --body-file body.md
+            exit 0
+          fi
+          # A further failure while the issue is open is shown once, only if its output differs.
+          last=$(gh issue view "$open" --json body,comments --jq '[.body, .comments[].body] | last')
+          shown=$(printf '%s\n' "$last" | tr -d '\r' | sed -n "/^${fence}\$/,/^${fence}\$/p" | sed '1d;$d')
+          if [ "$shown" = "$(cat shown.txt)" ]; then
+            echo "Issue #$open already shows this failure."
+          else
+            gh issue comment "$open" --body-file body.md
+          fi
+
+      - name: Close the failure issue after a run that passed
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Sync upstream catalog failed"
+          open=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then
+            gh issue close "$open" --comment "This run passed: $RUN_URL"
+          fi
