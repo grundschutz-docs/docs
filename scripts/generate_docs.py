@@ -4796,6 +4796,19 @@ def changelog_entry(old_cat, new_cat, new_commit, new_date, old_commit, threat_l
                         "alt": json.dumps(changelog_value_at(old_nodes[u], pfad), ensure_ascii=False)[:160],
                         "neu": json.dumps(changelog_value_at(new_nodes[u], pfad), ensure_ascii=False)[:160],
                     }
+    # Dieselbe Anforderung unter neuer UUID? Gleicher Titel und Text bei einer entfallenen und einer neuen UUID heisst
+    # fast sicher, dass das BSI die UUID gewechselt hat. Dann waeren "entfernt" und "neu" falsch, und alles, was an der
+    # alten UUID haengt (Vergleichsseiten, Stand von Nutzern), verloere still seine Verbindung. Nicht raten: anhalten.
+    inhalt = lambda v: (v["felder"]["titel"], v["felder"]["anforderung"])
+    weg = {inhalt(old[u]): u for u in set(old) - set(new)}
+    gewechselt = [(old[weg[inhalt(new[u])]]["id"], new[u]["id"]) for u in set(new) - set(old) if inhalt(new[u]) in weg]
+    if gewechselt:
+        raise SystemExit(
+            f"Aenderungsprotokoll {new_commit[:7]}: {len(gewechselt)} Anforderungen haben bei gleichem Titel und Text eine neue "
+            f"UUID bekommen (alte ID -> neue ID): {sorted(gewechselt)[:5]}\n"
+            "Die UUID galt als dauerhafte Kennung. Erst klaeren, ob das BSI die UUIDs bewusst neu vergeben hat, und was das "
+            "fuer Vergleichsseiten, Katalogdatei und gespeicherte Staende bedeutet. Nicht still als entfernt und neu fuehren."
+        )
     alt_je_id = {v["id"]: u for u, v in old.items()}
     neu_je_id = {v["id"]: u for u, v in new.items()}
     neu_vergeben = [
