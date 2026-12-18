@@ -3,7 +3,7 @@
 Aufruf (der Katalog muss angegeben werden, kein stilles Ueberspringen):
 
     GRUNDSCHUTZPP_CATALOG=<pfad>/Grundschutz++-resolved_catalog.json \\
-    GRUNDSCHUTZPP_BASETHREATS=... GRUNDSCHUTZPP_TAGS=... GRUNDSCHUTZPP_TARGETS=... \\
+    GRUNDSCHUTZPP_BASETHREATS=... GRUNDSCHUTZPP_TAGS=... GRUNDSCHUTZPP_TARGETS=... GRUNDSCHUTZPP_PRACTICES=... \\
     GRUNDSCHUTZPP_MAPPING=... GRUNDSCHUTZPP_DOCUMENTATION=... \\
     python3 -m unittest discover -s scripts/tests
 

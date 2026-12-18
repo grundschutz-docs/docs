@@ -1,8 +1,9 @@
 """Der Generator bricht ab, bevor eine Katalogaenderung still auf den Seiten fehlt.
 
-1. Praktiken: die Rollenseiten ordnen jede Praktik ueber fest eingetragene Listen ein
-   (MANAGEMENT_CYCLE_IDS, PDCA_SEQUENCE, DEV_TECHNICAL_GROUPS, DEV_ORG_GROUPS). Eine neue Praktik des
-   BSI fehlte vorher still auf der Devs-Seite.
+1. Praktiken: die Rollenseiten ordnen jede Praktik nach ihrem Schwerpunkt in practices.csv des BSI ein
+   (praktiken_einordnung). Bis 2026-12-18 standen die Listen von Hand im Generator und wichen vom BSI ab.
+   Eine Praktik ohne Zeile, ein neuer Schwerpunkt ohne Platz auf den Seiten oder eine kaputte Zeile brechen
+   den Lauf ab.
 2. Sidebar: astro.config.mjs ist von Hand gepflegt. Eine neue Praktik stuende nicht darin, ein
    geaenderter Titel bliebe dort alt stehen.
 3. Titel: sie stehen unmaskiert in Ueberschriften und Tabellen. Ein "*" oder "_" erschiene still als
@@ -23,39 +24,89 @@ spec = importlib.util.spec_from_file_location("generate_docs", PFAD)
 g = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(g)
 
-HEUTE = sorted(g.MANAGEMENT_CYCLE_IDS) + g.DEV_TECHNICAL_GROUPS + g.DEV_ORG_GROUPS
+# Die Tabelle des BSI im Stand c770407 (documentation/namespaces/practices.csv): Kuerzel, Schwerpunkt, Nummerierung.
+TABELLE = [
+    ("GC", "Methodik", "1"), ("STM", "Methodik", "2"), ("UMS", "Methodik", "3"), ("VRB", "Methodik", "4"),
+    ("PERF", "Methodik", "5"), ("RISK", "Methodik", "6"), ("ASST", "Organisatorisch", "7"),
+    ("PERS", "Organisatorisch", "8"), ("BES", "Organisatorisch", "9"), ("DLS", "Organisatorisch", "10"),
+    ("TEST", "Organisatorisch", "11"), ("GEB", "Organisatorisch", "12"), ("SENS", "Organisatorisch", "13"),
+    ("ARCH", "Technisch", "14"), ("BER", "Technisch", "15"), ("NOT", "Organisatorisch", "16"),
+    ("DET", "Technisch", "17"), ("REA", "Technisch", "18"), ("KONF", "Technisch", "19"), ("DEV", "Technisch", "20"),
+    ("EXMP", "Sonstige", "21"),
+]
+# Die Praktiken im Katalog: alle ausser EXMP, das die Tabelle nur ankuendigt.
+HEUTE = [k for k, _, _ in TABELLE if k != "EXMP"]
+# Wie main(): die Listen fuellt erst check_gruppenlisten(). Die Tests der Sidebar brauchen sie, unabhaengig davon, in
+# welcher Reihenfolge die Tests laufen.
+_m, _t, _o, _p = g.praktiken_einordnung(TABELLE, HEUTE)
+assert not _p, _p
+g.MANAGEMENT_CYCLE_IDS.update(_m)
+g.DEV_TECHNICAL_GROUPS[:] = _t
+g.DEV_ORG_GROUPS[:] = _o
 
 
 class Gruppenlisten(unittest.TestCase):
-    def test_listen_passen_zusammen(self):
-        self.assertEqual(g.gruppenlisten_probleme(HEUTE), [])
+    def test_einordnung_wie_das_bsi(self):
+        methodik, technisch, organisatorisch, probleme = g.praktiken_einordnung(TABELLE, HEUTE)
+        self.assertEqual(probleme, [])
+        self.assertEqual(methodik, {"GC", "STM", "UMS", "VRB", "PERF", "RISK"})
+        # Reihenfolge der Nummerierung; ASST, TEST und NOT sind organisatorisch (die Liste von Hand hatte sie technisch).
+        self.assertEqual(technisch, ["ARCH", "BER", "DET", "REA", "KONF", "DEV"])
+        self.assertEqual(organisatorisch, ["ASST", "PERS", "BES", "DLS", "TEST", "GEB", "SENS", "NOT"])
 
-    def test_neue_praktik_wird_gemeldet(self):
-        probleme = g.gruppenlisten_probleme(HEUTE + ["NEU"])
+    def test_reihenfolge_aus_der_nummerierung_nicht_aus_der_datei(self):
+        _, technisch, _, _ = g.praktiken_einordnung(list(reversed(TABELLE)), HEUTE)
+        self.assertEqual(technisch, ["ARCH", "BER", "DET", "REA", "KONF", "DEV"])
+
+    def test_angekuendigte_praktik_ohne_katalog_stoert_nicht(self):
+        _, technisch, organisatorisch, probleme = g.praktiken_einordnung(TABELLE + [("NEU", "Technisch", "30")], HEUTE)
+        self.assertEqual(probleme, [])
+        self.assertNotIn("NEU", technisch + organisatorisch)
+
+    def test_praktik_ohne_zeile_wird_gemeldet(self):
+        probleme = g.praktiken_einordnung(TABELLE, HEUTE + ["NEU"])[3]
         self.assertEqual(len(probleme), 1)
         self.assertIn("'NEU'", probleme[0])
-        self.assertIn("DEV_TECHNICAL_GROUPS", probleme[0], "die Meldung muss sagen, wo man sie eintraegt")
 
-    def test_weggefallene_praktik_wird_gemeldet(self):
-        probleme = g.gruppenlisten_probleme([i for i in HEUTE if i != "SENS"])
+    def test_neuer_schwerpunkt_wird_gemeldet_nicht_einsortiert(self):
+        tabelle = [(k, "Risiko" if k == "RISK" else s, n) for k, s, n in TABELLE]
+        probleme = g.praktiken_einordnung(tabelle, HEUTE)[3]
         self.assertEqual(len(probleme), 1)
-        self.assertIn("'SENS'", probleme[0])
+        self.assertIn("RISK (Risiko)", probleme[0])
+        self.assertIn("SCHWERPUNKT_PLATZ", probleme[0], "die Meldung muss sagen, wo man ihn eintraegt")
 
-    def test_doppelte_einordnung_wird_gemeldet(self):
-        alt = g.DEV_ORG_GROUPS
-        try:
-            g.DEV_ORG_GROUPS = alt + ["RISK"]
-            self.assertTrue(any("mehrfach" in p and "RISK" in p for p in g.gruppenlisten_probleme(HEUTE)))
-        finally:
-            g.DEV_ORG_GROUPS = alt
+    def test_doppelte_zeile_und_kaputte_nummer(self):
+        probleme = g.praktiken_einordnung(TABELLE + [("GC", "Methodik", "x")], HEUTE)[3]
+        self.assertTrue(any("zweimal" in p for p in probleme))
+        self.assertTrue(any("keine Zahl" in p for p in probleme))
 
-    def test_pdca_und_management_gleich(self):
+    def test_pdca_und_methodik_gleich(self):
         alt = g.PDCA_SEQUENCE
         try:
             g.PDCA_SEQUENCE = [i for i in alt if i != "VRB"]
-            self.assertTrue(any("PDCA_SEQUENCE" in p for p in g.gruppenlisten_probleme(HEUTE)))
+            self.assertTrue(any("PDCA_SEQUENCE" in p for p in g.praktiken_einordnung(TABELLE, HEUTE)[3]))
         finally:
             g.PDCA_SEQUENCE = alt
+
+    def test_check_fuellt_die_listen_aus_der_datei(self):
+        import csv, tempfile
+        alt = g.PRACTICES_FILE
+        with tempfile.TemporaryDirectory() as d:
+            pfad = Path(d) / "practices.csv"
+            with pfad.open("w", newline="", encoding="utf-8") as f:
+                w = csv.writer(f, quoting=csv.QUOTE_ALL)  # das BSI quotet seit 2026-12-18 jedes Feld
+                w.writerow(["Kürzel", "Begriff", "Definition", "UUID", "Schwerpunkt", "Nummerierung", "auch bekannt als"])
+                for k, sp, n in TABELLE:
+                    w.writerow([k, "", "", "", sp, n, ""])
+            try:
+                g.PRACTICES_FILE = pfad
+                g.check_gruppenlisten({"groups": [{"id": k} for k in HEUTE]})
+                self.assertEqual(g.DEV_TECHNICAL_GROUPS, ["ARCH", "BER", "DET", "REA", "KONF", "DEV"])
+                self.assertIn("RISK", g.MANAGEMENT_CYCLE_IDS)
+                with self.assertRaises(SystemExit):
+                    g.check_gruppenlisten({"groups": [{"id": k} for k in HEUTE + ["NEU"]]})
+            finally:
+                g.PRACTICES_FILE = alt
 
 
 class Titel(unittest.TestCase):
@@ -127,14 +178,16 @@ class Sidebar(unittest.TestCase):
         self.assertIn("nicht gefunden", probleme[0])
 
 
-@unittest.skipUnless(os.environ.get("GRUNDSCHUTZPP_CATALOG"), "GRUNDSCHUTZPP_CATALOG nicht gesetzt")
+@unittest.skipUnless(os.environ.get("GRUNDSCHUTZPP_CATALOG") and os.environ.get("GRUNDSCHUTZPP_PRACTICES"),
+                     "GRUNDSCHUTZPP_CATALOG oder GRUNDSCHUTZPP_PRACTICES nicht gesetzt")
 class EchterKatalog(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.katalog = json.loads(Path(os.environ["GRUNDSCHUTZPP_CATALOG"]).read_text())["catalog"]
+        g.check_gruppenlisten(cls.katalog)
 
     def test_alle_praktiken_eingeordnet(self):
-        self.assertEqual(g.gruppenlisten_probleme([x["id"] for x in self.katalog["groups"]]), [])
+        self.assertEqual(g.praktiken_einordnung(g.load_practices(), [x["id"] for x in self.katalog["groups"]])[3], [])
 
     def test_sidebar_passt_zum_katalog(self):
         gruppen = [(x["id"], x["title"]) for x in self.katalog["groups"]]

@@ -29,11 +29,12 @@ jobs:
       GRUNDSCHUTZPP_TAGS: upstream/documentation/namespaces/tags.csv
       GRUNDSCHUTZPP_TARGETS: upstream/documentation/namespaces/target_object_categories.csv
       GRUNDSCHUTZPP_DOCUMENTATION: upstream/documentation/namespaces/documentation_guidelines.csv
+      GRUNDSCHUTZPP_PRACTICES: upstream/documentation/namespaces/practices.csv
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # The generator writes src/data/upstream.json: the newest BSI commit that
-      # changed one of its six input files. That is the state to rebuild from.
+      # changed one of its seven input files. That is the state to rebuild from.
       - name: Read the pinned BSI commit
         id: pin
         run: |

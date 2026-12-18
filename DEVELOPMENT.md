@@ -67,8 +67,9 @@ fails the run if the generator writes into a folder that the daily sync PR would
 
 Instead of the sibling checkout, the generator can read its inputs from files you name
 (the sync workflow does this): `GRUNDSCHUTZPP_CATALOG`, `GRUNDSCHUTZPP_BASETHREATS`,
-`GRUNDSCHUTZPP_MAPPING`, `GRUNDSCHUTZPP_TAGS`, `GRUNDSCHUTZPP_TARGETS` and
-`GRUNDSCHUTZPP_DOCUMENTATION`. The variables are listed in `.github/workflows/sync-catalog.yml`.
+`GRUNDSCHUTZPP_MAPPING`, `GRUNDSCHUTZPP_TAGS`, `GRUNDSCHUTZPP_TARGETS`,
+`GRUNDSCHUTZPP_DOCUMENTATION` and `GRUNDSCHUTZPP_PRACTICES` (the practices with the focus, "Schwerpunkt", that orders
+them on the role pages). The variables are listed in `.github/workflows/sync-catalog.yml`.
 
 Each run also writes `src/data/upstream.json`: the newest BSI commit that changed one of those six
 input files (not the head of the BSI repository, which moves for unrelated reasons). The workflow

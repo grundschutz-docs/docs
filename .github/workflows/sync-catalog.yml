@@ -55,6 +55,7 @@ jobs:
           GRUNDSCHUTZPP_TAGS: upstream/documentation/namespaces/tags.csv
           GRUNDSCHUTZPP_TARGETS: upstream/documentation/namespaces/target_object_categories.csv
           GRUNDSCHUTZPP_DOCUMENTATION: upstream/documentation/namespaces/documentation_guidelines.csv
+          GRUNDSCHUTZPP_PRACTICES: upstream/documentation/namespaces/practices.csv
         run: python3 scripts/generate_docs.py
 
       # Short-lived token (one hour) of the GitHub App "grundschutz-docs-sync", owned by the organisation, with

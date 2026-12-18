@@ -18,7 +18,7 @@ SPARSE = re.compile(r"sparse-checkout:\s*\|\n((?:\s+\S+\n)+)")
 class UpstreamPfade(unittest.TestCase):
     def test_workflows_lesen_dieselben_dateien_wie_upstream_json(self):
         erwartet = set(UPSTREAM["dateien"])
-        self.assertEqual(len(erwartet), 6, "upstream.json nennt sechs Eingabedateien")
+        self.assertEqual(len(erwartet), 7, "upstream.json nennt sieben Eingabedateien (seit 2026-12-18 mit practices.csv)")
         for name, text in WORKFLOWS.items():
             with self.subTest(workflow=name):
                 self.assertEqual(set(VAR.findall(text)), erwartet)
