@@ -1764,6 +1764,14 @@ a.role-card:focus-visible {
 	font-size: var(--sl-text-base);
 }
 
+/* Titel mit sehr langen Wörtern ("Informationssicherheitskontrollmechanismen", BES.5.4 seit dem BSI-Stand vom
+   18.12.2026) brechen um, statt die Seite bei 320 px seitlich scrollen zu lassen (reflow-320.test.cjs). */
+.cl-change-head .cl-title {
+	min-width: 0;
+	overflow-wrap: anywhere;
+	hyphens: auto;
+}
+
 .cl-id {
 	font-family: var(--sl-font-mono);
 	font-size: var(--sl-text-sm);
@@ -1787,9 +1795,15 @@ a.role-card:focus-visible {
 	letter-spacing: 0.04em;
 }
 
+/* minmax(0, 1fr): eine Spalte "1fr" waechst mit ihrem laengsten Wort ("Informationssicherheitskontrollmechanismen")
+   und liess die Seite bei 320 px seitlich scrollen; mit 0 als Minimum bricht das Wort in .cl-text um. */
+.cl-line .cl-text {
+	overflow-wrap: anywhere;
+	hyphens: auto;
+}
 .cl-line {
 	display: grid;
-	grid-template-columns: 1.3rem 1fr;
+	grid-template-columns: 1.3rem minmax(0, 1fr);
 	margin: 0;
 	padding: 0.25rem 0.6rem;
 	font-size: var(--sl-text-sm);

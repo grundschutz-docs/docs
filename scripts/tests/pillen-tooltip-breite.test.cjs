@@ -24,7 +24,8 @@ const { chromium } = require('playwright');
 const dist = path.resolve(process.argv[2] ?? 'dist');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'application/javascript', '.svg': 'image/svg+xml', '.json': 'application/json', '.woff2': 'font/woff2' };
 // konf und arch hatten die größte Überbreite (155 px), risk die kleinste Zahl betroffener Breiten; die anderen decken Pillen unterschiedlicher Länge ab.
-const SEITEN = ['/grundschutzpp/konf/', '/grundschutzpp/arch/', '/grundschutzpp/sens/', '/grundschutzpp/risk/', '/grundschutzpp/asst/', '/grundschutzpp/bes/', '/grundschutzpp/geb/'];
+// Seit dem BSI-Stand vom 18.12.2026 gibt es risk nicht mehr: rrm trägt drei der vier Anforderungen von damals (RISK.1.1, 1.3, 1.5).
+const SEITEN = ['/grundschutzpp/konf/', '/grundschutzpp/arch/', '/grundschutzpp/sens/', '/grundschutzpp/rrm/', '/grundschutzpp/asst/', '/grundschutzpp/bes/', '/grundschutzpp/geb/'];
 const BREITEN = [...Array.from({ length: 36 }, (_, i) => 800 + i * 20), 1140, 1150, 1152, 1160];
 const BREITEN_OFFEN = [820, 1000, 1140, 1160, 1300, 1500];
 
