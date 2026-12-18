@@ -220,17 +220,30 @@ class NginxAuslieferung(unittest.TestCase):
                 self.assertEqual(headers.get("location"), ziel, pfad)
                 self.assertEqual(headers.get("x-content-type-options"), "nosniff")
 
-    def test_kurzlink_fuer_jede_praktik_des_katalogs(self):
-        # Eine Praktik, die beim BSI dazukommt, muss in der map von docker/nginx.conf stehen.
+    def test_kurzlink_fuer_jede_anforderung_des_katalogs(self):
+        # Jede Kennung des Katalogs fuehrt zur Seite ihrer Praktik, wie die Exportdatei sie nennt. Nicht ueber das
+        # Praefix der Kennung: seit dem 18.12.2026 stehen RISK.1.x in RRM und RBT. Kommt beim BSI eine Praktik oder
+        # eine solche Ausnahme dazu, muss sie in der map von docker/nginx.conf stehen, sonst wird dieser Test rot.
         import json
-        praktiken = json.loads((ROOT / "public" / "downloads" / "grundschutzpp-anforderungen.json").read_text())["praktiken"]
-        for p in praktiken:
-            with self.subTest(praktik=p["id"]):
-                status, headers, _ = self.get(f"/{p['id']}.1.1")
+        zeilen = json.loads((ROOT / "public" / "downloads" / "grundschutzpp-anforderungen.json").read_text())["anforderungen"]
+        self.assertGreater(len(zeilen), 900, "zu wenige Kennungen: der Test prueft nichts")
+        for z in zeilen:
+            with self.subTest(id=z["id"]):
+                status, headers, _ = self.get(f"/{z['id']}")
                 self.assertEqual(status, 302)
-                self.assertEqual(headers.get("location"), f"/grundschutzpp/{p['id'].lower()}/#{p['id']}.1.1")
-                _, klein, _ = self.get(f"/{p['id'].lower()}.1.1")
-                self.assertEqual(klein.get("location"), headers.get("location"))
+                self.assertEqual(headers.get("location"), f"/grundschutzpp/{z['praktik_id'].lower()}/#{z['id']}")
+        for z in zeilen[:: max(1, len(zeilen) // 25)]:  # klein geschrieben: eine Stichprobe genuegt
+            _, klein, _ = self.get(f"/{z['id'].lower()}")
+            self.assertEqual(klein.get("location"), f"/grundschutzpp/{z['praktik_id'].lower()}/#{z['id']}")
+
+    def test_alte_seite_risk_fuehrt_zum_risikomanagement(self):
+        for pfad in ("/grundschutzpp/risk/", "/grundschutzpp/risk", "/grundschutzpp/RISK/"):
+            with self.subTest(pfad=pfad):
+                status, headers, _ = self.get(pfad)
+                self.assertEqual(status, 302, pfad)
+                self.assertEqual(headers.get("location"), "/grundschutzpp/#risikomanagement")
+        # Eine RISK-Kennung, die es nicht gibt, bleibt 404 (keine Seite, die es nicht gibt).
+        self.assertEqual(self.get("/RISK.1.2")[0], 404)
 
     def test_kurzlink_unbekannte_praefixe_bleiben_404(self):
         # Kein Weiterleiten auf eine Seite, die es nicht gibt.
