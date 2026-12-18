@@ -54,6 +54,7 @@ jobs:
           python3 -B scripts/tests/test_feed.py
           python3 -B scripts/tests/test_id_check.py
           python3 -B scripts/tests/test_flacher_klon.py
+          python3 -B scripts/tests/test_zeichen.py
           python3 -B scripts/tests/test_festlegungen.py
           python3 -B scripts/tests/test_zusammenhang.py
           python3 -B scripts/tests/test_gefaehrdungen_seiten.py
