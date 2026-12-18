@@ -58,8 +58,9 @@ class GeschaeftsfuehrungSeite(unittest.TestCase):
         catalog_path = os.environ.get("GRUNDSCHUTZPP_CATALOG")
         if not catalog_path:
             raise RuntimeError("GRUNDSCHUTZPP_CATALOG nicht gesetzt: ohne Katalog laesst sich nichts pruefen")
-        cls.catalog = json.loads(Path(catalog_path).read_text())["catalog"]
         generator = load_generator()
+        # Wie main(): erst das Format vom 2026-12-18 uebersetzen.
+        cls.catalog = generator.normalisiere_bsi_format(json.loads(Path(catalog_path).read_text())["catalog"])
         # Wie main(): die Einordnung der Praktiken kommt aus practices.csv des BSI (GRUNDSCHUTZPP_PRACTICES).
         generator.check_gruppenlisten(cls.catalog)
         cls.tmp = tempfile.TemporaryDirectory()

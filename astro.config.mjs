@@ -301,7 +301,15 @@ export default defineConfig({
 								{ label: 'UMS Umsetzung', translations: { en: 'UMS Implementation' }, slug: 'grundschutzpp/ums' },
 								{ label: 'VRB Verbesserung', translations: { en: 'VRB Improvement' }, slug: 'grundschutzpp/vrb' },
 								{ label: 'PERF Monitoring-Evaluation', translations: { en: 'PERF Monitoring and evaluation' }, slug: 'grundschutzpp/perf' },
-								{ label: 'RISK Risikomanagement', translations: { en: 'RISK Risk management' }, slug: 'grundschutzpp/risk' },
+							],
+						},
+						{
+							label: 'Risikomanagement',
+							collapsed: true,
+							translations: { en: 'Risk management' },
+							items: [
+								{ label: 'RRM Rahmenwerk des Risikomanagements', translations: { en: 'RRM Risk management framework' }, slug: 'grundschutzpp/rrm' },
+								{ label: 'RBT Risikobehandlung', translations: { en: 'RBT Risk treatment' }, slug: 'grundschutzpp/rbt' },
 							],
 						},
 						{

@@ -47,6 +47,9 @@ def umnummeriert(katalog):
             c["id"] = neu
             for p in c.get("params", []) or []:
                 m = re.fullmatch(r".+-(prm\d+)", p["id"])
+                if not m:
+                    # Seit 2026-12-18 ist die id eines Parameters "_<uuid>": sie folgt der Anforderung nicht mehr.
+                    continue
                 altp = p["id"]
                 p["id"] = f"{neu.lower()}-{m.group(1)}"
                 param_von[altp] = p["id"]
@@ -97,7 +100,7 @@ def umnummeriert(katalog):
 class Umnummerierung(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.alt = json.loads(Path(os.environ["GRUNDSCHUTZPP_CATALOG"]).read_text(encoding="utf-8"))["catalog"]
+        cls.alt = g.normalisiere_bsi_format(json.loads(Path(os.environ["GRUNDSCHUTZPP_CATALOG"]).read_text(encoding="utf-8"))["catalog"])
         cls.neu, cls.neu_von = umnummeriert(cls.alt)
         cls.uuid_alt = {c["id"]: g.control_uuid(c) for gr in cls.alt["groups"] for c in g.collect_controls(gr)}
         cls.uuid_neu = {c["id"]: g.control_uuid(c) for gr in cls.neu["groups"] for c in g.collect_controls(gr)}
@@ -154,7 +157,7 @@ class UuidWechsel(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.alt = json.loads(Path(os.environ["GRUNDSCHUTZPP_CATALOG"]).read_text(encoding="utf-8"))["catalog"]
+        cls.alt = g.normalisiere_bsi_format(json.loads(Path(os.environ["GRUNDSCHUTZPP_CATALOG"]).read_text(encoding="utf-8"))["catalog"])
 
     def neue_uuid(self, katalog, wie_viele):
         k = copy.deepcopy(katalog)

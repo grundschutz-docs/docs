@@ -16,6 +16,8 @@ import re
 import unittest
 from pathlib import Path
 
+import bsi_roh  # Rohdaten des BSI lesbar machen, ohne den Generator (Format seit 2026-12-18)
+
 DOCS = Path(__file__).resolve().parent.parent.parent / "src" / "content" / "docs"
 
 
@@ -45,7 +47,7 @@ class Vergleichsbeschreibungen(unittest.TestCase):
             raise RuntimeError("GRUNDSCHUTZPP_MAPPING nicht gesetzt")
         mapping = json.loads(Path(os.environ["GRUNDSCHUTZPP_MAPPING"]).read_text())
         # Ziele zaehlen nach der UUID, nicht nach der ID im Mapping (siehe test_mapping_ziele.py)
-        katalog = json.loads(Path(os.environ["GRUNDSCHUTZPP_CATALOG"]).read_text())["catalog"]
+        katalog = bsi_roh.lesbar(json.loads(Path(os.environ["GRUNDSCHUTZPP_CATALOG"]).read_text())["catalog"])
         nach_uuid, offen = {}, [katalog]
         while offen:
             k = offen.pop()

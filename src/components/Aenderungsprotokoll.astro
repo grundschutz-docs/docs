@@ -15,11 +15,12 @@
 // Nur CSS-Klassen hier, die Regeln liegen global in custom.css (wie bei den anderen
 // Komponenten dieser Seite).
 import data from '../data/changelog.json';
+import { anforderungHref, heutigeId } from '../lib/orte';
 import { datumDe, tag } from '../lib/datum';
 
 type Seg = [string, string];
 type Feld = { feld: string; name: string; alt: string; neu: string; diff?: Seg[]; bezeichnungen?: Record<string, string> };
-type Aenderung = { id: string; alte_id?: string; titel: string; praktik: string; felder: Feld[] };
+type Aenderung = { id: string; uuid?: string; alte_id?: string; titel: string; praktik: string; felder: Feld[] };
 type Umnummeriert = { alt: string; neu: string; titel: string };
 type NeuVergeben = { id: string; vorher: string; vorher_jetzt: string | null; jetzt: string };
 type Technisch = { pfad: string; anzahl: number; beispiel: { id: string; alt: string; neu: string } };
@@ -72,7 +73,8 @@ const fieldCounts = (e: Eintrag) => {
 	return [...c.entries()].sort((a, b) => b[1] - a[1]);
 };
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-const praktikVon = (id: string) => id.split('.')[0].toLowerCase();
+// Links folgen der heutigen Lage (lib/orte), nicht dem Präfix der ID: RISK.1.x stehen seit dem 18.12.2026 in RRM/RBT.
+const link = (id: string) => anforderungHref(id);
 const nichts = (e: Eintrag) =>
 	e.aenderungen.length === 0 &&
 	e.technische_aenderungen.length === 0 &&
@@ -128,7 +130,7 @@ const zahlen = (e: Eintrag) =>
 										<strong>{v.id}</strong>: vorher „{v.vorher}“{' '}
 										{v.vorher_jetzt ? (
 											<>
-												(jetzt <a href={`/grundschutzpp/${praktikVon(v.vorher_jetzt)}/#${v.vorher_jetzt}`}>{v.vorher_jetzt}</a>)
+												(jetzt {link(v.vorher_jetzt) ? <a href={link(v.vorher_jetzt)}>{v.vorher_jetzt}</a> : v.vorher_jetzt})
 											</>
 										) : (
 											'(entfallen)'
@@ -145,7 +147,7 @@ const zahlen = (e: Eintrag) =>
 							<ul>
 								{(e.umnummeriert ?? []).map((u) => (
 									<li>
-										{u.alt} → <a href={`/grundschutzpp/${praktikVon(u.neu)}/#${u.neu}`}>{u.neu}</a> {u.titel}
+										{u.alt} → {link(u.neu) ? <a href={link(u.neu)}>{u.neu}</a> : u.neu} {u.titel}
 									</li>
 								))}
 							</ul>
@@ -159,7 +161,7 @@ const zahlen = (e: Eintrag) =>
 									{e.neu.map((i, k) => (
 										<>
 											{k > 0 && ', '}
-											<a href={`/grundschutzpp/${praktikVon(i)}/#${i}`}>{i}</a>
+											{link(i) ? <a href={link(i)}>{i}</a> : i}
 										</>
 									))}
 								</p>
@@ -171,7 +173,13 @@ const zahlen = (e: Eintrag) =>
 					{e.aenderungen.map((a) => (
 						<article class="cl-change">
 							<h3 class="cl-change-head">
-								<a class="cl-id" href={`/grundschutzpp/${a.praktik.toLowerCase()}/#${a.id}`}>{a.id}</a>
+								{/* Der Link folgt der UUID zur heutigen Stelle; heißt sie inzwischen anders, steht das dahinter. */}
+								{heutigeId(a.uuid) ? (
+									<a class="cl-id" href={anforderungHref(heutigeId(a.uuid)!)}>{a.id}</a>
+								) : (
+									<span class="cl-id">{a.id}</span>
+								)}
+								{heutigeId(a.uuid) && heutigeId(a.uuid) !== a.id && <span class="cl-alt-id"> (heute {heutigeId(a.uuid)})</span>}
 								{/* Leerzeichen fuer die Suche: ohne es liest sie "DET.4.1Überwachung der Protokollierung" */}
 								{' '}
 								<span class="cl-title">{a.titel}</span>

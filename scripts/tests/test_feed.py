@@ -99,7 +99,9 @@ class FeedImBuild(unittest.TestCase):
             for a in e["aenderungen"]:
                 for f in a["felder"]:
                     for text in (f.get("alt", ""), f.get("neu", "")):
-                        if len(text) >= 30 and text not in erlaubt:
+                        # Beginnt ein Text mit einem Titel, den der Feed nennen darf (DET.5.9: die Erlaeuterung beginnt
+                        # mit "Externe Schwachstellenmeldungen", dem Titel), sagen die ersten 30 Zeichen nichts.
+                        if len(text) >= 30 and text not in erlaubt and not any(t.startswith(text[:30]) for t in erlaubt):
                             geprueft += 1
                             self.assertFalse(text[:30] in self.text, f"{a['id']} / {f['name']}: {text[:30]!r} steht im Feed")
         self.assertGreater(geprueft, 20, "zu wenige Texte geprueft: der Test prueft nichts")

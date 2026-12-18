@@ -16,10 +16,14 @@ class IsbReihenfolge(unittest.TestCase):
         text = ISB.read_text(encoding="utf-8")
         knoten = text.split("<PdcaCycle", 1)[1].split("/>", 1)[0].split("risk=", 1)[0]
         grafik = re.findall(r'\{ id: "([A-Z]+)"', knoten)
-        risk = re.search(r'risk=\{\{ id: "([A-Z]+)"', text).group(1)
+        # In der Mitte: bis 2026-12-17 eine Praktik (risk={{ id: "RISK" ... }}), seitdem die Praktiken mit Schwerpunkt
+        # Risiko als Liste (risk={[{ id: "RRM" ... }, ...]}).
+        mitte = text.split("<PdcaCycle", 1)[1].split("/>", 1)[0].split("risk=", 1)[1]
+        risk = re.findall(r'\{ id: "([A-Z]+)"', mitte)
         liste = re.findall(r'<li><a href="/grundschutzpp/([a-z]+)/">', text)
         self.assertEqual(len(grafik), 5)
-        self.assertEqual([g.upper() for g in liste], grafik + [risk])
+        self.assertGreaterEqual(len(risk), 1)
+        self.assertEqual([g.upper() for g in liste], grafik + risk)
 
 
 if __name__ == "__main__":

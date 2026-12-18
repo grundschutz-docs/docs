@@ -14,10 +14,15 @@ interface Node {
 
 interface Props {
 	nodes: [Node, Node, Node, Node, Node]; // Reihenfolge: GC, STM, UMS, PERF, VRB
-	risk: Node;
+	// Bis 2026-12-17 eine Praktik (RISK), seit dem BSI-Stand vom 2026-12-18 mehrere mit Schwerpunkt "Risiko".
+	risk: Node | Node[];
 }
 
 const { nodes, risk } = Astro.props;
+const risks = Array.isArray(risk) ? risk : [risk];
+// Hoehe der Mitte bei mehreren Praktiken: Beschriftung plus eine Zeile je Praktik. Bei vier Praktiken 134, also
+// innerhalb des Bogens mit Radius 95.
+const hubH = 30 + 26 * risks.length;
 
 // Feste Pentagon-Positionen (Kreismittelpunkt 210/210, Radius 150), Start bei
 // -90° (oben), im Uhrzeigersinn -- eine Ebene passend zu MANAGEMENT_CYCLE_IDS.
@@ -94,13 +99,29 @@ const nodeH = 72;
 			))
 		}
 
-		<foreignObject x={210 - 60} y={210 - 40} width={120} height={80}>
-			<a class="pdca-node pdca-hub" href={`/grundschutzpp/${risk.slug}/`}>
-				<span class="pdca-id">{risk.id}</span>
-				<span class="pdca-hub-caption">durchgehender Begleiter</span>
-				<span class="pdca-count">{risk.count} Anforderungen</span>
-			</a>
-		</foreignObject>
+		{
+			risks.length === 1 ? (
+				<foreignObject x={210 - 60} y={210 - 40} width={120} height={80}>
+					<a class="pdca-node pdca-hub" href={`/grundschutzpp/${risks[0].slug}/`}>
+						<span class="pdca-id">{risks[0].id}</span>
+						<span class="pdca-hub-caption">durchgehender Begleiter</span>
+						<span class="pdca-count">{risks[0].count} Anforderungen</span>
+					</a>
+				</foreignObject>
+			) : (
+				<foreignObject x={210 - 62} y={210 - hubH / 2} width={124} height={hubH}>
+					<div class="pdca-node pdca-hub">
+						<span class="pdca-hub-caption">Risikomanagement, durchgehender Begleiter</span>
+						{risks.map((r) => (
+							<a class="pdca-hub-link" href={`/grundschutzpp/${r.slug}/`} title={r.title}>
+								<span class="pdca-id">{r.id}</span>
+								<span class="pdca-count">{r.count} Anf.</span>
+							</a>
+						))}
+					</div>
+				</foreignObject>
+			)
+		}
 	</svg>
 </div>
 
@@ -197,6 +218,25 @@ const nodeH = 72;
 		font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
 		font-size: 0.6rem;
 		color: var(--sl-color-gray-3);
+	}
+
+	/* Mehrere Praktiken in der Mitte: je eine Zeile als eigener Link, die Mitte selbst ist kein Link. */
+	.pdca-hub-link {
+		display: flex;
+		gap: 0.4rem;
+		align-items: baseline;
+		justify-content: center;
+		width: 100%;
+		padding: 0.1rem 0.3rem;
+		border-radius: 0.5rem;
+		text-decoration: none;
+	}
+
+	.pdca-hub-link:hover,
+	.pdca-hub-link:focus-visible {
+		background: var(--sl-color-bg-nav);
+		outline: 2px solid var(--sl-color-accent);
+		outline-offset: 0;
 	}
 
 	/* Die Mitte (Risikomanagement) hat den helleren accent-low-Hintergrund: gray-3 waere dort nur 3,8:1. */

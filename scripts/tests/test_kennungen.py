@@ -60,7 +60,8 @@ class Kennungen(unittest.TestCase):
 @unittest.skipUnless(os.environ.get("GRUNDSCHUTZPP_CATALOG"), "GRUNDSCHUTZPP_CATALOG nicht gesetzt")
 class KennungenImEchtenKatalog(unittest.TestCase):
     def test_echter_katalog_hat_nur_lesbare_kennungen(self):
-        katalog = json.loads(Path(os.environ["GRUNDSCHUTZPP_CATALOG"]).read_text(encoding="utf-8"))["catalog"]
+        # Die Pruefung laeuft im Generator nach der Uebersetzung des Formats vom 2026-12-18 (normalisiere_bsi_format).
+        katalog = g.normalisiere_bsi_format(json.loads(Path(os.environ["GRUNDSCHUTZPP_CATALOG"]).read_text(encoding="utf-8"))["catalog"])
         self.assertEqual(g.kennungen_probleme(katalog), [])
         # Die Pruefung sieht wirklich alle Ebenen: eine umgestellte Kennung tief im Baum faellt auf.
         tief = katalog["groups"][0]["groups"][0]["controls"][0]

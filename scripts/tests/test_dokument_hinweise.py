@@ -30,7 +30,7 @@ class DokumentHinweise(unittest.TestCase):
         g = cls.g = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(g)
         g.TARGETS.update(g.load_targets())
-        cls.catalog = json.loads(g.CATALOG_FILE.read_text())["catalog"]
+        cls.catalog = g.normalisiere_bsi_format(json.loads(g.CATALOG_FILE.read_text())["catalog"])
         mapping = json.loads(g.MAPPING_FILE.read_text())
         g.read_mapping_info(mapping)
         cls.args = (

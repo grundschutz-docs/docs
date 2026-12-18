@@ -102,7 +102,7 @@
 			);
 		}
 
-		const praktikVon = (id: string) => d.aenderungen[id]?.[0]?.praktik ?? id.split('.')[0];
+		const praktikVon = (id: string) => d.praktik?.[id] ?? id.split('.')[0];
 		const liste = el('ul', 'idc-liste');
 		// Unveränderte stehen getrennt: sind es viele, klappen sie ein, damit die Treffer oben nicht untergehen.
 		const ruhig = el('ul', 'idc-liste');

@@ -19,6 +19,8 @@ export type IdDaten = {
 	// wegfallen, ohne dass die Anforderung entfernt wurde, und eine ID kann eine andere Anforderung bezeichnen.
 	umnummeriert?: Record<string, Umbenennung[]>;
 	umnummeriertZu?: Record<string, Umbenennung[]>;
+	// Praktik (Kürzel, klein) je heutiger ID. Fehlt sie (ältere Daten), gilt wie bisher das Präfix der ID.
+	praktik?: Record<string, string>;
 };
 
 // Anforderungs-IDs sehen aus wie GC.5.1.1 oder BES.7.4.12: 2 bis 6 Buchstaben, dann Punkt und Zahl, mehrfach.

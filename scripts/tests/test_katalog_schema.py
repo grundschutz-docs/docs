@@ -150,7 +150,7 @@ class Gegenproben(unittest.TestCase):
             del d["gruppen"]
             del d["tag_verzeichnis"]
             for z in d["anforderungen"]:
-                del z["gruppe_id"]
+                z.pop("gruppe_id", None)  # fehlt seit 2026-12-18 schon bei Anforderungen ohne Gruppe
                 del z["tags"]
                 del z["erlaeuterung"]
                 del z["ergebnis_zusatz"]

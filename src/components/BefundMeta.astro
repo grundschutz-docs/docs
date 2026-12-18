@@ -14,6 +14,7 @@
  */
 import { getCollection } from 'astro:content';
 import bausteine from '../data/bausteine.json';
+import { anforderungHref } from '../lib/orte';
 
 interface Props {
 	typ: 'fakt' | 'auslegung' | 'beobachtung';
@@ -33,10 +34,10 @@ const { typ, status, gefunden, behoben, betrifft = [], quelle, meldung } = Astro
 // Zuordnung". Ob eine Seite existiert, steht in der Inhaltssammlung, nichts ist von Hand
 // eingetragen: Ein Befund zu einer ID ohne Seite zeigt sie weiter als reinen Code.
 const seiten = new Set((await getCollection('docs')).map((e) => e.id));
-const KEINE_PRAKTIK = new Set(['index', 'themen', 'zeitplan']);
 function zielVon(id: string): string | undefined {
-	const praktik = id.split('.')[0].toLowerCase();
-	if (!KEINE_PRAKTIK.has(praktik) && seiten.has(`grundschutzpp/${praktik}`)) return `/grundschutzpp/${praktik}/#${id}`;
+	// Anforderungen über ihre heutige Stelle (lib/orte), nicht über das Präfix der ID (RISK.1.x stehen in RRM/RBT).
+	const anforderung = anforderungHref(id);
+	if (anforderung) return anforderung;
 	const slug = id.toLowerCase().replaceAll('.', '-');
 	if (seiten.has(`vergleich/${slug}`)) return `/vergleich/${slug}/`;
 	if (bausteine.some((b) => b.id === id)) return '/vergleich/#ohne-zuordnung';

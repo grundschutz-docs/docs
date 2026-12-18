@@ -16,6 +16,7 @@ changes"):
     python3 ../Grundschutz-Docs/scripts/generate_docs.py
     cd ../Grundschutz-Docs && pnpm run build   # oder: pnpm run dev
 """
+import copy
 import csv
 import difflib
 import functools
@@ -298,10 +299,12 @@ def control_tags(control):
 
 
 def group_description(group):
+    """Die Beschreibung einer Praktik: bis 2026-12-17 in den remarks ihres labels, seit 2026-12-18 im Teil
+    "overview". Ohne diese zweite Stelle fielen die Einleitungen aller Praktik-Seiten still weg."""
     label_prop = prop(group, "label")
-    if label_prop:
+    if label_prop and label_prop.get("remarks"):
         return label_prop.get("remarks")
-    return None
+    return part_text(group, "overview")
 
 
 def mdx_safe(text):
@@ -345,10 +348,10 @@ KENNUNG_PARAMETER = re.compile(r"[a-z0-9.]+-prm[0-9]+")
 def kennungen_probleme(catalog):
     """Gruppen, Anforderungen und Parameter, deren "id" keine lesbare Kennung ist.
 
-    Das BSI nennt als Zielbild "_<uuid>" als id und die lesbare Kennung im Prop "label" (Anleitungen zu
-    Profilen und Mapping-Collections der Stand-der-Technik-Bibliothek). Wie das label dann genau aussieht, ist
-    noch nicht stimmig: Untergruppen tragen heute als label nur eine laufende Nummer, und das label einer
-    Anforderung kann sich je Profil aendern. Deshalb wird hier nicht umgerechnet, sondern gemeldet."""
+    Seit 2026-12-18 fuehrt das BSI "_<uuid>" als id und die lesbare Kennung im Prop "label", auch bei Untergruppen
+    vollstaendig ("GC.1", vorher nur "1"). normalisiere_bsi_format() setzt das label als id ein; diese Pruefung laeuft
+    danach und meldet ein label, das keine lesbare Kennung ist. Das label einer Anforderung kann sich je Profil
+    aendern; gelesen wird nur der Katalog des Profils Grundschutz++."""
     probleme = []
 
     def gehe(knoten):
@@ -360,12 +363,120 @@ def kennungen_probleme(catalog):
             if not KENNUNG_ANFORDERUNG.fullmatch(str(c.get("id"))):
                 probleme.append(f"Anforderung {c.get('id')!r}")
             for par in c.get("params", []) or []:
-                if not KENNUNG_PARAMETER.fullmatch(str(par.get("id"))):
+                # Seit 2026-12-18 "_<uuid>": erlaubt, wenn es die eigene alt-identifier des Parameters ist (die id
+                # erscheint nicht auf den Seiten, Platzhalter im Text verweisen auf sie).
+                if not (KENNUNG_PARAMETER.fullmatch(str(par.get("id"))) or par.get("id") == f"_{prop_value(par, 'alt-identifier')}"):
                     probleme.append(f"Parameter {par.get('id')!r}")
             gehe(c)
 
     gehe(catalog)
     return probleme
+
+
+# Seit dem Stand vom 2026-12-18 (BSI-Commit 6d4a2b8) ist die "id" in OSCAL "_<uuid>" (die alt-identifier), und die
+# lesbare Kennung steht im Prop "label". Das ist das Zielbild, auf das kennungen_probleme() gewartet hat.
+OSCAL_UUID_ID = re.compile(r"_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})")
+
+
+def _oscal_knoten(node):
+    for g in node.get("groups", []) or []:
+        yield g
+        yield from _oscal_knoten(g)
+    for c in node.get("controls", []) or []:
+        yield c
+        yield from _oscal_knoten(c)
+
+
+def ist_uuid_format(catalog):
+    """True, wenn Gruppen und Anforderungen "_<uuid>" als id tragen (Format seit 2026-12-18)."""
+    return any(OSCAL_UUID_ID.fullmatch(str(k.get("id"))) for k in _oscal_knoten(catalog))
+
+
+def normalisiere_bsi_format(catalog):
+    """Der Katalog im Format vor 2026-12-18: lesbare Kennung als "id" von Gruppen und Anforderungen.
+
+    Das BSI fuehrt seit 2026-12-18 "_<uuid>" als id und die lesbare Kennung im Prop "label". Seitenadressen, Anker,
+    das Feld "id" der Exportdateien und das Aenderungsprotokoll bauen auf der lesbaren Kennung auf. Statt sie an
+    jeder Stelle umzubauen, uebersetzt diese Funktion am Eingang:
+    - Gruppen und Anforderungen: id <- label. Bei Anforderungen faellt das Prop "label" weg (es ist jetzt die id),
+      damit der Knoten aussieht wie vorher und das Aenderungsprotokoll keine Formatumstellung als Aenderung meldet.
+    - Verweise "#_<uuid>" in links -> "#<Kennung>".
+    Parameter behalten "_<uuid>" als id: sie erscheint nirgends auf den Seiten, und Platzhalter im Text verweisen
+    auf genau diese id. Ein Katalog im alten Format kommt unveraendert zurueck (dasselbe Objekt).
+
+    Abbruch statt Raten: ein Knoten ohne genau ein label, eine id, die nicht "_" + alt-identifier ist, eine Kennung,
+    die zweimal vorkommt, ein Verweis auf eine unbekannte id. Gepruefte Annahme, die alle Leser des Katalogs teilen
+    (Hauptlauf, die Nachrechnungen ueber den Rohtext, das Aenderungsprotokoll): label ist die lesbare Kennung. Ein
+    zweiter Weg ohne diese Funktion steht in scripts/tests/test_bsi_format.py."""
+    if not ist_uuid_format(catalog):
+        return catalog
+    cat = copy.deepcopy(catalog)
+    lesbar, probleme = {}, []
+    for k in _oscal_knoten(cat):
+        labels = [p for p in k.get("props", []) or [] if p.get("name") == "label"]
+        uuid = prop_value(k, "alt-identifier")
+        if len(labels) != 1 or not labels[0].get("value"):
+            probleme.append(f"{k.get('id')}: nicht genau ein label")
+            continue
+        if k.get("id") != f"_{uuid}" or not OSCAL_UUID_ID.fullmatch(str(k.get("id"))):
+            probleme.append(f"{k.get('id')} ({labels[0]['value']}): id ist nicht _<alt-identifier>")
+        lesbar[k["id"]] = labels[0]["value"]
+    zaehler = {}
+    for v in lesbar.values():
+        zaehler[v] = zaehler.get(v, 0) + 1
+    doppelt = sorted(v for v, n in zaehler.items() if n > 1)
+    if doppelt:
+        probleme.append(f"Kennungen doppelt: {doppelt[:5]}")
+    for k in _oscal_knoten(cat):
+        for link in k.get("links", []) or []:
+            ziel = str(link.get("href", ""))
+            if ziel.startswith("#_") and ziel[1:] not in lesbar:
+                probleme.append(f"{lesbar.get(k.get('id'), k.get('id'))}: Verweis {ziel} auf keine Gruppe oder Anforderung")
+    if probleme:
+        raise SystemExit(
+            f"Katalog im Format \"_<uuid>\" laesst sich nicht sicher uebersetzen ({len(probleme)} Probleme):\n  - "
+            + "\n  - ".join(probleme[:12])
+        )
+    for k in _oscal_knoten(cat):
+        alte_id = k["id"]
+        k["id"] = lesbar[alte_id]
+        if "class" in k:  # eine Anforderung (Gruppen haben keine class)
+            k["props"] = [p for p in k["props"] if p.get("name") != "label"]
+        for link in k.get("links", []) or []:
+            ziel = str(link.get("href", ""))
+            if ziel.startswith("#_"):
+                link["href"] = "#" + lesbar[ziel[1:]]
+    return cat
+
+
+def normalisiere_mapping(mapping, catalog):
+    """Ziele der Mapping-Datei mit "id-ref": "_<uuid>" (seit 2026-12-18) bekommen die lesbare Kennung aus dem
+    (normalisierten) Katalog, ueber die UUID. Unbekannte UUIDs bleiben, wie sie sind; resolve_mapping_targets()
+    arbeitet ohnehin ueber alt-identifier und meldet sie."""
+    kennung = {control_uuid(c): c["id"] for g in catalog["groups"] for c in collect_controls(g)}
+    for m in mapping.get("mapping-collection", {}).get("mappings", []):
+        for eintrag in m.get("maps", []):
+            for ziel in eintrag.get("targets", []):
+                treffer = OSCAL_UUID_ID.fullmatch(str(ziel.get("id-ref", "")))
+                if treffer and treffer.group(1) in kennung:
+                    ziel["id-ref"] = kennung[treffer.group(1)]
+    return mapping
+
+
+_KATALOG_TEXT = {}
+
+
+def katalog_text():
+    """Der Rohtext des Katalogs fuer die Nachrechnungen, die bewusst nicht ueber collect_controls() gehen. Im Format
+    seit 2026-12-18 ist es der Text des uebersetzten Katalogs (normalisiere_bsi_format), sonst die Datei, wie sie ist."""
+    if CATALOG_FILE not in _KATALOG_TEXT:
+        raw = CATALOG_FILE.read_text()
+        daten = json.loads(raw)
+        if ist_uuid_format(daten["catalog"]):
+            daten["catalog"] = normalisiere_bsi_format(daten["catalog"])
+            raw = json.dumps(daten, ensure_ascii=False, indent=2)
+        _KATALOG_TEXT[CATALOG_FILE] = raw
+    return _KATALOG_TEXT[CATALOG_FILE]
 
 
 def check_kennungen(catalog):
@@ -1000,6 +1111,21 @@ def write_alte_anforderungen(all_mappings):
     )
 
 
+def praktik_je_anforderung(catalog):
+    """Anforderungs-ID -> ID der Praktik, in der sie steht (aus dem Baum, nicht aus der ID). Seit 2026-12-18 stehen
+    RISK.1.x in den Praktiken RRM und RBT: das Praefix der ID ist nicht mehr die Praktik."""
+    return {c["id"]: g["id"] for g in catalog["groups"] for c in collect_controls(g)}
+
+
+def praktik_von(control_id):
+    """Die Praktik einer Anforderung ueber CONTROL_INDEX (main() fuellt ihn), nicht ueber das Praefix der ID. Fuer eine
+    ID, die nicht im Katalog steht (ein Ziel der Mapping-Datei, das es nicht mehr gibt, MAPPING_UUID_BEKANNT_FEHLEND),
+    gibt es keinen Baum; dann bleibt nur das Praefix, wie bisher."""
+    if control_id in CONTROL_INDEX:
+        return CONTROL_INDEX[control_id]["slug"].upper()
+    return control_id.split(".")[0]
+
+
 def build_control_index(catalog):
     """control-id -> {slug, title} der Gruppenseite, auf der das Control steht.
 
@@ -1533,6 +1659,14 @@ def export_source_note(stand):
     )
 
 
+def mit_platzhaltern(text, params_by_id):
+    """Platzhalter als [Label], sonst nichts veraendert (kein Zusammenfassen von Leerraum). Fuer Ergebnis und
+    Ergebnis-Zusatz: seit dem BSI-Stand vom 2026-12-18 setzen auch sie Parameter ein, vorher nie."""
+    if not text:
+        return text
+    return PARAM_RE.sub(lambda m: f"[{params_by_id.get(m.group(1), m.group(1))}]", text)
+
+
 def export_plain_text(text, params_by_id):
     # Klartext fuer Tabellen: Parameter als [Label], wie in der RAG-Datei.
     if not text:
@@ -1563,6 +1697,11 @@ def export_target_descendants():
 def export_rows(catalog, params_by_id, basethreats_by_id, predecessor_index, fuer_werkzeuge=False):
     descendants = export_target_descendants()
     gruppen_von = gruppe_je_control(catalog) if fuer_werkzeuge else {}
+    # Seit 2026-12-18 haengen Anforderungen auch direkt an einer Praktik, ohne Gruppe der zweiten Ebene (RRM, RBT).
+    # Sie bekommen keine gruppe_id; jede andere Anforderung ohne Gruppe bricht den Lauf ab.
+    ohne_gruppe = {
+        c["id"] for praktik in catalog["groups"] for direkt in praktik.get("controls", []) or [] for c in [direkt, *collect_controls(direkt)]
+    }
     rows = []
     for group in catalog["groups"]:
         slug = group["id"].lower()
@@ -1586,7 +1725,7 @@ def export_rows(catalog, params_by_id, basethreats_by_id, predecessor_index, fue
                     "unterkategorien": sorted(
                         {d for c in direct_targets for d in descendants.get(c, [])} - set(direct_targets)
                     ),
-                    "ergebnis": part_prop_value(control, "statement", "result") or "",
+                    "ergebnis": mit_platzhaltern(part_prop_value(control, "statement", "result"), params_by_id) or "",
                     "dokument": part_prop_value(control, "statement", "documentation") or "",
                     "gefaehrdungen": [f"{t} – {basethreats_by_id[t]}" for t in threat_ids if t in basethreats_by_id],
                     # IDs der Anforderungen, die der Katalog als Voraussetzung nennt (OSCAL-Verweis "required", ADR-0015)
@@ -1601,7 +1740,7 @@ def export_rows(catalog, params_by_id, basethreats_by_id, predecessor_index, fue
                 # Zusaetzliche Felder nur fuer die Datei fuer Werkzeuge (KATALOG_NUR_FELDER): uuid direkt hinter der
                 # ID, gruppe_id und tags hinter praktik, erlaeuterung hinter anforderung, ergebnis_zusatz hinter ergebnis. Sonst gleiche Felder in gleicher Reihenfolge wie in der
                 # Datei der Seite, die davon nichts bekommt.
-                if cid not in gruppen_von:
+                if cid not in gruppen_von and cid not in ohne_gruppe:
                     raise SystemExit(f"Anforderung {cid}: liegt in keiner Gruppe der zweiten Ebene")
                 neu = {}
                 for k, v in zeile.items():
@@ -1609,12 +1748,15 @@ def export_rows(catalog, params_by_id, basethreats_by_id, predecessor_index, fue
                     if k == "id":
                         neu["uuid"] = control_uuid(control)
                     if k == "praktik":
-                        neu["gruppe_id"] = gruppen_von[cid]
+                        if cid in gruppen_von:
+                            neu["gruppe_id"] = gruppen_von[cid]
                         neu["tags"] = control_tags(control)
                     if k == "anforderung":
                         neu["erlaeuterung"] = export_plain_text(part_text(control, "guidance"), params_by_id)
                     if k == "ergebnis":
-                        neu["ergebnis_zusatz"] = part_prop_value(control, "statement", "result_specification") or ""
+                        neu["ergebnis_zusatz"] = (
+                            mit_platzhaltern(part_prop_value(control, "statement", "result_specification"), params_by_id) or ""
+                        )
                 zeile = neu
             rows.append(zeile)
     return rows
@@ -1942,7 +2084,7 @@ def check_export(catalog):
     Gleiche Regel wie bei check_invariants: ein Test auf demselben Codepfad
     bestaetigt nur den gemeinsamen Fehler."""
     problems = []
-    raw = CATALOG_FILE.read_text()
+    raw = katalog_text()
     # Anforderungen tragen direkt nach der ID ein "class", Untergruppen (ARCH.1)
     # nicht -- ohne diese Unterscheidung kaemen 160 Gruppen-IDs dazu.
     raw_ids = set(re.findall(r'"id": "([A-Z]+(?:\.[0-9]+)+)",\s*"class":', raw))
@@ -2131,6 +2273,26 @@ def check_export(catalog):
                 lies_uuid(wert)
 
     lies_uuid(json.loads(raw))
+    # Parameter, die definiert, aber nicht im Anforderungstext eingesetzt sind (auf dem eigenen Weg, ueber den Rohtext):
+    # UUID des Parameters -> Anforderung. Bekannte stehen in PARAMETER_UNBENUTZT_BEKANNT, jeder andere ist ein Fehler.
+    roh_unbenutzt = {}
+
+    def lies_unbenutzt(knoten):
+        if isinstance(knoten, dict):
+            if "class" in knoten:
+                text = " ".join(t.get("prose", "") for t in knoten.get("parts", []) if t.get("name") == "statement")
+                for par in knoten.get("params", []):
+                    if f"insert: param, {par.get('id')} " not in text:
+                        for q in par.get("props", []):
+                            if q.get("name") == "alt-identifier":
+                                roh_unbenutzt[q.get("value")] = knoten.get("id")
+            for wert in knoten.values():
+                lies_unbenutzt(wert)
+        elif isinstance(knoten, list):
+            for wert in knoten:
+                lies_unbenutzt(wert)
+
+    lies_unbenutzt(json.loads(raw))
     if set(roh_uuid) != raw_ids:
         problems.append("UUID-Pruefung: der zweite Lesepfad findet andere Anforderungen als die ID-Zaehlung")
     if any(len(w) != 1 for w in roh_uuid.values()):
@@ -2173,7 +2335,12 @@ def check_export(catalog):
     # parameter_uuid auf dem eigenen Weg (roh_param): jede genau einmal, jede die eines Parameters genau dieser
     # Anforderung mit genau diesem Platzhalter, und alle Parameter kommen vor.
     p_uuids = [f.get("parameter_uuid") for f in (katalog.get("festlegungen") or [])]
-    if len(set(p_uuids)) != len(p_uuids) or set(p_uuids) != set(roh_param):
+    if roh_unbenutzt != {u: k for u, (k, _, _) in PARAMETER_UNBENUTZT_BEKANNT.items()}:
+        problems.append(
+            "Unbenutzte Parameter weichen von PARAMETER_UNBENUTZT_BEKANNT ab: gefunden "
+            f"{sorted(roh_unbenutzt.items())}, bekannt {sorted((u, k) for u, (k, _, _) in PARAMETER_UNBENUTZT_BEKANNT.items())}"
+        )
+    if len(set(p_uuids)) != len(p_uuids) or set(p_uuids) != set(roh_param) - set(roh_unbenutzt):
         problems.append("grundschutzpp-katalog.json: parameter_uuid fehlt, kommt doppelt vor oder deckt nicht alle Parameter ab")
     if any(len(v) != 1 for v in roh_param.values()):
         problems.append("Katalog: eine Parameter-UUID steht an mehr als einem Parameter")
@@ -2187,9 +2354,18 @@ def check_export(catalog):
         for i in range(1, len(teile), 2):
             teile[i] = "[" + str(roh_label.get(teile[i], teile[i])) + "]"
         return re.sub(r"\s+", " ", "".join(teile)).strip()
+    def platz(text):  # nur die Platzhalter, ohne Leerraum anzufassen (wie mit_platzhaltern, auf eigenem Weg)
+        teile = re.split(r"\{\{\s*insert:\s*param,\s*([^\s}]+)\s*\}\}", text or "")
+        for i in range(1, len(teile), 2):
+            teile[i] = "[" + str(roh_label.get(teile[i], teile[i])) + "]"
+        return "".join(teile)
+    # Kein Platzhalter darf roh in einer Exportdatei stehen (seit 2026-12-18 auch in Ergebnis und Ergebnis-Zusatz).
+    for datei in sorted(EXPORT_OUT_DIR.glob("grundschutzpp-*")):
+        if datei.suffix in (".json", ".csv", ".jsonl") and "insert: param" in datei.read_text(encoding="utf-8-sig"):
+            problems.append(f"{datei.name}: ein Platzhalter steht roh im Text ({{{{ insert: param, ... }}}})")
     for a in katalog["anforderungen"]:
         hinweis, zusatz = roh_text.get(a["id"], (None, None))
-        if a.get("erlaeuterung") != klartext(hinweis) or a.get("ergebnis_zusatz") != (zusatz or ""):
+        if a.get("erlaeuterung") != klartext(hinweis) or a.get("ergebnis_zusatz") != platz(zusatz or ""):
             problems.append(f"grundschutzpp-katalog.json: erlaeuterung oder ergebnis_zusatz von {a['id']} weicht vom Katalog ab")
             break
     if sum(1 for a in katalog["anforderungen"] if a.get("erlaeuterung")) < 900:
@@ -2222,6 +2398,8 @@ def check_export(catalog):
             sammle_anforderungen(g, gruppe_id)
 
     for praktik in roh_wurzel["groups"]:
+        # Anforderungen direkt an der Praktik (seit 2026-12-18): ohne Gruppe, in der Katalogdatei ohne gruppe_id.
+        sammle_anforderungen({"controls": praktik.get("controls", [])}, None)
         for g in praktik.get("groups", []):
             werte = [q["value"] for q in g.get("props", []) if q.get("name") == "alt-identifier"]
             roh_gruppen.append(
@@ -2246,7 +2424,7 @@ def check_export(catalog):
         problems.append("Katalog: dieselbe Gruppen-UUID mit verschiedenen Titeln")
     if {g["uuid"] for g in roh_gruppen} & set(uuid_ist.values()):
         problems.append("Katalog: die UUID einer Gruppe ist zugleich die einer Anforderung")
-    if set(roh_gruppe_von.values()) != {g["id"] for g in roh_gruppen}:
+    if set(roh_gruppe_von.values()) - {None} != {g["id"] for g in roh_gruppen}:
         problems.append("Katalog: eine Gruppe ohne Anforderung, oder eine Anforderung in einer unbekannten Gruppe")
     if {a["id"]: a.get("gruppe_id") for a in katalog["anforderungen"]} != roh_gruppe_von:
         problems.append("Katalogdatei: 'gruppe_id' weicht vom Rohkatalog ab")
@@ -2264,8 +2442,11 @@ def check_export(catalog):
     # der Platzhalter-Text stimmt, in dieser Reihenfolge, mit den eckigen Klammern im Anforderungstext der
     # JSON-Datei ueberein (so steht er auch in der Excel-Datei).
     festlegungen = daten.get("festlegungen")
-    raw_params = len(re.findall(r'"id": "[a-z0-9._]+-prm[0-9]+"', raw))
-    if festlegungen is None or len(festlegungen) != raw_params:
+    # Parameter-Definitionen auf dem eigenen Weg (lies_uuid ueber den Rohbaum, nicht build_params_index). Bis 2026-12-17
+    # zaehlte hier ein Muster ueber den Rohtext ("<id>-prmN"); seit 2026-12-18 ist die id "_<uuid>" wie bei einem Teil,
+    # und die Reihenfolge der Schluessel eines Parameters wechselt (label vor oder nach props).
+    raw_params = sum(len(v) for v in roh_param.values())
+    if festlegungen is None or len(festlegungen) != raw_params - len(roh_unbenutzt):
         problems.append(f"JSON: {len(festlegungen or [])} Festlegungen, der Katalogtext hat {raw_params} Parameter")
     else:
         klammern = {a["id"]: re.findall(r"\[([^\]]+)\]", a["anforderung"]) for a in daten["anforderungen"]}
@@ -2920,13 +3101,19 @@ def render_pdca_cycle_prop(management, groups_by_id):
         return f"{{ id: {jsx_string(gid)}, title: {jsx_string(title)}, slug: {jsx_string(slug)}, count: {count} }}"
 
     nodes = "[" + ", ".join(node(gid) for gid in PDCA_SEQUENCE) + "]"
-    risk = node("RISK")
+    # In der Mitte das Risikomanagement: bis 2026-12-17 die eine Praktik RISK, seitdem die Praktiken mit Schwerpunkt
+    # "Risiko" (praktiken_einordnung stellt sicher, dass es eins von beiden gibt). Eine Praktik bleibt ein Objekt,
+    # wie bisher; mehrere werden eine Liste.
+    mitte = [gid for gid, _, _, _ in management if gid not in PDCA_SEQUENCE]
+    risk = node(mitte[0]) if len(mitte) == 1 else "[" + ", ".join(node(gid) for gid in mitte) + "]"
     return nodes, risk
 
 
 def render_isb_page(management, groups_by_id):
     entries = []
-    for gid, title, slug, summary in sorted(management, key=lambda m: (PDCA_SEQUENCE + ["RISK"]).index(m[0])):
+    # Erst der PDCA-Zyklus in seiner Reihenfolge, dann das Risikomanagement in der Reihenfolge des BSI.
+    reihenfolge = PDCA_SEQUENCE + [gid for gid, _, _, _ in management if gid not in PDCA_SEQUENCE]
+    for gid, title, slug, summary in sorted(management, key=lambda m: reihenfolge.index(m[0])):
         count = len(list(collect_controls(groups_by_id[gid])))
         entries.append((gid, title, slug, f"{summary} ({count} Anforderungen)"))
 
@@ -2993,10 +3180,19 @@ def render_isb_page(management, groups_by_id):
 # TEST und NOT standen unter technisch, das BSI fuehrt sie als organisatorisch.
 DEV_TECHNICAL_GROUPS = []
 DEV_ORG_GROUPS = []
+# Schwerpunkt "Risiko" (seit 2026-12-18), in der Reihenfolge des BSI. main() fuellt die Liste.
+RISIKO_GROUPS = []
 
 # Schwerpunkte, fuer die die Seiten einen Platz haben. Ein neuer Schwerpunkt des BSI braucht eine redaktionelle
 # Entscheidung (Rollenseiten, ISB-Seite, Sidebar), deshalb bricht der Lauf ab, statt ihn still irgendwo einzusortieren.
-SCHWERPUNKT_PLATZ = {"Methodik": "management", "Technisch": "technisch", "Organisatorisch": "organisatorisch"}
+SCHWERPUNKT_PLATZ = {
+    "Methodik": "management",
+    # Seit 2026-12-18: das Risikomanagement (vorher RISK unter Methodik) in eigenen Praktiken (RRM, RBU, RBT, RUDK).
+    # Eigener Abschnitt neben dem Managementsystem; auf der ISB-Seite in der Mitte des PDCA-Zyklus.
+    "Risiko": "risiko",
+    "Technisch": "technisch",
+    "Organisatorisch": "organisatorisch",
+}
 
 
 PRAKTIKEN_SPALTEN = ("Kürzel", "Schwerpunkt", "Nummerierung")
@@ -3025,7 +3221,7 @@ def praktiken_einordnung(zeilen, katalog_ids):
     """Ordnet die Praktiken des Katalogs nach dem Schwerpunkt, den das BSI ihnen in practices.csv gibt.
 
     zeilen: [(Kuerzel, Schwerpunkt, Nummerierung)], katalog_ids: die Praktiken des Katalogs.
-    Rueckgabe: (methodik, technisch, organisatorisch, probleme); die Listen in der Reihenfolge der Nummerierung,
+    Rueckgabe: (methodik, risiko, technisch, organisatorisch, probleme); die Listen in der Reihenfolge der Nummerierung,
     nur Praktiken, die im Katalog stehen (die Tabelle nennt auch angekuendigte). Probleme statt Raten: eine Praktik
     ohne Zeile, eine doppelte Zeile, eine Nummer, die keine Zahl ist, ein Schwerpunkt ohne Platz auf den Seiten."""
     probleme, je = [], {}
@@ -3054,21 +3250,29 @@ def praktiken_einordnung(zeilen, katalog_ids):
     im_katalog = sorted((je[k][1], k) for k in katalog_ids if k in je)
     nach = {platz: [k for _, k in im_katalog if SCHWERPUNKT_PLATZ.get(je[k][0]) == platz] for platz in set(SCHWERPUNKT_PLATZ.values())}
     methodik = set(nach["management"])
-    # Die ISB-Seite zeigt den PDCA-Zyklus und daneben genau eine weitere Methodik-Praktik (RISK).
-    if methodik != set(PDCA_SEQUENCE) | {"RISK"} and not ohne_platz and not fehlt:
-        probleme.append(f"Methodik laut BSI {sorted(methodik)}, die ISB-Seite erwartet PDCA_SEQUENCE + RISK")
-    return methodik, nach["technisch"], nach["organisatorisch"], probleme
+    # Die ISB-Seite zeigt den PDCA-Zyklus und in seiner Mitte das Risikomanagement: bis 2026-12-17 die Methodik-
+    # Praktik RISK, seitdem die Praktiken mit Schwerpunkt "Risiko". Jede andere Methodik-Praktik haette keinen Platz.
+    if not ohne_platz and not fehlt:
+        if not set(PDCA_SEQUENCE) <= methodik or not methodik - set(PDCA_SEQUENCE) <= {"RISK"}:
+            probleme.append(f"Methodik laut BSI {sorted(methodik)}, die ISB-Seite erwartet PDCA_SEQUENCE (+ RISK)")
+        elif not (methodik - set(PDCA_SEQUENCE)) and not nach["risiko"]:
+            probleme.append("kein Risikomanagement: weder RISK unter Methodik noch eine Praktik mit Schwerpunkt Risiko")
+    return methodik, nach["risiko"], nach["technisch"], nach["organisatorisch"], probleme
 
 
 def check_gruppenlisten(catalog):
-    """Fuellt MANAGEMENT_CYCLE_IDS, DEV_TECHNICAL_GROUPS und DEV_ORG_GROUPS aus practices.csv des BSI oder bricht ab."""
-    methodik, technisch, organisatorisch, probleme = praktiken_einordnung(load_practices(), [g["id"] for g in catalog["groups"]])
+    """Fuellt MANAGEMENT_CYCLE_IDS, RISIKO_GROUPS, DEV_TECHNICAL_GROUPS und DEV_ORG_GROUPS aus practices.csv des BSI
+    oder bricht ab."""
+    methodik, risiko, technisch, organisatorisch, probleme = praktiken_einordnung(
+        load_practices(), [g["id"] for g in catalog["groups"]]
+    )
     if probleme:
         raise SystemExit("Praktiken im Katalog passen nicht zur Tabelle der Praktiken des BSI:\n  - " + "\n  - ".join(probleme))
     MANAGEMENT_CYCLE_IDS.clear()
     MANAGEMENT_CYCLE_IDS.update(methodik)
     DEV_TECHNICAL_GROUPS[:] = technisch
     DEV_ORG_GROUPS[:] = organisatorisch
+    RISIKO_GROUPS[:] = risiko
 
 
 ASTRO_CONFIG = Path(__file__).resolve().parent.parent / "astro.config.mjs"
@@ -3085,9 +3289,15 @@ def sidebar_probleme(config_text, gruppen):
     Titel bliebe dort alt stehen. gruppen: [(id, titel)] aus dem Katalog.
     """
     abschnitte = {}
-    for name in ("Managementsystem", "Themenfelder"):
+    # "Risikomanagement" gibt es seit dem BSI-Stand vom 2026-12-18 (Schwerpunkt "Risiko"); vorher stand RISK im
+    # Managementsystem. Der Abschnitt ist Pflicht, wenn der Katalog Praktiken mit diesem Schwerpunkt hat, und
+    # verboten, wenn nicht.
+    for name in ("Managementsystem", "Risikomanagement", "Themenfelder"):
         start = config_text.find(f"label: '{name}'")
         if start < 0:
+            if name == "Risikomanagement" and not RISIKO_GROUPS:
+                abschnitte[name] = []
+                continue
             return [f"Abschnitt '{name}' nicht gefunden; Pruefung an den neuen Aufbau der Sidebar anpassen"]
         ende = config_text.find("],", start)
         abschnitte[name] = SIDEBAR_EINTRAG.findall(config_text[start:ende])
@@ -3095,7 +3305,8 @@ def sidebar_probleme(config_text, gruppen):
     titel = dict(gruppen)
     for name, soll in (
         ("Managementsystem", {i for i in titel if i in MANAGEMENT_CYCLE_IDS}),
-        ("Themenfelder", {i for i in titel if i not in MANAGEMENT_CYCLE_IDS}),
+        ("Risikomanagement", {i for i in titel if i in RISIKO_GROUPS}),
+        ("Themenfelder", {i for i in titel if i not in MANAGEMENT_CYCLE_IDS and i not in RISIKO_GROUPS}),
     ):
         ist = {slug.upper(): label for label, slug in abschnitte[name]}
         if sorted(soll - set(ist)):
@@ -3390,7 +3601,7 @@ def render_baustein_summary(entries, group_titles):
     new_ids = {new_id for _, _, new_id in entries}
     per_field = {}
     for new_id in new_ids:
-        field = new_id.split(".")[0]
+        field = praktik_von(new_id)
         per_field[field] = per_field.get(field, 0) + 1
     fields = ", ".join(
         f"[{fid} {group_titles[fid]}](/grundschutzpp/{fid.lower()}/) ({n})"
@@ -3430,7 +3641,7 @@ def baustein_wo(entries, group_titles, links):
     new_ids = {new for _, _, new in entries}
     per_field = {}
     for new_id in new_ids:
-        field = new_id.split(".")[0]
+        field = praktik_von(new_id)
         per_field[field] = per_field.get(field, 0) + 1
     ranked = sorted(per_field.items(), key=lambda kv: (-kv[1], kv[0]))
 
@@ -3707,8 +3918,9 @@ def collect_tag_index(catalog):
     tagged = set()
     total_by_practice = {}
     tagged_by_practice = {}
+    praktik_von_id = praktik_je_anforderung(catalog)
     for control in collect_controls(catalog):
-        practice = control["id"].split(".")[0]
+        practice = praktik_von_id[control["id"]]
         total_by_practice[practice] = total_by_practice.get(practice, 0) + 1
         value = prop_value(control, "tags")
         names = [t.strip() for t in value.split(",") if t.strip()] if value else []
@@ -4091,6 +4303,14 @@ DOKUMENT_QUELLE_URL = (
 # Zurzeit leer: das BSI hat den Text der Zeile "Outsourcing-Strategie" am 23.11.2026 geaendert (Commit 14dfc44),
 # der Hinweis dazu ist entfallen. Der Mechanismus bleibt, getestet in test_dokument_hinweise.py.
 BSI_CSV_HINWEISE = {}
+# Parameter, die das BSI definiert, aber nicht im Anforderungstext (Statement) einsetzt (erstmals im Stand vom
+# 2026-12-18). Eine Festlegung ist ein Platzhalter im Anforderungstext, diese also nicht; sie stehen nicht in
+# "festlegungen". Jeder Eintrag gilt nur, solange genau dieser Parameter nicht im Text steht: setzt das BSI ihn ein oder
+# faellt er weg, bricht der Generator ab; ein weiterer ebenso. UUID des Parameters -> (Anforderung, Label, wo er steht).
+PARAMETER_UNBENUTZT_BEKANNT = {
+    "44be6582-52ce-4345-95c2-ab3298cfe20c": ("DET.5.8.1", "regelmäßig", "nirgends"),
+    "6f240f09-3070-4674-8d1a-fae43e6f02ec": ("REA.2.7", "vordefinierter Kriterien", "nur im Ergebnis"),
+}
 DOKUMENT_OHNE_KATEGORIE = "Ohne Kategorie im BSI"
 DOKUMENT_OHNE_BESCHREIBUNG = "Ohne Beschreibung des BSI"
 
@@ -4309,7 +4529,7 @@ def render_gefaehrdung_pages(catalog, control_index):
         eintraege.append((tid, begriff, ids, z))
         je_praktik = {}
         for cid in ids:
-            je_praktik[cid.split(".")[0]] = je_praktik.get(cid.split(".")[0], 0) + 1
+            je_praktik[praktik_von(cid)] = je_praktik.get(praktik_von(cid), 0) + 1
         beschr = (
             f"Die {plural(len(ids))}, die der Grundschutz++-Katalog der elementaren Gefährdung {tid} ({begriff}) "
             f"zuordnet, davon {z['MUSS']} MUSS. Zuordnung laut Katalog, keine Risikobewertung."
@@ -4661,7 +4881,8 @@ def changelog_history(catalog_file):
 
 
 def changelog_load(top, rel, commit):
-    return json.loads(_git(top, "show", f"{commit}:{rel}"))["catalog"]
+    # Die Historie mischt beide Formate: vor 2026-12-18 lesbare ids, danach "_<uuid>".
+    return normalisiere_bsi_format(json.loads(_git(top, "show", f"{commit}:{rel}"))["catalog"])
 
 
 def strip_internal(node):
@@ -4669,8 +4890,15 @@ def strip_internal(node):
     # Inhaltsvergleich stehen sie deshalb nicht. Stabil sind sie bei Anforderungen und Parametern; die UUID des
     # Katalogs selbst und die des Back-Matter wechseln mit jedem Stand, stehen aber nicht in den Knoten.
     if isinstance(node, dict):
+        # "practice" (seit 2026-12-18 an jeder Anforderung) nennt die Praktik, in der die Anforderung steht. Es folgt
+        # der Struktur wie die id; im Vergleich saehe sonst jede Anforderung des ersten Stands damit geaendert aus.
+        # Die Reihenfolge der props ist kein Inhalt: am 2026-12-18 hat das BSI sie bei 905 Anforderungen umgestellt,
+        # sonst unveraendert. Sortiert wird stabil nach dem Namen.
         return {
-            k: strip_internal([p for p in v if p.get("name") != "alt-identifier"] if k == "props" else v)
+            k: strip_internal(
+                sorted((p for p in v if p.get("name") not in ("alt-identifier", "practice")), key=lambda p: str(p.get("name")))
+                if k == "props" else v
+            )
             for k, v in node.items()
         }
     if isinstance(node, list):
@@ -4753,8 +4981,8 @@ def changelog_normalize(catalog):
                     "pflichtgrad": part_prop_value(c, "statement", "modal_verb") or "",
                     "stufe": prop_value(c, "sec_level") or "",
                     "aufwand": prop_value(c, "effort_level") or "",
-                    "ergebnis": part_prop_value(c, "statement", "result") or "",
-                    "ergebnis_zusatz": part_prop_value(c, "statement", "result_specification") or "",
+                    "ergebnis": mit_platzhaltern(part_prop_value(c, "statement", "result"), params) or "",
+                    "ergebnis_zusatz": mit_platzhaltern(part_prop_value(c, "statement", "result_specification"), params) or "",
                     "dokument": part_prop_value(c, "statement", "documentation") or "",
                     "zielobjekte": lst(part_prop_value(c, "statement", "target_object_categories")),
                     "gefaehrdungen": lst(prop_value(c, "threats")),
@@ -4820,8 +5048,17 @@ def changelog_paths(a, b, pre=""):
 
 
 def changelog_value_at(node, path):
+    """Der Wert am Pfad, oder None, wenn es ihn in diesem Knoten nicht gibt: changelog_paths() meldet auch Schluessel,
+    die nur in einem der beiden Staende stehen (am 2026-12-18 bekamen 12 Anforderungen erstmals "links")."""
     for tok in re.findall(r"/?([^/\[\]]+)|\[(\d+)\]", path):
-        node = node[tok[0]] if tok[0] else node[int(tok[1])]
+        if tok[0]:
+            if not isinstance(node, dict) or tok[0] not in node:
+                return None
+            node = node[tok[0]]
+        else:
+            if not isinstance(node, list) or int(tok[1]) >= len(node):
+                return None
+            node = node[int(tok[1])]
     return node
 
 
@@ -4999,7 +5236,7 @@ def check_zielobjekte(catalog):
         for g in knoten.get("groups", []):
             sammle(g)
 
-    sammle(json.loads(CATALOG_FILE.read_text())["catalog"])
+    sammle(json.loads(katalog_text())["catalog"])
     ohne = {cid for cid, ks in direkt_von.items() if not ks}
 
     erwartet = {}
@@ -5103,7 +5340,7 @@ def check_zusammenhang(catalog):
     """Liest die Praktikseiten zurueck und rechnet die Verweise (Voraussetzung, verwandt) gegen den Rohtext des
     Katalogs nach -- mit eigenem Code, nicht mit build_zusammenhang(), das die Seiten erzeugt hat."""
     problems = []
-    roh = json.loads(CATALOG_FILE.read_text())["catalog"]
+    roh = json.loads(katalog_text())["catalog"]
     vor, vor_von, verw = {}, {}, {}
 
     def walk(node):
@@ -5159,7 +5396,7 @@ def check_gefaehrdungen(catalog):
     (nicht gegen collect_controls(), das die Seiten selbst nutzen): Welche Anforderungen nennt der Katalog
     je Gefaehrdung, wie viele davon MUSS. Gleiche Regel wie bei check_dokumente()."""
     problems = []
-    roh = json.loads(CATALOG_FILE.read_text())["catalog"]
+    roh = json.loads(katalog_text())["catalog"]
     erwartet, muss = {}, {}
 
     def walk(node):
@@ -5256,7 +5493,7 @@ def check_dokumente(catalog):
         for g in knoten.get("groups", []):
             sammle(g)
 
-    sammle(json.loads(CATALOG_FILE.read_text())["catalog"])
+    sammle(json.loads(katalog_text())["catalog"])
 
     seiten = {}
     for datei in DOKUMENTE_OUT_DIR.glob("*.mdx"):
@@ -5535,7 +5772,8 @@ def _iso_aus_en(text):  # 22 October 2026
 def handwritten_catalog_facts(catalog, mapping_data, stats):
     """Die Zahlen, die handgeschriebene Seiten nennen, frisch aus dem Rohkatalog gerechnet."""
     controls = list(collect_controls(catalog))
-    praktik = lambda c: c["id"].split(".")[0]
+    praktik_von_id = praktik_je_anforderung(catalog)
+    praktik = lambda c: praktik_von_id[c["id"]]
     kategorie = lambda c: part_prop_value(c, "statement", "target_object_categories")
     verb = lambda c: part_prop_value(c, "statement", "modal_verb")
 
@@ -5578,9 +5816,18 @@ def handwritten_catalog_facts(catalog, mapping_data, stats):
         "gesamt": len(controls),
         "praktiken": len({praktik(c) for c in controls}),
         "managementpraktiken": len({praktik(c) for c in controls} & MANAGEMENT_CYCLE_IDS),
-        "themenfelder": len({praktik(c) for c in controls} - MANAGEMENT_CYCLE_IDS),
+        "themenfelder": len({praktik(c) for c in controls} - MANAGEMENT_CYCLE_IDS - set(RISIKO_GROUPS)),
         "methodik": sum(1 for c in controls if praktik(c) in MANAGEMENT_CYCLE_IDS),
-        "ohne_kategorie_praktiken": sum(1 for c in ohne_kategorie if praktik(c) not in MANAGEMENT_CYCLE_IDS),
+        # Anforderungen ohne Zielobjektkategorie aus den technischen und organisatorischen Praktiken (300-1, 3.4): nicht
+        # aus der Methodik und, seit 2026-12-18, nicht aus den Praktiken mit Schwerpunkt Risiko.
+        "ohne_kategorie_praktiken": sum(
+            1 for c in ohne_kategorie if praktik(c) not in MANAGEMENT_CYCLE_IDS and praktik(c) not in RISIKO_GROUPS
+        ),
+        "risiko": sum(1 for c in controls if praktik(c) in RISIKO_GROUPS),
+        "mit_dokument": sum(1 for c in controls if part_prop_value(c, "statement", "documentation")),
+        # Die Praktiken je Schwerpunkt in der Reihenfolge des BSI, wie die Methodik-Seite sie aufzaehlt.
+        "methodik_liste": ", ".join(k for k, _, _ in sorted(load_practices(), key=lambda z: int(z[2]) if z[2].isdigit() else 0) if k in MANAGEMENT_CYCLE_IDS),
+        "risiko_ohne_kategorie": sum(1 for c in ohne_kategorie if praktik(c) in RISIKO_GROUPS),
         "mit_kategorie": len(controls) - len(ohne_kategorie),
         "muss_normal": zaehler[("MUSS", "normal-SdT")],
         "sollte_normal": zaehler[("SOLLTE", "normal-SdT")],
@@ -5648,6 +5895,13 @@ def handwritten_claims(f):
         ("methodik.mdx", r"Hierarchie aus (\w+) Wurzelknoten und (\w+) Ebenen", [wd(f["wurzelknoten"]), wd(f["ebenen"])]),
         ("methodik.mdx", r"Im Katalog sind das \*\*(\d+)\*\* Anforderungen", [s(f["methodik"])]),
         ("methodik.mdx", r"Im Katalog sind das \*\*(\d+)\*\*\.", [s(f["ohne_kategorie_praktiken"])]),
+        ("methodik.mdx", r"Sie stehen in den Methodik-Praktiken \(([A-Z, ]+)\)", [f["methodik_liste"]]),
+        # Bis 2026-12-18 ohne Eintrag, deshalb stand dort noch "962 von 1.001" (Fund beim Update auf den 18.12.).
+        ("befunde/dokumenttypen-katalog-und-csv.mdx", r"bei (\d+) von ([\d.]+) auch, in welchem Dokument",
+         [s(f["mit_dokument"]), de(f["gesamt"])]),
+        # Die Aussage gilt nur, wenn wirklich alle Anforderungen des Risikomanagements keine Kategorie tragen.
+        ("methodik.mdx", r"Alle \*\*(\d+)\*\* haben keine Zielobjektkategorie",
+         [s(f["risiko"]) if f["risiko"] == f["risiko_ohne_kategorie"] else "nicht alle"]),
         ("methodik.mdx", r"tragen \*\*(\d+)\*\* Anforderungen die Kategorie", [s(f["mit_kategorie"])]),
         ("methodik.mdx", r"ergibt das die ([\d.]+) Anforderungen", [de(f["gesamt"])]),
         ("methodik.mdx", r"\(Stand (\d\d\.\d\d\.\d{4}), ([\d.]+) Anforderungen\)", [_DatumBis(f["stand_iso"], _iso_aus_de), de(f["gesamt"])]),
@@ -5663,6 +5917,9 @@ def handwritten_claims(f):
         ("en/methodik.mdx", r"hierarchy of (\w+) root nodes and (\w+) levels", [we(f["wurzelknoten"]), we(f["ebenen"])]),
         ("en/methodik.mdx", r"In the catalog that is \*\*(\d+)\*\* requirements", [s(f["methodik"])]),
         ("en/methodik.mdx", r"In the catalog that is \*\*(\d+)\*\*\.", [s(f["ohne_kategorie_praktiken"])]),
+        ("en/methodik.mdx", r"They sit in the methodology practices \(([A-Z, ]+)\)", [f["methodik_liste"]]),
+        ("en/methodik.mdx", r"All \*\*(\d+)\*\* have no target object category",
+         [s(f["risiko"]) if f["risiko"] == f["risiko_ohne_kategorie"] else "not all"]),
         ("en/methodik.mdx", r"In the catalog, \*\*(\d+)\*\* requirements carry", [s(f["mit_kategorie"])]),
         ("en/methodik.mdx", r"that makes the ([\d,]+) requirements", [en(f["gesamt"])]),
         ("en/methodik.mdx", r"\(version (\d+ \w+ \d{4}), ([\d,]+) requirements\)", [_DatumBis(f["stand_iso"], _iso_aus_en), en(f["gesamt"])]),
@@ -5786,7 +6043,9 @@ def check_changelog(catalog, nur=None):
                 out.update(flat(v, f"{pre}/{k}"))
         elif isinstance(node, list):
             for i, v in enumerate(node):
-                if isinstance(v, dict) and v.get("name") == "alt-identifier":
+                # "practice" (seit 2026-12-18) folgt der Struktur und ist kein Inhalt, wie im ersten Weg (strip_internal).
+                # Das ist eine gemeinsame Festlegung beider Wege, keine unabhaengige Pruefung dieser einen Frage.
+                if isinstance(v, dict) and v.get("name") in ("alt-identifier", "practice"):
                     continue
                 # Elemente mit "name" (props, parts) heissen nach ihrem Namen, auch wenn sie
                 # zusaetzlich eine id tragen (z. B. "GC.3.1.1_stm" fuer parts[statement]). Parameter
@@ -5836,6 +6095,10 @@ def check_changelog(catalog, nur=None):
             return "[" + labels.get(m.group(1), m.group(1)) + "]"
         return " ".join(re.sub(r"\{\{\s*insert:\s*param,\s*([A-Za-z0-9._-]+)\s*\}\}", one, text).split())
 
+    def platz(text, labels):
+        # Platzhalter als [Label], ohne Leerraum anzufassen (Ergebnis und Ergebnis-Zusatz, seit 2026-12-18).
+        return re.sub(r"\{\{\s*insert:\s*param,\s*([A-Za-z0-9._-]+)\s*\}\}", lambda m: "[" + labels.get(m.group(1), m.group(1)) + "]", text)
+
     def pick(fl, labels, key):
         g = lambda path: fl.get(path) or ""
         s = "/parts[statement]"
@@ -5847,8 +6110,8 @@ def check_changelog(catalog, nur=None):
         if key == "pflichtgrad": return g(f"{s}/props[modal_verb]/value")
         if key == "stufe": return g("/props[sec_level]/value")
         if key == "aufwand": return g("/props[effort_level]/value")
-        if key == "ergebnis": return g(f"{s}/props[result]/value")
-        if key == "ergebnis_zusatz": return g(f"{s}/props[result_specification]/value")
+        if key == "ergebnis": return platz(g(f"{s}/props[result]/value"), labels)
+        if key == "ergebnis_zusatz": return platz(g(f"{s}/props[result_specification]/value"), labels)
         if key == "dokument": return g(f"{s}/props[documentation]/value")
         if key == "zielobjekte": return lst(g(f"{s}/props[target_object_categories]/value"))
         if key == "gefaehrdungen": return lst(g("/props[threats]/value"))
@@ -5928,7 +6191,7 @@ def check_changelog(catalog, nur=None):
     # D: neuester Eintrag gegen den aktuellen Katalog
     if stand:
         e, n_tree, n_lab = stand
-        cur_tree, cur_lab, cur_ids, _ = tree(json.loads(CATALOG_FILE.read_text())["catalog"])
+        cur_tree, cur_lab, cur_ids, _ = tree(json.loads(katalog_text())["catalog"])
         cur_von = {i: u for u, i in cur_ids.items()}
         if e["commit"] == data["stand"]["commit"] and e["commit"] == history[-1][0] and cur_tree == n_tree:
             for a in e["aenderungen"]:
@@ -5950,7 +6213,7 @@ def check_changelog(catalog, nur=None):
 
 def main():
     data = json.loads(CATALOG_FILE.read_text())
-    catalog = data["catalog"]
+    catalog = normalisiere_bsi_format(data["catalog"])
     # Vor dem Schreiben: diese Pruefungen brauchen keine erzeugten Seiten, und ihre Meldung ist klarer als
     # der Folgefehler spaeter (KeyError, MDX-Fehler im Build, eine Praktik ohne Sidebar-Eintrag).
     check_gruppenlisten(catalog)
@@ -5965,7 +6228,7 @@ def main():
     basethreats_by_id = load_basethreats()
     tags_by_id = load_tags()
     TARGETS.update(load_targets())
-    mapping_data = json.loads(MAPPING_FILE.read_text())
+    mapping_data = normalisiere_mapping(json.loads(MAPPING_FILE.read_text()), catalog)
     resolve_mapping_targets(mapping_data, catalog)
     check_mapping_uuids(mapping_data, catalog, DATA_OUT_DIR / "mapping-uuids.json")
     read_mapping_info(mapping_data)
@@ -5988,7 +6251,7 @@ def main():
     for old in ROLLEN_OUT_DIR.glob("*.mdx"):
         old.unlink()
 
-    management, themenfelder = [], []
+    management, risiko, themenfelder = [], [], []
     group_titles = {}
     groups_by_id = {group["id"]: group for group in catalog["groups"]}
     for group in catalog["groups"]:
@@ -6034,7 +6297,12 @@ def main():
         write_mdx(OUT_DIR / f"{slug}.mdx", frontmatter, render_source_block(src, group["id"]) + body, section="Anforderung")
 
         entry = (group["id"], group["title"], slug, summary)
-        (management if group["id"] in MANAGEMENT_CYCLE_IDS else themenfelder).append(entry)
+        if group["id"] in MANAGEMENT_CYCLE_IDS:
+            management.append(entry)
+        elif group["id"] in RISIKO_GROUPS:
+            risiko.append(entry)
+        else:
+            themenfelder.append(entry)
 
     # Hieß vorher "Start" -- ein Navigationswort, das über den Inhalt der
     # Seite nichts aussagt und ohne jedes Keyword im Suchergebnis landete
@@ -6043,7 +6311,8 @@ def main():
     # die Index-Abschnitte gebaut werden -- keine neue Datenquelle.
     index_summary = (
         f"Alle {len(management)} Praktiken des Managementsystems (PDCA-Zyklus) "
-        f"und {len(themenfelder)} operativen Themenfelder von Grundschutz++ im "
+        + (f"und des Risikomanagements ({len(risiko)}) " if risiko else "")
+        + f"und {len(themenfelder)} operativen Themenfelder von Grundschutz++ im "
         "Überblick, mit direktem Zugriff auf jede Anforderung."
     )
     index_lines = [
@@ -6062,12 +6331,23 @@ def main():
             "strategischen Vorgabe bis zur kontinuierlichen Verbesserung.",
             management,
         ),
+    ]
+    if risiko:
+        index_lines.append(
+            render_index_section(
+                "Risikomanagement",
+                f"Seit dem Stand vom 18.12.2026 führt das BSI das Risikomanagement in {zahlwort(len(risiko))} eigenen "
+                "Praktiken mit dem Schwerpunkt „Risiko“ (vorher eine Praktik RISK im Managementsystem).",
+                risiko,
+            )
+        )
+    index_lines.append(
         render_index_section(
             "Themenfelder",
             "Operative Sicherheitspraktiken, die im Rahmen des Managementsystems umgesetzt werden.",
             themenfelder,
-        ),
-    ]
+        )
+    )
     (OUT_DIR / "index.mdx").write_text("\n".join(index_lines))
 
     zeitplan_lines = [
@@ -6136,8 +6416,8 @@ def main():
 
     # Rollenbasierte Einstiegsseiten (ADR-0007) -- aus denselben Gruppen-
     # Listen wie oben, keine eigene Zielgruppen-Einstufung im Katalog nötig.
-    render_geschaeftsfuehrung_page(management, themenfelder, groups_by_id)
-    render_isb_page(management, groups_by_id)
+    render_geschaeftsfuehrung_page(management + risiko, themenfelder, groups_by_id)
+    render_isb_page(management + risiko, groups_by_id)
     render_devs_page(themenfelder, groups_by_id)
 
     # Ganz zum Schluss: die Pruefungen lesen die *fertig geschriebenen* Dateien
@@ -6161,7 +6441,7 @@ def main():
         None if os.environ.get("CHANGELOG_CHECK_ALL") else set(changelog_stats.get("commits", [])),
     )
 
-    total = len(management) + len(themenfelder)
+    total = len(management) + len(risiko) + len(themenfelder)
     print(f"{total} Gruppen-Seiten (.mdx) erzeugt in {OUT_DIR}")
     print(f"3 Rollen-Seiten (.mdx) erzeugt in {ROLLEN_OUT_DIR}")
     print(f"{len(by_baustein)} Baustein-Seiten + Übersicht erzeugt in {VERGLEICH_OUT_DIR}")
@@ -6180,7 +6460,11 @@ def main():
         return f'{{\n\t\t\t\t\tlabel: "{label}",\n\t\t\t\t\titems: [\n\t\t\t\t\t\t{items},\n\t\t\t\t\t],\n\t\t\t\t}}'
 
     print("\nastro.config.mjs Sidebar-Snippet (manuell einfügen falls gewünscht):\n")
-    print(sidebar_group("Managementsystem", management) + ",\n" + sidebar_group("Themenfelder", themenfelder))
+    print(",\n".join(
+        [sidebar_group("Managementsystem", management)]
+        + ([sidebar_group("Risikomanagement", risiko)] if risiko else [])
+        + [sidebar_group("Themenfelder", themenfelder)]
+    ))
 
 
 if __name__ == "__main__":

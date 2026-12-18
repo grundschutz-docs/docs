@@ -9,11 +9,11 @@ import KennzeichenLegende from '../../../components/KennzeichenLegende.astro';
 <span data-pagefind-meta="section:Anforderung"></span>
 
 <div class="source-note">
-<p>Katalogstand: 4. Dezember 2026 — Quelle: <a href="https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek" target="_blank" rel="noopener noreferrer">BSI Stand-der-Technik-Bibliothek</a>.</p>
+<p>Katalogstand: 18. Dezember 2026 — Quelle: <a href="https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek" target="_blank" rel="noopener noreferrer">BSI Stand-der-Technik-Bibliothek</a>.</p>
 <p>Diese Praktik als Tabelle: <a href="/export/?praktik=REA">Excel exportieren</a> · <a href="/downloads/grundschutzpp-anforderungen-rea.csv" download>CSV</a></p>
 <details>
 <summary>Eine Anforderung von dieser Seite zitieren</summary>
-<p>Maßgeblich ist immer das Original, nicht diese Aufbereitung. Zitierfähig ist: BSI, <em>Anwenderkatalog Grundschutz++</em>, Version 2026-12-04, Dokument-ID ebe77c16-3ddc-42ce-8d53-eff5b6e23334 (RFC 9562), Anforderung <em>&lt;ID&gt;</em> — wobei die ID die Kennung neben der jeweiligen Überschrift ist, etwa <code>GC.5.1.1</code>. Das BSI hat IDs schon neu vergeben. Zum Zitat gehören deshalb Titel und Katalogstand.</p>
+<p>Maßgeblich ist immer das Original, nicht diese Aufbereitung. Zitierfähig ist: BSI, <em>Anwenderkatalog Grundschutz++</em>, Version 2026-12-18, Dokument-ID ebe77c16-3ddc-42ce-8d53-eff5b6e23334 (RFC 9562), Anforderung <em>&lt;ID&gt;</em> — wobei die ID die Kennung neben der jeweiligen Überschrift ist, etwa <code>GC.5.1.1</code>. Das BSI hat IDs schon neu vergeben. Zum Zitat gehören deshalb Titel und Katalogstand.</p>
 <p><strong>Kurzlink:</strong> <code>grundschutz-docs.de/GC.5.1.1</code> führt direkt zur Anforderung, für Tickets, Wikis und Audit-Dokumente. Der Knopf „Kurzlink“ bei den Kennzeichen jeder Anforderung kopiert ihn mit Titel und Katalogstand.</p>
 </details>
 <KennzeichenLegende />
@@ -62,6 +62,8 @@ Die Zuweisung von Aufgaben bezeichnet die eindeutige und verbindliche Übertragu
 
 <ControlMeta modalVerb="MUSS" secLevel="normal-SdT" effort="0" threats="G 0.18, G 0.31" threatsHint="G 0.18 – Fehlplanung oder fehlende Anpassung · G 0.31 – Fehlerhafte Nutzung oder Administration von Geräten und Systemen" noTarget document={{ name: "IT-Betriebskonzept", slug: "it-betriebskonzept" }} />
 
+<p class="zusammenhang not-content" data-art="verwandt" data-pagefind-ignore><span>Verwandt laut Katalog:</span> <a href="/grundschutzpp/not/#NOT.3.7" title="Sensibilisierung zum Vorgehen im Notfall">NOT.3.7</a>, <a href="/grundschutzpp/sens/#SENS.10.3" title="Systemadministration - Sicherheitsvorfälle">SENS.10.3</a></p>
+
 > Sicherheitsvorfallsbehandlung MUSS die zuständigen Personen oder Rollen über die Verfahren und Regelungen informieren.
 
 Wenn die Zuständigen die etablierten Verfahren nicht kennen, besteht die Gefahr, dass diese – sei es aus Unwissenheit oder Bequemlichkeit – umgangen werden, was die Schutzwirkung des gesamten Managementsystems untergräbt. So könnte ein neuer Systemadministrator eine weitreichende Konfigurationsänderung vornehmen, ohne den vorgeschriebenen Genehmigungsprozess zu durchlaufen, was zu einem unbemerkten Sicherheitsrisiko führen könnte. Eine gezielte Information kann hingegen die Akzeptanz der Regelungen fördern und sicherstellen, dass alle Beteiligten ihre Rolle im Prozess verstehen und die Abläufe korrekt anwenden. Zur Umsetzung ist es sinnvoll die Dokumentation im Rahmen eines Onboarding-Prozesses bekanntzugeben und bei allen Änderungen eine automatische Benachrichtigung aller zuständigen Personen oder Rollen anzustoßen.
@@ -92,7 +94,7 @@ Komplexere Sicherheitsvorfälle treten auch in größeren Institutionen relativ 
 
 <span class="sr-only" aria-hidden="true" data-pagefind-weight="10">REA.2.1</span>
 
-<ControlMeta modalVerb="SOLLTE" secLevel="normal-SdT" effort="2" threats="G 0.39, G 0.47, G 0.23, G 0.40" threatsHint="G 0.39 – Schadprogramme · G 0.47 – Schädliche Seiteneffekte IT-gestützter Angriffe · G 0.23 – Unbefugtes Eindringen in IT-Systeme · G 0.40 – Verhinderung von Diensten (Denial of Service)" noTarget document={{ name: "Behandlung von Sicherheitsvorfällen", slug: "behandlung-von-sicherheitsvorfaellen" }} />
+<ControlMeta modalVerb="SOLLTE" secLevel="normal-SdT" effort="2" threats="G 0.23, G 0.39, G 0.40, G 0.47" threatsHint="G 0.23 – Unbefugtes Eindringen in IT-Systeme · G 0.39 – Schadprogramme · G 0.40 – Verhinderung von Diensten (Denial of Service) · G 0.47 – Schädliche Seiteneffekte IT-gestützter Angriffe" noTarget document={{ name: "Behandlung von Sicherheitsvorfällen", slug: "behandlung-von-sicherheitsvorfaellen" }} />
 
 > Sicherheitsvorfallsbehandlung SOLLTE Meldungen einer Priorität zuweisen.
 
@@ -102,7 +104,7 @@ Triage ist ein strukturiertes Vorgehen zur Priorisierung und Ersteinschätzung v
 
 <span class="sr-only" aria-hidden="true" data-pagefind-weight="10">REA.2.2</span>
 
-<ControlMeta modalVerb="KANN" secLevel="erhöht" effort="4" threats="G 0.39, G 0.47, G 0.23, G 0.40" threatsHint="G 0.39 – Schadprogramme · G 0.47 – Schädliche Seiteneffekte IT-gestützter Angriffe · G 0.23 – Unbefugtes Eindringen in IT-Systeme · G 0.40 – Verhinderung von Diensten (Denial of Service)" noTarget document={{ name: "Konfigurationshistorie", slug: "konfigurationshistorie" }} />
+<ControlMeta modalVerb="KANN" secLevel="erhöht" effort="4" threats="G 0.23, G 0.39, G 0.40, G 0.47" threatsHint="G 0.23 – Unbefugtes Eindringen in IT-Systeme · G 0.39 – Schadprogramme · G 0.40 – Verhinderung von Diensten (Denial of Service) · G 0.47 – Schädliche Seiteneffekte IT-gestützter Angriffe" noTarget document={{ name: "Konfigurationshistorie", slug: "konfigurationshistorie" }} />
 
 > Sicherheitsvorfallsbehandlung KANN eine automatische Erstreaktion aktivieren.
 
@@ -112,7 +114,7 @@ Die automatische Erstreaktion kann je nach Risikoprofil durch institutionseigene
 
 <span class="sr-only" aria-hidden="true" data-pagefind-weight="10">REA.2.3</span>
 
-<ControlMeta modalVerb="SOLLTE" secLevel="normal-SdT" effort="3" threats="G 0.39, G 0.47, G 0.37, G 0.23" threatsHint="G 0.39 – Schadprogramme · G 0.47 – Schädliche Seiteneffekte IT-gestützter Angriffe · G 0.37 – Abstreiten von Handlungen · G 0.23 – Unbefugtes Eindringen in IT-Systeme" noTarget document={{ name: "Behandlung von Sicherheitsvorfällen", slug: "behandlung-von-sicherheitsvorfaellen" }} predecessors={[{ oldId: "DER.2.1.A16-UA.1", relationship: "subset-of", link: "https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/IT-GS-Kompendium_Einzel_PDFs_2023/05_DER_Detektion_und_Reaktion/DER_2_1_Behandlung_von_Sicherheitsvorfaellen_Edition_2023.pdf?__blob=publicationFile&v=3#download=1", vergleichHref: "/vergleich/der-2-1/" }]} />
+<ControlMeta modalVerb="SOLLTE" secLevel="normal-SdT" effort="3" threats="G 0.23, G 0.37, G 0.39, G 0.47" threatsHint="G 0.23 – Unbefugtes Eindringen in IT-Systeme · G 0.37 – Abstreiten von Handlungen · G 0.39 – Schadprogramme · G 0.47 – Schädliche Seiteneffekte IT-gestützter Angriffe" noTarget document={{ name: "Behandlung von Sicherheitsvorfällen", slug: "behandlung-von-sicherheitsvorfaellen" }} predecessors={[{ oldId: "DER.2.1.A16-UA.1", relationship: "subset-of", link: "https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/IT-GS-Kompendium_Einzel_PDFs_2023/05_DER_Detektion_und_Reaktion/DER_2_1_Behandlung_von_Sicherheitsvorfaellen_Edition_2023.pdf?__blob=publicationFile&v=3#download=1", vergleichHref: "/vergleich/der-2-1/" }]} />
 
 > Sicherheitsvorfallsbehandlung SOLLTE den Vorfall dokumentieren.
 
@@ -122,7 +124,7 @@ Dokumentation des Vorfalls meint hier die nachvollziehbare, strukturierte und re
 
 <span class="sr-only" aria-hidden="true" data-pagefind-weight="10">REA.2.4</span>
 
-<ControlMeta modalVerb="SOLLTE" secLevel="normal-SdT" effort="3" threats="G 0.39, G 0.47, G 0.23, G 0.40" threatsHint="G 0.39 – Schadprogramme · G 0.47 – Schädliche Seiteneffekte IT-gestützter Angriffe · G 0.23 – Unbefugtes Eindringen in IT-Systeme · G 0.40 – Verhinderung von Diensten (Denial of Service)" noTarget document={{ name: "Behandlung von Sicherheitsvorfällen", slug: "behandlung-von-sicherheitsvorfaellen" }} />
+<ControlMeta modalVerb="SOLLTE" secLevel="normal-SdT" effort="3" threats="G 0.23, G 0.39, G 0.40, G 0.47" threatsHint="G 0.23 – Unbefugtes Eindringen in IT-Systeme · G 0.39 – Schadprogramme · G 0.40 – Verhinderung von Diensten (Denial of Service) · G 0.47 – Schädliche Seiteneffekte IT-gestützter Angriffe" noTarget document={{ name: "Behandlung von Sicherheitsvorfällen", slug: "behandlung-von-sicherheitsvorfaellen" }} />
 
 > Sicherheitsvorfallsbehandlung SOLLTE Diagnosemethoden für den Fall, dass der Vorfall sich mit den standardisiert erfassten Informationen nicht ausreichend analysieren lässt, verankern.
 
@@ -132,7 +134,7 @@ Der Begriff Diagnosemethoden bezeichnet in diesem Kontext strukturierte Verfahre
 
 <span class="sr-only" aria-hidden="true" data-pagefind-weight="10">REA.2.5</span>
 
-<ControlMeta modalVerb="SOLLTE" secLevel="erhöht" effort="3" threats="G 0.39, G 0.47, G 0.18" threatsHint="G 0.39 – Schadprogramme · G 0.47 – Schädliche Seiteneffekte IT-gestützter Angriffe · G 0.18 – Fehlplanung oder fehlende Anpassung" tags={[{ name: "Advanced Persistent Threats (APT)", slug: "advanced-persistent-threats-apt", hint: "Komplexe, gezielte und langfristige Cyberangriffe, bei denen Angreifer unbemerkt in einer Umgebung verbleiben, um Informationen auszuspähen oder Systeme zu manipulieren.", synonyms: "gezielter Angriff, staatlich gesteuerter Angreifer" }]} noTarget document={{ name: "Behandlung von Sicherheitsvorfällen", slug: "behandlung-von-sicherheitsvorfaellen" }} />
+<ControlMeta modalVerb="SOLLTE" secLevel="erhöht" effort="3" threats="G 0.18, G 0.39, G 0.47" threatsHint="G 0.18 – Fehlplanung oder fehlende Anpassung · G 0.39 – Schadprogramme · G 0.47 – Schädliche Seiteneffekte IT-gestützter Angriffe" tags={[{ name: "Advanced Persistent Threats (APT)", slug: "advanced-persistent-threats-apt", hint: "Komplexe, gezielte und langfristige Cyberangriffe, bei denen Angreifer unbemerkt in einer Umgebung verbleiben, um Informationen auszuspähen oder Systeme zu manipulieren.", synonyms: "gezielter Angriff, staatlich gesteuerter Angreifer" }]} noTarget document={{ name: "Behandlung von Sicherheitsvorfällen", slug: "behandlung-von-sicherheitsvorfaellen" }} />
 
 > Sicherheitsvorfallsbehandlung SOLLTE eine forensische Analyse bei Vorfällen, die *[bestimmte Kriterien]* erfüllen, ausführen.
 
@@ -172,7 +174,9 @@ Um im Ernstfall eine schnelle Untersuchung von Sicherheitsvorfällen zu ermögli
 
 <span class="sr-only" aria-hidden="true" data-pagefind-weight="10">REA.2.6</span>
 
-<ControlMeta modalVerb="SOLLTE" secLevel="normal-SdT" effort="2" threats="G 0.39, G 0.47, G 0.23, G 0.40" threatsHint="G 0.39 – Schadprogramme · G 0.47 – Schädliche Seiteneffekte IT-gestützter Angriffe · G 0.23 – Unbefugtes Eindringen in IT-Systeme · G 0.40 – Verhinderung von Diensten (Denial of Service)" noTarget document={{ name: "Arbeitsanweisung", slug: "arbeitsanweisung" }} predecessors={[{ oldId: "DER.2.1.A5-UA.4", relationship: "equivalent-to", link: "https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/IT-GS-Kompendium_Einzel_PDFs_2023/05_DER_Detektion_und_Reaktion/DER_2_1_Behandlung_von_Sicherheitsvorfaellen_Edition_2023.pdf?__blob=publicationFile&v=3#download=1", vergleichHref: "/vergleich/der-2-1/" }]} />
+<ControlMeta modalVerb="SOLLTE" secLevel="normal-SdT" effort="2" threats="G 0.23, G 0.39, G 0.40, G 0.47" threatsHint="G 0.23 – Unbefugtes Eindringen in IT-Systeme · G 0.39 – Schadprogramme · G 0.40 – Verhinderung von Diensten (Denial of Service) · G 0.47 – Schädliche Seiteneffekte IT-gestützter Angriffe" noTarget document={{ name: "Arbeitsanweisung", slug: "arbeitsanweisung" }} predecessors={[{ oldId: "DER.2.1.A5-UA.4", relationship: "equivalent-to", link: "https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/IT-GS-Kompendium_Einzel_PDFs_2023/05_DER_Detektion_und_Reaktion/DER_2_1_Behandlung_von_Sicherheitsvorfaellen_Edition_2023.pdf?__blob=publicationFile&v=3#download=1", vergleichHref: "/vergleich/der-2-1/" }]} />
+
+<p class="zusammenhang not-content" data-art="verwandt" data-pagefind-ignore><span>Verwandt laut Katalog:</span> <a href="/grundschutzpp/not/#NOT.3.5" title="Wiederanlaufplan">NOT.3.5</a></p>
 
 > Sicherheitsvorfallsbehandlung SOLLTE eine Vorgehensweise zur Ursachenanalyse und Behandlung verankern.
 
@@ -182,7 +186,7 @@ Um einen Vorfall vollständig beheben zu können, ist es zweckmäßig, zunächst
 
 <span class="sr-only" aria-hidden="true" data-pagefind-weight="10">REA.2.6.1</span>
 
-<ControlMeta modalVerb="SOLLTE" secLevel="normal-SdT" effort="3" threats="G 0.39, G 0.47, G 0.18, G 0.37" threatsHint="G 0.39 – Schadprogramme · G 0.47 – Schädliche Seiteneffekte IT-gestützter Angriffe · G 0.18 – Fehlplanung oder fehlende Anpassung · G 0.37 – Abstreiten von Handlungen" noTarget document={{ name: "Behandlung von Sicherheitsvorfällen", slug: "behandlung-von-sicherheitsvorfaellen" }} />
+<ControlMeta modalVerb="SOLLTE" secLevel="normal-SdT" effort="3" threats="G 0.18, G 0.37, G 0.39, G 0.47" threatsHint="G 0.18 – Fehlplanung oder fehlende Anpassung · G 0.37 – Abstreiten von Handlungen · G 0.39 – Schadprogramme · G 0.47 – Schädliche Seiteneffekte IT-gestützter Angriffe" noTarget document={{ name: "Behandlung von Sicherheitsvorfällen", slug: "behandlung-von-sicherheitsvorfaellen" }} />
 
 > Sicherheitsvorfallsbehandlung SOLLTE die zur Behandlung durchgeführten Tätigkeiten dokumentieren.
 
@@ -204,11 +208,21 @@ Hierzu gehören beispielsweise Meldepflichten gegenüber Aufsichts- oder Ermittl
 
 > Sicherheitsvorfallsbehandlung SOLLTE bei Vorfällen die zuständigen Behörden im Einklang mit den Compliance-Verpflichtungen informieren.
 
+##### REA.2.6.2.2 – Kommunikationsbeauftragte Person {#REA.2.6.2.2}
+
+<span class="sr-only" aria-hidden="true" data-pagefind-weight="10">REA.2.6.2.2</span>
+
+<ControlMeta modalVerb="KANN" secLevel="erhöht" effort="5" threats="G 0.18, G 0.19, G 0.20" threatsHint="G 0.18 – Fehlplanung oder fehlende Anpassung · G 0.19 – Offenlegung schützenswerter Informationen · G 0.20 – Informationen oder Produkte aus unzuverlässiger Quelle" noTarget document={{ name: "Behandlung von Sicherheitsvorfällen", slug: "behandlung-von-sicherheitsvorfaellen" }} />
+
+> Sicherheitsvorfallsbehandlung KANN die Kommunikation der Vorfallsbehandlung *[einer zuständigen Person oder Rolle]* zuweisen.
+
+Während eines Vorfalls ist das IT-Fachpersonal mit der Diagnose und Behebung des Vorfalls belastet. Gleichzeit besteht bei betroffenen Stakeholdern der Bedarf, zeitnah über den Vorfall und die notwendigen Maßnahmen informiert zu werden. Zudem erfordert die Kommunikation zu Vorfällen zielgruppengerechte Kommunikation, z.B. mit zuständigen Behörden, interessierten Medien oder betroffenen Kunden. Daher bietet es sich an, die Aufgabe der Kommunikation dediziert an eine bestimmte Person oder Rolle zuzuweisen, welche die Kommunikation mit der Öffentlichkeit während der Bewältigung von Informations- oder Cybersicherheitsvorfällen leitet und sicherstellt, dass die Öffentlichkeit auf dem Laufenden gehalten wird, wobei die Vertraulichkeit und Integrität der Informationen gewahrt bleiben.
+
 #### REA.2.6.3 – Koordinierung {#REA.2.6.3}
 
 <span class="sr-only" aria-hidden="true" data-pagefind-weight="10">REA.2.6.3</span>
 
-<ControlMeta modalVerb="SOLLTE" secLevel="normal-SdT" effort="3" threats="G 0.39, G 0.47, G 0.23, G 0.40" threatsHint="G 0.39 – Schadprogramme · G 0.47 – Schädliche Seiteneffekte IT-gestützter Angriffe · G 0.23 – Unbefugtes Eindringen in IT-Systeme · G 0.40 – Verhinderung von Diensten (Denial of Service)" noTarget document={{ name: "Behandlung von Sicherheitsvorfällen", slug: "behandlung-von-sicherheitsvorfaellen" }} predecessors={[{ oldId: "APP.3.2.A20-UA.2", relationship: "intersects-with", link: "https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/IT-GS-Kompendium_Einzel_PDFs_2023/06_APP_Anwendungen/APP_3_2_Webserver_Edition_2023.pdf?__blob=publicationFile&v=3#download=1", vergleichHref: "/vergleich/app-3-2/" }]} />
+<ControlMeta modalVerb="SOLLTE" secLevel="normal-SdT" effort="3" threats="G 0.23, G 0.39, G 0.40, G 0.47" threatsHint="G 0.23 – Unbefugtes Eindringen in IT-Systeme · G 0.39 – Schadprogramme · G 0.40 – Verhinderung von Diensten (Denial of Service) · G 0.47 – Schädliche Seiteneffekte IT-gestützter Angriffe" noTarget document={{ name: "Behandlung von Sicherheitsvorfällen", slug: "behandlung-von-sicherheitsvorfaellen" }} predecessors={[{ oldId: "APP.3.2.A20-UA.2", relationship: "intersects-with", link: "https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/IT-GS-Kompendium_Einzel_PDFs_2023/06_APP_Anwendungen/APP_3_2_Webserver_Edition_2023.pdf?__blob=publicationFile&v=3#download=1", vergleichHref: "/vergleich/app-3-2/" }]} />
 
 > Sicherheitsvorfallsbehandlung SOLLTE die Koordinierung bei Vorfällen verankern.
 
@@ -228,13 +242,27 @@ Service Level bei der Sicherheitsvorfallsbehandlung legen verbindliche Zielvorga
 
 <span class="sr-only" aria-hidden="true" data-pagefind-weight="10">REA.2.6.5</span>
 
-<ControlMeta modalVerb="SOLLTE" secLevel="normal-SdT" effort="4" threats="G 0.39, G 0.47, G 0.23, G 0.40" threatsHint="G 0.39 – Schadprogramme · G 0.47 – Schädliche Seiteneffekte IT-gestützter Angriffe · G 0.23 – Unbefugtes Eindringen in IT-Systeme · G 0.40 – Verhinderung von Diensten (Denial of Service)" noTarget document={{ name: "Behandlung von Sicherheitsvorfällen", slug: "behandlung-von-sicherheitsvorfaellen" }} />
+<ControlMeta modalVerb="SOLLTE" secLevel="normal-SdT" effort="4" threats="G 0.23, G 0.39, G 0.40, G 0.47" threatsHint="G 0.23 – Unbefugtes Eindringen in IT-Systeme · G 0.39 – Schadprogramme · G 0.40 – Verhinderung von Diensten (Denial of Service) · G 0.47 – Schädliche Seiteneffekte IT-gestützter Angriffe" noTarget document={{ name: "Behandlung von Sicherheitsvorfällen", slug: "behandlung-von-sicherheitsvorfaellen" }} />
 
 <p class="zusammenhang not-content" data-art="verwandt" data-pagefind-ignore><span>Verwandt laut Katalog:</span> <a href="/grundschutzpp/not/#NOT.1.1" title="Verfahren und Regelungen">NOT.1.1</a></p>
 
 > Sicherheitsvorfallsbehandlung SOLLTE eine Eskalationsleiter verankern.
 
 Eine Eskalationsleiter (engl. escalation matrix oder escalation path) bezeichnet in diesem Kontext eine festgelegte Reihenfolge von Melde- und Entscheidungsstufen, die im Falle eines Sicherheitsvorfalls eingehalten wird, um eine zeitgerechte und angemessene Reaktion sicherzustellen. Sie definiert, welche Rollen oder Funktionen bei bestimmten Schweregraden eines Vorfalls informiert, einbezogen oder zur Entscheidung befugt sind. Der Begriff ist hier prozessual zu verstehen, also nicht als hierarchische Personalstruktur, sondern als abgestufter Kommunikations- und Entscheidungsmechanismus innerhalb des Sicherheitsvorfallsprozesses. Der Zweck einer solchen Eskalationsleiter liegt darin, dass sicherheitsrelevante Ereignisse nicht auf operativer Ebene „steckenbleiben“, sondern in ihrer Kritikalität und potenziellen Auswirkung auf höhere Entscheidungsebenen eskaliert werden können. Dadurch kann verhindert werden, dass etwa ein anhaltender Systemausfall, ein möglicher Datenabfluss oder ein Angriff auf kritische Systeme unbemerkt bleibt oder verspätet adressiert wird. Eine wirksam verankerte Eskalationsleiter kann somit sicherstellen, dass die Reaktionszeit kurz, die Zuständigkeiten eindeutig und die Kommunikation nachvollziehbar bleiben. Hier empfiehlt es sich die Anforderung im Zusammenhang mit Notfallplänen, Krisenmanagement und Business Continuity Management zu betrachten – siehe auch Praktik Notfallplanung. Beispiele für Eskalationsstufen: (1) Ereignis, (2) sicherheitsrelevantes Ereignis, (3) sicherheitskritisches Ereignis, (4) Sicherheitsvorfall, (5) Notfall (siehe Notfallplanung), (6) Krise. Die Einstufung erfolgt entsprechend der Definition, die jede Institution für sich festlegt.
+
+### REA.2.7 – Kriterien für den Abschluss {#REA.2.7}
+
+<span class="sr-only" aria-hidden="true" data-pagefind-weight="10">REA.2.7</span>
+
+<ControlMeta modalVerb="SOLLTE" secLevel="normal-SdT" effort="3" threats="G 0.18, G 0.20, G 0.31, G 0.45" threatsHint="G 0.18 – Fehlplanung oder fehlende Anpassung · G 0.20 – Informationen oder Produkte aus unzuverlässiger Quelle · G 0.31 – Fehlerhafte Nutzung oder Administration von Geräten und Systemen · G 0.45 – Datenverlust" noTarget document={{ name: "Behandlung von Sicherheitsvorfällen", slug: "behandlung-von-sicherheitsvorfaellen" }} />
+
+<p class="zusammenhang not-content" data-art="verwandt" data-pagefind-ignore><span>Verwandt laut Katalog:</span> <a href="/grundschutzpp/not/#NOT.1.1" title="Verfahren und Regelungen">NOT.1.1</a>, <a href="/grundschutzpp/not/#NOT.3.5" title="Wiederanlaufplan">NOT.3.5</a>, <a href="/grundschutzpp/not/#NOT.3.5.1" title="Kriterien für den Abschluss des Wiederanlaufs">NOT.3.5.1</a>, <a href="/grundschutzpp/rea/#REA.3.1" title="Verbesserung durch Erkenntnisse">REA.3.1</a></p>
+
+> Sicherheitsvorfallsbehandlung SOLLTE den Abschluss der Vorfallsbehandlung anhand vordefinierter Kriterien verankern.
+
+Der Abschluss der Vorfallsbehandlung bezeichnet die formale Beendigung der Bearbeitung eines Sicherheitsvorfalls auf Grundlage einer nachvollziehbaren Bewertung des erreichten Zustands. Vordefinierte Kriterien sind im Voraus festgelegte, überprüfbare Bedingungen, anhand derer die Beendigung der Vorfallsbehandlung fachlich begründet werden kann. Ohne solche Kriterien könnte die Bearbeitung eines Sicherheitsvorfalls vorzeitig beendet werden, etwa bei einer unvollständigen Beseitigung von Schadsoftware oder einer fehlerhaften Datenwiederherstellung. Die Anwendung einheitlicher Abschlusskriterien kann das Risiko fortbestehender oder erneut auftretender Beeinträchtigungen reduzieren und eine nachvollziehbare, konsistente Abschlussentscheidung ermöglichen.
+
+Als Abschlusskriterien kommen insbesondere in Betracht: (1) die vollständige Funktionsfähigkeit der betroffenen IT-Systeme und Anwendungen, (2) die Beseitigung bekannter vorfallsrelevanter Bedrohungen und Schwachstellen, (3) die erfolgreiche Wiederherstellung der betroffenen Daten einschließlich der Überprüfung ihrer Integrität, (4) die Installation erforderlicher Sicherheits-Patches und Aktualisierungen, (5) die eingerichtete Überwachung zur Erkennung wiederkehrender oder mit dem Vorfall zusammenhängender Auffälligkeiten, (6) die Fertigstellung und Überprüfung eines Nachberichts (engl. After-Action Report) durch die relevanten Beteiligten, einschließlich einer Zusammenfassung des Vorfalls und seiner Auswirkungen, der durchgeführten Reaktions- und Wiederherstellungsmaßnahmen sowie gewonnener Erkenntnisse und Verbesserungsempfehlungen (engl. Lessons Learned), und (7) die Information aller relevanten Beteiligten über den erfolgreichen Abschluss der Vorfallsbehandlung. Die Kriterien können abhängig von Vorfallsart, Schweregrad und Kritikalität der betroffenen Werte unterschiedlich ausgestaltet sein.
 
 ## REA.3 Nachbereitung {#REA.3}
 
@@ -244,7 +272,7 @@ Eine Eskalationsleiter (engl. escalation matrix oder escalation path) bezeichnet
 
 <ControlMeta modalVerb="SOLLTE" secLevel="normal-SdT" effort="3" threats="G 0.18" threatsHint="G 0.18 – Fehlplanung oder fehlende Anpassung" tags={[{ name: "Kompetenzmanagement", slug: "kompetenzmanagement", hint: "Inhalte, bei denen Kompetenzen gefordert werden. Kompetenz ist die Fähigkeit, Wissen und Fertigkeiten effektiv einzusetzen, um bestimmte Aufgaben zu erfüllen, oft mit einer nachweisbaren Befähigung verbunden.", synonyms: "Schulung, Weiterbildung, Qualifikation" }]} noTarget document={{ name: "Behandlung von Sicherheitsvorfällen", slug: "behandlung-von-sicherheitsvorfaellen" }} />
 
-<p class="zusammenhang not-content" data-art="verwandt" data-pagefind-ignore><span>Verwandt laut Katalog:</span> <a href="/grundschutzpp/dls/#DLS.3.1" title="Einhaltung der Sicherheitsvorgaben">DLS.3.1</a>, <a href="/grundschutzpp/not/#NOT.3.4" title="Funktionstest">NOT.3.4</a>, <a href="/grundschutzpp/test/#TEST.5.5" title="Rückblick">TEST.5.5</a></p>
+<p class="zusammenhang not-content" data-art="verwandt" data-pagefind-ignore><span>Verwandt laut Katalog:</span> <a href="/grundschutzpp/dls/#DLS.3.1" title="Einhaltung der Sicherheitsvorgaben">DLS.3.1</a>, <a href="/grundschutzpp/not/#NOT.1.2" title="Regelmäßige Überprüfung">NOT.1.2</a>, <a href="/grundschutzpp/not/#NOT.3.8" title="Funktionstest">NOT.3.8</a>, <a href="/grundschutzpp/rea/#REA.2.7" title="Kriterien für den Abschluss">REA.2.7</a>, <a href="/grundschutzpp/test/#TEST.5.5" title="Rückblick">TEST.5.5</a></p>
 
 > Sicherheitsvorfallsbehandlung SOLLTE bisherige Maßnahmen anhand von Erkenntnissen aus Informationssicherheitsvorfällen *[regelmäßig]* überprüfen.
 

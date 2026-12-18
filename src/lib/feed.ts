@@ -9,7 +9,9 @@
 import { datumDe } from './datum.ts';
 
 type Feld = { name: string };
-type Aenderung = { id: string; titel?: string; praktik?: string; felder: Feld[] };
+type Aenderung = { id: string; uuid?: string; titel?: string; praktik?: string; felder: Feld[] };
+// Wo eine Anforderung heute steht (lib/orte über die UUID). Ohne: die Stelle zur Zeit des Eintrags, wie bisher.
+export type Ort = (a: Aenderung) => { id: string; href: string } | undefined;
 export type Eintrag = {
 	commit: string;
 	veroeffentlicht: string;
@@ -66,11 +68,14 @@ export function itemText(e: Eintrag) {
 // Ein Link je geänderter ID auf die Anforderung (Praktik-Seite mit Anker), mit Titel und den Namen der
 // geänderten Felder. Kein alter oder neuer Wortlaut. Der Text hier ist HTML; der Aufrufer maskiert ihn
 // noch einmal fürs XML (content:encoded trägt HTML als Text).
-export function itemHtml(e: Eintrag, base: string) {
+export function itemHtml(e: Eintrag, base: string, ort?: Ort) {
 	const rows = e.aenderungen.map((a) => {
 		const felder = [...new Set(a.felder.map((f) => f.name))].join(', ');
-		const id = a.praktik
-			? `<a href="${xmlEscape(base)}/grundschutzpp/${xmlEscape(a.praktik.toLowerCase())}/#${xmlEscape(a.id)}">${xmlEscape(a.id)}</a>`
+		// Ein älterer Eintrag nennt die ID von damals. Der Link folgt der Anforderung (UUID) an ihre heutige Stelle,
+		// sonst zeigte er nach einer Umnummerierung ins Leere oder auf eine andere Anforderung. Entfallen: kein Link.
+		const heute = ort ? ort(a) : a.praktik ? { id: a.id, href: `/grundschutzpp/${a.praktik.toLowerCase()}/#${a.id}` } : undefined;
+		const id = heute
+			? `<a href="${xmlEscape(base)}${xmlEscape(heute.href)}">${xmlEscape(a.id)}</a>${heute.id !== a.id ? ` (heute ${xmlEscape(heute.id)})` : ''}`
 			: xmlEscape(a.id);
 		return `<li>${id}${a.titel ? ` ${xmlEscape(a.titel)}` : ''}: ${xmlEscape(felder)}</li>`;
 	});
@@ -123,7 +128,7 @@ ${items}
 `;
 }
 
-export function changelogFeed(entries: Eintrag[], site: string) {
+export function changelogFeed(entries: Eintrag[], site: string, ort?: Ort) {
 	const base = site.replace(/\/$/, '');
 	const shown = entries.filter(hasChanges).sort((a, b) => Date.parse(b.veroeffentlicht) - Date.parse(a.veroeffentlicht));
 	return rss(
@@ -142,7 +147,7 @@ export function changelogFeed(entries: Eintrag[], site: string) {
 			datum: new Date(e.veroeffentlicht),
 			kategorien: [...new Set(e.aenderungen.map((a) => a.praktik).filter((k): k is string => !!k))],
 			text: itemText(e),
-			html: itemHtml(e, base),
+			html: itemHtml(e, base, ort),
 		})),
 	);
 }

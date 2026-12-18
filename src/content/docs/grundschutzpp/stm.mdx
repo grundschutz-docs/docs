@@ -9,17 +9,17 @@ import KennzeichenLegende from '../../../components/KennzeichenLegende.astro';
 <span data-pagefind-meta="section:Anforderung"></span>
 
 <div class="source-note">
-<p>Katalogstand: 4. Dezember 2026 — Quelle: <a href="https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek" target="_blank" rel="noopener noreferrer">BSI Stand-der-Technik-Bibliothek</a>.</p>
+<p>Katalogstand: 18. Dezember 2026 — Quelle: <a href="https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek" target="_blank" rel="noopener noreferrer">BSI Stand-der-Technik-Bibliothek</a>.</p>
 <p>Diese Praktik als Tabelle: <a href="/export/?praktik=STM">Excel exportieren</a> · <a href="/downloads/grundschutzpp-anforderungen-stm.csv" download>CSV</a></p>
 <details>
 <summary>Eine Anforderung von dieser Seite zitieren</summary>
-<p>Maßgeblich ist immer das Original, nicht diese Aufbereitung. Zitierfähig ist: BSI, <em>Anwenderkatalog Grundschutz++</em>, Version 2026-12-04, Dokument-ID ebe77c16-3ddc-42ce-8d53-eff5b6e23334 (RFC 9562), Anforderung <em>&lt;ID&gt;</em> — wobei die ID die Kennung neben der jeweiligen Überschrift ist, etwa <code>GC.5.1.1</code>. Das BSI hat IDs schon neu vergeben. Zum Zitat gehören deshalb Titel und Katalogstand.</p>
+<p>Maßgeblich ist immer das Original, nicht diese Aufbereitung. Zitierfähig ist: BSI, <em>Anwenderkatalog Grundschutz++</em>, Version 2026-12-18, Dokument-ID ebe77c16-3ddc-42ce-8d53-eff5b6e23334 (RFC 9562), Anforderung <em>&lt;ID&gt;</em> — wobei die ID die Kennung neben der jeweiligen Überschrift ist, etwa <code>GC.5.1.1</code>. Das BSI hat IDs schon neu vergeben. Zum Zitat gehören deshalb Titel und Katalogstand.</p>
 <p><strong>Kurzlink:</strong> <code>grundschutz-docs.de/GC.5.1.1</code> führt direkt zur Anforderung, für Tickets, Wikis und Audit-Dokumente. Der Knopf „Kurzlink“ bei den Kennzeichen jeder Anforderung kopiert ihn mit Titel und Katalogstand.</p>
 </details>
 <KennzeichenLegende />
 </div>
 
-Die Praktik Strukturmodellierung bildet die Grundlage für eine systematische Analyse der Informationssicherheit einer Institution. Ziel der Strukturmodellierung ist aus dem Stand-der-Technik-Kompendium ein individuelles Anforderungspaket für die Institution zu generieren. Auf Basis der Geschäftsprozesse und Informationen wird der individuelle Schutzbedarf festgelegt. Mit der Zuordnung einzelner Praktiken und Zielobjekte erfolgen eine Auswahl von Anforderungen auf der Grundlage des vorgegebenen Schutzniveaus. Blaupausen unterstützen die Filterung der Anforderungen. Eine Klassifizierung des Schutzbedarfs der Zielobjekte erfolgt auf Anforderungsebene. Die individuelle Anpassung der Anforderungen durch Auswahlmöglichkeiten erleichtern eine Skalierung. Eine Erweiterung des Anforderungspakets durch spezifische Anforderungen erhöht die Flexibilität. Für diese Anforderungen ist eine Risikobetrachtung erforderlich. Die Strukturmodellierung liefert essentielle Eingangsdaten für die nachgelagerten Praktiken wie Umsetzung und Monitoring-Evaluation und ermöglicht eine zielgerichtete und risikoorientierte Planung von Anforderungen und Sicherheitsmaßnahmen.
+Die Praktik Strukturmodellierung bildet die Grundlage für eine systematische Analyse der Informationssicherheit einer Institution. Ziel der Strukturmodellierung ist aus dem Stand-der-Technik-Kompendium ein individuelles Anforderungspaket für die Institution zu generieren. Auf Basis der Geschäftsprozesse und Informationen wird der individuelle Schutzbedarf festgelegt. Mit der Zuordnung einzelner Praktiken und Zielobjekte erfolgt eine Auswahl von Anforderungen auf der Grundlage des vorgegebenen Schutzniveaus. Blaupausen unterstützen die Filterung der Anforderungen. Eine Klassifizierung des Schutzbedarfs der Zielobjekte erfolgt auf Anforderungsebene. Die individuelle Anpassung der Anforderungen durch Auswahlmöglichkeiten erleichtert eine Skalierung. Eine Erweiterung des Anforderungspakets durch spezifische Anforderungen erhöht die Flexibilität. Für diese Anforderungen ist eine Risikobetrachtung erforderlich. Die Strukturmodellierung liefert essentielle Eingangsdaten für die nachgelagerten Praktiken wie Umsetzung und Monitoring-Evaluation und ermöglicht eine zielgerichtete und risikoorientierte Planung von Anforderungen und Sicherheitsmaßnahmen.
 
 ## STM.1 Informationsverbund {#STM.1}
 
@@ -29,7 +29,7 @@ Die Praktik Strukturmodellierung bildet die Grundlage für eine systematische An
 
 <ControlMeta modalVerb="MUSS" secLevel="normal-SdT" effort="0" noTarget document={{ name: "Informationsverbund", slug: "informationsverbund" }} />
 
-<p class="zusammenhang not-content" data-art="voraussetzung" data-pagefind-ignore><span>Voraussetzung laut Katalog:</span> <a href="/grundschutzpp/gc/#GC.6.1" title="Festlegung des Geltungsbereichs">GC.6.1</a></p>
+<p class="zusammenhang not-content" data-art="voraussetzung" data-pagefind-ignore><span>Voraussetzung laut Katalog:</span> <a href="/grundschutzpp/gc/#GC.6.1" title="Festlegung des Anwendungsbereichs">GC.6.1</a></p>
 <p class="zusammenhang not-content" data-art="voraussetzung_von" data-pagefind-ignore><span>Ist Voraussetzung für:</span> <a href="/grundschutzpp/stm/#STM.1.2" title="Dokumentation der externen Schnittstellen">STM.1.2</a></p>
 
 > Strukturmodellierung MUSS den nachvollziehbar abgegrenzten Informationsverbund auf Basis des Geltungsbereichs festlegen.
@@ -149,7 +149,7 @@ Für jede zielobjektkategorielose Anforderung in den vorliegenden Geschäftsproz
 
 <p class="zusammenhang not-content" data-art="verwandt" data-pagefind-ignore><span>Verwandt laut Katalog:</span> <a href="/grundschutzpp/stm/#STM.2.1.7" title="Aufgrund externer Verpflichtungen">STM.2.1.7</a>, <a href="/grundschutzpp/stm/#STM.4.1" title="Durchführung der Risikobetrachtung">STM.4.1</a></p>
 
-> Strukturmodellierung MUSS für Assets, für die es noch keine passenden GS++-Anforderungen gibt, zusätzliche Anforderungen dem Anforderungspaket zuweisen.
+> Strukturmodellierung MUSS für Assets, für die es noch keine passenden Anforderungen gibt, zusätzliche Anforderungen dem Anforderungspaket zuweisen.
 
 Falls es für Assets oder Themen im GS++ derzeit noch keine Anforderungen gibt, können diese von der Institution erstellt werden. Möglicherweise befinden sich in der SdT-Bibliothek Anforderungen, die diese Lücke schließen können. Die Anforderungsmodellierung für Assets ohne Anforderungen umfasst folgende Schritte: Zuerst erfolgt die Identifikation und Dokumentation von Assets, für die es keine Anforderungen im Anforderungskatalog-GS++ gibt. Daraufhin ist nachvollziehbar zu begründen, warum die Anforderungen aus dem GS++ nicht ausreichen. Dann erfolgt (ggfs.) die Erstellung von neuen Anforderungen in Bezug auf die Schutzziele (Vertraulichkeit, Integrität und Verfügbarkeit), für diese Assets. Zuletzt wird das Anforderungspaket um die neuen Anforderungen erweitert. Im Ergebnis liegen individuelle und bedarfsgerechte Anforderungen für die Assets, für die der GS++ keine Anforderungen enthält, vor. Diese werden als fester Bestandteil in das Anforderungspaket integriert und dem BSI zugestellt. Zur Formulierung der Anforderungen ist die Durchführung einer Risikobetrachtung hinsichtlich ebendieser Assets hilfreich.
 
@@ -189,7 +189,7 @@ Diese Anforderung ist besonders dann erforderlich, wenn Geschäftsprozesse oder 
 
 <p class="zusammenhang not-content" data-art="verwandt" data-pagefind-ignore><span>Verwandt laut Katalog:</span> <a href="/grundschutzpp/gc/#GC.7.2" title="Geschäftsprozesse mit hohem Schutzbedarf">GC.7.2</a>, <a href="/grundschutzpp/stm/#STM.2.1.6" title="Aufgrund anforderungsloser Assets">STM.2.1.6</a>, <a href="/grundschutzpp/stm/#STM.3.1" title="Überprüfung des gesetzten Sicherheitsniveaus">STM.3.1</a>, <a href="/grundschutzpp/ums/#UMS.5.1" title="Autorisierung von Ausnahmen">UMS.5.1</a></p>
 
-> Strukturmodellierung MUSS eine Risikobetrachtung bei durch die GS++-Methodik festgeleger Notwendigkeit ausführen.
+> Strukturmodellierung MUSS eine Risikobetrachtung bei durch die Methodik festgelegter Notwendigkeit ausführen.
 
 Diese Anforderung beschreibt Szenarien, die einen Aussprung in eine separate Risikobetrachtung erfordern. Eine Risikobetrachtung ist insbesondere notwendig bei Geschäftsprozessen oder Assets mit hohem Schutzbedarf, bei Herabstufung des Sicherheitsniveaus (von erhöht auf normal- SdT) oder bei Nicht-Umsetzung von Anforderungen. Zuletzt ist eine Risikobetrachtung zur Ergänzung des Anforderungspakets z.B. bei Assets ohne passende Anforderungen im GS++ erforderlich.
 
