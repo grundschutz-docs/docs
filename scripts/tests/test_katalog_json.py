@@ -24,7 +24,7 @@ SEITE = ROOT / "public" / "downloads" / "grundschutzpp-anforderungen.json"
 JSON = ROOT / "public" / "downloads" / "grundschutzpp-katalog.json"
 OBERE_EBENE = {"schema_version", "stand", "stand_iso", "quelle", "lizenz", "praktiken", "gruppen", "tag_verzeichnis", "anforderungen", "festlegungen", "dokumente"}
 # Felder, die nur die Datei fuer Werkzeuge hat (KATALOG_NUR_FELDER im Generator).
-NUR_WERKZEUGE = ("uuid", "gruppe_id", "tags")
+NUR_WERKZEUGE = ("uuid", "gruppe_id", "tags", "erlaeuterung", "ergebnis_zusatz")
 NUR_WERKZEUGE_FESTLEGUNG = ("parameter_uuid",)
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 ID = re.compile(r"[A-Z]+(?:\.[0-9]+)+")
@@ -383,3 +383,52 @@ class UuidGegenOscal(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def hinweise_im_rohkatalog(pfad):
+    """Auf eigenem Weg: Anforderungs-ID -> (Umsetzungshinweis, Ergebnis-Zusatz), Platzhalter als [label]."""
+    wurzel = json.loads(Path(pfad).read_text(encoding="utf-8"))
+    label, roh = {}, {}
+
+    def gehe(knoten):
+        if isinstance(knoten, dict):
+            for par in knoten.get("params", []) or []:
+                label[par["id"]] = par.get("label")
+            if "class" in knoten and isinstance(knoten.get("id"), str) and ID.fullmatch(knoten["id"]):
+                hinweis = "".join(t.get("prose", "") for t in knoten.get("parts", []) if t.get("name") == "guidance")
+                zusatz = ""
+                for t in knoten.get("parts", []):
+                    if t.get("name") == "statement":
+                        zusatz = next((p["value"] for p in t.get("props", []) if p.get("name") == "result_specification"), "")
+                roh[knoten["id"]] = (hinweis, zusatz)
+            for wert in knoten.values():
+                gehe(wert)
+        elif isinstance(knoten, list):
+            for wert in knoten:
+                gehe(wert)
+
+    gehe(wurzel)
+    platz = re.compile(r"\{\{ *insert: *param, *([^ }]+) *\}\}")
+    return {i: (" ".join(platz.sub(lambda m: f"[{label[m.group(1)]}]", h).split()), z) for i, (h, z) in roh.items()}
+
+
+@unittest.skipUnless(os.environ.get("GRUNDSCHUTZPP_CATALOG"), "GRUNDSCHUTZPP_CATALOG nicht gesetzt")
+class HinweisUndErgebnisZusatz(unittest.TestCase):
+    """erlaeuterung und ergebnis_zusatz (seit 2026-12-18): dieselben Felder, die das Aenderungsprotokoll vergleicht."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.zeilen = json.loads(JSON.read_text(encoding="utf-8"))["anforderungen"]
+        cls.roh = hinweise_im_rohkatalog(os.environ["GRUNDSCHUTZPP_CATALOG"])
+
+    def test_gleichen_dem_rohkatalog(self):
+        self.assertEqual({z["id"]: (z["erlaeuterung"], z["ergebnis_zusatz"]) for z in self.zeilen}, self.roh)
+
+    def test_es_gibt_sie_wirklich(self):
+        # Gegen eine leere Spalte, die beide Wege gleich leer lesen: fast jede Anforderung hat einen Hinweis.
+        self.assertGreater(sum(1 for z in self.zeilen if z["erlaeuterung"]), 900)
+        self.assertGreater(sum(1 for z in self.zeilen if z["ergebnis_zusatz"]), 100)
+
+    def test_stehen_nicht_in_der_datei_der_seite(self):
+        seite = json.loads(SEITE.read_text(encoding="utf-8"))["anforderungen"]
+        self.assertFalse(any("erlaeuterung" in z or "ergebnis_zusatz" in z for z in seite))

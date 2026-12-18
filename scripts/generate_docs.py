@@ -1484,7 +1484,9 @@ EXPORT_SOURCE_COLUMN = "Quelle"
 # Version der Form von grundschutzpp-katalog.json. Eine Aenderung, die bestehende Leser bricht, erhoeht sie.
 KATALOG_SCHEMA_VERSION = 1
 # Felder, die nur die Zeilen der Datei fuer Werkzeuge haben. Die Datei der Seite bekommt keines davon.
-KATALOG_NUR_FELDER = ("uuid", "gruppe_id", "tags")
+# erlaeuterung (Umsetzungshinweis, OSCAL "guidance") und ergebnis_zusatz ("result_specification") vergleicht auch das
+# Aenderungsprotokoll; Werkzeuge sollen dieselben Felder sehen. Die Datei der Seite bleibt ohne sie (Tabellenbreite).
+KATALOG_NUR_FELDER = ("uuid", "gruppe_id", "tags", "erlaeuterung", "ergebnis_zusatz")
 # Dasselbe fuer die Zeilen der Festlegungen.
 FESTLEGUNG_NUR_FELDER = ("parameter_uuid",)
 KATALOG_SCHEMA_NAME = "grundschutzpp-katalog.schema.json"
@@ -1589,7 +1591,7 @@ def export_rows(catalog, params_by_id, basethreats_by_id, predecessor_index, fue
             )
             if fuer_werkzeuge:
                 # Zusaetzliche Felder nur fuer die Datei fuer Werkzeuge (KATALOG_NUR_FELDER): uuid direkt hinter der
-                # ID, gruppe_id und tags hinter praktik. Sonst gleiche Felder in gleicher Reihenfolge wie in der
+                # ID, gruppe_id und tags hinter praktik, erlaeuterung hinter anforderung, ergebnis_zusatz hinter ergebnis. Sonst gleiche Felder in gleicher Reihenfolge wie in der
                 # Datei der Seite, die davon nichts bekommt.
                 if cid not in gruppen_von:
                     raise SystemExit(f"Anforderung {cid}: liegt in keiner Gruppe der zweiten Ebene")
@@ -1601,6 +1603,10 @@ def export_rows(catalog, params_by_id, basethreats_by_id, predecessor_index, fue
                     if k == "praktik":
                         neu["gruppe_id"] = gruppen_von[cid]
                         neu["tags"] = control_tags(control)
+                    if k == "anforderung":
+                        neu["erlaeuterung"] = export_plain_text(part_text(control, "guidance"), params_by_id)
+                    if k == "ergebnis":
+                        neu["ergebnis_zusatz"] = part_prop_value(control, "statement", "result_specification") or ""
                 zeile = neu
             rows.append(zeile)
     return rows
@@ -2087,6 +2093,9 @@ def check_export(catalog):
     roh_param_uuid = set()
     # Fuer die Festlegungen: UUID eines Parameters -> (Kennung seiner Anforderung, label des Parameters).
     roh_param = {}
+    # Umsetzungshinweis und Ergebnis-Zusatz je Anforderung, roh (Platzhalter noch als insert), und die Labels aller
+    # Parameter: fuer die Felder erlaeuterung und ergebnis_zusatz der Datei fuer Werkzeuge.
+    roh_text, roh_label = {}, {}
 
     def lies_uuid(knoten):
         if isinstance(knoten, dict):
@@ -2100,9 +2109,13 @@ def check_export(catalog):
                     if p.get("name") == "alt-identifier"
                 )
                 for par in knoten.get("params", []):
+                    roh_label[par.get("id")] = par.get("label")
                     for p in par.get("props", []):
                         if p.get("name") == "alt-identifier":
                             roh_param.setdefault(p.get("value"), []).append((kennung, par.get("label")))
+                teile = {t.get("name"): t for t in knoten.get("parts", [])}
+                zusatz = [p.get("value") for p in teile.get("statement", {}).get("props", []) if p.get("name") == "result_specification"]
+                roh_text[kennung] = (teile.get("guidance", {}).get("prose", ""), zusatz[0] if zusatz else "")
             for wert in knoten.values():
                 lies_uuid(wert)
         elif isinstance(knoten, list):
@@ -2128,7 +2141,7 @@ def check_export(catalog):
         if set(katalog) != {"schema_version", "stand", "stand_iso", "quelle", "lizenz", "praktiken", "gruppen", "tag_verzeichnis", "anforderungen", "festlegungen", "dokumente"}:
             problems.append("grundschutzpp-katalog.json: die obersten Felder stimmen nicht")
         if [{k: v for k, v in a.items() if k not in KATALOG_NUR_FELDER} for a in katalog["anforderungen"]] != daten["anforderungen"]:
-            problems.append("grundschutzpp-katalog.json weicht ohne uuid, gruppe_id und tags von den Anforderungen der Seitendatei ab")
+            problems.append("grundschutzpp-katalog.json weicht ohne die Felder nur fuer Werkzeuge von den Anforderungen der Seitendatei ab")
         if any(list(a)[:2] != ["id", "uuid"] for a in katalog["anforderungen"]):
             problems.append("grundschutzpp-katalog.json: uuid steht nicht direkt hinter id")
         for feld in ("stand", "quelle", "lizenz", "praktiken", "dokumente"):
@@ -2160,6 +2173,19 @@ def check_export(catalog):
         if roh_param.get(f.get("parameter_uuid"), [None])[0] != (f["id"], f["platzhalter"]):
             problems.append(f"grundschutzpp-katalog.json: parameter_uuid von {f['id']} Nr. {f['nr']} gehoert nicht zu diesem Platzhalter")
             break
+    # erlaeuterung und ergebnis_zusatz auf dem eigenen Weg: Platzhalter ueber roh_label ersetzt, Leerraum zusammengefasst.
+    def klartext(text):
+        teile = re.split(r"\{\{\s*insert:\s*param,\s*([^\s}]+)\s*\}\}", text or "")
+        for i in range(1, len(teile), 2):
+            teile[i] = "[" + str(roh_label.get(teile[i], teile[i])) + "]"
+        return re.sub(r"\s+", " ", "".join(teile)).strip()
+    for a in katalog["anforderungen"]:
+        hinweis, zusatz = roh_text.get(a["id"], (None, None))
+        if a.get("erlaeuterung") != klartext(hinweis) or a.get("ergebnis_zusatz") != (zusatz or ""):
+            problems.append(f"grundschutzpp-katalog.json: erlaeuterung oder ergebnis_zusatz von {a['id']} weicht vom Katalog ab")
+            break
+    if sum(1 for a in katalog["anforderungen"] if a.get("erlaeuterung")) < 900:
+        problems.append("grundschutzpp-katalog.json: weniger als 900 Anforderungen mit erlaeuterung, der Katalog hat sonst fast immer eine")
     uuid_ist = {a["id"]: a.get("uuid") for a in katalog["anforderungen"]}
     if uuid_ist != {i: w[0] for i, w in roh_uuid.items() if len(w) == 1}:
         problems.append("Katalogdatei: 'uuid' weicht von den alt-identifier-Eigenschaften des Katalogs ab")
