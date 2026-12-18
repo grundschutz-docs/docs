@@ -75,6 +75,30 @@ class Gruppenlisten(unittest.TestCase):
         self.assertIn("RISK (Risiko)", probleme[0])
         self.assertIn("SCHWERPUNKT_PLATZ", probleme[0], "die Meldung muss sagen, wo man ihn eintraegt")
 
+    def test_doppelte_nummer_wird_gemeldet(self):
+        tabelle = [(k, sp, "15" if k == "ARCH" else n) for k, sp, n in TABELLE]
+        self.assertTrue(any("mehrfach vergeben" in p for p in g.praktiken_einordnung(tabelle, HEUTE)[3]))
+
+    def test_fehlende_zeile_ohne_folgemeldung(self):
+        probleme = g.praktiken_einordnung([z for z in TABELLE if z[0] != "GC"], HEUTE)[3]
+        self.assertEqual(len(probleme), 1, probleme)
+
+    def test_datei_ohne_spalte_oder_mit_kurzer_zeile(self):
+        import tempfile
+        alt = g.PRACTICES_FILE
+        with tempfile.TemporaryDirectory() as d:
+            for inhalt, erwartet in (("Kürzel,Begriff\nGC,x\n", "Spalten fehlen"),
+                                     ("Kürzel,Schwerpunkt,Nummerierung\nGC,Methodik\n", "zu wenige Felder")):
+                pfad = Path(d) / "p.csv"
+                pfad.write_text(inhalt, encoding="utf-8")
+                try:
+                    g.PRACTICES_FILE = pfad
+                    with self.assertRaises(SystemExit) as e:
+                        g.load_practices()
+                    self.assertIn(erwartet, str(e.exception))
+                finally:
+                    g.PRACTICES_FILE = alt
+
     def test_doppelte_zeile_und_kaputte_nummer(self):
         probleme = g.praktiken_einordnung(TABELLE + [("GC", "Methodik", "x")], HEUTE)[3]
         self.assertTrue(any("zweimal" in p for p in probleme))
@@ -100,7 +124,14 @@ class Gruppenlisten(unittest.TestCase):
                     w.writerow([k, "", "", "", sp, n, ""])
             try:
                 g.PRACTICES_FILE = pfad
+                # Vorher leeren: die Listen sind beim Import schon gefuellt, sonst bestuende der Test auch, wenn
+                # check_gruppenlisten nichts fuellte (Gegenprobe der Durchsicht vom 2026-12-18).
+                g.MANAGEMENT_CYCLE_IDS.clear()
+                g.DEV_TECHNICAL_GROUPS[:] = []
+                g.DEV_ORG_GROUPS[:] = []
                 g.check_gruppenlisten({"groups": [{"id": k} for k in HEUTE]})
+                self.assertEqual(g.DEV_ORG_GROUPS, ["ASST", "PERS", "BES", "DLS", "TEST", "GEB", "SENS", "NOT"])
+                self.assertEqual(g.MANAGEMENT_CYCLE_IDS, {"GC", "STM", "UMS", "VRB", "PERF", "RISK"})
                 self.assertEqual(g.DEV_TECHNICAL_GROUPS, ["ARCH", "BER", "DET", "REA", "KONF", "DEV"])
                 self.assertIn("RISK", g.MANAGEMENT_CYCLE_IDS)
                 with self.assertRaises(SystemExit):
@@ -178,15 +209,17 @@ class Sidebar(unittest.TestCase):
         self.assertIn("nicht gefunden", probleme[0])
 
 
-@unittest.skipUnless(os.environ.get("GRUNDSCHUTZPP_CATALOG") and os.environ.get("GRUNDSCHUTZPP_PRACTICES"),
-                     "GRUNDSCHUTZPP_CATALOG oder GRUNDSCHUTZPP_PRACTICES nicht gesetzt")
+@unittest.skipUnless(os.environ.get("GRUNDSCHUTZPP_CATALOG"), "GRUNDSCHUTZPP_CATALOG nicht gesetzt")
 class EchterKatalog(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.katalog = json.loads(Path(os.environ["GRUNDSCHUTZPP_CATALOG"]).read_text())["catalog"]
-        g.check_gruppenlisten(cls.katalog)
+        if os.environ.get("GRUNDSCHUTZPP_PRACTICES"):
+            g.check_gruppenlisten(cls.katalog)
 
     def test_alle_praktiken_eingeordnet(self):
+        if not os.environ.get("GRUNDSCHUTZPP_PRACTICES"):
+            self.skipTest("GRUNDSCHUTZPP_PRACTICES nicht gesetzt")
         self.assertEqual(g.praktiken_einordnung(g.load_practices(), [x["id"] for x in self.katalog["groups"]])[3], [])
 
     def test_sidebar_passt_zum_katalog(self):

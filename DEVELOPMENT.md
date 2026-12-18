@@ -51,7 +51,8 @@ so and leaves the file alone. The oldest version covered is 27 July 2026;
 before that the catalog lived at a different path in the BSI repository.
 
 **The generator stops a run that would publish something wrong.** Before it writes anything it checks
-that every practice of the catalog is in a role's list (`check_gruppenlisten()`), that the sidebar in
+that every practice of the catalog has a row and a known focus (`Schwerpunkt`) in the BSI's `practices.csv`,
+which orders the practices on the role pages (`check_gruppenlisten()`), that the sidebar in
 `astro.config.mjs` matches the catalog (`check_sidebar()`), that no title contains characters MDX or
 Markdown would interpret (`check_titel()`), and that the requirements in the BSI's mapping are still found by
 their UUID (`check_mapping_uuids()`). After writing it checks the numbers on the pages
@@ -71,7 +72,7 @@ Instead of the sibling checkout, the generator can read its inputs from files yo
 `GRUNDSCHUTZPP_DOCUMENTATION` and `GRUNDSCHUTZPP_PRACTICES` (the practices with the focus, "Schwerpunkt", that orders
 them on the role pages). The variables are listed in `.github/workflows/sync-catalog.yml`.
 
-Each run also writes `src/data/upstream.json`: the newest BSI commit that changed one of those six
+Each run also writes `src/data/upstream.json`: the newest BSI commit that changed one of those seven
 input files (not the head of the BSI repository, which moves for unrelated reasons). The workflow
 `.github/workflows/generated.yml` checks out exactly that commit on every push and pull request, runs
 the generator and fails if anything differs from what is committed, including files that are missing
