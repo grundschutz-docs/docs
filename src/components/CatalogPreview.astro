@@ -53,11 +53,15 @@ function baueAuszug(raw: string): Zeile[] {
 	for (const [name, wert] of Object.entries(felder)) {
 		if (typeof wert !== 'string' || wert === '') throw new Error(`CatalogPreview: im Beispiel ${eintrag.id} fehlt ${name}; der Auszug zeigt sonst etwas anderes als die Karte`);
 	}
+	// Seit dem BSI-Stand vom 18.12.2026 ist die id eine UUID ("_…"), die lesbare Kennung steht im Prop "label".
+	// Hervorgehoben wird, was auf der Karte steht: dann das label, nicht die id.
+	const label = prop(eintrag, 'label');
 	return [
 		{ t: '{' },
-		{ t: `  "id": ${q(eintrag.id)},`, treffer: true },
+		{ t: `  "id": ${q(eintrag.id)},`, treffer: !label },
 		{ t: `  "title": ${q(eintrag.title)},`, treffer: true },
 		{ t: '  "props": [' },
+		...(label ? [{ t: `    { "name": "label", "value": ${q(label)} },`, treffer: true }] : []),
 		{ t: `    { "name": "sec_level", "value": ${q(felder.stufe)} },`, treffer: true },
 		{ t: `    { "name": "effort_level", "value": ${q(felder.aufwand)} }, …`, treffer: true },
 		{ t: '  ],' },
