@@ -78,6 +78,7 @@ jobs:
           python3 -B scripts/tests/test_beispiel_ids.py
           python3 -B scripts/tests/test_gruppenlisten.py
           python3 -B scripts/tests/test_kennungen.py
+          python3 -B scripts/tests/test_bsi_format.py
           python3 -B scripts/tests/test_umnummerierung.py
           python3 -B scripts/tests/test_katalog_json.py
           python3 -B scripts/tests/test_katalog_schema.py

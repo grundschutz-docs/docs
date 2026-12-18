@@ -1,6 +1,6 @@
 {
 	"repository": "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek",
-	"commit": "c770407b9fe32bc3115ee390ab764b8a1a73a85a",
+	"commit": "6f7bfa3b7ff1a1be406611f80140b5821605c6f9",
 	"dateien": [
 		"control_layer/Grundschutz++/Grundschutz++-resolved_catalog.json",
 		"documentation/namespaces/basethreats.csv",

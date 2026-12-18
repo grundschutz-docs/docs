@@ -3,6 +3,7 @@ import changelog from '../../data/changelog.json';
 import katalog from '../../../public/downloads/grundschutzpp-anforderungen.json';
 import type { Aenderung, IdDaten, Markierung, Umbenennung } from '../../lib/id-check';
 import { tag } from '../../lib/datum';
+import { praktikenJeId } from '../../lib/orte';
 
 // Die Daten für den ID-Check (/id-check/): je Anforderung, was das BSI wann geändert hat. Alles stammt aus
 // src/data/changelog.json und dem Katalog-Export, nichts wird gerechnet oder bewertet. Der Check selbst
@@ -28,6 +29,8 @@ export const GET: APIRoute = () => {
 		entfernt: {},
 		umnummeriert: {},
 		umnummeriertZu: {},
+		// Praktik je heutiger ID, für die Links des Checks (nicht aus dem Präfix: RISK.1.x stehen in RRM/RBT).
+		praktik: praktikenJeId(),
 	};
 	// Stelle in zeitlicher Reihenfolge: Zwei Stände desselben Tages (13.08.2026) sind sonst nicht zu unterscheiden.
 	const zeitlich = [...(changelog.eintraege as unknown as Eintrag[])].sort((a, b) => Date.parse(a.veroeffentlicht) - Date.parse(b.veroeffentlicht));

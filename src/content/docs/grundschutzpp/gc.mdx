@@ -9,11 +9,11 @@ import KennzeichenLegende from '../../../components/KennzeichenLegende.astro';
 <span data-pagefind-meta="section:Anforderung"></span>
 
 <div class="source-note">
-<p>Katalogstand: 4. Dezember 2026 — Quelle: <a href="https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek" target="_blank" rel="noopener noreferrer">BSI Stand-der-Technik-Bibliothek</a>.</p>
+<p>Katalogstand: 18. Dezember 2026 — Quelle: <a href="https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek" target="_blank" rel="noopener noreferrer">BSI Stand-der-Technik-Bibliothek</a>.</p>
 <p>Diese Praktik als Tabelle: <a href="/export/?praktik=GC">Excel exportieren</a> · <a href="/downloads/grundschutzpp-anforderungen-gc.csv" download>CSV</a></p>
 <details>
 <summary>Eine Anforderung von dieser Seite zitieren</summary>
-<p>Maßgeblich ist immer das Original, nicht diese Aufbereitung. Zitierfähig ist: BSI, <em>Anwenderkatalog Grundschutz++</em>, Version 2026-12-04, Dokument-ID ebe77c16-3ddc-42ce-8d53-eff5b6e23334 (RFC 9562), Anforderung <em>&lt;ID&gt;</em> — wobei die ID die Kennung neben der jeweiligen Überschrift ist, etwa <code>GC.5.1.1</code>. Das BSI hat IDs schon neu vergeben. Zum Zitat gehören deshalb Titel und Katalogstand.</p>
+<p>Maßgeblich ist immer das Original, nicht diese Aufbereitung. Zitierfähig ist: BSI, <em>Anwenderkatalog Grundschutz++</em>, Version 2026-12-18, Dokument-ID ebe77c16-3ddc-42ce-8d53-eff5b6e23334 (RFC 9562), Anforderung <em>&lt;ID&gt;</em> — wobei die ID die Kennung neben der jeweiligen Überschrift ist, etwa <code>GC.5.1.1</code>. Das BSI hat IDs schon neu vergeben. Zum Zitat gehören deshalb Titel und Katalogstand.</p>
 <p><strong>Kurzlink:</strong> <code>grundschutz-docs.de/GC.5.1.1</code> führt direkt zur Anforderung, für Tickets, Wikis und Audit-Dokumente. Der Knopf „Kurzlink“ bei den Kennzeichen jeder Anforderung kopiert ihn mit Titel und Katalogstand.</p>
 </details>
 <KennzeichenLegende />
@@ -32,6 +32,7 @@ Die Praktik Governance und Compliance stellt sicher, dass Informationssicherheit
 > Governance und Compliance MUSS Verfahren und Regelungen zur Errichtung und Aufrechterhaltung eines ISMS nach *[einem anerkannten Standard]* verankern.
 
 Diese Anforderung ist der Ausgangs- und Endpunkt für ein Informationssicherheitsmanagementsystem (ISMS). Ein ISMS besteht aus Verfahren (d.h. bestimmten Abläufen, die mit Zuständigkeiten und Ressourcen versehen sind) und Regelungen (also festgelegten Regeln, die von allen Mitarbeitenden und sonstigen Verpflichteten einzuhalten oder technisch umgesetzt sind). Die Anforderung ist erst dann als erfüllt anzusehen, wenn die komplette Vorgehensweise mindestens einmal vollständig durchlaufen wurde. Unter „etabliert“ bzw. „errichtet“ ist hier zu verstehen, dass die Anforderungen an das ISMS standardkonform umgesetzt wurden. Unter "aufrechterhalten" ist hier zu verstehen, dass die Einhaltung der Anforderungen kontinuierlich überprüft wird und bei Bedarf Gegenmaßnahmen eingeleitet werden. Die bei der Festlegung der Verfahren und Regelungen im Einzelnen zu berücksichtigenden Inhalte ergeben sich aus den weiteren Anforderungen dieses Anwenderkataloges.
+Die Verantwortung der Informationssicherheit liegt immer bei der Institutionsleitung und kann nicht delegiert werden. Die Aufgaben und Zuständigkeiten werden im Rahmen der Informationssicherheitsorganisation des ISMS delegiert.
 
 ### GC.1.2 – Freigabe des ISMS {#GC.1.2}
 
@@ -51,12 +52,12 @@ Die Freigabe des Prozesses der ISMS-Verfahren erfolgt durch die Institutionsleit
 
 <ControlMeta modalVerb="MUSS" secLevel="normal-SdT" effort="0" noTarget />
 
-<p class="zusammenhang not-content" data-art="voraussetzung_von" data-pagefind-ignore><span>Ist Voraussetzung für:</span> <a href="/grundschutzpp/gc/#GC.5.1" title="Festlegung von Zielen für die Informationssicherheit">GC.5.1</a>, <a href="/grundschutzpp/gc/#GC.6.1" title="Festlegung des Geltungsbereichs">GC.6.1</a></p>
+<p class="zusammenhang not-content" data-art="voraussetzung_von" data-pagefind-ignore><span>Ist Voraussetzung für:</span> <a href="/grundschutzpp/gc/#GC.5.1" title="Festlegung von Zielen für die Informationssicherheit">GC.5.1</a>, <a href="/grundschutzpp/gc/#GC.6.1" title="Festlegung des Anwendungsbereichs">GC.6.1</a></p>
 <p class="zusammenhang not-content" data-art="verwandt" data-pagefind-ignore><span>Verwandt laut Katalog:</span> <a href="/grundschutzpp/gc/#GC.2.2" title="Festlegung des internen Kontextes der Institution">GC.2.2</a></p>
 
-> Governance und Compliance MUSS alle für das Informationssicherheitsmanagement relevanten externen Rahmenbedingungen analysieren.
+> Governance und Compliance MUSS alle für das Informationssicherheitsmanagement relevanten externen Einflussfaktoren analysieren.
 
-Alle externen Faktoren, die einen Einfluss auf die Informationssicherheitsziele und -strategie der Institution haben, werden systematisch analysiert und dokumentiert. Dazu zählen insbesondere Faktoren, die von außen auf die Institution einwirken wie z.B. gesellschaftliche und kulturelle Faktoren, die die Erwartungen an die Institution prägen; rechtliche und regulatorische Rahmenbedingungen auf nationaler und internationaler Ebene; technologische Entwicklungen und deren Auswirkungen auf die Informationssicherheit; wirtschaftliche Bedingungen im relevanten Marktumfeld und ökologische und physische Umweltbedingungen am Standort der Institution.
+Alle externen Faktoren, die einen Einfluss auf die Informationssicherheitsziele und -strategie der Institution haben, werden systematisch analysiert und dokumentiert. Dazu zählen insbesondere Faktoren, die von außen auf die Institution einwirken wie z.B. gesellschaftliche und kulturelle Faktoren, die die Erwartungen an die Institution prägen; rechtliche und regulatorische Rahmenbedingungen auf nationaler und internationaler Ebene; technologische Entwicklungen und deren Auswirkungen auf die Informationssicherheit; geopolitische Rahmenbedingungen mit Einfluss auf die Informationssicherheit; wirtschaftliche Bedingungen im relevanten Marktumfeld und ökologische und physische Umweltbedingungen am Standort der Institution.
 
 ### GC.2.2 – Festlegung des internen Kontextes der Institution {#GC.2.2}
 
@@ -64,12 +65,12 @@ Alle externen Faktoren, die einen Einfluss auf die Informationssicherheitsziele 
 
 <ControlMeta modalVerb="MUSS" secLevel="normal-SdT" effort="0" noTarget />
 
-<p class="zusammenhang not-content" data-art="voraussetzung_von" data-pagefind-ignore><span>Ist Voraussetzung für:</span> <a href="/grundschutzpp/gc/#GC.5.1" title="Festlegung von Zielen für die Informationssicherheit">GC.5.1</a>, <a href="/grundschutzpp/gc/#GC.6.1" title="Festlegung des Geltungsbereichs">GC.6.1</a></p>
+<p class="zusammenhang not-content" data-art="voraussetzung_von" data-pagefind-ignore><span>Ist Voraussetzung für:</span> <a href="/grundschutzpp/gc/#GC.5.1" title="Festlegung von Zielen für die Informationssicherheit">GC.5.1</a>, <a href="/grundschutzpp/gc/#GC.6.1" title="Festlegung des Anwendungsbereichs">GC.6.1</a></p>
 <p class="zusammenhang not-content" data-art="verwandt" data-pagefind-ignore><span>Verwandt laut Katalog:</span> <a href="/grundschutzpp/gc/#GC.2.1" title="Festlegung des externen Kontextes der Institution">GC.2.1</a></p>
 
-> Governance und Compliance MUSS alle für das Informationssicherheitsmanagement relevanten internen Rahmenbedingungen analysieren.
+> Governance und Compliance MUSS alle für das Informationssicherheitsmanagement relevanten internen Einflussfaktoren analysieren.
 
-Alle internen Faktoren, die einen Einfluss auf die Informationssicherheitsziele und -strategie der Institution haben, werden systematisch analysiert und dokumentiert. Dazu zählen institutionseigene Faktoren wie z.B. vorhandene Institutionsstrategien, Werte und Institutionsziele; die Institutionsstruktur mit Hierarchien, Abteilungen und Zuständigkeitsbereichen; die in Ihrer Institution etablierte Prozesse und Arbeitsabläufe; vorhandene IT-Infrastruktur und Informationssysteme und die Institutionskultur und Einstellungen zur Sicherheit.
+Alle internen Faktoren, die einen Einfluss auf die Informationssicherheitsziele und -strategie der Institution haben, werden systematisch analysiert und dokumentiert. Dazu zählen institutionseigene Faktoren wie z.B. vorhandene Institutionsstrategien, Werte und Institutionsziele; die Institutionsstruktur mit Hierarchien, Abteilungen und Zuständigkeitsbereichen; die in Ihrer Institution etablierten Prozesse und Arbeitsabläufe; Ressourcenmangel; vorhandene IT-Infrastruktur und Informationssysteme und die Institutionskultur und Einstellungen zur Sicherheit.
 
 ## GC.3 Compliance-Management {#GC.3}
 
@@ -81,9 +82,9 @@ Alle internen Faktoren, die einen Einfluss auf die Informationssicherheitsziele 
 
 <p class="zusammenhang not-content" data-art="verwandt" data-pagefind-ignore><span>Verwandt laut Katalog:</span> <a href="/grundschutzpp/perf/#PERF.2.1" title="Überprüfung der Einhaltung von Verpflichtungen">PERF.2.1</a>, <a href="/grundschutzpp/ums/#UMS.7.1" title="Wahrung von Compliance in der Umsetzung">UMS.7.1</a></p>
 
-> Governance und Compliance MUSS ein Verfahren zur systematischen Erfassung und Verwaltung von Compliance-Verpflichtungen unter Einbezug der jeweiligen Priorität für das ISMS verankern.
+> Governance und Compliance MUSS ein Verfahren zur systematischen Erfassung und Verwaltung der für das ISMS relevanten Compliance-Verpflichtungen verankern.
 
-Die systematische Erfassung der informationssicherheitsrelevanten Compliance-Anforderungen ist Grundlage für eine wirksame Umsetzung. Das Compliance Management stellt sicher, dass alle gesetzlichen, regulatorischen und vertraglichen Verpflichtungen im Bereich der Informationssicherheit eingehalten werden. Aufgrund der hohen Komplexität des modernen Rechts ist für die Rechtspflege eine eigene Rechtsabteilung oder die Beauftragung von Mitgliedern der rechtsberatenden Berufe zweckmäßig. Die bei der Festlegung des Verfahrens im Einzelnen zu berücksichtigenden Inhalte ergeben sich aus den Anforderungen dieser Praktik. Die systematische Erfassung und Verwaltung von Compliance-Verpflichtungen für Informationssicherheit bilden die Grundlage für deren wirksame Umsetzung und kontinuierliche Überwachung.
+Die systematische Erfassung der informationssicherheitsrelevanten Compliance-Anforderungen unter Einbezug der jeweiligen Priorität ist Grundlage für eine wirksame Umsetzung. Das Compliance Management stellt sicher, dass alle gesetzlichen, regulatorischen und vertraglichen Verpflichtungen im Bereich der Informationssicherheit eingehalten werden. Aufgrund der hohen Komplexität des modernen Rechts ist für die Rechtspflege eine eigene Rechtsabteilung oder die Beauftragung von Mitgliedern der rechtsberatenden Berufe zweckmäßig. Die bei der Festlegung des Verfahrens im Einzelnen zu berücksichtigenden Inhalte ergeben sich aus den Anforderungen dieser Praktik. Die systematische Erfassung und Verwaltung von Compliance-Verpflichtungen für Informationssicherheit bilden die Grundlage für deren wirksame Umsetzung und kontinuierliche Überwachung.
 
 #### GC.3.1.1 – Gesetzliche Verpflichtungen {#GC.3.1.1}
 
@@ -95,7 +96,7 @@ Die systematische Erfassung der informationssicherheitsrelevanten Compliance-Anf
 
 > Governance und Compliance MUSS gesetzliche Verpflichtungen, welche die Verarbeitung von Informationen durch die Institution betreffen, analysieren.
 
-Gesetzliche Verpflichtungen, welche die Verarbeitung von Informationen durch die Institution betreffen, sind dokumentiert. Gesetzliche Verpflichtungen meint alle Pflichten, die sich unmittelbar aus dem Recht ergeben, inklusive des Verfassungsrechts, Europarechts und Verordnungen. Relevante gesetzliche Verpflichtungen können sich je nach Institution z. B. aus Grundrechten, Cyber Resilience Act, Data Act, Digital Markets Act, NIS, DSGVO, BDSG, TKG, TDDDG oder GeschGehG ergeben. Hierbei werden Verpflichtungen, die sich mittelbar auswirken wie die Arbeitsstättenverordnung oder allgemeine Regelungen zur Fürsorgepflicht, auch beachtet.
+Gesetzliche Verpflichtungen, welche die Verarbeitung von Informationen durch die Institution betreffen, sind umzusetzen und zu dokumentieren. Gesetzliche Verpflichtungen meint alle Pflichten, die sich unmittelbar aus dem Recht ergeben, inklusive des Verfassungsrechts, Europarechts und Verordnungen. Relevante gesetzliche Verpflichtungen können sich je nach Institution z. B. aus Grundrechten, Cyber Resilience Act, Data Act, Digital Markets Act, NIS, DSGVO, BDSG, TKG, TDDDG oder GeschGehG ergeben. Hierbei werden Verpflichtungen, die sich mittelbar auswirken wie die Arbeitsstättenverordnung oder allgemeine Regelungen zur Fürsorgepflicht, auch beachtet.
 
 #### GC.3.1.2 – Anhörung zuständiger Stellen {#GC.3.1.2}
 
@@ -123,9 +124,9 @@ Vertragliche Verpflichtungen, welche die Verarbeitung von Informationen durch di
 
 <span class="sr-only" aria-hidden="true" data-pagefind-weight="10">GC.3.1.4</span>
 
-<ControlMeta modalVerb="SOLLTE" secLevel="normal-SdT" effort="3" tags={[{ name: "Compliance-Management", slug: "compliance-management", hint: "Organisatorische und prozessuale Maßnahmen zur Sicherstellung, Dokumentation und Überwachung der Einhaltung relevanter Anforderungen und Richtlinien.", synonyms: "Regelkonformität, Vorschrifteneinhaltung" }]} noTarget document={{ name: "Arbeitsanweisung", slug: "arbeitsanweisung" }} />
+<ControlMeta modalVerb="MUSS" secLevel="normal-SdT" effort="3" tags={[{ name: "Compliance-Management", slug: "compliance-management", hint: "Organisatorische und prozessuale Maßnahmen zur Sicherstellung, Dokumentation und Überwachung der Einhaltung relevanter Anforderungen und Richtlinien.", synonyms: "Regelkonformität, Vorschrifteneinhaltung" }]} noTarget document={{ name: "Arbeitsanweisung", slug: "arbeitsanweisung" }} />
 
-> Governance und Compliance SOLLTE Verfahren zur Prävention gegen Verstöße verankern.
+> Governance und Compliance MUSS Verfahren zur Prävention gegen Verstöße verankern.
 
 Verfahren können z. B. zielgruppengerechte Schulungen der für die Umsetzung und Einhaltung zuständigen Personen, die Berücksichtigung der Compliance-Verpflichtungen bei Freigabe- und Testprozessen sowie die Förderung einer konstruktiven Fehlerkultur sein.
 
@@ -137,12 +138,12 @@ Verfahren können z. B. zielgruppengerechte Schulungen der für die Umsetzung un
 
 <ControlMeta modalVerb="MUSS" secLevel="normal-SdT" effort="0" noTarget />
 
-<p class="zusammenhang not-content" data-art="voraussetzung_von" data-pagefind-ignore><span>Ist Voraussetzung für:</span> <a href="/grundschutzpp/gc/#GC.5.1" title="Festlegung von Zielen für die Informationssicherheit">GC.5.1</a>, <a href="/grundschutzpp/gc/#GC.6.1" title="Festlegung des Geltungsbereichs">GC.6.1</a></p>
+<p class="zusammenhang not-content" data-art="voraussetzung_von" data-pagefind-ignore><span>Ist Voraussetzung für:</span> <a href="/grundschutzpp/gc/#GC.5.1" title="Festlegung von Zielen für die Informationssicherheit">GC.5.1</a>, <a href="/grundschutzpp/gc/#GC.6.1" title="Festlegung des Anwendungsbereichs">GC.6.1</a></p>
 <p class="zusammenhang not-content" data-art="verwandt" data-pagefind-ignore><span>Verwandt laut Katalog:</span> <a href="/grundschutzpp/gc/#GC.4.2" title="Analyse der internen interessierten Parteien">GC.4.2</a></p>
 
 > Governance und Compliance MUSS alle externen interessierten Parteien sowie ihre Bedürfnisse und Erwartungen an das Informationssicherheitsmanagement der Institution analysieren.
 
-Alle relevanten externen interessierten Parteien werden ermittelt. Die externen interessierten Parteien umfassen beispielsweise: Gesetzgeber, Aufsichtsbehörden, Kunden, Dienstleister, Gesellschaft/Öffentlichkeit. Die Relevanz und Priorität der identifizierten Anforderungen werden bewertet und auf Grundlage dessen wird festgelegt, welche dieser Anforderungen als verbindliche Verpflichtungen in das ISMS aufgenommen werden.
+Alle relevanten externen interessierten Parteien werden ermittelt. Die externen interessierten Parteien umfassen beispielsweise: Gesetzgeber, Aufsichtsbehörden, Kunden, Dienstleister, Gesellschaft/Öffentlichkeit. Die Relevanz und Priorität der identifizierten Anforderungen werden bewertet und auf Grundlage dessen wird in Abstimmung mit der Institutionsleitung festgelegt, welche dieser Anforderungen als verbindliche Verpflichtungen in das ISMS aufgenommen werden.
 
 ### GC.4.2 – Analyse der internen interessierten Parteien {#GC.4.2}
 
@@ -150,7 +151,7 @@ Alle relevanten externen interessierten Parteien werden ermittelt. Die externen 
 
 <ControlMeta modalVerb="MUSS" secLevel="normal-SdT" effort="0" noTarget />
 
-<p class="zusammenhang not-content" data-art="voraussetzung_von" data-pagefind-ignore><span>Ist Voraussetzung für:</span> <a href="/grundschutzpp/gc/#GC.5.1" title="Festlegung von Zielen für die Informationssicherheit">GC.5.1</a>, <a href="/grundschutzpp/gc/#GC.6.1" title="Festlegung des Geltungsbereichs">GC.6.1</a></p>
+<p class="zusammenhang not-content" data-art="voraussetzung_von" data-pagefind-ignore><span>Ist Voraussetzung für:</span> <a href="/grundschutzpp/gc/#GC.5.1" title="Festlegung von Zielen für die Informationssicherheit">GC.5.1</a>, <a href="/grundschutzpp/gc/#GC.6.1" title="Festlegung des Anwendungsbereichs">GC.6.1</a></p>
 <p class="zusammenhang not-content" data-art="verwandt" data-pagefind-ignore><span>Verwandt laut Katalog:</span> <a href="/grundschutzpp/gc/#GC.4.1" title="Analyse der externen interessierten Parteien">GC.4.1</a></p>
 
 > Governance und Compliance MUSS alle internen interessierten Parteien sowie ihre Bedürfnisse und Erwartungen an das Informationssicherheitsmanagement der Institution analysieren.
@@ -169,9 +170,10 @@ Alle relevanten internen interessierten Parteien werden ermittelt. Die internen 
 
 > Governance und Compliance MUSS konkrete und messbare Ziele für die Informationssicherheit auf Basis der identifizierten Rahmenbedingungen festlegen.
 
-Die Ziele sollten Bezug zu den Geschäftszielen der Institution aufweisen und müssen messbar und konkret sein, z. B.: 98% der aktiven Endgeräte im Netzwerk der Institution verfügen über eine aktuelle Antivirensoftware, deren Signaturdatenbank nicht älter als 24 Stunden ist. Die Ziele sollten die Anforderungen der interessierten Parteien sowie den Kontext berücksichtigen.
+Die Ziele sollten Bezug zu den Geschäftszielen der Institution aufweisen und müssen messbar und konkret sein und sollten die Anforderungen der interessierten Parteien sowie den Kontext berücksichtigen.
+Die Informationssicherheitsleitlinie als zentrales Dokument des ISMS beschreibt die Informationssicherheitsziele sowie die Informationssicherheitsstrategie. Insbesondere legt sie die Verpflichtung und Verantwortung der Institutionsleitung fest.
 
-#### GC.5.1.1 – Festlegung einer Sicherheitsstrategie {#GC.5.1.1}
+#### GC.5.1.1 – Festlegung einer Informationssicherheitsstrategie {#GC.5.1.1}
 
 <span class="sr-only" aria-hidden="true" data-pagefind-weight="10">GC.5.1.1</span>
 
@@ -179,7 +181,8 @@ Die Ziele sollten Bezug zu den Geschäftszielen der Institution aufweisen und m�
 
 > Governance und Compliance MUSS eine grundlegende Strategie zur Erreichung der Ziele für die Informationssicherheit gemeinsam mit der Institutionsleitung festlegen.
 
-Die Sicherheitsstrategie legt fest, wie die Organisation die Ziele erreichen möchte und fokussiert inbesondere den übergeordneten Ansatz und die Prinzipien.
+Die Informationssicherheitsstrategie dient als Orientierung für alle sicherheitsrelevanten Entscheidungen und Aktivitäten innerhalb einer Institution und fördert ein gemeinsames Verständnis der Bedeutung und Ausrichtung der Informationssicherheit.
+Sie legt fest, wie die Organisation die Ziele erreichen möchte und fokussiert insbesondere den übergeordneten Ansatz und die Prinzipien.
 
 #### GC.5.1.2 – Verpflichtung der Institutionsleitung {#GC.5.1.2}
 
@@ -193,33 +196,39 @@ Die Sicherheitsstrategie legt fest, wie die Organisation die Ziele erreichen mö
 
 Die Verpflichtung der Institutionsleitung beinhaltet die Übernahme der Gesamtverantwortung, die Bestätigung und Überwachung der Informationssicherheitsziele bezüglich der Organisationsziele und die Förderung des ISMS. Die Förderung des ISMS erfolgt durch Beteiligung (z. B. Führungsentscheidungen), Bestätigung der Informationssicherheitsorganisation, Unterstützung der Integration des ISMS, Bereitstellung von Ressourcen (z. B. finanzielle, personelle, technische, infrastrukturelle) und die Unterstützung der kontinuierlichen Verbesserung.
 
-#### GC.5.1.3 – Erstellung einer Sicherheitsleitlinie {#GC.5.1.3}
+#### GC.5.1.3 – Erstellung einer Informationssicherheitsleitlinie {#GC.5.1.3}
 
 <span class="sr-only" aria-hidden="true" data-pagefind-weight="10">GC.5.1.3</span>
 
 <ControlMeta modalVerb="MUSS" secLevel="normal-SdT" effort="0" noTarget document={{ name: "Informationssicherheitsleitlinie", slug: "informationssicherheitsleitlinie" }} predecessors={[{ oldId: "APP.2.1.A1-UA.1", relationship: "intersects-with", link: "https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/IT-GS-Kompendium_Einzel_PDFs_2023/06_APP_Anwendungen/APP_2_1_Allgemeiner_Verzeichnisdienst_Edition_2023.pdf?__blob=publicationFile&v=3#download=1", vergleichHref: "/vergleich/app-2-1/" }, { oldId: "APP.4.3.A1-UA.1", relationship: "intersects-with", link: "https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/IT-GS-Kompendium_Einzel_PDFs_2023/06_APP_Anwendungen/APP_4_3_Relationale_Datenbanksysteme_Edition_2023.pdf?__blob=publicationFile&v=3#download=1", vergleichHref: "/vergleich/app-4-3/" }, { oldId: "SYS.3.2.1.A1-UA.1", relationship: "intersects-with", link: "https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/IT-GS-Kompendium_Einzel_PDFs_2023/07_SYS_IT_Systeme/SYS_3_2_1_Allgemeine_Smartphones_und_Tablets_Edition_2023.pdf?__blob=publicationFile&v=4#download=1", vergleichHref: "/vergleich/sys-3-2-1/" }]} />
 
-<p class="zusammenhang not-content" data-art="voraussetzung_von" data-pagefind-ignore><span>Ist Voraussetzung für:</span> <a href="/grundschutzpp/gc/#GC.5.1.4" title="Freigabe der Sicherheitsleitlinie">GC.5.1.4</a></p>
+<p class="zusammenhang not-content" data-art="voraussetzung_von" data-pagefind-ignore><span>Ist Voraussetzung für:</span> <a href="/grundschutzpp/gc/#GC.5.1.4" title="Freigabe der Informationssicherheitsleitlinie">GC.5.1.4</a></p>
 
-> Governance und Compliance MUSS eine für die Institution passende Sicherheitsleitlinie festlegen.
+> Governance und Compliance MUSS eine für die Institution passende Informationssicherheitsleitlinie festlegen.
 
-Die Sicherheitsleitlinie dient als zentrale Weisung und als Orientierung für alle sicherheitsrelevanten Entscheidungen und Aktivitäten und fördert ein gemeinsames Verständnis der Bedeutung und Ausrichtung der Informationssicherheit. Die Leitlinie für Informationssicherheit enthält insbesondere die Gesamtverantwortung und Verpflichtung der Institutionsleitung, Informationssicherheitsziele, eine Informationssicherheitsstrategie, die Benennung der Rollen und Zuständigkeiten sowie die Verpflichtung zur kontinuierlichen Verbesserung.
+Die Informationssicherheitsleitlinie ist das zentrale Dokument des ISMS. Sie dient als zentrale Weisung und als Orientierung für alle sicherheitsrelevanten Entscheidungen und Aktivitäten und fördert ein gemeinsames Verständnis der Bedeutung und Ausrichtung der Informationssicherheit. Die Leitlinie für Informationssicherheit enthält insbesondere
+-  die Gesamtverantwortung und Verpflichtung der Institutionsleitung
+-  Informationssicherheitsziele
+-  eine Informationssicherheitsstrategie
+-  die Benennung der Rollen und Zuständigkeiten
+- die Forderung zur Erfüllung und Einhaltung relevanter Anforderungen
+ sowie die Verpflichtung zur kontinuierlichen Verbesserung.
 
-#### GC.5.1.4 – Freigabe der Sicherheitsleitlinie {#GC.5.1.4}
+#### GC.5.1.4 – Freigabe der Informationssicherheitsleitlinie {#GC.5.1.4}
 
 <span class="sr-only" aria-hidden="true" data-pagefind-weight="10">GC.5.1.4</span>
 
 <ControlMeta modalVerb="MUSS" secLevel="normal-SdT" effort="0" tags={[{ name: "Führungsverantwortung", slug: "fuehrungsverantwortung", hint: "Verantwortung von Leitungs- und Führungskräften, Sicherheitsziele festzulegen, Maßnahmen zu unterstützen und deren Umsetzung wirksam zu steuern." }]} noTarget document={{ name: "Informationssicherheitsleitlinie", slug: "informationssicherheitsleitlinie" }} />
 
-<p class="zusammenhang not-content" data-art="voraussetzung" data-pagefind-ignore><span>Voraussetzung laut Katalog:</span> <a href="/grundschutzpp/gc/#GC.5.1.3" title="Erstellung einer Sicherheitsleitlinie">GC.5.1.3</a></p>
+<p class="zusammenhang not-content" data-art="voraussetzung" data-pagefind-ignore><span>Voraussetzung laut Katalog:</span> <a href="/grundschutzpp/gc/#GC.5.1.3" title="Erstellung einer Informationssicherheitsleitlinie">GC.5.1.3</a></p>
 
-> Governance und Compliance MUSS die festgelegte Sicherheitsleitlinie durch die Institutionsleitung autorisieren.
+> Governance und Compliance MUSS die festgelegte Informationssicherheitsleitlinie durch die Institutionsleitung autorisieren.
 
-Diese Autorisierung muss dokumentiert werden.
+Eine Autorisierung der Informationssicherheitsleitlinie durch die Institutionsleitung erfolgt durch Freigabe (Unterschrift) und anschließende Bekanntgabe.
 
 ## GC.6 Geltungsbereich {#GC.6}
 
-### GC.6.1 – Festlegung des Geltungsbereichs {#GC.6.1}
+### GC.6.1 – Festlegung des Anwendungsbereichs {#GC.6.1}
 
 <span class="sr-only" aria-hidden="true" data-pagefind-weight="10">GC.6.1</span>
 
@@ -229,9 +238,10 @@ Diese Autorisierung muss dokumentiert werden.
 <p class="zusammenhang not-content" data-art="voraussetzung_von" data-pagefind-ignore><span>Ist Voraussetzung für:</span> <a href="/grundschutzpp/stm/#STM.1.1" title="Definition und Abgrenzung des Informationsverbunds">STM.1.1</a></p>
 <p class="zusammenhang not-content" data-art="verwandt" data-pagefind-ignore><span>Verwandt laut Katalog:</span> <a href="/grundschutzpp/gc/#GC.7.1.1" title="Festlegung der Geschäftsprozesse">GC.7.1.1</a></p>
 
-> Governance und Compliance MUSS den nachvollziehbar abgegrenzten Geltungsbereich nach Freigabe der Institutionsleitung festlegen.
+> Governance und Compliance MUSS den nachvollziehbar abgegrenzten Anwendungsbereich nach Freigabe der Institutionsleitung festlegen.
 
-Der Geltungsbereich legt den formalen und organisatorischen Umfang (Scope) fest, in dem das ISMS angewendet wird. Es wird festgelegt, welche Institutionsbereiche und Tätigkeiten formell zum Geltungsbereich gehören und infrastrukturell abgegrenzt, welche Standorte und Systeme innerhalb des Geltungsbereichs liegen; welche externen Partner oder Dienstleister in das ISMS einzubeziehen sind und welche Bereiche bewusst nicht Bestandteil des Geltungsbereichs sind.
+Der Anwendungsbereich legt den formalen und organisatorischen Umfang (Scope) fest, in dem das ISMS angewendet wird. Es wird festgelegt, welche Institutionsbereiche und Tätigkeiten formell zum Anwendungsbereich gehören und es wird infrastrukturell abgegrenzt, welche Standorte und Systeme innerhalb des Anwendungsbereichs liegen; welche externen Partner oder Dienstleister in das ISMS einzubeziehen sind und welche Bereiche bewusst nicht Bestandteil des Anwendungsbereichs sind.
+Bei der Festlegung des Anwendungsbereichs ist außerdem wichtig, dass die betrachteten Geschäftsprozesse vollständig enthalten sind. Ein Anwendungsbereich kann einen oder mehrere Informationsverbünde enthalten. Ausgeschlossene Bereiche müssen gegenüber dem Anwendungsbereich wirksam abgegrenzt sein. Eine Abgrenzung, die nur dokumentiert, aber organisatorisch und technisch nicht durchgesetzt ist, ist keine Abgrenzung im Sinne dieser Anforderung.
 
 ## GC.7 Informationssicherheitseinstufung {#GC.7}
 
@@ -243,9 +253,9 @@ Der Geltungsbereich legt den formalen und organisatorischen Umfang (Scope) fest,
 
 <p class="zusammenhang not-content" data-art="verwandt" data-pagefind-ignore><span>Verwandt laut Katalog:</span> <a href="/grundschutzpp/stm/#STM.3.1" title="Überprüfung des gesetzten Sicherheitsniveaus">STM.3.1</a></p>
 
-> Governance und Compliance MUSS ein Verfahren für die Festlegung von Geschäftsprozessen und die Einstufung des Schutzbedarfs dieser Geschäftsprozesse oder den hierbei verarbeiteten Informationen verankern.
+> Governance und Compliance MUSS ein Verfahren für die Identifikation von Geschäftsprozessen und die Einstufung des Schutzbedarfs dieser Geschäftsprozesse oder der hierbei verarbeiteten Informationen verankern.
 
-Die Informationssicherheitseinstufung dient der systematischen Identifikation des Schutzbedarfs von Geschäftsprozessen und verarbeiteten Informationen. Hierbei wird zwischen dem Schutzbedarf „normal“ und „hoch“ unterschieden. Der prozessorientierte Ansatz stellt die Verbindung zwischen Geschäftsprozessen und Informationen in den Vordergrund. Die konkrete Ausgestaltung dieses Verfahrens obliegt der Instution(-sleitung).
+Die Informationssicherheitseinstufung dient der systematischen Identifikation des Schutzbedarfs von Geschäftsprozessen und verarbeiteten Informationen. Hierbei wird zwischen dem Schutzbedarf „normal“ und „hoch“ unterschieden. Der prozessorientierte Ansatz stellt die Verbindung zwischen Geschäftsprozessen und Informationen in den Vordergrund. Die konkrete Ausgestaltung dieses Verfahrens obliegt der Institution(-sleitung).
 
 #### GC.7.1.1 – Festlegung der Geschäftsprozesse {#GC.7.1.1}
 
@@ -254,11 +264,12 @@ Die Informationssicherheitseinstufung dient der systematischen Identifikation de
 <ControlMeta modalVerb="MUSS" secLevel="normal-SdT" effort="0" noTarget document={{ name: "Geschäftsprozesse", slug: "geschaeftsprozesse" }} predecessors={[{ oldId: "ORP.2.A3-UA.2", relationship: "intersects-with", link: "https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/IT-GS-Kompendium_Einzel_PDFs_2023/02_ORP_Organisation_und_Personal/ORP_2_Personal_Editon_2023.pdf?__blob=publicationFile&v=4#download=1", vergleichHref: "/vergleich/orp-2/" }]} />
 
 <p class="zusammenhang not-content" data-art="voraussetzung_von" data-pagefind-ignore><span>Ist Voraussetzung für:</span> <a href="/grundschutzpp/gc/#GC.7.1.2" title="Festlegung des Schutzbedarfs">GC.7.1.2</a></p>
-<p class="zusammenhang not-content" data-art="verwandt" data-pagefind-ignore><span>Verwandt laut Katalog:</span> <a href="/grundschutzpp/gc/#GC.6.1" title="Festlegung des Geltungsbereichs">GC.6.1</a></p>
+<p class="zusammenhang not-content" data-art="verwandt" data-pagefind-ignore><span>Verwandt laut Katalog:</span> <a href="/grundschutzpp/gc/#GC.6.1" title="Festlegung des Anwendungsbereichs">GC.6.1</a></p>
 
-> Governance und Compliance MUSS die Geschäftsprozesse oder Informationen die für den Geltungsbereich relevant sind festlegen.
+> Governance und Compliance MUSS die Geschäftsprozesse, die für den Anwendungsbereich relevant sind, festlegen.
 
-Hierbei kann oft auf bestehende Prozesslandkarten und Managementsysteme zurückgegriffen werden. Besteht noch keine Prozessübersicht in der Institution, so können die technischen und organisatorischen Praktiken als Ausgangsvorschlag für relevante Prozesse herangezogen werden (siehe Prozessschritt 2 - Anforderungsanalyse).
+Hierbei kann oft auf bestehende Prozesslandkarten und Managementsysteme zurückgegriffen werden.
+Besteht noch keine Prozessübersicht in der Institution, kann auf eine vereinfachte Methode zur Geschäftsprozessanalyse zurückgegriffen werden. Geschäftsprozesse bilden die Grundlage für die Schutzbedarfsfeststellung, die Identifizierung der Assets der Institution sowie für die Risikobetrachtung.
 
 #### GC.7.1.2 – Festlegung des Schutzbedarfs {#GC.7.1.2}
 
@@ -269,22 +280,36 @@ Hierbei kann oft auf bestehende Prozesslandkarten und Managementsysteme zurückg
 <p class="zusammenhang not-content" data-art="voraussetzung" data-pagefind-ignore><span>Voraussetzung laut Katalog:</span> <a href="/grundschutzpp/gc/#GC.7.1.1" title="Festlegung der Geschäftsprozesse">GC.7.1.1</a></p>
 <p class="zusammenhang not-content" data-art="voraussetzung_von" data-pagefind-ignore><span>Ist Voraussetzung für:</span> <a href="/grundschutzpp/gc/#GC.7.2" title="Geschäftsprozesse mit hohem Schutzbedarf">GC.7.2</a></p>
 
-> Governance und Compliance MUSS eine Einstufung des Schutzbedarfs der relevanten Geschäftsprozesse oder Informationen unter Berücksichtigung der Geschäftsziele und in Absprache mit der Institutionsleitung festlegen.
+> Governance und Compliance MUSS eine Einstufung des Schutzbedarfs der identifizierten Geschäftsprozesse unter Berücksichtigung der Geschäftsziele und in Absprache mit der Institutionsleitung festlegen.
 
-Das Ergebnis der Schutzbedarfsfeststellung ist eine Übersicht des Schutzbedarfs der zu verarbeitenden Informationen, sowie der Relevanz der Geschäftsprozesse. Die Einstufung erfolgt dabei in den Stufen „normal“ oder „hoch“. Die Einstufung richtet sich nach der Bedeutung des Geschäftsprozess für die Geschäftsziele oder den gesetzlichen Auftrag der Institution. Priorität für die weitere Abarbeitung hat zunächst der wichtigste Geschäftsprozess, d.h. derjenige Geschäftsprozess, dessen Informationsschutz für den Fortbestand der Institution von essentieller Bedeutung ist. Die Entscheidung darüber, welcher Geschäftsprozess am wichtigsten ist, obliegt der Institutionsleitung. Droht bei einer Verletzung der Vertraulichkeit, Integrität oder Verfügbarkeit von Informationen in diesem Geschäftsprozess ein existenzbedrohender finanzieller oder existenzbedrohender Reputationsschaden oder sind folgenschwere Auswirkungen einer Verletzung der Sicherheitsziele auf die Geschäftsziele oder bestehende Verpflichtungen zu befürchten, so ist der Schutzbedarf des Prozesses als hoch einzustufen. Das gleiche gilt, wenn innerhalb eines Geschäftsprozesses Informationen verarbeitet werden, die als besonders vertraulich eingestuft werden.
+Das Ergebnis der Schutzbedarfsfeststellung ist eine Übersicht des Schutzbedarfs der identifizierten Geschäftsprozesse.
+Bei der Schutzbedarfsfeststellung wird für die erfassten Geschäftsprozesse entschieden, welchen Schutzbedarf sie bezüglich der Grundwerte Vertraulichkeit, Integrität und Verfügbarkeit besitzen. Institutionen können eigene Grundwerte nach Bedarf hinzufügen. Hierbei sind die im Geschäftsprozess verarbeiteten Informationen heranzuziehen. Der Schutzbedarf orientiert sich an den möglichen Schäden, die mit einer Beeinträchtigung der jeweiligen Geschäftsprozesse verbunden sind.
+Die Einstufung richtet sich nach der Bedeutung des Geschäftsprozesses für die Geschäftsziele oder den gesetzlichen Auftrag der Institution und erfolgt dabei in den Stufen „normal“ (die Auswirkungen sind begrenzt und überschaubar) oder „hoch“ (die Auswirkungen können beträchtlich sein). Priorität für die weitere Abarbeitung hat zunächst der wichtigste Geschäftsprozess, d.h. derjenige Geschäftsprozess, dessen Informationsschutz für den Fortbestand der Institution von essentieller Bedeutung ist. Die Entscheidung darüber, welcher Geschäftsprozess am wichtigsten ist, obliegt der Institutionsleitung. Droht bei einer Verletzung der Vertraulichkeit, Integrität oder Verfügbarkeit von Informationen in diesem Geschäftsprozess ein existenzbedrohender finanzieller oder existenzbedrohender Reputationsschaden oder sind folgenschwere Auswirkungen einer Verletzung der Sicherheitsziele auf die Geschäftsziele oder bestehende Verpflichtungen zu befürchten, so ist der Schutzbedarf des Prozesses als hoch einzustufen. Das Gleiche gilt, wenn innerhalb eines Geschäftsprozesses Informationen verarbeitet werden, die als besonders vertraulich eingestuft werden.
+Die Institution kann darüber hinaus optional weitere eigene Schutzbedarfskategorien für sich definieren. Die eigenen Schutzbedarfskategorien sind hierbei auf die regulären Schutzbedarfskategorien des Grundschutzes zu mappen. Im Ergebnis muss für ein zertifizierbares ISMS in der niedrigsten Kategorie stets der Stand der Technik eingehalten werden.
+Die Zielobjekte, die ein Geschäftsprozess nutzt, erben seinen Schutzbedarf. Nutzen mehrere Geschäftsprozesse dasselbe Zielobjekt, erhält das Zielobjekt je Grundwert den höchsten Schutzbedarf dieser Geschäftsprozesse (Maximumprinzip).
+Von diesem Ergebnis darf die Institution in zwei Fällen mit dokumentierter Begründung abweichen: Verarbeitet ein Zielobjekt Informationen mehrerer Geschäftsprozesse mit normalem Schutzbedarf, kann die Häufung zu einem hohen Schutzbedarf des Zielobjekts führen (Kumulationseffekt). Verteilt sich die Verarbeitung eines Geschäftsprozesses mit hohem Schutzbedarf so auf mehrere Zielobjekte, dass ein einzelnes Zielobjekt nur einen unwesentlichen Teil trägt, kann der Schutzbedarf dieses Zielobjekts normal sein (Verteilungseffekt).
 
 ### GC.7.2 – Geschäftsprozesse mit hohem Schutzbedarf {#GC.7.2}
 
 <span class="sr-only" aria-hidden="true" data-pagefind-weight="10">GC.7.2</span>
 
-<ControlMeta modalVerb="MUSS" secLevel="normal-SdT" effort="0" noTarget document={{ name: "Risikobetrachtung", slug: "risikobetrachtung" }} />
+<ControlMeta modalVerb="MUSS" secLevel="normal-SdT" effort="0" noTarget />
 
 <p class="zusammenhang not-content" data-art="voraussetzung" data-pagefind-ignore><span>Voraussetzung laut Katalog:</span> <a href="/grundschutzpp/gc/#GC.7.1.2" title="Festlegung des Schutzbedarfs">GC.7.1.2</a>, <a href="/grundschutzpp/gc/#GC.12.1" title="Methodik für das Risikomanagement">GC.12.1</a></p>
 <p class="zusammenhang not-content" data-art="verwandt" data-pagefind-ignore><span>Verwandt laut Katalog:</span> <a href="/grundschutzpp/stm/#STM.4.1" title="Durchführung der Risikobetrachtung">STM.4.1</a></p>
 
-> Governance und Compliance MUSS eine dedizierte Risikobetrachtung von Geschäftsprozessen oder Informationen mit hohem Schutzbedarf entsprechend der gewählten Methodik für das Informationssicherheitsrisikomanagement ausführen.
+> Governance und Compliance MUSS für Geschäftsprozesse mit hohem Schutzbedarf eine Risikobetrachtung ausführen.
 
-Diese Anforderung stellt den Aussprungpunkt in die Risikobetrachtung dar, deren konkrete Ausgestaltung nicht durch den GS++ vorgegeben wird. Gängige Standards als Basis für ein Risikomanagement sind die ISO27005, die ISO31000 oder der BSI Standard 200-3.
+Diese Anforderung stellt den Aussprungpunkt in die Risikobetrachtung dar, deren konkrete Ausgestaltung nicht durch den Grundschutz vorgegeben wird. Gängige Standards als Basis für ein Risikomanagement sind die ISO 27005, die ISO 31000 oder der BSI Standard 200-3.
+Als Hilfestellung zur Ermittlung eines hohen Schutzbedarfs können aber die nachfolgenden Schadensszenarien herangezogen werden:
+•	Verstoß gegen Gesetze/Vorschriften/Verträge, bei denen der Verstoß eine existenzbedrohende
+        Konsequenz für die Institution nach sich zieht
+•	Beeinträchtigung des informationellen Selbstbestimmungsrechts, wenn dies zu einem erheblichen
+        Reputationsschaden führt
+•	Beeinträchtigung der persönlichen Unversehrtheit
+•	Negative Innen- oder Außenwirkung, wenn die Reputation der Institution dadurch nachhaltig
+        geschädigt wird
+•	Finanzielle Auswirkungen, welche ein existenzbedrohendes Ausmaß annehmen
 
 ## GC.8 Ressourcen {#GC.8}
 
@@ -298,7 +323,7 @@ Diese Anforderung stellt den Aussprungpunkt in die Risikobetrachtung dar, deren 
 
 > Governance und Compliance MUSS ein Verfahren zur kontinuierlichen, wirtschaftlichen Planung von Ressourcen für das ISMS verankern.
 
-Die Ressourcenplanung berücksichtigt die personellen, finanziellen und materiellen bzw. technischen Ressourcen.
+Die Ressourcenplanung berücksichtigt die personellen, finanziellen und materiellen bzw. technischen Ressourcen. Die Institutionsleitung trägt die Verantwortung, die für das ISMS erforderlichen Ressourcen bereitzustellen.
 
 ## GC.9 Sicherheitsorganisation {#GC.9}
 
@@ -331,6 +356,7 @@ Im Rahmen des ISMS werden die Rollen hinsichtlich der Aufgaben, der dafür notwe
 > Governance und Compliance MUSS die Zuständigkeit für Informationssicherheit *[einer unabhängigen Person]* , welche unmittelbar der Institutionsleitung unterstellt ist, zuweisen.
 
 Informationssicherheit liegt in der Verantwortung der Institutionsleitung. Die operative Aufgabe „Informationssicherheit“ wird an einen Informationssicherheitsbeauftragten (ISB) delegiert, der diese Aufgabe innerhalb der Institution koordiniert und vorantreibt. Daher ist diese Rolle in jeder Institution (unabhängig von Art und Größe) zu besetzen. Je nach Art und Ausrichtung der Institution wird der ISB anders genannt. Häufige Titel sind neben dem Informationssicherheitsbeauftragten, Chief Information Security Officer (CISO) oder Informationssicherheitsmanager (ISM). Die Hauptaufgabe des ISB besteht darin, die Institutionsleitung bei deren Aufgabenwahrnehmung bezüglich der Informationssicherheit zu beraten und diese bei der Umsetzung zu unterstützen. Zu den ISB-Aufgaben gehört es u.a., den Sicherheitsprozess operativ zu steuern und zu koordinieren, die Institutionsleitung bei der Erstellung der Sicherheitsleitlinie zu unterstützen, die Erstellung des Sicherheitskonzepts und zugehöriger Teilkonzepte und Richtlinien zu koordinieren, den Umsetzungsplan für Sicherheitsmaßnahmen anzufertigen, sowie ihre Umsetzung zu initiieren und zu überprüfen, der Institutionsleitung und anderen Sicherheitsverantwortlichen über den Status der Informationssicherheit zu berichten, sicherheitsrelevante Projekte zu koordinieren, sicherheitsrelevante Vorfälle zu untersuchen, sowie Sensibilisierungen und Schulungen zur Informationssicherheit zu initiieren und zu koordinieren.
+Der ISB oder eine andere Rolle aus der Sicherheitsorganisation muss in sicherheitsrelevanten Projekten, beispielsweise bei der Einführung eines neuen Systems oder einer neuen Software, eingebunden und über die wesentlichen Inhalte informiert werden. Dies bedeutet nicht, dass der ISB eine aktive Rolle in allen sicherheitsrelevanten Projekten übernimmt. Es wird festgelegt, wann eine Beteiligung des ISBs erfolgt.
 
 ###### GC.9.1.1.1.1 – Ressourcen für den Informationssicherheitsbeauftragten {#GC.9.1.1.1.1}
 
@@ -340,9 +366,9 @@ Informationssicherheit liegt in der Verantwortung der Institutionsleitung. Die o
 
 > Governance und Compliance MUSS dem Informationssicherheitsbeauftragten hinreichende Ressourcen zuweisen.
 
-Zu den Aufgaben des ISB gehören beispielsweise die Beratung der Institutionsleitung zur Informationssicherheit, die Koordinierung der Erstellung von Richtlinien und Sicherheitskonzepten und die Untersuchung von Sicherheitsvorfällen. Ohne ausreichende Ressourcen, können diese Aufgaben nicht wirksam und nachhaltig wahrgenommen werden, was zu Sicherheitsrisiken führen kann. In kleinen Institutionen kann die Funktion des ISB auch von einem qualifizierten Mitarbeiter neben anderen Aufgaben wahrgenommen werden. Maßgeblich ist, dass dem ISB ausreichend Zeit für seine Aufgaben zugebilligt wird und er in keinem Interessenskonflikt mit anderen Aufgaben steht. In größeren Instituionen kann ein höherer Bedarf an Personal- und Sachkosten erforderlich sein.
+Ohne ausreichende Ressourcen können diese Aufgaben nicht wirksam und nachhaltig wahrgenommen werden, was zu Sicherheitsrisiken führen kann. In kleinen Institutionen kann die Funktion des ISB auch von einem qualifizierten Mitarbeiter neben anderen Aufgaben wahrgenommen werden. Maßgeblich ist, dass dem ISB ausreichend Zeit für seine Aufgaben zugebilligt wird und er in keinem Interessenskonflikt mit anderen Aufgaben steht. In größeren Institutionen kann ein höherer Bedarf an Personal- und Sachkosten erforderlich sein.
 
-###### GC.9.1.1.1.2 – Vorspracherecht {#GC.9.1.1.1.2}
+###### GC.9.1.1.1.2 – Verantwortung und Vorspracherecht des Informationssicherheitsbeauftragten {#GC.9.1.1.1.2}
 
 <span class="sr-only" aria-hidden="true" data-pagefind-weight="10">GC.9.1.1.1.2</span>
 
@@ -350,7 +376,7 @@ Zu den Aufgaben des ISB gehören beispielsweise die Beratung der Institutionslei
 
 > Governance und Compliance MUSS das direkte Vorspracherecht des Informationssicherheitsbeauftragten bei der Institutionsleitung verankern.
 
-Das Vorspracherecht trägt dazu bei, dass die Institutionsleitung ein vollständiges und unverfälschtes Bild über den Stand der Informationssicherheit erhält. Ohne dieses direkte Vorsprachrecht kann es passieren, dass andere Organisationseinheiten sicherheitsrelevante Informationen in der Weitergabe beeinflussen. Zum Beispiel könnte ein ISB dem Leitungsstab zugeordnet sein.
+Das Vorspracherecht trägt dazu bei, dass die Institutionsleitung ein vollständiges und unverfälschtes Bild über den Stand der Informationssicherheit erhält. Ohne dieses direkte Vorspracherecht kann es passieren, dass andere Organisationseinheiten sicherheitsrelevante Informationen in der Weitergabe beeinflussen. Der ISB ist deshalb unmittelbar der Institutionsleitung zu unterstellen.
 
 ##### GC.9.1.1.2 – Stellvertreterregelungen {#GC.9.1.1.2}
 
@@ -370,7 +396,7 @@ Eine kontinuierliche Handlungsunfähigkeit der Sicherheitsorganisation kann nur 
 
 > Governance und Compliance MUSS Maßnahmen zur Vermeidung von Interessenkonflikten bei der Festlegung von Rollen und Zuständigkeiten des ISMS festlegen.
 
-Für die Vermeidung von Interessenkonflikten wird insbesondere die Zuordnung konkurrierender Rollen (bspw. ausführender und prüfender oder freigebender Rollen) vermieden. Dies erfolgt beispielsweise durch eine entsprechende Etablierung von Rollen in der Aufbauorganisation (z. B. Informationssicherheitsbeauftragter als Stabtelle). Es können aber auch weitere Maßnahmen (z. B. Vier-Augen-Prinzip) genutzt werden.
+Für die Vermeidung von Interessenkonflikten wird insbesondere die Zuordnung konkurrierender Rollen (bspw. ausführender und prüfender oder freigebender Rollen) vermieden. Dies erfolgt beispielsweise durch eine entsprechende Etablierung von Rollen in der Aufbauorganisation (z. B. Informationssicherheitsbeauftragter als Stabstelle). Es können auch weitere Maßnahmen (z. B. Vier-Augen-Prinzip) genutzt werden.
 
 ##### GC.9.1.1.4 – Sicherstellung der Qualifikation {#GC.9.1.1.4}
 
@@ -378,7 +404,7 @@ Für die Vermeidung von Interessenkonflikten wird insbesondere die Zuordnung kon
 
 <ControlMeta modalVerb="MUSS" secLevel="normal-SdT" effort="0" noTarget document={{ name: "Tätigkeits- & Rollenbeschreibung", slug: "taetigkeits-rollenbeschreibung" }} />
 
-> Governance und Compliance MUSS für jeden Rollen- und Verantwortungsträger die erforderlichen Anforderungen und Fähigkeiten festlegen.
+> Governance und Compliance MUSS für informationssicherheitsrelevante Rollen die erforderlichen Qualifikationsanforderungen festlegen.
 
 Für jeden Rollen- und Verantwortungsträger werden die Anforderungen und Fähigkeiten festgelegt.
 

@@ -30,7 +30,8 @@ class HandgeschriebeneZahlen(unittest.TestCase):
         cls.g = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cls.g)
         cls.g.TARGETS.update(cls.g.load_targets())
-        cls.catalog = json.loads(cls.g.CATALOG_FILE.read_text())["catalog"]
+        # Wie main(): erst das Format vom 2026-12-18 uebersetzen.
+        cls.catalog = cls.g.normalisiere_bsi_format(json.loads(cls.g.CATALOG_FILE.read_text())["catalog"])
         # Wie main(): die Einordnung der Praktiken kommt aus practices.csv des BSI (GRUNDSCHUTZPP_PRACTICES).
         cls.g.check_gruppenlisten(cls.catalog)
         cls.mapping = json.loads(cls.g.MAPPING_FILE.read_text())
@@ -59,23 +60,25 @@ class HandgeschriebeneZahlen(unittest.TestCase):
         self.assertEqual(self.problems(), [])
 
     def test_falsche_zahl_im_text_wird_gefunden(self):
-        self.edit("methodik.mdx", "Im Katalog sind das **263**.", "Im Katalog sind das **264**.")
+        self.edit("methodik.mdx", "Im Katalog sind das **269**.", "Im Katalog sind das **264**.")
         meldungen = self.problems()
         self.assertEqual(len(meldungen), 1, meldungen)
         self.assertIn("methodik.mdx", meldungen[0])
         self.assertIn("264", meldungen[0])
-        self.assertIn("263", meldungen[0])
+        self.assertIn("269", meldungen[0])
 
     def test_zahlen_der_rollenseiten_kommen_aus_den_daten(self):
-        # "sechs Praktiken" (ISB), "14 Themenfelder" (Devs) und "47 Stück" (ISB, Gefaehrdungen) standen bis
+        # "sechs Praktiken" (ISB, seit 2026-12-18 sieben: Methodik und Risiko), "14 Themenfelder" (Devs) und "47 Stück" (ISB, Gefaehrdungen) standen bis
         # 2026-12-15 fest im Generatortext und brauchten deshalb einen Eintrag in handwritten_claims(). Jetzt
         # zaehlt der Generator selbst. Gegentest: eine siebte Praktik, ein fuenfzehntes Themenfeld und eine
         # 48. Gefaehrdung in basethreats.csv dazu.
         g = self.g
         gruppen = {x["id"]: x for x in self.catalog["groups"]}
         eintrag = lambda x: (x["id"], x["title"], x["id"].lower(), "Zusammenfassung.")
+        # Wie main(): die ISB-Seite zeigt Methodik und Risikomanagement (seit 2026-12-18 eigener Schwerpunkt).
         management = [eintrag(x) for x in self.catalog["groups"] if x["id"] in g.MANAGEMENT_CYCLE_IDS]
-        themen = [eintrag(x) for x in self.catalog["groups"] if x["id"] not in g.MANAGEMENT_CYCLE_IDS]
+        management += [eintrag(x) for x in self.catalog["groups"] if x["id"] in g.RISIKO_GROUPS]
+        themen = [eintrag(x) for x in self.catalog["groups"] if x["id"] not in g.MANAGEMENT_CYCLE_IDS and x["id"] not in g.RISIKO_GROUPS]
         extra = ("XTRA", "Extra", "xtra", "Zusammenfassung.")
         gruppen["XTRA"] = {"id": "XTRA", "title": "Extra", "controls": []}
         alt = (g.ROLLEN_OUT_DIR, g.PDCA_SEQUENCE, g.DEV_ORG_GROUPS, g.load_basethreat_definitions)
@@ -84,7 +87,7 @@ class HandgeschriebeneZahlen(unittest.TestCase):
             g.ROLLEN_OUT_DIR = Path(self.tmp.name) / "rollen"
             g.render_isb_page(management, gruppen)
             g.render_devs_page(themen, gruppen)
-            self.assertIn("Die sechs Praktiken im Detail", (g.ROLLEN_OUT_DIR / "isb.mdx").read_text())
+            self.assertIn(f"Die {g.zahlwort(len(management))} Praktiken im Detail", (g.ROLLEN_OUT_DIR / "isb.mdx").read_text())
             self.assertIn(f"(BSI, {len(definitionen)} Stück)", (g.ROLLEN_OUT_DIR / "isb.mdx").read_text())
             devs = (g.ROLLEN_OUT_DIR / "devs.mdx").read_text()
             # Jedes Themenfeld steht genau einmal auf der Seite, und die Einteilung nennt ihre Quelle (das BSI).
@@ -97,8 +100,8 @@ class HandgeschriebeneZahlen(unittest.TestCase):
             g.render_isb_page(management + [extra], gruppen)
             g.render_devs_page(themen + [extra], gruppen)
             isb = (g.ROLLEN_OUT_DIR / "isb.mdx").read_text()
-            self.assertIn("Die sieben Praktiken im Detail", isb)
-            self.assertIn("Dieselben sieben Praktiken als Liste", isb)
+            self.assertIn(f"Die {g.zahlwort(len(management) + 1)} Praktiken im Detail", isb)
+            self.assertIn(f"Dieselben {g.zahlwort(len(management) + 1)} Praktiken als Liste", isb)
             self.assertIn(f"(BSI, {len(definitionen) + 1} Stück)", isb)
             self.assertEqual((g.ROLLEN_OUT_DIR / "devs.mdx").read_text().count('<span class="practice-id">'), len(themen) + 1)
         finally:
@@ -118,9 +121,9 @@ class HandgeschriebeneZahlen(unittest.TestCase):
 
     def test_datum_nach_dem_katalog_wird_gemeldet(self):
         # Ein Datum, das nach dem Katalogstand liegt, kann nicht stimmen (Tippfehler, falscher Stand).
-        self.edit("methodik.mdx", "(Stand 19.11.2026,", "(Stand 31.12.2026,")
-        self.edit("en/methodik.mdx", "(version 19 November 2026,", "(version 31 December 2026,")
-        self.edit("befunde/drei-sollte-mit-stufe-erhoeht.mdx", "(Version 2026-11-19,", "(Version 2026-12-31,")
+        self.edit("methodik.mdx", "(Stand 18.12.2026,", "(Stand 31.12.2026,")
+        self.edit("en/methodik.mdx", "(version 18 December 2026,", "(version 31 December 2026,")
+        self.edit("befunde/drei-sollte-mit-stufe-erhoeht.mdx", "(Version 2026-12-18,", "(Version 2026-12-31,")
         dateien = sorted(m.split(":")[0] for m in self.problems())
         self.assertEqual(dateien, ["befunde/drei-sollte-mit-stufe-erhoeht.mdx", "en/methodik.mdx", "methodik.mdx"])
 

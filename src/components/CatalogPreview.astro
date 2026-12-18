@@ -11,6 +11,7 @@
  */
 import landing from '../data/landing.json';
 import upstream from '../data/upstream.json';
+import { anforderungHref } from '../lib/orte';
 
 interface Props {
 	rawExcerpt?: string;
@@ -101,7 +102,8 @@ const zeilen = echterAuszug ? baueAuszug(sample.raw) : [];
 // Dateien nicht an, ein #L123 liefe ins Leere (geprüft 2026-12-11). Nur beim echten Auszug; die
 // 404-Seite übergibt ihren eigenen und bekommt keinen Link.
 const quelleHref = echterAuszug ? `${upstream.repository}/tree/${upstream.commit}/${upstream.dateien[0].split('/').slice(0, -1).join('/')}` : undefined;
-const href = Astro.props.id === undefined ? `/grundschutzpp/${id.split('.')[0].toLowerCase()}/#${id}` : undefined;
+// Über die heutige Stelle der Anforderung (lib/orte), nicht über das Präfix der ID.
+const href = Astro.props.id === undefined ? anforderungHref(id) : undefined;
 ---
 
 <figure class:list={['catalog-preview', { standalone }]} data-pagefind-ignore>

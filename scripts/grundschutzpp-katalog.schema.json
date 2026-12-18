@@ -35,7 +35,7 @@
       }
     },
     "gruppen": {
-      "description": "Die Gruppen unterhalb der Praktiken (zweite Ebene des Katalogs). Die id ist eindeutig. Die uuid ist es NICHT: Gruppen mit demselben Titel in verschiedenen Praktiken (zum Beispiel Grundlagen) tragen dieselbe uuid, sie benennt das Thema und nicht die einzelne Gruppe. Optional, weil aeltere Dateien das Feld nicht haben.",
+      "description": "Die Gruppen unterhalb der Praktiken (zweite Ebene des Katalogs). Die id ist eindeutig. Die uuid ist es nicht sicher: bis 2026-12-17 trugen Gruppen mit demselben Titel in verschiedenen Praktiken (zum Beispiel Grundlagen) dieselbe uuid; seit dem BSI-Stand vom 2026-12-18 ist jede eindeutig, zugesagt ist das nicht. Optional, weil aeltere Dateien das Feld nicht haben.",
       "type": "array",
       "items": {
         "type": "object",
@@ -69,7 +69,7 @@
           "titel": { "type": "string", "minLength": 1 },
           "praktik_id": { "type": "string", "minLength": 1 },
           "praktik": { "type": "string", "minLength": 1 },
-          "gruppe_id": { "description": "Die id der Gruppe der zweiten Ebene, in der die Anforderung liegt (auch eine Unteranforderung). Optional, weil aeltere Dateien das Feld nicht haben.", "type": "string", "pattern": "^[A-Z]+(\\.[0-9]+)+$" },
+          "gruppe_id": { "description": "Die id der Gruppe der zweiten Ebene, in der die Anforderung liegt (auch eine Unteranforderung). Fehlt, wenn die Anforderung direkt an ihrer Praktik haengt, ohne Gruppe (seit dem BSI-Stand vom 2026-12-18 in den Praktiken RRM und RBT), und in aelteren Dateien, die das Feld noch nicht haben (vor 2026-12-17).", "type": "string", "pattern": "^[A-Z]+(\\.[0-9]+)+$" },
           "tags": { "description": "Die Tags der Anforderung in der Reihenfolge des Katalogs, leer wenn sie keine hat. Optional, weil aeltere Dateien das Feld nicht haben.", "type": "array", "items": { "type": "string" } },
           "anforderung": { "type": "string", "minLength": 1 },
           "erlaeuterung": { "description": "Umsetzungshinweis des BSI (OSCAL guidance), Platzhalter als [Label], leer wenn es keinen gibt. Optional, weil aeltere Dateien das Feld nicht haben.", "type": "string" },

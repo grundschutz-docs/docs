@@ -49,18 +49,28 @@ def pruefe(zeilen, referenz=None, parameter_uuids=None):
     return probleme
 
 
+def kennung(knoten):
+    """Die lesbare Kennung eines Knotens, auf eigenem Weg (ohne den Generator): bis 2026-12-17 die "id", seit dem
+    BSI-Stand vom 2026-12-18 ist die id "_<uuid>" und die Kennung steht im Prop "label"."""
+    i = knoten.get("id")
+    if isinstance(i, str) and i.startswith("_"):
+        werte = [p.get("value") for p in knoten.get("props", []) or [] if p.get("name") == "label"]
+        return werte[0] if len(werte) == 1 else None
+    return i
+
+
 def uuids_im_rohkatalog(pfad):
     """ID -> UUID, auf eigenem Weg: jeder Knoten mit "class" und einer Anforderungs-ID, egal wo im Baum."""
     gefunden = {}
 
     def gehe(knoten):
         if isinstance(knoten, dict):
-            kennung = knoten.get("id")
-            if "class" in knoten and isinstance(kennung, str) and ID.fullmatch(kennung):
+            k = kennung(knoten)
+            if "class" in knoten and isinstance(k, str) and ID.fullmatch(k):
                 werte = [p["value"] for p in knoten.get("props", []) if p.get("name") == "alt-identifier"]
                 if len(werte) != 1:
-                    raise AssertionError(f"{kennung}: {len(werte)} alt-identifier statt genau einer")
-                gefunden[kennung] = werte[0]
+                    raise AssertionError(f"{k}: {len(werte)} alt-identifier statt genau einer")
+                gefunden[k] = werte[0]
             for wert in knoten.values():
                 gehe(wert)
         elif isinstance(knoten, list):
@@ -77,7 +87,7 @@ def parameter_uuids_im_rohkatalog(pfad):
 
     def gehe(knoten):
         if isinstance(knoten, dict):
-            if "class" in knoten and isinstance(knoten.get("id"), str) and ID.fullmatch(knoten["id"]):
+            if "class" in knoten and isinstance(kennung(knoten), str) and ID.fullmatch(kennung(knoten)):
                 for par in knoten.get("params", []):
                     gefunden.update(p["value"] for p in par.get("props", []) if p.get("name") == "alt-identifier")
             for wert in knoten.values():
@@ -114,11 +124,17 @@ def parameter_im_rohkatalog(pfad):
 
     def gehe(knoten):
         if isinstance(knoten, dict):
-            if "class" in knoten and isinstance(knoten.get("id"), str) and ID.fullmatch(knoten["id"]) and knoten.get("params"):
-                gefunden[knoten["id"]] = [
+            if "class" in knoten and isinstance(kennung(knoten), str) and ID.fullmatch(kennung(knoten)) and knoten.get("params"):
+                # Nur Parameter, die das Statement einsetzt: seit 2026-12-18 definiert das BSI zwei, die in keinem
+                # Text stehen (DET.5.8.1, REA.2.7). Sie sind keine Festlegung.
+                text = " ".join(t.get("prose", "") for t in knoten.get("parts", []) if t.get("name") == "statement")
+                eingesetzt = [
                     (par.get("label"), next(p["value"] for p in par.get("props", []) if p.get("name") == "alt-identifier"))
                     for par in knoten["params"]
+                    if f"insert: param, {par['id']} " in text
                 ]
+                if eingesetzt:
+                    gefunden[kennung(knoten)] = eingesetzt
             for wert in knoten.values():
                 gehe(wert)
         elif isinstance(knoten, list):
@@ -146,9 +162,10 @@ def pruefe_gruppen_und_tags(daten):
         probleme.append("eine Gruppen-uuid hat nicht die Form einer UUID")
     if {z["uuid"] for z in zeilen} & {g["uuid"] for g in gruppen}:
         probleme.append("die uuid einer Gruppe ist die einer Anforderung")
-    if any(z["gruppe_id"] not in set(ids) for z in zeilen):
+    # Seit dem BSI-Stand vom 2026-12-18 haengen Anforderungen auch direkt an einer Praktik; sie haben keine gruppe_id.
+    if any(z["gruppe_id"] not in set(ids) for z in zeilen if "gruppe_id" in z):
         probleme.append("eine Anforderung nennt eine unbekannte Gruppe")
-    if {z["gruppe_id"] for z in zeilen} != set(ids):
+    if {z["gruppe_id"] for z in zeilen if "gruppe_id" in z} != set(ids):
         probleme.append("eine Gruppe ohne Anforderung")
     namen = [t["tag"] for t in tags]
     if len(set(namen)) != len(namen):
@@ -167,18 +184,19 @@ def gruppen_im_rohkatalog(pfad):
 
     def sammle(knoten, gid):
         for c in knoten.get("controls", []):
-            gruppe_von[c["id"]] = gid
+            gruppe_von[kennung(c)] = gid
             wert = next((p["value"] for p in c.get("props", []) if p.get("name") == "tags"), "")
-            tags[c["id"]] = [t.strip() for t in wert.split(",") if t.strip()]
+            tags[kennung(c)] = [t.strip() for t in wert.split(",") if t.strip()]
             sammle(c, gid)
         for g in knoten.get("groups", []):
             sammle(g, gid)
 
     for praktik in wurzel["groups"]:
+        sammle({"controls": praktik.get("controls", [])}, None)  # direkt an der Praktik: keine Gruppe
         for g in praktik.get("groups", []):
             u = [p["value"] for p in g.get("props", []) if p.get("name") == "alt-identifier"]
-            gruppen.append({"id": g["id"], "uuid": u[0], "titel": g["title"], "praktik_id": praktik["id"]})
-            sammle(g, g["id"])
+            gruppen.append({"id": kennung(g), "uuid": u[0], "titel": g["title"], "praktik_id": kennung(praktik)})
+            sammle(g, kennung(g))
     return gruppen, gruppe_von, tags
 
 
@@ -226,15 +244,17 @@ class UuidImExport(unittest.TestCase):
     def test_gruppen_und_tags_sind_in_sich_stimmig(self):
         self.assertEqual(pruefe_gruppen_und_tags(self.daten), [])
 
-    def test_gruppen_uuid_ist_nicht_eindeutig_aber_der_titel_je_uuid_schon(self):
-        # Eine Eigenschaft der BSI-Daten, die ein Verbraucher kennen muss: weniger UUIDs als Gruppen.
+    def test_gruppen_id_ist_eindeutig_die_uuid_seit_dem_18_12(self):
+        # Bis 2026-12-17 trugen Gruppen gleichen Titels dieselbe UUID (139 Gruppen, 135 UUIDs). Seit dem BSI-Stand vom
+        # 2026-12-18 ist jede eindeutig; zugesagt ist das nicht, das Schema sagt es so. Aendert es sich wieder, schlaegt
+        # dieser Test an und das Schema ist zu pruefen.
         uuids = {g["uuid"] for g in self.daten["gruppen"]}
-        self.assertLess(len(uuids), len(self.daten["gruppen"]))
+        self.assertEqual(len(uuids), len(self.daten["gruppen"]))
         self.assertEqual(len({g["id"] for g in self.daten["gruppen"]}), len(self.daten["gruppen"]))
 
     def test_festlegungen_tragen_eine_gueltige_eindeutige_parameter_uuid(self):
         self.assertEqual(pruefe_festlegungen(self.daten["festlegungen"]), [])
-        self.assertEqual(len(self.daten["festlegungen"]), 225)
+        self.assertEqual(len(self.daten["festlegungen"]), 226)  # BSI-Stand vom 2026-12-18 (vorher 225)
         # Nicht die UUID einer Anforderung: das Feld heisst deshalb nicht "uuid".
         self.assertFalse({f["parameter_uuid"] for f in self.daten["festlegungen"]} & {z["uuid"] for z in self.zeilen})
 
@@ -353,7 +373,7 @@ class UuidGegenOscal(unittest.TestCase):
         gruppen, gruppe_von, tags = gruppen_im_rohkatalog(os.environ["GRUNDSCHUTZPP_CATALOG"])
         d = json.loads(JSON.read_text(encoding="utf-8"))
         self.assertEqual(d["gruppen"], gruppen)
-        self.assertEqual({z["id"]: z["gruppe_id"] for z in d["anforderungen"]}, gruppe_von)
+        self.assertEqual({z["id"]: z.get("gruppe_id") for z in d["anforderungen"]}, gruppe_von)
         self.assertEqual({z["id"]: z["tags"] for z in d["anforderungen"]}, tags)
         # Der Katalog hat sie, sonst waere die Pruefung leer.
         self.assertGreater(len(gruppen), 100)
@@ -368,7 +388,7 @@ class UuidGegenOscal(unittest.TestCase):
 
     def test_parameter_uuid_ist_die_alt_identifier_desselben_parameters(self):
         referenz = parameter_im_rohkatalog(os.environ["GRUNDSCHUTZPP_CATALOG"])
-        self.assertEqual(sum(len(v) for v in referenz.values()), 225)
+        self.assertEqual(sum(len(v) for v in referenz.values()), 226)  # BSI-Stand vom 2026-12-18 (vorher 225)
         f = json.loads(JSON.read_text(encoding="utf-8"))["festlegungen"]
         self.assertEqual(pruefe_festlegungen(f, referenz), [])
 
@@ -394,13 +414,13 @@ def hinweise_im_rohkatalog(pfad):
         if isinstance(knoten, dict):
             for par in knoten.get("params", []) or []:
                 label[par["id"]] = par.get("label")
-            if "class" in knoten and isinstance(knoten.get("id"), str) and ID.fullmatch(knoten["id"]):
+            if "class" in knoten and isinstance(kennung(knoten), str) and ID.fullmatch(kennung(knoten)):
                 hinweis = "".join(t.get("prose", "") for t in knoten.get("parts", []) if t.get("name") == "guidance")
                 zusatz = ""
                 for t in knoten.get("parts", []):
                     if t.get("name") == "statement":
                         zusatz = next((p["value"] for p in t.get("props", []) if p.get("name") == "result_specification"), "")
-                roh[knoten["id"]] = (hinweis, zusatz)
+                roh[kennung(knoten)] = (hinweis, zusatz)
             for wert in knoten.values():
                 gehe(wert)
         elif isinstance(knoten, list):
