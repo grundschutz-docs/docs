@@ -128,6 +128,18 @@ Behoben:
   fehlen, statt sie still zu verwerfen. Beinahe wäre das bei dieser Korrektur passiert:
   Unsere lokale Kopie des BSI-Repositorys reichte nur bis September zurück.
 
+Damit dieselbe Annahme nicht ein drittes Mal unbemerkt bleibt, prüfen seitdem Maschinen statt Merksätze:
+
+- Ein Test nummeriert den ganzen Katalog absichtlich um, sodass hunderte IDs eine andere
+  Anforderung bezeichnen, und erwartet, dass Änderungsprotokoll und Vergleichsseiten
+  nichts Inhaltliches melden. Gegen den Stand vor dieser Korrektur und gegen eine
+  Zuordnung über die ID schlägt er an; er hätte beide Befunde gefunden.
+- Die Erzeugung der Seiten bricht ab, wenn die Kopie des BSI-Repositorys nur eine
+  verkürzte Historie hat.
+- Sie hält auch an, wenn eine Anforderung bei gleichem Titel und Text eine neue UUID
+  bekommt. Dann prüft ein Mensch, statt dass das Protokoll still „entfernt“ und „neu“
+  meldet.
+
 Dabei aufgefallen: Am 13. August 2026 hat das BSI die UUIDs der Parameter neu vergeben (bei 208 Anforderungen), einige der alten UUIDs an andere Parameter. Seitdem sind sie stabil. Das
 Änderungsprotokoll führt das jetzt als technische Änderung. Die UUIDs der
 Anforderungen waren davon nicht betroffen.
