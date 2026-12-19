@@ -1,5 +1,5 @@
 // Die Filter der Exportseite laufen bei keiner Fensterbreite über: kein Text ragt aus seinem Eintrag, kein Eintrag
-// überlappt einen anderen.
+// überlappt einen anderen. Dazu: die feste Leiste unten belegt höchstens 12 % (Desktop) und 20 % (Handy) des Fensters.
 //
 // Fehler (gemeldet 2026-12-19): "Sicherheitsvorfallsbehandlung" ist ein Wort, das länger ist als eine Spalte. Bei drei
 // Spalten lief es in die Nachbarspalte, ebenso "Beschaffungsmanagement" bei 1480 px. Davor rutschten die Zahlen an den
@@ -96,6 +96,21 @@ async function messen(page) {
 		for (const f of funde.slice(0, 15)) console.log(`FEHLER ${f}`);
 		if (funde.length) fehler++;
 		else console.log('ok     kein Überlauf und keine Überlappung von 320 bis 2560 px');
+
+		// Die Leiste unten klebt am Fensterrand und darf nur einen kleinen Teil davon belegen (vorher 294 px von 900,
+		// auf dem Handy 468 von 844). Gemessen mit einer Auswahl, also dem längsten Zählertext.
+		const leiste = await browser.newPage();
+		await leiste.goto(`http://localhost:${server.address().port}/export/?praktik=KONF`, { waitUntil: 'networkidle' });
+		for (const [w, h, grenze] of [[1400, 900, 0.12], [390, 844, 0.2]]) {
+			await leiste.setViewportSize({ width: w, height: h });
+			await leiste.evaluate(() => window.scrollTo(0, 400));
+			const hoch = await leiste.evaluate(() => document.querySelector('.export-result').getBoundingClientRect().height);
+			if (hoch > h * grenze) {
+				console.log(`FEHLER Leiste bei ${w}x${h}: ${Math.round(hoch)} px, mehr als ${grenze * 100} % des Fensters`);
+				fehler++;
+			} else console.log(`ok     Leiste bei ${w}x${h}: ${Math.round(hoch)} px (Grenze ${grenze * 100} %)`);
+		}
+		await leiste.close();
 
 		const rand = await page.addStyleTag({ content: ZAHL_AM_RAND });
 		const amRand = (await messen(page)).filter((f) => f.includes('Zahl weit vom Namen'));

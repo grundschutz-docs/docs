@@ -114,40 +114,43 @@ const EFFORT = ['0', '1', '2', '3', '4', '5'];
 	</form>
 
 	<div class="export-result">
-		{/* Nur der Zähler ist live. Als ganze Region würde Hilfstechnik bei jeder Änderung
-		    den Bereich samt allen Knöpfen vorlesen. */}
-		<p class="export-summary" role="status" aria-live="polite"><strong id="export-count">Lade Daten …</strong></p>
-		<p class="export-actions">
-			<button type="button" id="export-xlsx" class="export-button" disabled>
-				Excel-Datei herunterladen (.xlsx)
-			</button>
-			<button type="button" id="export-download" class="export-button export-button-secondary" disabled>
-				CSV herunterladen
-			</button>
-			<button type="button" id="export-reset" class="export-reset">Auswahl zurücksetzen</button>
-		</p>
-		<p class="export-actions export-share">
-			<button type="button" id="export-copy-link" class="export-button export-button-secondary">
-				Link zu dieser Auswahl kopieren
-			</button>
-			<button type="button" id="export-copy-md" class="export-button export-button-secondary" disabled>
-				Checkliste als Markdown kopieren
-			</button>
-			<button type="button" id="export-copy-rich" class="export-button export-button-secondary" disabled>
-				Checkliste formatiert kopieren
-			</button>
-			<button type="button" id="export-save-md" class="export-button export-button-secondary" disabled>
-				Checkliste als .md speichern
-			</button>
-		</p>
+		{/* Eine Zeile: Zähler, Zurücksetzen, die Hauptaktion und "Weitere". Die übrigen Aktionen stehen im Menü, damit die
+		    Leiste am unteren Rand nicht einen Großteil des Fensters belegt (vorher 294 px von 900, auf dem Handy 468 von 844).
+		    Die IDs der Knöpfe sind unverändert, das Skript unten findet sie wie vorher. */}
+		<div class="export-leiste">
+			<div class="export-leiste-zahl">
+				{/* Nur der Zähler ist live. Als ganze Region würde Hilfstechnik bei jeder Änderung
+				    den Bereich samt allen Knöpfen vorlesen. */}
+				<p class="export-summary" role="status" aria-live="polite"><strong id="export-count">Lade Daten …</strong></p>
+				<button type="button" id="export-reset" class="export-reset">zurücksetzen</button>
+			</div>
+			<div class="export-leiste-aktionen">
+				<button type="button" id="export-xlsx" class="export-button" disabled>Excel herunterladen</button>
+				{/* details statt eigenem Menü: per Tastatur und Screenreader ohne zusätzliche Logik bedienbar. */}
+				<details class="export-mehr">
+					<summary>Weitere</summary>
+					<div class="export-mehr-liste">
+						<button type="button" id="export-download" class="export-button export-button-secondary" disabled>
+							CSV herunterladen
+						</button>
+						<button type="button" id="export-copy-link" class="export-button export-button-secondary">
+							Link zu dieser Auswahl kopieren
+						</button>
+						<button type="button" id="export-copy-md" class="export-button export-button-secondary" disabled>
+							Checkliste als Markdown kopieren
+						</button>
+						<button type="button" id="export-copy-rich" class="export-button export-button-secondary" disabled>
+							Checkliste formatiert kopieren
+						</button>
+						<button type="button" id="export-save-md" class="export-button export-button-secondary" disabled>
+							Checkliste als .md speichern
+						</button>
+						<a class="export-mehr-hinweis" href="#auswahl-weitergeben">Was die Checkliste enthält</a>
+					</div>
+				</details>
+			</div>
+		</div>
 		<p id="export-share-status" class="export-share-status" role="status" aria-live="polite"></p>
-		<p class="export-hint">
-			Die Checkliste enthält je Anforderung die ID (als Link auf die Seite mit dem Text), den Titel und den Pflichtgrad,
-			dazu die Dokumente, die sie nennen, und die Quelle. Den Volltext lässt sie weg, damit sie in einem Ticket
-			lesbar bleibt. „Markdown“ ist reiner Text, zum Beispiel für GitHub-Issues. „Formatiert“ legt zusätzlich eine
-			formatierte Liste mit Links ab, für Editoren, die formatierten Text einfügen können (zum Beispiel Jira,
-			Confluence, Word oder E-Mail). Was dein Editor daraus macht, hängt von ihm ab.
-		</p>
 		<p id="export-error" class="gf-filter-empty" hidden>
 			Die Filter konnten nicht geladen werden. Die fertigen Dateien weiter unten funktionieren trotzdem.
 		</p>
@@ -301,7 +304,7 @@ const EFFORT = ['0', '1', '2', '3', '4', '5'];
 		if (!payload) return;
 		const n = select(payload.anforderungen).length;
 		const total = payload.anforderungen.length;
-		countEl.textContent = n === total ? `Alle ${total} Anforderungen` : `${n} von ${total} Anforderungen ausgewählt`;
+		countEl.textContent = n === total ? `Alle ${total} Anforderungen` : `${n} von ${total} Anforderungen`;
 		downloadBtn.disabled = n === 0;
 		xlsxBtn.disabled = n === 0;
 		for (const b of [copyMdBtn, copyRichBtn, saveMdBtn]) b.disabled = n === 0;
@@ -493,4 +496,23 @@ const EFFORT = ['0', '1', '2', '3', '4', '5'];
 			countEl.textContent = 'Filter nicht verfügbar';
 			errorEl.hidden = false;
 		});
+
+	// "Weitere" schließen: nach einer Aktion, bei Klick daneben und mit Esc (Fokus zurück auf "Weitere").
+	{
+		const mehr = document.querySelector<HTMLDetailsElement>('.export-mehr');
+		if (mehr) {
+			mehr.querySelector('.export-mehr-liste')?.addEventListener('click', (e) => {
+				if ((e.target as HTMLElement).closest('button, a')) mehr.open = false;
+			});
+			document.addEventListener('click', (e) => {
+				if (mehr.open && !mehr.contains(e.target as Node)) mehr.open = false;
+			});
+			mehr.addEventListener('keydown', (e) => {
+				if (e.key === 'Escape' && mehr.open) {
+					mehr.open = false;
+					mehr.querySelector('summary')?.focus();
+				}
+			});
+		}
+	}
 </script>
