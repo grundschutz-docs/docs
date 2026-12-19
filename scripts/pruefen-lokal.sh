@@ -18,7 +18,7 @@
 set -uo pipefail
 
 repo=$(cd "$(dirname "$0")/.." && pwd)
-cd "$repo"
+cd "$repo" || exit 2
 
 bsi="" ; browser=1 ; generator=1
 for a in "$@"; do
