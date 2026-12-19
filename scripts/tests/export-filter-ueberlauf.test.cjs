@@ -5,10 +5,10 @@
 // Spalten lief es in die Nachbarspalte, ebenso "Beschaffungsmanagement" bei 1480 px. Davor rutschten die Zahlen an den
 // rechten Rand, sobald ein Name umbrach.
 //
-// Prüft je Breite von 320 bis 2560 px (Schritt 40): Text jedes Eintrags innerhalb des Eintrags, keine zwei Einträge
-// überlappen, die Zahl steht im selben Kasten wie der Name.
-// Gegenprobe: dieselbe Messung mit zurückgenommener Korrektur (feste Mindestbreite der Namensspalte, kein Umbruch
-// langer Wörter) muss einen Überlauf finden, sonst misst der Test nichts.
+// Prüft je Breite von 320 bis 2560 px (Schritt 40), mit aufgeklappten Listen: Text jedes Eintrags innerhalb des
+// Eintrags, keine zwei Einträge überlappen, in den Spaltenlisten ein Eintrag je Zeile, die Zahl direkt hinter dem Namen.
+// Gegenproben: mit der Zahl am rechten Rand muss die Prüfung der Zahl anschlagen, und mit zurückgenommener Korrektur
+// (feste Mindestbreite der Namensspalte, kein Umbruch langer Wörter) muss ein Überlauf gefunden werden.
 //
 // Aufruf: NODE_PATH=<ordner mit playwright> node scripts/tests/export-filter-ueberlauf.test.cjs [dist]
 const http = require('node:http');
@@ -18,6 +18,8 @@ const { chromium } = require('playwright');
 
 const dist = path.resolve(process.argv[2] ?? 'dist');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'application/javascript', '.svg': 'image/svg+xml', '.json': 'application/json', '.woff2': 'font/woff2' };
+// Zweite Gegenprobe: die Zahl absichtlich an den rechten Rand geschoben, wie vor der Korrektur.
+const ZAHL_AM_RAND = '.export-options label>span:last-child{display:flex!important;justify-content:space-between!important;flex:1!important}';
 const OHNE_KORREKTUR = '.export-options label.export-praktik{grid-template-columns:auto 2.6rem 1fr!important}.export-praktik>span:last-child{overflow-wrap:normal!important;hyphens:manual!important}';
 
 function serve() {
@@ -35,8 +37,31 @@ async function messen(page) {
 	for (let w = 320; w <= 2560; w += 40) {
 		await page.setViewportSize({ width: w, height: 900 });
 		const r = await page.evaluate(() => {
+			// Zugeklappte Listen haben keine Größe und würden nichts prüfen: aufklappen.
+			for (const d of document.querySelectorAll('.export-form details')) d.open = true;
 			const ls = [...document.querySelectorAll('.export-options label')];
 			const raus = [];
+			// In den Spaltenlisten: ein Eintrag je Zeile, also nie zwei nebeneinander in derselben Spalte.
+			for (const liste of document.querySelectorAll('.export-options-wide')) {
+				const kinder = [...liste.children].map((e) => e.getBoundingClientRect());
+				const breite = parseFloat(getComputedStyle(liste).columnWidth) || 0;
+				for (let i = 1; i < kinder.length; i++)
+					if (Math.abs(kinder[i].top - kinder[i - 1].top) < 2 && kinder[i].left - kinder[i - 1].left < breite * 0.9)
+						raus.push(`zwei Einträge in einer Zeile: ${liste.children[i - 1].textContent.trim().slice(0, 20)} / ${liste.children[i].textContent.trim().slice(0, 20)}`);
+			}
+			// Die Zahl steht direkt hinter dem Namen: in derselben Zeile höchstens ein Leerzeichen dahinter, sonst am
+			// Anfang der nächsten Zeile.
+			for (const z of document.querySelectorAll('.export-options .export-count')) {
+				const vor = z.previousSibling;
+				if (!vor) continue;
+				const rg = document.createRange();
+				rg.selectNodeContents(vor);
+				const teile = [...rg.getClientRects()];
+				const ende = teile[teile.length - 1];
+				const zr = z.getBoundingClientRect();
+				if (ende && Math.abs(ende.top - zr.top) < 4 && zr.left - ende.right > 12)
+					raus.push(`Zahl weit vom Namen: ${z.parentElement.textContent.trim().slice(0, 32)} (${Math.round(zr.left - ende.right)} px)`);
+			}
 			for (const l of ls) {
 				const lr = l.getBoundingClientRect();
 				const rg = document.createRange();
@@ -71,6 +96,15 @@ async function messen(page) {
 		for (const f of funde.slice(0, 15)) console.log(`FEHLER ${f}`);
 		if (funde.length) fehler++;
 		else console.log('ok     kein Überlauf und keine Überlappung von 320 bis 2560 px');
+
+		const rand = await page.addStyleTag({ content: ZAHL_AM_RAND });
+		const amRand = (await messen(page)).filter((f) => f.includes('Zahl weit vom Namen'));
+		if (amRand.length) console.log(`ok     Gegenprobe Zahl am Rand: ${amRand.length} Funde, z. B. ${amRand[0]}`);
+		else {
+			console.log('FEHLER Gegenprobe Zahl am Rand findet nichts: die Prüfung der Zahl misst nicht');
+			fehler++;
+		}
+		await rand.evaluate((e) => e.remove());
 
 		await page.addStyleTag({ content: OHNE_KORREKTUR });
 		const gegen = await messen(page);

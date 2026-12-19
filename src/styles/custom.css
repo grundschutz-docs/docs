@@ -1523,10 +1523,23 @@ a.role-card:focus-visible {
 }
 
 .export-options-wide {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-	gap: 0.5rem 1.1rem; /* siehe .export-options */
+	/* Spalten statt Raster: gelesen wird von oben nach unten, dann die nächste Spalte, wie in einer Liste.
+	   Die Tab-Reihenfolge folgt dem HTML und damit derselben Richtung. */
+	display: block;
+	columns: 15rem;
+	column-gap: 1.1rem;
 	margin-top: 0.6rem;
+}
+
+/* Abstand zwischen den Einträgen wie vorher das gap des Rasters (siehe .export-options, WCAG 2.5.8);
+   kein Eintrag wird über zwei Spalten geteilt. */
+.export-options.export-options-wide > label {
+	/* In Spalten ein Eintrag je Zeile. Zwei Klassen, damit die spätere Regel ".export-options label" (inline-flex,
+	   dann stehen Einträge nebeneinander) nicht gewinnt. */
+	display: flex;
+	align-items: flex-start;
+	break-inside: avoid;
+	margin-bottom: 0.5rem;
 }
 
 .export-options label,
@@ -1577,7 +1590,8 @@ a.role-card:focus-visible {
 	gap: 0 0.45rem;
 }
 
-/* Kästchen auf Höhe der ersten Zeile, auch wenn der Name umbricht. */
+/* Kästchen auf Höhe der ersten Zeile, auch wenn der Name umbricht (Praktiken und Spaltenlisten). */
+.export-options-wide > label > input,
 .export-praktik input {
 	align-self: start;
 	margin-top: 0.2em;
