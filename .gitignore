@@ -42,3 +42,6 @@ grundschutz-docs.de-Performance-on-Search-*/
 # Lighthouse CI (lokal nur, falls jemand es von Hand laufen lässt)
 .lighthouseci/
 lhci-report/
+
+# Internal agent file: kept locally, never committed. Agents read AGENTS.md.
+CLAUDE.md

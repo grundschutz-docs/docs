@@ -4939,7 +4939,7 @@ def changelog_history(catalog_file):
     if _git(top, "rev-parse", "--is-shallow-repository").strip() == "true":
         raise SystemExit(
             f"Das BSI-Repository unter {top} ist ein flacher Klon: die Historie des Katalogs ist unvollstaendig.\n"
-            "Erst `git -C <Pfad> fetch --unshallow`, dann neu starten (siehe CLAUDE.md, Generated files)."
+            "Erst `git -C <Pfad> fetch --unshallow`, dann neu starten (siehe AGENTS.md, Generated files)."
         )
     lines = _git(top, "log", "--format=%H%x09%cI", "--", rel).splitlines()
     return top, rel, [tuple(l.split("\t")) for l in reversed(lines) if l]
