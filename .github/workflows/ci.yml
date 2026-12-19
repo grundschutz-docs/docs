@@ -145,7 +145,7 @@ jobs:
           - group: interaction
             tests: >-
               touch-tooltip.test.cjs suche-abbrechen.test.cjs banner.test.cjs suche.test.cjs
-              theme-toggle.test.cjs toc-folgt.test.cjs vorgaenger-tooltip.test.cjs baustein-sprung.test.cjs csp.test.cjs
+              theme-toggle.test.cjs toc-folgt.test.cjs vorgaenger-tooltip.test.cjs baustein-sprung.test.cjs csp.test.cjs anker-nach-aenderungen.test.cjs
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
