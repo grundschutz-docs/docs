@@ -259,33 +259,9 @@ export default defineConfig({
 					],
 				},
 				{
-					// Eigene Gruppe, nicht unter Grundschutz++: Befunde sind
-					// Kommentar zum Katalog, nicht Teil davon (ADR-0009).
-					label: 'Befunde',
-					collapsed: true,
-					translations: { en: 'Findings' },
-					items: [{ autogenerate: { directory: 'befunde' } }],
-				},
-				{
-					// Eigene Gruppe: RAG ist ein Werkzeug auf dem Katalog, nicht Teil
-					// des Katalogs. Die Übersetzung steht hier, weil die Gruppe sonst
-					// unter /en/ mit deutschem Namen erscheint.
-					label: 'Daten & Werkzeuge',
-					collapsed: true,
-					translations: { en: 'Data & tools' },
-					items: [
-						{ label: 'Export für Excel', translations: { en: 'Excel export (German)' }, slug: 'export' },
-						{ label: 'ID-Check', translations: { en: 'ID check (German)' }, slug: 'id-check' },
-						{ label: 'Katalog für Sprachmodelle (RAG)', translations: { en: 'Catalog for language models (RAG)' }, slug: 'rag' },
-					],
-				},
-				{
 					label: 'Grundschutz++',
 					items: [
 						{ label: 'Übersicht', translations: { en: 'Overview' }, slug: 'grundschutzpp' },
-						{ label: 'Status & Zeitplan', translations: { en: 'Status & timeline' }, slug: 'grundschutzpp/zeitplan' },
-						{ label: 'Änderungen am Katalog', translations: { en: 'Catalog changes' }, slug: 'aenderungen' },
-						{ label: 'Methodik (BSI-Standard 300-1)', translations: { en: 'Methodology (BSI Standard 300-1)' }, slug: 'methodik' },
 						{ label: 'Vergleich: Alt ↔ Neu', translations: { en: 'Comparison: old ↔ new' }, slug: 'vergleich' },
 						{ label: 'Themen', translations: { en: 'Topics' }, slug: 'grundschutzpp/themen' },
 						{ label: 'Zielobjekte', translations: { en: 'Target objects' }, slug: 'zielobjekte' },
@@ -333,6 +309,38 @@ export default defineConfig({
 								{ label: 'DEV Entwicklung', translations: { en: 'DEV Development' }, slug: 'grundschutzpp/dev' },
 							],
 						},
+					],
+				},
+				{
+					// Wie die Spalte "Verstehen" im Fuß der Seite (Footer.astro): was der Katalog bedeutet und was sich an
+					// ihm ändert. Befunde bleiben außerhalb von Grundschutz++, weil sie Kommentar zum Katalog sind, nicht
+					// Teil davon (ADR-0009).
+					label: 'Verstehen',
+					collapsed: true,
+					translations: { en: 'Understand' },
+					items: [
+						{ label: 'Methodik (BSI-Standard 300-1)', translations: { en: 'Methodology (BSI Standard 300-1)' }, slug: 'methodik' },
+						{ label: 'Status & Zeitplan', translations: { en: 'Status & timeline' }, slug: 'grundschutzpp/zeitplan' },
+						{ label: 'Änderungen am Katalog', translations: { en: 'Catalog changes' }, slug: 'aenderungen' },
+						{
+							label: 'Befunde',
+							collapsed: true,
+							translations: { en: 'Findings' },
+							items: [{ autogenerate: { directory: 'befunde' } }],
+						},
+					],
+				},
+				{
+					// Eigene Gruppe: RAG ist ein Werkzeug auf dem Katalog, nicht Teil
+					// des Katalogs. Die Übersetzung steht hier, weil die Gruppe sonst
+					// unter /en/ mit deutschem Namen erscheint.
+					label: 'Daten & Werkzeuge',
+					collapsed: true,
+					translations: { en: 'Data & tools' },
+					items: [
+						{ label: 'Export für Excel', translations: { en: 'Excel export (German)' }, slug: 'export' },
+						{ label: 'ID-Check', translations: { en: 'ID check (German)' }, slug: 'id-check' },
+						{ label: 'Katalog für Sprachmodelle (RAG)', translations: { en: 'Catalog for language models (RAG)' }, slug: 'rag' },
 					],
 				},
 			],
