@@ -129,7 +129,7 @@ scripts/pruefen-lokal.sh <path to a full clone of BSI-Bund/Stand-der-Technik-Bib
 
 It reads the BSI commit from `src/data/upstream.json`, clones your BSI clone with `--shared` into a temporary folder
 and checks the commit out there (your clone is only read), sets the `GRUNDSCHUTZPP_*` variables from
-`.github/workflows/generated.yml`, runs the generator and compares its output with the committed files, builds the
+`.github/workflows/generated.yml`, runs shellcheck, ruff and actionlint if they are installed, runs the generator and compares its output with the committed files, builds the
 site, and runs every Python, Node and browser test. At the end it lists each result as ok, FEHLER or übersprungen
 with the reason (no Playwright in `NODE_PATH`, no `XLSX_ORACLE_DIR`, no nginx). The generator writes into the working
 tree, so the script stops before it if a generated file has uncommitted changes. `BUILD_CMD` replaces
