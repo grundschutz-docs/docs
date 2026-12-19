@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prüft lokal, was die CI prüft: Generator gegen den festgelegten BSI-Stand, Build, alle Tests.
+# Prüft lokal, was die CI prüft: Lint, Generator gegen den festgelegten BSI-Stand, Build, alle Tests.
 #
 # Warum: Viele Tests brauchen den BSI-Katalog zum Commit in src/data/upstream.json, der Generator dazu die ganze
 # Historie (das Änderungsprotokoll entsteht aus ihr). Ohne diese Umgebung liefen sie lokal nicht, und Fehler zeigten
@@ -70,6 +70,25 @@ lauf() { # Name Befehl...: Ausgabe nur bei Fehler zeigen
 	local log="$tmp/log-${name//[^A-Za-z0-9_.-]/_}"
 	if "$@" >"$log" 2>&1; then merke ok "$name"; else merke FEHLER "$name"; echo "--- $name ---"; tail -25 "$log"; fi
 }
+
+# 0. Lint wie in .github/workflows/lint.yml. shellcheck, ruff und actionlint installiert das Skript nicht: fehlt eins, wird es übersprungen.
+if command -v shellcheck >/dev/null; then
+	sh_dateien=() # ohne mapfile: das bash von macOS (3.2) kennt es nicht
+	while IFS= read -r f; do sh_dateien+=("$f"); done < <(git ls-files '*.sh' '.githooks/*')
+	lauf "shellcheck" shellcheck "${sh_dateien[@]}"
+else
+	merke übersprungen "shellcheck" "nicht installiert (brew install shellcheck)"
+fi
+if command -v ruff >/dev/null; then
+	lauf "ruff" ruff check .
+else
+	merke übersprungen "ruff" "nicht installiert (die CI nutzt ruff 0.17.7)"
+fi
+if command -v actionlint >/dev/null; then
+	lauf "actionlint" actionlint
+else
+	merke übersprungen "actionlint" "nicht installiert (brew install actionlint)"
+fi
 
 # 1. Generator: erzeugt er dieselben Dateien, die eingecheckt sind?
 erzeugt=(src/content/docs/grundschutzpp src/content/docs/rollen src/content/docs/vergleich src/content/docs/zielobjekte
