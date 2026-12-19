@@ -340,6 +340,7 @@ export default defineConfig({
 					items: [
 						{ label: 'Export für Excel', translations: { en: 'Excel export (German)' }, slug: 'export' },
 						{ label: 'ID-Check', translations: { en: 'ID check (German)' }, slug: 'id-check' },
+						{ label: 'Geprüfte Daten (catalog)', translations: { en: 'Verified data (catalog)' }, slug: 'daten/catalog' },
 						{ label: 'Daten für Sprachmodelle', translations: { en: 'Data for language models' }, slug: 'rag' },
 					],
 				},

@@ -1,0 +1,45 @@
+---
+title: "catalog: geprüfte Daten zu Grundschutz++"
+description: Der Grundschutz++-Katalog des BSI als geprüfte, versionierte Fakten. Ein Formwächter, zwei unabhängige Leser und Releases, die jeder selbst nachprüfen kann.
+---
+
+> Das ist eine Datengrundlage für Programme, keine Lesefassung und keine Auskunft. Maßgeblich ist der Originalkatalog des BSI. Das Projekt ist unabhängig und nicht mit dem BSI verbunden.
+
+Am 1. Oktober 2026 hat das BSI in eine seiner Tabellen eine neue Spalte eingefügt, mitten hinein. Ein Programm, das die Spalten nach ihrer Position liest, lief danach weiter, ohne Fehlermeldung, und las ab diesem Tag eine falsche Spalte. Am 18. Dezember bekam jede Anforderung eine neue Kennung, die lesbare wanderte in ein anderes Feld.
+
+Das ist kein Fehler des BSI. Der Katalog entsteht offen und ändert sich oft. Aber wer mit den Rohdaten arbeitet, merkt solche Änderungen oft erst, wenn die Ergebnisse schon falsch sind, und sie sehen dann richtig aus.
+
+Dafür gibt es [`grundschutz-docs/catalog`](https://github.com/grundschutz-docs/catalog).
+
+## Was catalog macht
+
+**Es hält an, wenn sich die Form ändert.** Ein Formwächter leitet aus jedem Stand ab, wie die Daten aufgebaut sind. Ist der Aufbau neu, fehlt ein Pflichtfeld oder zeigt ein Verweis ins Leere, stoppt er. Weiter geht es erst, wenn ein Mensch zugestimmt hat.
+
+**Es liest jeden Stand zweimal.** Zwei Programme, in Go und in Python, unabhängig voneinander und nur nach einer gemeinsamen Spezifikation geschrieben, lesen jeden Stand. Ihre Ergebnisse müssen Byte für Byte gleich sein.
+
+**Es liefert Fakten, keine Texte.** Ein Faktenbuch hält je Anforderung fest, was sich nachprüfen lässt: Kennung, UUID, Pflichtgrad, Zuordnungen, und für jeden Text eine Prüfsumme. Die Texte selbst bleiben beim BSI. So bleibt das Faktenbuch klein, und jeder Text lässt sich gegen seine Quelle prüfen.
+
+## Nachprüfen statt vertrauen
+
+Jedes Release lässt sich auf drei Wegen prüfen, vom schnellen zum vollständigen:
+
+1. **Prüfsummen:** Ein Programm aus dem Repository rechnet alle Dateien und den Fingerabdruck jedes Faktenbuchs nach.
+2. **Herkunft:** Ein Nachweis von GitHub belegt, dass die Dateien vom Release-Ablauf des Repositorys gebaut wurden, aus dem Hauptzweig.
+3. **Selbst nachrechnen:** Aus dem Repository des BSI und einem der beiden Leser entsteht jedes Faktenbuch neu, Byte für Byte.
+
+## Was catalog schon gefunden hat
+
+Beim Abgleich mit dieser Website fiel auf, dass in einer Spalte unserer Downloads Platzhalter roh stehen geblieben waren. Die eigenen Prüfungen der Website hatten das übersehen; inzwischen ist es behoben. Genau für solche Fälle braucht es einen zweiten, unabhängigen Weg.
+
+## Für wen
+
+- Entwickelnde, die Grundschutz++ in eigene Anwendungen einbauen und bei einem neuen BSI-Stand nicht raten wollen, ob noch alles stimmt.
+- Prüfende und Forschende, die Stände vergleichen oder eine Aussage nachrechnen wollen.
+
+Wer den Katalog lesen will, ist auf dieser Website richtig: catalog enthält keine lesbaren Texte und keine Erklärungen.
+
+## Weiter
+
+- [Repository, Releases und Spezifikation](https://github.com/grundschutz-docs/catalog)
+- [Anleitung: ein Release prüfen und lesen](https://github.com/grundschutz-docs/catalog/blob/main/docs/using-a-release.md) (englisch)
+- [Daten für Sprachmodelle](/rag/), die andere Datenquelle dieser Seite

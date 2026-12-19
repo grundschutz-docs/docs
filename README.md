@@ -223,10 +223,14 @@ expectations.
 
 ## Related
 
-[`grundschutz-docs/rag`](https://github.com/grundschutz-docs/rag) is the
-data pipeline behind this site for people who want to build their own
-search or chatbot on the catalog: the same controls as JSONL plus a small
-Qdrant indexing script.
+- [`grundschutz-docs/catalog`](https://github.com/grundschutz-docs/catalog):
+  checked, versioned facts from the catalog. A form guard stops when the BSI
+  changes the shape of its data, two independent readers must agree byte for
+  byte, and releases can be verified by anyone.
+- [`grundschutz-docs/rag`](https://github.com/grundschutz-docs/rag): the
+  catalog as data for language models, for people who want to build their
+  own search or assistant on it: one requirement per line as JSONL, plus a
+  small Qdrant indexing script.
 
 ## What's next
 
