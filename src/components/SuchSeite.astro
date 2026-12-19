@@ -334,10 +334,13 @@
 			setzen(summe, `${zahl(treffer.length, 'Anforderung', 'Anforderungen')} in ${zahl(praktiken, 'Praktik', 'Praktiken')}`);
 		} else if (antwort.art === 'alt' && !filterAn) {
 			setzen(summe, `Für ${antwort.altId} nennt das Mapping des BSI keine Nachfolger im neuen Katalog.`);
-			const l = el('a', '', 'Welche alten Bausteine zugeordnet sind');
-			l.href = '/vergleich/';
+			// Ganze Bausteine ohne Zuordnung führt das BSI ausdrücklich als nicht zugeordnet (Befund vom 18.10.2026).
+			const ohne = el('a', '', 'Bausteine ohne Zuordnung');
+			ohne.href = '/vergleich/#ohne-zuordnung';
+			const befund = el('a', '', 'Befund zur Mapping-Datei');
+			befund.href = '/befunde/mapping-datei-ist-entwurf/';
 			const hin = el('p', 'su-meta');
-			hin.append(l);
+			hin.append(ohne, ' · ', befund);
 			gruppenBox.append(hin);
 		} else if (filterAn) {
 			setzen(summe, 'Keine Anforderung mit diesen Filtern.');
