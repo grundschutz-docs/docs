@@ -5864,6 +5864,7 @@ def handwritten_catalog_facts(catalog, mapping_data, stats):
     stand = catalog["metadata"]["last-modified"][:10]  # 2026-10-22
     jahr, monat, tag = (int(x) for x in stand.split("-"))
     ohne_kategorie = [c for c in controls if not kategorie(c)]
+    dokument_begriffe = set(load_documentation_guidelines())
     return {
         "gesamt": len(controls),
         "praktiken": len({praktik(c) for c in controls}),
@@ -5877,6 +5878,14 @@ def handwritten_catalog_facts(catalog, mapping_data, stats):
         ),
         "risiko": sum(1 for c in controls if praktik(c) in RISIKO_GROUPS),
         "mit_dokument": sum(1 for c in controls if part_prop_value(c, "statement", "documentation")),
+        # Anforderungen mit mindestens einem Dokumentnamen, den documentation_guidelines.csv nicht kennt (Befund
+        # "dokumenttypen"; am 2026-12-19 bei einer unabhaengigen Auswertung der BSI-Daten gefunden: die Beschreibung der
+        # Seite stand noch auf 2, seit 6f7bfa3 ist es 1).
+        "dokument_unbekannt": sum(
+            1 for c in controls
+            if any(n.strip() and n.strip() not in dokument_begriffe
+                   for n in (part_prop_value(c, "statement", "documentation") or "").split(","))
+        ),
         # Die Praktiken je Schwerpunkt in der Reihenfolge des BSI, wie die Methodik-Seite sie aufzaehlt.
         "methodik_liste": ", ".join(k for k, _, _ in sorted(load_practices(), key=lambda z: int(z[2]) if z[2].isdigit() else 0) if k in MANAGEMENT_CYCLE_IDS),
         "risiko_ohne_kategorie": sum(1 for c in ohne_kategorie if praktik(c) in RISIKO_GROUPS),
@@ -5951,6 +5960,9 @@ def handwritten_claims(f):
         # Bis 2026-12-18 ohne Eintrag, deshalb stand dort noch "962 von 1.001" (Fund beim Update auf den 18.12.).
         ("befunde/dokumenttypen-katalog-und-csv.mdx", r"bei (\d+) von ([\d.]+) auch, in welchem Dokument",
          [s(f["mit_dokument"]), de(f["gesamt"])]),
+        # Die Beschreibung (Suchergebnis) nannte bis 2026-12-19 ungeprueft "962" und "2".
+        ("befunde/dokumenttypen-katalog-und-csv.mdx", r"description: Der Anwenderkatalog nennt bei ([\d.]+) Anforderungen ein Dokument\. Bei (\d+) davon",
+         [de(f["mit_dokument"]), s(f["dokument_unbekannt"])]),
         # Die Aussage gilt nur, wenn wirklich alle Anforderungen des Risikomanagements keine Kategorie tragen.
         ("methodik.mdx", r"Alle \*\*(\d+)\*\* haben keine Zielobjektkategorie",
          [s(f["risiko"]) if f["risiko"] == f["risiko_ohne_kategorie"] else "nicht alle"]),
