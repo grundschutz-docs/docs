@@ -10,12 +10,43 @@
 	import { letzteAenderung, datumDe, type IdDaten } from '../lib/id-check';
 	import { anforderungenImDom, istKatalogseite } from '../lib/anforderung-dom';
 
+	/**
+	 * Woran die Ansicht festgehalten wird: das Sprungziel der Adresse, wenn es im Fenster steht, sonst die erste
+	 * Überschrift mit ID, die ganz im Fenster steht. Alles, was darüber eingefügt wird, wird ausgeglichen.
+	 */
+	function obersteSichtbareUeberschrift(): HTMLElement | undefined {
+		if (window.scrollY === 0) return undefined; // ganz oben: nichts darüber, nichts zu halten
+		const imFenster = (e: Element) => {
+			const r = e.getBoundingClientRect();
+			return r.top >= 0 && r.top < window.innerHeight;
+		};
+		let ziel: HTMLElement | null = null;
+		try {
+			ziel = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+		} catch {
+			/* kaputte Kodierung in der Adresse: dann eben ohne Sprungziel */
+		}
+		if (ziel && imFenster(ziel)) return ziel;
+		for (const h of document.querySelectorAll<HTMLElement>('.sl-markdown-content :is(h2, h3, h4)[id]')) {
+			if (imFenster(h)) return h;
+		}
+		return undefined;
+	}
+
 	if (istKatalogseite()) {
 		const anforderungen = anforderungenImDom();
 		if (anforderungen.length) {
 			fetch('/aenderungen/ids.json')
 				.then((r) => (r.ok ? (r.json() as Promise<IdDaten>) : Promise.reject(r.status)))
 				.then((daten) => {
+					// Die Zeilen kommen, nachdem der Browser schon zu #KONF.7.10 gesprungen ist (Link von außen, Suchseite,
+					// Kurzlink). Jede Zeile oberhalb schob das Ziel nach unten, auf /grundschutzpp/det/ um 33 Zeilen aus dem
+					// Bild (gemeldet 2026-12-19). Darum: die oberste sichtbare Überschrift merken, einfügen und die Ansicht
+					// um genau so viel verschieben, wie sie gewandert ist. Das gilt auch, wenn jemand schon selbst gescrollt
+					// hat. Scroll Anchoring der Browser half hier nachweislich nicht (gemessen in Chromium), Safari kennt es
+					// nicht.
+					const anker = obersteSichtbareUeberschrift();
+					const vorher = anker?.getBoundingClientRect().top;
 					anforderungen.forEach(({ id, meta }) => {
 						const a = letzteAenderung(daten, id);
 						if (!a) return;
@@ -28,6 +59,10 @@
 						zeile.append(`Zuletzt geändert: ${datumDe(a.datum)} (${a.felder.join(', ')}) · `, link);
 						meta.after(zeile);
 					});
+					if (anker && vorher !== undefined) {
+						const verschoben = anker.getBoundingClientRect().top - vorher;
+						if (verschoben) window.scrollBy({ top: verschoben, behavior: 'instant' });
+					}
 				})
 				.catch(() => {
 					/* Die Zeile ist eine Zugabe: ohne Daten bleibt die Seite wie sie ist. */
