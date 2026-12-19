@@ -1,6 +1,6 @@
 ---
 title: Ein Dokumenttyp im Katalog steht nicht in der Dokumentationstabelle des BSI
-description: Der Anwenderkatalog nennt bei 962 Anforderungen ein Dokument. Bei 2 davon steht ein Name, den die Tabelle documentation_guidelines.csv nicht kennt (am 22.10.2026 waren es 168).
+description: Der Anwenderkatalog nennt bei 974 Anforderungen ein Dokument. Bei 1 davon steht ein Name, den die Tabelle documentation_guidelines.csv nicht kennt (am 22.10.2026 waren es 168).
 befund:
   typ: fakt
   status: gemeldet
@@ -31,18 +31,18 @@ BSI nicht.
 
 ## Befund
 
-Der Katalog (Version 2026-11-19) verwendet 57 verschiedene Dokumentnamen. Einer
-davon, bei 2 der 962 Anforderungen mit Dokument, kommt in der Spalte „Begriff“
-der Tabelle nicht vor:
+Der Katalog (Stand 18. Dezember 2026, Tabelle aus Commit `6f7bfa3`) verwendet 58
+verschiedene Dokumentnamen. Einer davon, bei 1 der 974 Anforderungen mit Dokument,
+kommt in der Spalte „Begriff“ der Tabelle nicht vor:
 
 | Name im Katalog | Anforderungen |
 |---|---|
-| Risikobetrachtung | 2 |
+| Risikobetrachtung | 1 (GC.12.1) |
 
-Umgekehrt führt die Tabelle 8 Begriffe, die im Katalog an keiner Anforderung
-vorkommen: `???`, `Bereinigter Netzplan`, `Inventar Standorte`,
-`Nutzungsbedingungen`, `Prozess Dienstleistersteuerung`, `Realisierungsplan`,
-`Risikobewertung` und `Verfahrensbeschreibung`. Ob `Risikobewertung` in der
+Umgekehrt führt die Tabelle (Stand 18. Dezember 2026) 7 Begriffe, die im Katalog an
+keiner Anforderung vorkommen: `???`, `Bereinigter Netzplan`, `Inventar Standorte`,
+`Nutzungsbedingungen`, `Realisierungsplan`, `Risikobewertung` und
+`Verfahrensbeschreibung`. Ob `Risikobewertung` in der
 Tabelle derselbe Dokumenttyp ist wie `Risikobetrachtung` im Katalog, geht aus den
 Daten nicht hervor.
 
@@ -77,6 +77,16 @@ die Änderungen auf unsere Meldung zurückgehen, wissen wir nicht.
 
 Der Hinweis auf der Seite „Outsourcing Strategie“, den es bis dahin gab, ist
 entfallen, weil der Text, auf den er sich bezog, nicht mehr in der Tabelle steht.
+
+## Was sich am 18. Dezember 2026 geändert hat
+
+Mit dem Stand vom 18. Dezember 2026 (Katalog Commit `91e640d`, Tabelle Commit
+`6f7bfa3`) nennt GC.7.2 („Geschäftsprozesse mit hohem Schutzbedarf“) kein Dokument
+mehr; vorher stand dort „Risikobetrachtung“. Verglichen haben wir über die UUID der
+Anforderung, nicht über ihre Kennung, denn am selben Tag hat das BSI andere
+Anforderungen umnummeriert. „Risikobetrachtung“ steht seitdem nur noch bei GC.12.1.
+„Prozess Dienstleistersteuerung“, bis dahin nur in der Tabelle, nennt der Katalog
+jetzt bei ASST.5.8.
 
 ## Rückmeldung des BSI
 
