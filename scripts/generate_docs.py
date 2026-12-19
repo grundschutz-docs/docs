@@ -95,6 +95,15 @@ VERGLEICH_FILTER_IMPORT = "import VergleichFilter from '../../../components/Verg
 PDCA_CYCLE_IMPORT = "import PdcaCycle from '../../../components/PdcaCycle.astro';\n"
 
 PARAM_RE = re.compile(r"\{\{\s*insert:\s*param,\s*([a-zA-Z0-9._-]+)\s*\}\}")
+# Die zweite Form der Platzhalter: das Label selbst in doppelten Klammern, z. B. "{{regelmaessig}}" im Ergebnis und
+# Ergebnis-Zusatz. Bis 2026-12-19 blieb sie in CSV, JSON und Aenderungsprotokoll roh stehen (gefunden beim Vergleich
+# mit einem unabhaengigen Faktenbuch); dargestellt wird sie wie die insert-Form als [Label].
+LABEL_PH_RE = re.compile(r"\{\{(?!\s*insert:)([^{}]*)\}\}")
+
+
+def label_platzhalter(text, fmt="[{}]"):
+    """Platzhalter der Label-Form als [Label] (oder fmt), sonst nichts veraendert."""
+    return LABEL_PH_RE.sub(lambda m: fmt.format(m.group(1).strip()), text) if text else text
 
 # Zeitplan nach dem Meilensteinplan des BSI ("Meilensteinplan (Stand Oktober
 # 2026)" auf BSI_MEILENSTEINE_URL), die it-sa-Daten zusaetzlich nach BSIs
@@ -559,7 +568,7 @@ def substitute_params(text, params_by_id):
         label = params_by_id.get(pid, pid)
         return f"*[{label}]*"
 
-    return mdx_safe(PARAM_RE.sub(repl, text))
+    return mdx_safe(label_platzhalter(PARAM_RE.sub(repl, text), "*[{}]*"))
 
 
 def part_text(control, name):
@@ -1714,14 +1723,14 @@ def mit_platzhaltern(text, params_by_id):
     Ergebnis-Zusatz: seit dem BSI-Stand vom 2026-12-18 setzen auch sie Parameter ein, vorher nie."""
     if not text:
         return text
-    return PARAM_RE.sub(lambda m: f"[{params_by_id.get(m.group(1), m.group(1))}]", text)
+    return label_platzhalter(PARAM_RE.sub(lambda m: f"[{params_by_id.get(m.group(1), m.group(1))}]", text))
 
 
 def export_plain_text(text, params_by_id):
     # Klartext fuer Tabellen: Parameter als [Label], wie in der RAG-Datei.
     if not text:
         return ""
-    return " ".join(PARAM_RE.sub(lambda m: f"[{params_by_id.get(m.group(1), m.group(1))}]", text).split())
+    return " ".join(label_platzhalter(PARAM_RE.sub(lambda m: f"[{params_by_id.get(m.group(1), m.group(1))}]", text)).split())
 
 
 @functools.cache
@@ -2399,20 +2408,24 @@ def check_export(catalog):
             problems.append(f"grundschutzpp-katalog.json: parameter_uuid von {f['id']} Nr. {f['nr']} gehoert nicht zu diesem Platzhalter")
             break
     # erlaeuterung und ergebnis_zusatz auf dem eigenen Weg: Platzhalter ueber roh_label ersetzt, Leerraum zusammengefasst.
+    def beide_formen(text):
+        # insert-Form ueber roh_label, Label-Form ("{{Label}}") als [Label]: auf eigenem Weg, ohne LABEL_PH_RE.
+        teile = re.split(r"\{\{\s*insert:\s*param,\s*([^\s}]+)\s*\}\}", text or "")
+        for i in range(1, len(teile), 2):
+            teile[i] = "[" + str(roh_label.get(teile[i], teile[i])) + "]"
+        stuecke = re.split(r"\{\{([^{}]*)\}\}", "".join(teile))
+        for i in range(1, len(stuecke), 2):
+            stuecke[i] = "[" + stuecke[i].strip() + "]"
+        return "".join(stuecke)
     def klartext(text):
-        teile = re.split(r"\{\{\s*insert:\s*param,\s*([^\s}]+)\s*\}\}", text or "")
-        for i in range(1, len(teile), 2):
-            teile[i] = "[" + str(roh_label.get(teile[i], teile[i])) + "]"
-        return re.sub(r"\s+", " ", "".join(teile)).strip()
+        return re.sub(r"\s+", " ", beide_formen(text)).strip()
     def platz(text):  # nur die Platzhalter, ohne Leerraum anzufassen (wie mit_platzhaltern, auf eigenem Weg)
-        teile = re.split(r"\{\{\s*insert:\s*param,\s*([^\s}]+)\s*\}\}", text or "")
-        for i in range(1, len(teile), 2):
-            teile[i] = "[" + str(roh_label.get(teile[i], teile[i])) + "]"
-        return "".join(teile)
-    # Kein Platzhalter darf roh in einer Exportdatei stehen (seit 2026-12-18 auch in Ergebnis und Ergebnis-Zusatz).
+        return beide_formen(text)
+    # Kein Platzhalter darf roh in einer Exportdatei stehen, in keiner der beiden Formen: geprueft wird jedes "{{"
+    # (bis 2026-12-19 nur "insert: param"; die Label-Form stand deshalb unbemerkt in CSV und JSON).
     for datei in sorted(EXPORT_OUT_DIR.glob("grundschutzpp-*")):
-        if datei.suffix in (".json", ".csv", ".jsonl") and "insert: param" in datei.read_text(encoding="utf-8-sig"):
-            problems.append(f"{datei.name}: ein Platzhalter steht roh im Text ({{{{ insert: param, ... }}}})")
+        if datei.suffix in (".json", ".csv", ".jsonl") and "{{" in datei.read_text(encoding="utf-8-sig"):
+            problems.append(f"{datei.name}: ein Platzhalter steht roh im Text ({{{{ ... }}}})")
     for a in katalog["anforderungen"]:
         hinweis, zusatz = roh_text.get(a["id"], (None, None))
         if a.get("erlaeuterung") != klartext(hinweis) or a.get("ergebnis_zusatz") != platz(zusatz or ""):
@@ -4882,7 +4895,9 @@ CHANGELOG_FILE = DATA_OUT_DIR / "changelog.json"
 # BSI vergibt IDs neu (am 2026-11-23 zeigten danach 13 IDs auf eine andere Anforderung). Format 1 hatte ueber die ID
 # verglichen und daraus 12 neue, 11 entfernte und 13 faelschlich "geaenderte" Anforderungen gemacht. Eine Datei in
 # einem anderen Format wird beim naechsten Lauf mit Historie vollstaendig neu berechnet.
-CHANGELOG_FORMAT = 2
+# 3 (2026-12-19): Platzhalter der Label-Form ("{{Label}}") in den Feldern als [Label] wie die insert-Form; die
+# Eintraege werden dafuer einmal neu berechnet (vorher standen 9 roh im Protokoll).
+CHANGELOG_FORMAT = 3
 CHANGELOG_COMMIT_URL = "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/commit"
 
 # (Schluessel, Bezeichnung auf der Seite). Reihenfolge = Reihenfolge auf der Seite.
@@ -6158,11 +6173,15 @@ def check_changelog(catalog, nur=None):
             return ""
         def one(m):
             return "[" + labels.get(m.group(1), m.group(1)) + "]"
-        return " ".join(re.sub(r"\{\{\s*insert:\s*param,\s*([A-Za-z0-9._-]+)\s*\}\}", one, text).split())
+        return " ".join(label_form(re.sub(r"\{\{\s*insert:\s*param,\s*([A-Za-z0-9._-]+)\s*\}\}", one, text)).split())
+
+    def label_form(text):
+        # Label-Form "{{Label}}" als [Label], auf eigenem Weg (eigenes Muster, nicht LABEL_PH_RE).
+        return re.sub(r"\{\{(?!\s*insert:)([^{}]*)\}\}", lambda m: "[" + m.group(1).strip() + "]", text)
 
     def platz(text, labels):
         # Platzhalter als [Label], ohne Leerraum anzufassen (Ergebnis und Ergebnis-Zusatz, seit 2026-12-18).
-        return re.sub(r"\{\{\s*insert:\s*param,\s*([A-Za-z0-9._-]+)\s*\}\}", lambda m: "[" + labels.get(m.group(1), m.group(1)) + "]", text)
+        return label_form(re.sub(r"\{\{\s*insert:\s*param,\s*([A-Za-z0-9._-]+)\s*\}\}", lambda m: "[" + labels.get(m.group(1), m.group(1)) + "]", text))
 
     def pick(fl, labels, key):
         g = lambda path: fl.get(path) or ""

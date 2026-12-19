@@ -1,5 +1,5 @@
 {
- "format": 2,
+ "format": 3,
  "basis": {
   "commit": "8f0bcd1fbb4f47a7bec911fc20118ce6e8ef4dad",
   "veroeffentlicht": "2026-07-27T17:04:57+02:00"
@@ -831,7 +831,7 @@
       {
        "feld": "ergebnis_zusatz",
        "name": "Ergebnis, Zusatz",
-       "alt": "anhand von {{Kriterien zur Suche}} {{regelmäßig}}",
+       "alt": "anhand von [Kriterien zur Suche] [regelmäßig]",
        "neu": "anhand von [Suchkriterien]",
        "diff": [
         [
@@ -840,7 +840,7 @@
         ],
         [
          "-",
-         "{{Kriterien zur Suche}} {{regelmäßig}}"
+         "[Kriterien zur Suche] [regelmäßig]"
         ],
         [
          "+",
@@ -2809,30 +2809,6 @@
          "finden. Für weitere Details zur Implementierung siehe Detailspezifikation kryptografischer Abläufe und Mechanismen des BSI."
         ]
        ]
-      },
-      {
-       "feld": "ergebnis_zusatz",
-       "name": "Ergebnis, Zusatz",
-       "alt": "nach {{anerkannten Standards}} im Einklang mit den zugehörigen Anforderungen zum Identitäts- und Berechtigungsmanagement",
-       "neu": "nach [anerkannten Standards] im Einklang mit den zugehörigen Anforderungen zum Identitäts- und Berechtigungsmanagement",
-       "diff": [
-        [
-         "=",
-         "nach "
-        ],
-        [
-         "-",
-         "{{anerkannten Standards}}"
-        ],
-        [
-         "+",
-         "[anerkannten Standards]"
-        ],
-        [
-         "=",
-         " im Einklang mit den zugehörigen Anforderungen zum Identitäts- und Berechtigungsmanagement"
-        ]
-       ]
       }
      ]
     },
@@ -2944,38 +2920,6 @@
         [
          "+",
          "Auswahl richtet sich nach Tragweite der Entscheidung und Datenlage."
-        ]
-       ]
-      },
-      {
-       "feld": "ergebnis_zusatz",
-       "name": "Ergebnis, Zusatz",
-       "alt": "nach {{einem anerkannten Standard}}",
-       "neu": "nach [einem anerkannten Standard]",
-       "diff": [
-        [
-         "=",
-         "nach "
-        ],
-        [
-         "-",
-         "{{einem"
-        ],
-        [
-         "+",
-         "[einem"
-        ],
-        [
-         "=",
-         " anerkannten "
-        ],
-        [
-         "-",
-         "Standard}}"
-        ],
-        [
-         "+",
-         "Standard]"
         ]
        ]
       }
@@ -6472,7 +6416,7 @@
        "feld": "ergebnis_zusatz",
        "name": "Ergebnis, Zusatz",
        "alt": "",
-       "neu": "pro {{Zugangskonto oder Mandant}}"
+       "neu": "pro [Zugangskonto oder Mandant]"
       }
      ]
     },
@@ -8650,7 +8594,7 @@
        "feld": "ergebnis",
        "name": "Ergebnis",
        "alt": "eine einheitliche Methodik für das Informationssicherheitsrisikomanagement",
-       "neu": "{{eine einheitliche Methodik}} für das Informationssicherheitsrisikomanagement",
+       "neu": "[eine einheitliche Methodik] für das Informationssicherheitsrisikomanagement",
        "diff": [
         [
          "-",
@@ -8658,7 +8602,7 @@
         ],
         [
          "+",
-         "{{eine"
+         "[eine"
         ],
         [
          "=",
@@ -8670,7 +8614,7 @@
         ],
         [
          "+",
-         "Methodik}}"
+         "Methodik]"
         ],
         [
          "=",
