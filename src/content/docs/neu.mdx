@@ -15,6 +15,12 @@ import Rueckmeldung from '../../components/Rueckmeldung.astro';
     Die englische Fassung (en/neu.mdx) wird mitgepflegt; test_neu_sync.py vergleicht Daten, Gliederung
     und Link-Ziele. */}
 
+**19. Dezember 2026**\
+Die neue [Suche im Katalog](/suche/) zeigt jede passende Anforderung einzeln, findet Wortteile („Krypto“ auch in „kryptografisch“) und alte IDs wie OPS.1.1.3, mit Filtern nach Pflichtgrad, Praktik, Zielobjekt und Dokument.\
+Links auf eine Anforderung, auch Kurzlinks wie `/KONF.7.10`, landen wieder genau bei ihr; vorher konnte die Zeile „Zuletzt geändert“ sie aus dem Bild schieben.\
+Der [Export](/export/) ist aufgeräumt: unten nur noch eine Zeile mit „Excel herunterladen“ und „Weitere“, die Listen der Praktiken und Zielobjekte lesen sich spaltenweise.\
+In der Seitenleiste stehen Methodik, Zeitplan, Änderungen und Befunde jetzt unter „Verstehen“.
+
 **15. Dezember 2026**\
 Auf der [Startseite](/) schlägt das Feld für alte Bausteine beim Tippen passende vor, auch nach Namen, etwa „Protokoll“ für OPS.1.1.5.\
 Die Trefferliste der [Suche](#finden) ist lesbarer: Kennzeichen stehen nicht mehr zusammengeklebt im Auszug ([Befund](/befunde/suchausschnitte-zusammengeklebt/)), und das Änderungsprotokoll drängt sich nicht mehr vor die passenden Anforderungen.
@@ -54,7 +60,8 @@ Der Katalog als [Daten für Sprachmodelle](/rag/).
 
 ### Finden
 
-- **Suche** (⌘K oder Strg+K): Eine ID wie `BES.7.4.12` oder `APP.1.1.A3` eintippen und mit Enter hinspringen. Bei Wörtern kommen Vorschläge, etwa „Datensicherungskonzept“ zu „Konzept“ oder „Passwort“ zu „Kennwort“.
+- **[Suche im Katalog](/suche/):** jede Anforderung als eigener Treffer, mit Filtern und der Zahl, wie viele übrig bleiben. Was du eintippst, bleibt in deinem Browser.
+- **Suche oben** (⌘K oder Strg+K): Eine ID wie `BES.7.4.12` oder `APP.1.1.A3` eintippen und mit Enter hinspringen. Bei Wörtern kommen Vorschläge, etwa „Datensicherungskonzept“ zu „Konzept“ oder „Passwort“ zu „Kennwort“. Sie findet auch Seiten wie Befunde und Methodik.
 - **Verschiedene Einstiege:** nach [Praktik](/grundschutzpp/), [Zielobjekt](/zielobjekte/), [Dokument](/dokumente/) oder [Gefährdung](/gefaehrdungen/).
 - **Nach Rolle:** Einstiege für [Geschäftsführung](/rollen/geschaeftsfuehrung/), [ISB](/rollen/isb/) und [Entwicklung](/rollen/devs/).
 
@@ -67,7 +74,7 @@ Der Katalog als [Daten für Sprachmodelle](/rag/).
 ### Damit arbeiten
 
 - **[Export für Excel](/export/):** Anforderungen auswählen, die für dich gelten, und als Excel-Tabelle oder CSV laden. Die Tabelle hat Spalten für Umsetzungsstatus, Verantwortliche und Frist. Sie entsteht in deinem Browser.
-- **[Katalog als Daten](/rag/):** eine Datei mit den Anforderungen als Grundlage für die eigene Suche mit Sprachmodellen, auch vollständig lokal.
+- **[Daten für Sprachmodelle](/rag/):** der Katalog zum Nachschlagen für eigene Assistenten, auch vollständig lokal.
 
 ### Von alt zu neu
 
