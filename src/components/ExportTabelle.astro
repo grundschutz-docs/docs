@@ -43,9 +43,12 @@ const EFFORT = ['0', '1', '2', '3', '4', '5'];
 			<div class="export-options export-options-wide">
 				{
 					praktiken.map((p) => (
-						<label>
+						<label class="export-praktik">
 							<input type="checkbox" name="praktik" value={p.id} />
-							{p.id} {p.titel} <span class="export-count">({countByPraktik.get(p.id)})</span>
+							{/* Kürzel in eigener Spalte, Name und Zahl als ein Text: bricht der Name um, bleibt die Zahl
+							    an ihm, statt an den rechten Rand zu rutschen, und das Kürzel steht nie allein. */}
+							<span class="export-kuerzel">{p.id}</span>
+							<span>{p.titel} <span class="export-count">({countByPraktik.get(p.id)})</span></span>
 						</label>
 					))
 				}
