@@ -75,7 +75,7 @@ jobs:
 
       # These read src/lib/*.ts directly; Node 22 needs the flag to strip the types.
       - name: TypeScript library tests (ID check, export query and checklist)
-        run: node --experimental-strip-types --test scripts/tests/id-check.test.mjs scripts/tests/export-libs.test.mjs scripts/tests/datum.test.mjs scripts/tests/id-suche.test.mjs scripts/tests/vorschlaege.test.mjs scripts/tests/feedback.test.mjs scripts/tests/csp.test.mjs
+        run: node --experimental-strip-types --test scripts/tests/id-check.test.mjs scripts/tests/export-libs.test.mjs scripts/tests/datum.test.mjs scripts/tests/id-suche.test.mjs scripts/tests/vorschlaege.test.mjs scripts/tests/feedback.test.mjs scripts/tests/csp.test.mjs scripts/tests/suchseite.test.mjs
 
       # The browser jobs below test exactly this build.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
