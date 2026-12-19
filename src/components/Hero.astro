@@ -24,6 +24,9 @@ const isLandingPage = Astro.url.pathname === '/';
 // der Hinweis stand bisher nur weiter unten im Fließtext.
 const isEnglishLanding = Astro.url.pathname === '/en/';
 
+// Suchseite (ADR 0020): nur der Titel, einspaltig und mittig; das Suchfeld steht direkt darunter im Inhalt.
+const isSuche = /^\/(en\/)?suche\/$/.test(Astro.url.pathname);
+
 const { data } = Astro.locals.starlightRoute.entry;
 const { siteTitle } = Astro.locals.starlightRoute;
 // Fällt auf siteTitle (aus SITE_NAME in astro.config.mjs) zurück statt auf die
@@ -53,7 +56,7 @@ if (image) {
 }
 ---
 
-<div class="hero">
+<div class:list={["hero", { "hero-suche": isSuche }]}>
 	{
 		darkImage && (
 			<Image
@@ -113,6 +116,29 @@ if (image) {
 </div>
 
 <style>
+	/* Suchseite: einspaltig, mittig, knapper Abstand. Sobald Treffer da sind, rückt das Suchfeld nach oben und der
+	   Titel bleibt nur für Screenreader (er ist die h1 der Seite). */
+	.hero-suche {
+		grid-template-columns: 100% !important;
+		padding-block: clamp(2rem, 10vh, 6rem) 0.5rem !important;
+	}
+	.hero-suche .stack,
+	.hero-suche .copy {
+		align-items: center !important;
+		text-align: center !important;
+	}
+	.hero-suche h1::after {
+		margin-inline: auto;
+	}
+	:global(html:has([data-su]:not([data-leer]))) .hero-suche {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+		padding: 0 !important;
+	}
 	@layer starlight.core {
 		.hero {
 			display: grid;

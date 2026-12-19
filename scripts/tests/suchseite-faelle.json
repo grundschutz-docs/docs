@@ -1,0 +1,774 @@
+{
+ "zweck": "Verhalten der Suche auf /suche/ (src/lib/suche.ts, ADR 0020) an einem kleinen, erfundenen Katalog. Jede Regel hat einen eigenen Fall. Eine andere Umsetzung derselben Regeln muss dieselben Antworten geben. Festgelegt sind die Treffermenge, die Einteilung in ganze Wörter und Wortstücke und die Reihenfolge, soweit sie aus den Regeln folgt.",
+ "katalog": {
+  "stand": "01.01.2027",
+  "praktiken": [
+   {
+    "id": "NOT",
+    "titel": "Notfallplanung"
+   },
+   {
+    "id": "BES",
+    "titel": "Beschaffungsmanagement"
+   },
+   {
+    "id": "KONF",
+    "titel": "Konfiguration"
+   },
+   {
+    "id": "DET",
+    "titel": "Detektion"
+   },
+   {
+    "id": "GC",
+    "titel": "Governance und Compliance"
+   },
+   {
+    "id": "DEV",
+    "titel": "Entwicklung"
+   }
+  ],
+  "gruppen": [
+   {
+    "id": "NOT.4",
+    "titel": "Datensicherung",
+    "praktik_id": "NOT"
+   },
+   {
+    "id": "BES.5",
+    "titel": "Verträge",
+    "praktik_id": "BES"
+   },
+   {
+    "id": "KONF.2",
+    "titel": "Kryptographie",
+    "praktik_id": "KONF"
+   },
+   {
+    "id": "DET.5",
+    "titel": "Management von Schwachstellen",
+    "praktik_id": "DET"
+   },
+   {
+    "id": "GC.1",
+    "titel": "Grundlagen",
+    "praktik_id": "GC"
+   },
+   {
+    "id": "DEV.1",
+    "titel": "Software",
+    "praktik_id": "DEV"
+   },
+   {
+    "id": "DEV.2",
+    "titel": "Ablage",
+    "praktik_id": "DEV"
+   },
+   {
+    "id": "NOT.9",
+    "titel": "Datensicherungskonzept",
+    "praktik_id": "NOT"
+   }
+  ],
+  "anforderungen": [
+   {
+    "id": "NOT.4.1",
+    "uuid": "00000000-0000-4000-8000-000000000001",
+    "titel": "Sicherungsplan",
+    "praktik_id": "NOT",
+    "gruppe_id": "NOT.4",
+    "tags": [
+     "Wiederherstellung"
+    ],
+    "anforderung": "Notfallplanung SOLLTE einen Plan für die Sicherung festlegen.",
+    "erlaeuterung": "",
+    "pflichtgrad": "SOLLTE",
+    "stufe": "Standard-Sicherheitsstufe",
+    "zielobjekte": [],
+    "dokument": "",
+    "vorgaenger": [],
+    "seite": "/grundschutzpp/not/#NOT.4.1"
+   },
+   {
+    "id": "NOT.4.2",
+    "uuid": "00000000-0000-4000-8000-000000000002",
+    "titel": "Offline-Kopie",
+    "praktik_id": "NOT",
+    "gruppe_id": "NOT.4",
+    "tags": [],
+    "anforderung": "Notfallplanung SOLLTE eine Kopie getrennt vom Netz im Archiv aufbewahren.",
+    "erlaeuterung": "Ein Backup ohne Verbindung zum Netz übersteht einen Angriff.",
+    "pflichtgrad": "SOLLTE",
+    "stufe": "Standard-Sicherheitsstufe",
+    "zielobjekte": [],
+    "dokument": "",
+    "vorgaenger": [],
+    "seite": "/grundschutzpp/not/#NOT.4.2"
+   },
+   {
+    "id": "BES.5.13",
+    "uuid": "00000000-0000-4000-8000-000000000003",
+    "titel": "Bereitstellung von Datensicherungen",
+    "praktik_id": "BES",
+    "gruppe_id": "BES.5",
+    "tags": [],
+    "anforderung": "Beschaffung SOLLTE die Bereitstellung von Datensicherungen vertraglich regeln.",
+    "erlaeuterung": "",
+    "pflichtgrad": "SOLLTE",
+    "stufe": "Standard-Sicherheitsstufe",
+    "zielobjekte": [],
+    "dokument": "",
+    "vorgaenger": [],
+    "seite": "/grundschutzpp/bes/#BES.5.13"
+   },
+   {
+    "id": "KONF.2.1",
+    "uuid": "00000000-0000-4000-8000-000000000004",
+    "titel": "Verschlüsselung",
+    "praktik_id": "KONF",
+    "gruppe_id": "KONF.2",
+    "tags": [
+     "Kryptographie"
+    ],
+    "anforderung": "Konfiguration SOLLTE Daten verschlüsseln.",
+    "erlaeuterung": "",
+    "pflichtgrad": "SOLLTE",
+    "stufe": "Erhöhte Sicherheitsstufe",
+    "zielobjekte": [],
+    "dokument": "",
+    "vorgaenger": [],
+    "seite": "/grundschutzpp/konf/#KONF.2.1"
+   },
+   {
+    "id": "KONF.2.2",
+    "uuid": "00000000-0000-4000-8000-000000000005",
+    "titel": "Schlüssel",
+    "praktik_id": "KONF",
+    "gruppe_id": "KONF.2",
+    "tags": [],
+    "anforderung": "Konfiguration MUSS Maßnahmen zur Verschlüsselung von Schlüsseln festlegen.",
+    "erlaeuterung": "",
+    "pflichtgrad": "MUSS",
+    "stufe": "Standard-Sicherheitsstufe",
+    "zielobjekte": [],
+    "dokument": "",
+    "vorgaenger": [],
+    "seite": "/grundschutzpp/konf/#KONF.2.2"
+   },
+   {
+    "id": "DET.5.1",
+    "uuid": "00000000-0000-4000-8000-000000000006",
+    "titel": "Zeitnahes Schwachstellenmanagement",
+    "praktik_id": "DET",
+    "gruppe_id": "DET.5",
+    "tags": [],
+    "anforderung": "Detektion MUSS Schwachstellen beheben.",
+    "erlaeuterung": "",
+    "pflichtgrad": "MUSS",
+    "stufe": "Standard-Sicherheitsstufe",
+    "zielobjekte": [],
+    "dokument": "",
+    "vorgaenger": [
+     "OPS.1.1.3.A2-UA.1 (Teilbereich von)"
+    ],
+    "seite": "/grundschutzpp/det/#DET.5.1"
+   },
+   {
+    "id": "DET.5.10",
+    "uuid": "00000000-0000-4000-8000-000000000007",
+    "titel": "Scans",
+    "praktik_id": "DET",
+    "gruppe_id": "DET.5",
+    "tags": [],
+    "anforderung": "Detektion SOLLTE regelmäßig scannen.",
+    "erlaeuterung": "",
+    "pflichtgrad": "SOLLTE",
+    "stufe": "Standard-Sicherheitsstufe",
+    "zielobjekte": [],
+    "dokument": "",
+    "vorgaenger": [
+     "OPS.1.1.30.A1 (überschneidet sich mit)"
+    ],
+    "seite": "/grundschutzpp/det/#DET.5.10"
+   },
+   {
+    "id": "GC.1.1",
+    "uuid": "0000000a-0000-4000-8000-00000000000b",
+    "titel": "Grundschutz-Check",
+    "praktik_id": "GC",
+    "gruppe_id": "GC.1",
+    "tags": [],
+    "anforderung": "Governance MUSS einen IT-Grundschutz-Check als Prozess durchführen.",
+    "erlaeuterung": "",
+    "pflichtgrad": "MUSS",
+    "stufe": "Standard-Sicherheitsstufe",
+    "zielobjekte": [],
+    "dokument": "",
+    "vorgaenger": [],
+    "seite": "/grundschutzpp/gc/#GC.1.1"
+   },
+   {
+    "praktik_id": "DEV",
+    "gruppe_id": "DEV.1",
+    "tags": [],
+    "erlaeuterung": "",
+    "stufe": "Standard-Sicherheitsstufe",
+    "zielobjekte": [],
+    "dokument": "",
+    "vorgaenger": [],
+    "id": "DEV.1.1",
+    "uuid": "00000000-0000-4000-8000-000000000009",
+    "titel": "PHP-Anwendungen",
+    "anforderung": "Entwicklung SOLLTE PHP aktuell halten.",
+    "pflichtgrad": "SOLLTE",
+    "seite": "/grundschutzpp/dev/#DEV.1.1"
+   },
+   {
+    "praktik_id": "DEV",
+    "gruppe_id": "DEV.1",
+    "tags": [],
+    "erlaeuterung": "",
+    "stufe": "Standard-Sicherheitsstufe",
+    "zielobjekte": [],
+    "dokument": "",
+    "vorgaenger": [],
+    "id": "DEV.1.2",
+    "uuid": "00000000-0000-4000-8000-000000000010",
+    "titel": "Prüfprotokolle",
+    "anforderung": "Entwicklung SOLLTE kryptografische Prüfprotokolle beim Risikoeigentümer aufbewahren.",
+    "pflichtgrad": "KANN",
+    "seite": "/grundschutzpp/dev/#DEV.1.2"
+   },
+   {
+    "id": "DEV.2.1",
+    "uuid": "00000000-0000-4000-8000-000000000011",
+    "titel": "Archiv",
+    "praktik_id": "DEV",
+    "gruppe_id": "DEV.2",
+    "tags": [],
+    "anforderung": "Entwicklung SOLLTE Softwarestände sichern.",
+    "erlaeuterung": "",
+    "pflichtgrad": "SOLLTE",
+    "stufe": "Standard-Sicherheitsstufe",
+    "zielobjekte": [],
+    "dokument": "",
+    "vorgaenger": [],
+    "seite": "/grundschutzpp/dev/#DEV.2.1"
+   }
+  ]
+ },
+ "faelle": [
+  {
+   "was": "Wortstück im eigenen Titel vor Treffern nur über die Gruppe; diese in Katalogreihenfolge",
+   "q": "datensicherung",
+   "art": "woerter",
+   "treffer": [
+    "BES.5.13",
+    "NOT.4.1",
+    "NOT.4.2"
+   ],
+   "ganz": [],
+   "gruppen": [
+    "NOT.4"
+   ],
+   "nur_erlaeuterung": []
+  },
+  {
+   "was": "nur in der Erläuterung: kein Treffer, aber gesondert",
+   "q": "backup",
+   "art": "woerter",
+   "treffer": [],
+   "ganz": [],
+   "gruppen": [],
+   "nur_erlaeuterung": [
+    "NOT.4.2"
+   ]
+  },
+  {
+   "was": "Titel zählt mehr als Text, beide ganze Wörter",
+   "q": "verschlüsselung",
+   "art": "woerter",
+   "treffer": [
+    "KONF.2.1",
+    "KONF.2.2"
+   ],
+   "ganz": [
+    "KONF.2.1",
+    "KONF.2.2"
+   ],
+   "gruppen": [],
+   "nur_erlaeuterung": []
+  },
+  {
+   "was": "Umlaut ausgeschrieben",
+   "q": "verschluesselung",
+   "art": "woerter",
+   "treffer": [
+    "KONF.2.1",
+    "KONF.2.2"
+   ],
+   "ganz": [
+    "KONF.2.1",
+    "KONF.2.2"
+   ],
+   "gruppen": [],
+   "nur_erlaeuterung": []
+  },
+  {
+   "was": "Umlaut ohne Punkte",
+   "q": "Verschlusselung",
+   "art": "woerter",
+   "treffer": [
+    "KONF.2.1",
+    "KONF.2.2"
+   ],
+   "ganz": [
+    "KONF.2.1",
+    "KONF.2.2"
+   ],
+   "gruppen": [],
+   "nur_erlaeuterung": []
+  },
+  {
+   "was": "ß ausgeschrieben",
+   "q": "massnahmen",
+   "art": "woerter",
+   "treffer": [
+    "KONF.2.2"
+   ],
+   "ganz": [
+    "KONF.2.2"
+   ],
+   "gruppen": [],
+   "nur_erlaeuterung": []
+  },
+  {
+   "was": "ß",
+   "q": "Maßnahmen",
+   "art": "woerter",
+   "treffer": [
+    "KONF.2.2"
+   ],
+   "ganz": [
+    "KONF.2.2"
+   ],
+   "gruppen": [],
+   "nur_erlaeuterung": []
+  },
+  {
+   "was": "ganzes Wort vor Wortstück, auch wenn das Wortstück im Titel steht",
+   "q": "schlüssel",
+   "art": "woerter",
+   "treffer": [
+    "KONF.2.2",
+    "KONF.2.1"
+   ],
+   "ganz": [
+    "KONF.2.2"
+   ],
+   "gruppen": [],
+   "nur_erlaeuterung": []
+  },
+  {
+   "was": "Schlagwort und Gruppe machen auffindbar, zählen aber nicht",
+   "q": "kryptographie",
+   "art": "woerter",
+   "treffer": [
+    "KONF.2.1",
+    "KONF.2.2"
+   ],
+   "ganz": [],
+   "gruppen": [
+    "KONF.2"
+   ],
+   "nur_erlaeuterung": []
+  },
+  {
+   "was": "ph wie f vor Vokal, r oder l (Wortstück von „kryptografische“)",
+   "q": "kryptografisch",
+   "art": "woerter",
+   "treffer": [
+    "DEV.1.2"
+   ],
+   "ganz": [],
+   "gruppen": [],
+   "nur_erlaeuterung": []
+  },
+  {
+   "was": "ph wie f: Gruppe und Schlagwort mit ph, gesucht mit f",
+   "q": "Kryptografie",
+   "art": "woerter",
+   "treffer": [
+    "KONF.2.1",
+    "KONF.2.2"
+   ],
+   "ganz": [],
+   "gruppen": [
+    "KONF.2"
+   ],
+   "nur_erlaeuterung": []
+  },
+  {
+   "was": "ph vor anderem Buchstaben bleibt ph: PHP ist nicht fp",
+   "q": "php",
+   "art": "woerter",
+   "treffer": [
+    "DEV.1.1"
+   ],
+   "ganz": [
+    "DEV.1.1"
+   ],
+   "gruppen": [],
+   "nur_erlaeuterung": []
+  },
+  {
+   "was": "fp findet nicht PHP",
+   "q": "prüfprotokolle",
+   "art": "woerter",
+   "treffer": [
+    "DEV.1.2"
+   ],
+   "ganz": [
+    "DEV.1.2"
+   ],
+   "gruppen": [],
+   "nur_erlaeuterung": []
+  },
+  {
+   "was": "jedes Wort muss vorkommen",
+   "q": "schwachstellen beheben",
+   "art": "woerter",
+   "treffer": [
+    "DET.5.1"
+   ],
+   "ganz": [
+    "DET.5.1"
+   ],
+   "gruppen": [],
+   "nur_erlaeuterung": []
+  },
+  {
+   "was": "Gruppe als passende Antwort",
+   "q": "Schwachstellen",
+   "art": "woerter",
+   "treffer": [
+    "DET.5.1",
+    "DET.5.10"
+   ],
+   "ganz": [
+    "DET.5.1"
+   ],
+   "gruppen": [
+    "DET.5"
+   ],
+   "nur_erlaeuterung": []
+  },
+  {
+   "was": "Wort mit Bindestrich als Folge ganzer Wörter",
+   "q": "IT-Grundschutz-Check",
+   "art": "woerter",
+   "treffer": [
+    "GC.1.1"
+   ],
+   "ganz": [
+    "GC.1.1"
+   ],
+   "gruppen": [],
+   "nur_erlaeuterung": []
+  },
+  {
+   "was": "Pflichtgrad ändert die Reihenfolge nicht",
+   "q": "festlegen",
+   "art": "woerter",
+   "treffer": [
+    "NOT.4.1",
+    "KONF.2.2"
+   ],
+   "ganz": [
+    "NOT.4.1",
+    "KONF.2.2"
+   ],
+   "gruppen": [],
+   "nur_erlaeuterung": []
+  },
+  {
+   "was": "ID mit allem darunter",
+   "q": "DET.5",
+   "art": "id",
+   "treffer": [
+    "DET.5.1",
+    "DET.5.10"
+   ]
+  },
+  {
+   "was": "ID: DET.5.1 trifft nicht DET.5.10",
+   "q": "det.5.1",
+   "art": "id",
+   "treffer": [
+    "DET.5.1"
+   ]
+  },
+  {
+   "was": "ID mit Punkt am Ende",
+   "q": "GC.1.",
+   "art": "id",
+   "treffer": [
+    "GC.1.1"
+   ]
+  },
+  {
+   "was": "UUID",
+   "q": "0000000a-0000-4000-8000-00000000000b",
+   "art": "uuid",
+   "treffer": [
+    "GC.1.1"
+   ]
+  },
+  {
+   "was": "alte ID: OPS.1.1.3 trifft nicht OPS.1.1.30",
+   "q": "OPS.1.1.3",
+   "art": "alt",
+   "treffer": [
+    "DET.5.1"
+   ]
+  },
+  {
+   "was": "alte ID ohne Nachfolger",
+   "q": "CON.3",
+   "art": "alt",
+   "treffer": []
+  },
+  {
+   "was": "zu kurzes Wort",
+   "q": "IT Sicherheit",
+   "art": "zu-kurz",
+   "wort": "it"
+  },
+  {
+   "was": "zu viele Wörter",
+   "q": "eins zwei drei vier fünf sechs sieben acht neun zehn elf",
+   "art": "zu-viele",
+   "anzahl": 11
+  },
+  {
+   "was": "doppelte Wörter zählen einmal",
+   "q": "Scans scans SCANS",
+   "art": "woerter",
+   "treffer": [
+    "DET.5.10"
+   ],
+   "ganz": [
+    "DET.5.10"
+   ],
+   "gruppen": [],
+   "nur_erlaeuterung": []
+  },
+  {
+   "was": "elfmal dasselbe Wort ist ein Wort, nicht zu viele",
+   "q": "scans scans scans scans scans scans scans scans scans scans scans",
+   "art": "woerter",
+   "treffer": [
+    "DET.5.10"
+   ],
+   "ganz": [
+    "DET.5.10"
+   ],
+   "gruppen": [],
+   "nur_erlaeuterung": []
+  },
+  {
+   "was": "Steuerzeichen trennen Wörter",
+   "q": "schwachstellen\u0000beheben",
+   "art": "woerter",
+   "treffer": [
+    "DET.5.1"
+   ],
+   "ganz": [
+    "DET.5.1"
+   ],
+   "gruppen": [],
+   "nur_erlaeuterung": []
+  },
+  {
+   "was": "Zeichen der Abfragesprache sind Teil des Wortes, kein Operator",
+   "q": "NEAR(verschlüsselung) *",
+   "art": "zu-kurz",
+   "wort": "*"
+  },
+  {
+   "was": "Klammern gehören zum Wort, also kein Treffer",
+   "q": "NEAR(verschlüsselung)",
+   "art": "woerter",
+   "treffer": [],
+   "ganz": [],
+   "gruppen": [],
+   "nur_erlaeuterung": []
+  },
+  {
+   "was": "Titel zählt zehnmal so viel wie Text, auch gegen die Katalogreihenfolge",
+   "q": "archiv",
+   "art": "woerter",
+   "treffer": [
+    "DEV.2.1",
+    "NOT.4.2"
+   ],
+   "ganz": [
+    "DEV.2.1",
+    "NOT.4.2"
+   ],
+   "gruppen": [],
+   "nur_erlaeuterung": []
+  },
+  {
+   "was": "Gruppe zählt nicht: Wortstück im Text vor früheren Treffern nur über die Gruppe",
+   "q": "software",
+   "art": "woerter",
+   "treffer": [
+    "DEV.2.1",
+    "DEV.1.1",
+    "DEV.1.2"
+   ],
+   "ganz": [],
+   "gruppen": [
+    "DEV.1"
+   ],
+   "nur_erlaeuterung": []
+  },
+  {
+   "was": "ein Wort im Titel, das andere nur in der Erläuterung: gesondert",
+   "q": "offline backup",
+   "art": "woerter",
+   "treffer": [],
+   "ganz": [],
+   "gruppen": [],
+   "nur_erlaeuterung": [
+    "NOT.4.2"
+   ]
+  },
+  {
+   "was": "ß gilt gleich ss, auch in dieser Richtung",
+   "q": "Prozeß",
+   "art": "woerter",
+   "treffer": [
+    "GC.1.1"
+   ],
+   "ganz": [
+    "GC.1.1"
+   ],
+   "gruppen": [],
+   "nur_erlaeuterung": []
+  },
+  {
+   "was": "ausgeschriebener Umlaut in einem Wort mit echtem oe",
+   "q": "risikoeigentuemer",
+   "art": "woerter",
+   "treffer": [
+    "DEV.1.2"
+   ],
+   "ganz": [
+    "DEV.1.2"
+   ],
+   "gruppen": [],
+   "nur_erlaeuterung": []
+  },
+  {
+   "was": "Gruppe ohne Anforderungen erscheint nicht als Karte",
+   "q": "datensicherungskonzept",
+   "art": "woerter",
+   "treffer": [],
+   "ganz": [],
+   "gruppen": [],
+   "nur_erlaeuterung": []
+  },
+  {
+   "was": "UUID in Großbuchstaben",
+   "q": "0000000A-0000-4000-8000-00000000000B",
+   "art": "uuid",
+   "treffer": [
+    "GC.1.1"
+   ]
+  },
+  {
+   "was": "alte ID mit Leerzeichen",
+   "q": "OPS 1.1.3",
+   "art": "alt",
+   "treffer": [
+    "DET.5.1"
+   ]
+  },
+  {
+   "was": "alte ID mit Bindestrich und Punkt am Ende",
+   "q": "ops-1.1.3.",
+   "art": "alt",
+   "treffer": [
+    "DET.5.1"
+   ]
+  },
+  {
+   "was": "Kürzel ohne Praktik ist keine ID, sondern ein Wort",
+   "q": "TLS.1.2",
+   "art": "woerter",
+   "treffer": [],
+   "ganz": [],
+   "gruppen": [],
+   "nur_erlaeuterung": []
+  },
+  {
+   "was": "Länge in Zeichen, nicht in UTF-16: zwei Zeichen außerhalb der BMP sind zu kurz",
+   "q": "𝔸𝔹",
+   "art": "zu-kurz",
+   "wort": "𝔸𝔹"
+  },
+  {
+   "was": "genau zehn Wörter sind erlaubt",
+   "q": "eins zwei drei vier fünf sechs sieben acht neun zehn",
+   "art": "woerter",
+   "treffer": [],
+   "ganz": [],
+   "gruppen": [],
+   "nur_erlaeuterung": []
+  },
+  {
+   "was": "ein Wort nur aus Akzentzeichen zählt nicht",
+   "q": "́́́",
+   "art": "leer"
+  },
+  {
+   "was": "ein Wort nur aus Akzentzeichen neben einem echten",
+   "q": "́́́ backup",
+   "art": "woerter",
+   "treffer": [],
+   "ganz": [],
+   "gruppen": [],
+   "nur_erlaeuterung": [
+    "NOT.4.2"
+   ]
+  },
+  {
+   "was": "Schlagwort zählt nicht: Wortstück im Text vor Treffern nur über Schlagwort und Gruppe",
+   "q": "kryptograf",
+   "art": "woerter",
+   "treffer": [
+    "DEV.1.2",
+    "KONF.2.1",
+    "KONF.2.2"
+   ],
+   "ganz": [],
+   "gruppen": [
+    "KONF.2"
+   ],
+   "nur_erlaeuterung": []
+  },
+  {
+   "was": "nur über ein Schlagwort gefunden",
+   "q": "wiederherstellung",
+   "art": "woerter",
+   "treffer": [
+    "NOT.4.1"
+   ],
+   "ganz": [],
+   "gruppen": [],
+   "nur_erlaeuterung": []
+  }
+ ]
+}

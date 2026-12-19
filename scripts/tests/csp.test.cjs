@@ -39,6 +39,7 @@ const SEITEN = [
 	'/aenderungen/',
 	'/neu/',
 	'/was-fehlt-dir/',
+	'/suche/',
 	'/en/was-fehlt-dir/',
 	'/gibt-es-nicht/',
 ];
