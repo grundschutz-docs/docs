@@ -121,6 +121,22 @@ runs in CI for every filter of the export page (`test_xlsx_filter.py`, job
 
 ## Tests
 
+**Everything the CI checks, in one run:**
+
+```bash
+scripts/pruefen-lokal.sh <path to a full clone of BSI-Bund/Stand-der-Technik-Bibliothek> [--ohne-browser] [--ohne-generator]
+```
+
+It reads the BSI commit from `src/data/upstream.json`, clones your BSI clone with `--shared` into a temporary folder
+and checks the commit out there (your clone is only read), sets the `GRUNDSCHUTZPP_*` variables from
+`.github/workflows/generated.yml`, runs shellcheck, ruff and actionlint if they are installed, runs the generator and compares its output with the committed files, builds the
+site, and runs every Python, Node and browser test. At the end it lists each result as ok, FEHLER or übersprungen
+with the reason (no Playwright in `NODE_PATH`, no `XLSX_ORACLE_DIR`, no nginx). The generator writes into the working
+tree, so the script stops before it if a generated file has uncommitted changes. `BUILD_CMD` replaces
+`pnpm run build`.
+
+The single steps:
+
 ```bash
 pnpm build                                                          # some tests read the built site (dist/)
 python3 -m unittest discover -s scripts/tests -p "test_*.py"
