@@ -24,7 +24,7 @@ const PAGES = [
 	'/vergleich/', '/vergleich/sys-1-1/', '/vergleich/isms-1/', '/befunde/', '/befunde/mapping-datei-ist-entwurf/',
 	'/en/operating-in-germany/', '/impressum/', '/404.html', '/en/404/', '/en/befunde/',
 	'/id-check/', '/gefaehrdungen/', '/grundschutzpp/', '/grenzen/', '/datenschutz/', '/vergleich/', '/barrierefreiheit/',
-	'/was-fehlt-dir/', '/en/was-fehlt-dir/',
+	'/was-fehlt-dir/', '/en/was-fehlt-dir/', '/suche/',
 ];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 const VARIANTS = [
@@ -40,6 +40,15 @@ const STATES = [
 		await page.fill('#idc-seit', '2026-01-01');
 		await page.click('.idc-form button[type="submit"]');
 		await page.waitForFunction(() => document.querySelector('#idc-ergebnis')?.textContent.trim().length > 0);
+	}],
+	['Suchseite mit Treffern, Gruppe und Erläuterung', '/suche/', async (page) => {
+		await page.fill('#su-q', 'Datensicherung');
+		await page.waitForSelector('.su-treffer');
+		await page.click('.su-erl summary').catch(() => {});
+		await page.click('.su-ganz summary');
+	}],
+	['Suchseite mit Filter ohne Treffer', '/suche/?q=Krypto&pflicht=MUSS', async (page) => {
+		await page.waitForSelector('.su-summe:not(:empty)');
 	}],
 	['Suchdialog', '/', async (page) => {
 		await page.click('site-search button');

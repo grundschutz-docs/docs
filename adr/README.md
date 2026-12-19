@@ -25,3 +25,4 @@ im Status, die frühere verweist zurück.
 | [0017](0017-automatisierung-ueber-github-app.md) | Automatisierung über eine GitHub App statt über persönliche Tokens | angenommen |
 | [0018](0018-content-security-policy-mit-hashes.md) | Content-Security-Policy mit Hashes je Seite | angenommen |
 | [0019](0019-eigene-json-datei-fuer-werkzeuge.md) | Eine eigene JSON-Datei für Werkzeuge, mit UUID und festem Schema | vorgeschlagen |
+| [0020](0020-suchseite.md) | Eine Suchseite mit Anforderungen als Treffern | vorgeschlagen |

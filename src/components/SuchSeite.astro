@@ -1,0 +1,734 @@
+---
+// Die Suchseite (ADR 0020): Treffer je Anforderung, mit Filtern. Alles im Browser. Suchbegriff und Filter stehen
+// nur in der Adresse (Zurück-Knopf, Lesezeichen, geteilte Links); gespeichert wird nichts.
+---
+
+<div class="su" data-su data-leer>
+	<form class="su-form" role="search" data-su-form>
+		<label for="su-q" class="sr-only">Im Katalog suchen</label>
+		<svg class="su-lupe" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"
+			><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"></circle><path
+				d="m15.5 15.5 5 5"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"></path></svg
+		>
+		<input
+			id="su-q"
+			type="search"
+			name="q"
+			autocomplete="off"
+			spellcheck="false"
+			placeholder="Wort, Thema oder ID"
+			aria-describedby="su-stand"
+			data-su-q
+		/>
+	</form>
+
+	<div class="su-start" data-su-start>
+		<p class="su-stand" id="su-stand" data-su-stand>Lade Katalog …</p>
+		<div class="su-einstiege">
+			<section aria-labelledby="su-h-themen">
+				<h2 id="su-h-themen">Themen</h2>
+				<button type="button" data-bsp="Krypto">Krypto</button>
+				<button type="button" data-bsp="Datensicherung">Datensicherung</button>
+				<button type="button" data-bsp="Schwachstellen">Schwachstellen</button>
+				<button type="button" data-bsp="Penetrationstest">Penetrationstest</button>
+				<button type="button" data-bsp="Passwort">Passwort</button>
+				<button type="button" data-bsp="Container">Container</button>
+			</section>
+			<section aria-labelledby="su-h-alt">
+				<h2 id="su-h-alt">ID aus dem alten Kompendium</h2>
+				<button type="button" data-bsp="OPS.1.1.3">OPS.1.1.3</button>
+				<button type="button" data-bsp="NET.1.1">NET.1.1</button>
+				<button type="button" data-bsp="ISMS.1">ISMS.1</button>
+			</section>
+			<section aria-labelledby="su-h-stoebern">
+				<h2 id="su-h-stoebern">Stöbern</h2>
+				<button type="button" data-filter="pflicht=MUSS">Alle MUSS-Anforderungen</button>
+				<button type="button" data-filter="stufe=Erhöhte Sicherheitsstufe">Erhöhte Sicherheitsstufe</button>
+			</section>
+		</div>
+	</div>
+
+	<div class="su-layout" data-su-layout>
+		<aside class="su-filter" data-su-filter aria-label="Filter"></aside>
+		<section class="su-ergebnis" aria-label="Ergebnis">
+			<p class="su-summe" role="status" data-su-summe></p>
+			<div data-su-gruppen></div>
+			<ol class="su-liste" data-su-liste></ol>
+			<button type="button" class="su-knopf" data-su-mehr hidden>Weitere anzeigen</button>
+			<details class="su-erl" data-su-erl hidden>
+				<summary data-su-erl-titel></summary>
+				<ol class="su-liste" data-su-erl-liste></ol>
+			</details>
+		</section>
+	</div>
+</div>
+
+<script>
+	import {
+		indexieren,
+		erlaeuterungenSetzen,
+		suchen,
+		filtern,
+		zaehlen,
+		stellen,
+		FILTER,
+		MIN_LAENGE,
+		MAX_WOERTER,
+		istNachfolger,
+		type Antwort,
+		type Auswahl,
+		type Daten,
+		type FilterKey,
+		type Index,
+		type Treffer,
+	} from '../lib/suche';
+
+	const wurzel = document.querySelector<HTMLElement>('[data-su]')!;
+	const $ = <T extends HTMLElement>(s: string) => wurzel.querySelector<T>(s)!;
+	const eingabe = $<HTMLInputElement>('[data-su-q]');
+	const stand = $('[data-su-stand]');
+	const filterBox = $('[data-su-filter]');
+	const summe = $('[data-su-summe]');
+	const gruppenBox = $('[data-su-gruppen]');
+	const liste = $<HTMLOListElement>('[data-su-liste]');
+	const mehr = $<HTMLButtonElement>('[data-su-mehr]');
+	const erl = $<HTMLDetailsElement>('[data-su-erl]');
+	const erlTitel = $('[data-su-erl-titel]');
+	const erlListe = $<HTMLOListElement>('[data-su-erl-liste]');
+	const SCHRITT = 30;
+	const PFLICHT = ['MUSS', 'SOLLTE', 'KANN'];
+	const STUFEN = ['Standard-Sicherheitsstufe', 'Erhöhte Sicherheitsstufe'];
+	const FELDNAME = { titel: 'Titel', text: 'Anforderung', gruppe: 'Gruppe', tags: 'Schlagwort', erlaeuterung: 'Erläuterung' };
+
+	function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) {
+		const e = document.createElement(tag);
+		if (cls) e.className = cls;
+		if (text != null) e.textContent = text;
+		return e;
+	}
+	const zahl = (n: number, eins: string, viele: string) => `${n.toLocaleString('de-DE')} ${n === 1 ? eins : viele}`;
+
+	// --- Zustand. Die Adresse ist die einzige Ablage: gespeichert wird nichts. ---
+	let index: Index | undefined;
+	let praktikName = new Map<string, string>();
+	let erlaeuterungen: 'laden' | 'da' | 'fehlt' = 'laden';
+	let auswahl: Auswahl = {};
+	let sichtbar = SCHRITT;
+	const offeneFilter = new Set<FilterKey>(); // Gruppen, bei denen "alle N" aufgeklappt wurde
+	let warte: number | undefined;
+	// Tippen legt einen Verlaufseintrag an (der erste Buchstabe), danach wird er nur noch ersetzt. So führt
+	// "Zurück" zum Stand vor dem Tippen, nicht aus der Seite hinaus, und nicht durch jeden Buchstaben.
+	let tippenAngefangen = false;
+
+	function ausAdresse() {
+		const p = new URLSearchParams(location.search);
+		eingabe.value = p.get('q') ?? '';
+		auswahl = {};
+		for (const f of FILTER) {
+			const v = (p.get(f.key) ?? '').split(',').filter(Boolean);
+			if (v.length) auswahl[f.key] = v;
+		}
+	}
+	function inAdresse(neuerEintrag: boolean) {
+		const p = new URLSearchParams();
+		if (eingabe.value.trim()) p.set('q', eingabe.value.trim());
+		for (const f of FILTER) if (auswahl[f.key]?.length) p.set(f.key, auswahl[f.key]!.join(','));
+		const s = p.toString().replace(/%2C/g, ',');
+		const url = location.pathname + (s ? '?' + s : '');
+		if (url === location.pathname + location.search) return;
+		(neuerEintrag ? history.pushState : history.replaceState).call(history, null, '', url);
+	}
+	/** Eine Änderung, die nicht durch Tippen kommt: neuer Verlaufseintrag, Liste von vorn. */
+	function wechsel(aendern: () => void) {
+		clearTimeout(warte);
+		aendern();
+		sichtbar = SCHRITT;
+		tippenAngefangen = false;
+		zeichnen();
+		inAdresse(true);
+	}
+	/** Text nur setzen, wenn er sich ändert: role=status sagt sonst dieselbe Meldung erneut an. */
+	function setzen(e: HTMLElement, text: string) {
+		if (e.textContent !== text) e.textContent = text;
+	}
+
+	// --- Darstellung ---
+	function markiert(text: string, woerter: string[]): (string | HTMLElement)[] {
+		const out: (string | HTMLElement)[] = [];
+		let i = 0;
+		for (const [a, b] of stellen(text, woerter)) {
+			out.push(text.slice(i, a), el('mark', '', text.slice(a, b)));
+			i = b;
+		}
+		out.push(text.slice(i));
+		return out;
+	}
+	/** Ausschnitt um die erste Fundstelle, Suchwörter markiert (per DOM, nie per innerHTML). */
+	function ausschnitt(text: string, woerter: string[], laenge = 220): HTMLElement {
+		const p = el('p', 'su-text');
+		const st = stellen(text, woerter);
+		let von = 0;
+		if (st.length && text.length > laenge && st[0][0] > 80) {
+			von = text.lastIndexOf(' ', st[0][0] - 60) + 1;
+			p.append('… ');
+		}
+		const bis = Math.min(text.length, von + laenge);
+		let i = von;
+		for (const [a, b] of st) {
+			if (a < i || a >= bis) continue;
+			p.append(text.slice(i, a), el('mark', '', text.slice(a, Math.min(b, bis))));
+			i = Math.min(b, bis);
+		}
+		p.append(text.slice(i, bis));
+		if (bis < text.length) p.append(' …');
+		return p;
+	}
+	function zeile(t: Treffer, woerter: string[], altId?: string): HTMLLIElement {
+		const { a } = t;
+		const li = el('li', 'su-treffer');
+		li.dataset.id = a.id;
+		const kopf = el('div', 'su-kopf');
+		const link = el('a', 'su-titel');
+		link.href = a.seite;
+		const titel = el('span');
+		titel.append(...markiert(a.titel, woerter));
+		link.append(el('span', 'su-id', a.id), ' ', titel);
+		kopf.append(link, el('span', `su-pill su-${a.pflichtgrad.toLowerCase()}`, a.pflichtgrad || 'ohne'));
+		li.append(kopf);
+		const quelle = t.felder.includes('text') || !t.felder.includes('erlaeuterung') ? a.anforderung : a.erlaeuterung;
+		li.append(ausschnitt(quelle, woerter));
+		const meta = [
+			`${a.praktik_id} ${praktikName.get(a.praktik_id) ?? ''}`.trim(),
+			a.stufe === 'Erhöhte Sicherheitsstufe' ? 'Erhöhte Stufe' : '',
+			a.dokument ? `Dokument: ${a.dokument}` : '',
+		].filter(Boolean);
+		if (altId) meta.push(`Nachfolger von ${a.vorgaenger.filter((v) => istNachfolger(v, altId)).join(', ')}`);
+		else if (t.felder.length) meta.push(`gefunden in ${t.felder.map((f) => FELDNAME[f]).join(', ')}`);
+		li.append(el('p', 'su-meta', meta.join(' · ')));
+		const ganz = el('details', 'su-ganz');
+		ganz.append(el('summary', '', 'Ganzer Text'));
+		ganz.append(ausschnitt(a.anforderung, woerter, 1e6));
+		if (a.erlaeuterung) {
+			const e = ausschnitt(a.erlaeuterung, woerter, 1e6);
+			e.classList.add('su-erlaeuterung');
+			ganz.append(e);
+		}
+		li.append(ganz);
+		return li;
+	}
+
+	function filterZeichnen(z: ReturnType<typeof zaehlen>) {
+		filterBox.replaceChildren();
+		for (const f of FILTER) {
+			const werte = [...z[f.key]];
+			const fest = f.key === 'pflicht' ? PFLICHT : f.key === 'stufe' ? STUFEN : [];
+			// Pflichtgrad und Stufe immer vollständig, auch mit 0: "kein MUSS zu diesem Thema" ist eine Auskunft.
+			for (const g of fest) if (!werte.some(([w]) => w === g)) werte.push([g, 0]);
+			if (fest.length) werte.sort((x, y) => fest.indexOf(x[0]) - fest.indexOf(y[0]));
+			const gewaehlt = auswahl[f.key] ?? [];
+			for (const g of gewaehlt) if (!werte.some(([w]) => w === g)) werte.push([g, 0]);
+			if (!werte.length) continue;
+			const gruppe = el('fieldset', 'su-gruppe');
+			gruppe.append(el('legend', '', f.name));
+			const max = fest.length || offeneFilter.has(f.key) ? Infinity : 6;
+			werte.forEach(([wert, n], i) => {
+				const b = el('button', 'su-chip') as HTMLButtonElement;
+				b.type = 'button';
+				b.dataset.wert = `${f.key}=${wert}`;
+				const an = gewaehlt.includes(wert);
+				b.setAttribute('aria-pressed', String(an));
+				const name = f.key === 'praktik' ? `${wert} ${praktikName.get(wert) ?? ''}` : wert.replace('-Sicherheitsstufe', '');
+				b.append(el('span', '', name), el('span', 'su-n', String(n)));
+				if (i >= max && !an) b.hidden = true;
+				b.addEventListener('click', () =>
+					wechsel(() => {
+						const neu = an ? gewaehlt.filter((x) => x !== wert) : [...gewaehlt, wert];
+						if (neu.length) auswahl[f.key as FilterKey] = neu;
+						else delete auswahl[f.key as FilterKey];
+					}),
+				);
+				gruppe.append(b);
+			});
+			if (werte.length > max) {
+				const alle = el('button', 'su-chip su-alle', `alle ${werte.length}`) as HTMLButtonElement;
+				alle.type = 'button';
+				alle.addEventListener('click', () => {
+					offeneFilter.add(f.key);
+					gruppe.querySelectorAll<HTMLElement>('.su-chip[hidden]').forEach((x) => (x.hidden = false));
+					alle.remove();
+				});
+				gruppe.append(alle);
+			}
+			filterBox.append(gruppe);
+		}
+	}
+
+	function knopf(text: string, aktion: () => void) {
+		const b = el('button', 'su-knopf', text) as HTMLButtonElement;
+		b.type = 'button';
+		b.addEventListener('click', aktion);
+		return b;
+	}
+
+	/**
+	 * Zeichnet das Ergebnis neu. Geöffnete Texte und der Fokus bleiben erhalten: Wer gerade einen Treffer liest
+	 * oder per Tastatur auf einem Link steht, verliert ihn nicht, wenn die Erläuterungen nachkommen.
+	 */
+	function zeichnen() {
+		const offen = new Set([...wurzel.querySelectorAll<HTMLElement>('.su-treffer:has(> .su-ganz[open])')].map((li) => li.dataset.id));
+		const aktiv = document.activeElement as HTMLElement | null;
+		const fokus = aktiv && wurzel.contains(aktiv) && aktiv !== eingabe
+			? {
+					id: aktiv.closest<HTMLElement>('.su-treffer')?.dataset.id,
+					wert: aktiv.dataset.wert,
+					// Element im Treffer: über seine erste Klasse, sonst über den Tag ("summary").
+					wahl: aktiv.classList[0] ? `.${CSS.escape(aktiv.classList[0])}` : aktiv.tagName.toLowerCase(),
+				}
+			: undefined;
+		const erlOffen = erl.open;
+
+		zeichnenOhneZustand();
+
+		for (const li of wurzel.querySelectorAll<HTMLElement>('.su-treffer')) {
+			if (offen.has(li.dataset.id)) li.querySelector('details')!.open = true;
+		}
+		erl.open = erl.open || erlOffen;
+		if (fokus) {
+			const ziel = fokus.wert
+				? wurzel.querySelector<HTMLElement>(`[data-wert="${CSS.escape(fokus.wert)}"]`)
+				: fokus.id
+					? wurzel.querySelector<HTMLElement>(`.su-treffer[data-id="${CSS.escape(fokus.id)}"] ${fokus.wahl}`)
+					: null;
+			ziel?.focus();
+		}
+	}
+
+	function zeichnenOhneZustand() {
+		const q = eingabe.value;
+		const filterAn = Object.keys(auswahl).length > 0;
+		const leer = !q.trim() && !filterAn;
+		wurzel.toggleAttribute('data-leer', leer);
+		for (const x of [liste, erlListe, gruppenBox, filterBox]) x.replaceChildren();
+		mehr.hidden = true;
+		erl.hidden = true;
+		if (leer) return setzen(summe, '');
+		if (!index) return setzen(summe, 'Lade Katalog …');
+
+		const antwort: Antwort = q.trim()
+			? suchen(index, q)
+			: { art: 'woerter', woerter: [], treffer: index.eintraege.map((e) => ({ a: e.a, ganz: true, punkte: 0, felder: [] })), nurErlaeuterung: [], gruppen: [] };
+		if (antwort.art === 'zu-kurz') return setzen(summe, `„${antwort.wort}“ ist zu kurz: Jedes Wort braucht mindestens ${MIN_LAENGE} Zeichen.`);
+		if (antwort.art === 'zu-viele') return setzen(summe, `${antwort.anzahl} Wörter sind zu viele, höchstens ${MAX_WOERTER}.`);
+		if (antwort.art === 'leer') return setzen(summe, '');
+		const woerter = antwort.art === 'woerter' ? antwort.woerter : [];
+		const alle = antwort.treffer;
+		const treffer = filtern(alle, auswahl);
+		const nurErl = antwort.art === 'woerter' ? filtern(antwort.nurErlaeuterung, auswahl) : [];
+		filterZeichnen(zaehlen(alle, auswahl));
+
+		const praktiken = new Set(treffer.map((t) => t.a.praktik_id)).size;
+		if (treffer.length) {
+			setzen(summe, `${zahl(treffer.length, 'Anforderung', 'Anforderungen')} in ${zahl(praktiken, 'Praktik', 'Praktiken')}`);
+		} else if (antwort.art === 'alt' && !filterAn) {
+			setzen(summe, `Für ${antwort.altId} nennt das Mapping des BSI keine Nachfolger im neuen Katalog.`);
+			const l = el('a', '', 'Welche alten Bausteine zugeordnet sind');
+			l.href = '/vergleich/';
+			const hin = el('p', 'su-meta');
+			hin.append(l);
+			gruppenBox.append(hin);
+		} else if (filterAn) {
+			setzen(summe, 'Keine Anforderung mit diesen Filtern.');
+			gruppenBox.append(knopf('Filter entfernen', () => wechsel(() => (auswahl = {}))));
+		} else if (nurErl.length) {
+			setzen(summe, `Kein Titel und kein Anforderungstext nennt „${q.trim()}“, aber ${zahl(nurErl.length, 'Erläuterung', 'Erläuterungen')}.`);
+		} else {
+			setzen(summe, 'Keine Anforderung gefunden. Ein kürzeres Wort hilft oft: „Krypto“ findet auch „kryptografisch“.');
+		}
+
+		if (antwort.art === 'woerter' && !filterAn) {
+			for (const { g, anzahl } of antwort.gruppen.slice(0, 3)) {
+				const b = el('button', 'su-gruppenkarte') as HTMLButtonElement;
+				b.type = 'button';
+				const titel = el('span');
+				titel.append(el('span', 'su-id', g.id), ...markiert(g.titel, woerter));
+				b.append(el('span', 'su-klein', 'Passende Gruppe'), titel, el('span', 'su-n', zahl(anzahl, 'Anforderung', 'Anforderungen')));
+				b.addEventListener('click', () => wechsel(() => (eingabe.value = g.id)));
+				gruppenBox.append(b);
+			}
+		}
+
+		const altId = antwort.art === 'alt' ? antwort.altId : undefined;
+		for (const t of treffer.slice(0, sichtbar)) liste.append(zeile(t, woerter, altId));
+		if (treffer.length > sichtbar) {
+			mehr.hidden = false;
+			mehr.textContent = `Weitere ${Math.min(SCHRITT, treffer.length - sichtbar)} anzeigen`;
+		}
+		if (antwort.art === 'woerter' && q.trim() && erlaeuterungen !== 'da') {
+			gruppenBox.append(
+				el('p', 'su-meta', erlaeuterungen === 'laden'
+					? 'Erläuterungen werden noch geladen …'
+					: 'Die Erläuterungen konnten nicht geladen werden: Treffer nur in der Erläuterung fehlen.'),
+			);
+		}
+		if (nurErl.length) {
+			erl.hidden = false;
+			erl.open = treffer.length === 0;
+			erlTitel.textContent = `${zahl(nurErl.length, 'weitere Anforderung erwähnt', 'weitere Anforderungen erwähnen')} das nur in der Erläuterung`;
+			for (const t of nurErl) erlListe.append(zeile(t, woerter));
+		}
+	}
+
+	// --- Ereignisse: vor dem Laden angemeldet, damit nichts verloren geht, was jemand währenddessen tippt. ---
+	eingabe.addEventListener('input', () => {
+		clearTimeout(warte);
+		warte = window.setTimeout(() => {
+			sichtbar = SCHRITT;
+			zeichnen();
+			inAdresse(!tippenAngefangen);
+			tippenAngefangen = true;
+		}, 120);
+	});
+	eingabe.addEventListener('keydown', (e) => {
+		if (e.key === 'Escape' && (eingabe.value || Object.keys(auswahl).length)) {
+			e.preventDefault();
+			wechsel(() => {
+				eingabe.value = '';
+				auswahl = {};
+			});
+		}
+	});
+	$('[data-su-form]').addEventListener('submit', (e) => {
+		e.preventDefault();
+		tippenAngefangen = false;
+	});
+	wurzel.querySelectorAll<HTMLButtonElement>('[data-bsp]').forEach((b) =>
+		b.addEventListener('click', () =>
+			wechsel(() => {
+				eingabe.value = b.dataset.bsp!;
+				auswahl = {};
+			}),
+		),
+	);
+	wurzel.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((b) =>
+		b.addEventListener('click', () =>
+			wechsel(() => {
+				const [k, v] = b.dataset.filter!.split('=');
+				eingabe.value = '';
+				auswahl = { [k]: [v] };
+			}),
+		),
+	);
+	mehr.addEventListener('click', () => {
+		const bisher = sichtbar;
+		sichtbar += SCHRITT;
+		zeichnen();
+		// Fokus auf den ersten neuen Treffer, nicht auf den Knopf, der beim letzten Schritt verschwindet.
+		liste.children[bisher]?.querySelector<HTMLElement>('a')?.focus();
+	});
+	window.addEventListener('popstate', () => {
+		clearTimeout(warte);
+		tippenAngefangen = false;
+		sichtbar = SCHRITT;
+		ausAdresse();
+		zeichnen();
+	});
+
+	ausAdresse();
+	zeichnen();
+	if (!location.search) eingabe.focus();
+
+	// --- Daten laden ---
+	try {
+		const r = await fetch('/suche/katalog.json');
+		if (!r.ok) throw new Error(String(r.status));
+		const daten: Daten = await r.json();
+		index = indexieren(daten);
+		praktikName = new Map(daten.praktiken.map((p) => [p.id, p.titel]));
+		// Die Einstiegszeile und die Zähler der Einstiege kommen aus den Daten, nicht von Hand.
+		stand.textContent =
+			`${zahl(daten.anforderungen.length, 'Anforderung', 'Anforderungen')} in ${daten.praktiken.length} Praktiken · ` +
+			`BSI-Stand ${daten.stand} · Was du eintippst, bleibt in deinem Browser.`;
+		const idx = index;
+		wurzel.querySelectorAll<HTMLButtonElement>('[data-bsp]').forEach((b) => {
+			const a = suchen(idx, b.dataset.bsp!);
+			const n = 'treffer' in a ? a.treffer.length : 0;
+			// Kein aria-label: der Name muss mit dem sichtbaren Text beginnen (WCAG 2.5.3). "Treffer" nur für Screenreader.
+			b.append(el('span', 'su-n', String(n)), el('span', 'sr-only', ' Treffer'));
+		});
+		wurzel.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((b) => {
+			const [k, v] = b.dataset.filter!.split('=');
+			const f = FILTER.find((x) => x.key === k)!;
+			const n = daten.anforderungen.filter((a) => (f.wert(a) as string[]).includes(v)).length;
+			b.append(el('span', 'su-n', String(n)), el('span', 'sr-only', n === 1 ? ' Anforderung' : ' Anforderungen'));
+		});
+		zeichnen();
+
+		// Erläuterungen erst danach: zwei Drittel der Daten, für die Suche selbst nicht nötig.
+		fetch('/suche/erlaeuterungen.json')
+			.then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+			.then((e: { stand: string; erlaeuterungen: Record<string, string> }) => {
+				// Anderer Stand (etwa aus einem Zwischenspeicher): lieber ohne Erläuterungen als falsche.
+				if (e.stand !== daten.stand) throw new Error('Stand');
+				erlaeuterungenSetzen(idx, e.erlaeuterungen);
+				erlaeuterungen = 'da';
+			})
+			.catch(() => (erlaeuterungen = 'fehlt'))
+			.finally(() => {
+				if (!wurzel.hasAttribute('data-leer')) zeichnen();
+			});
+	} catch {
+		stand.textContent = 'Die Suchdaten konnten nicht geladen werden. Lade die Seite neu oder nutze die Suche oben.';
+		setzen(summe, 'Die Suchdaten konnten nicht geladen werden.');
+	}
+</script>
+
+<style is:global>
+	/* global, weil die Ergebnisse per Skript entstehen; alle Klassen beginnen mit su- */
+	.su {
+		max-width: 72rem;
+		margin-inline: auto;
+	}
+	.su-form {
+		position: relative;
+		max-width: 46rem;
+		margin-inline: auto;
+	}
+	.su:not([data-leer]) .su-form {
+		max-width: none;
+	}
+	.su-lupe {
+		position: absolute;
+		left: 1.1rem;
+		top: 50%;
+		translate: 0 -50%;
+		margin: 0 !important;
+		color: var(--sl-color-gray-3);
+		pointer-events: none;
+	}
+	.su-form input {
+		margin: 0 !important;
+		width: 100%;
+		box-sizing: border-box;
+		padding: 1rem 1.25rem 1rem 3.1rem;
+		font: inherit;
+		font-size: var(--sl-text-lg);
+		color: var(--sl-color-text);
+		background: var(--sl-color-bg-nav);
+		border: 1px solid var(--sl-color-gray-4);
+		border-radius: 999px;
+		box-shadow: var(--glass-shadow-soft);
+	}
+	.su-form input:focus-visible {
+		outline: 2px solid var(--sl-color-accent);
+		outline-offset: 2px;
+	}
+	.su-start {
+		max-width: 46rem;
+		margin: 1rem auto 0;
+		text-align: center;
+	}
+	.su:not([data-leer]) .su-start,
+	.su[data-leer] .su-layout {
+		display: none;
+	}
+	.su-stand {
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+	}
+	.su-einstiege {
+		display: grid;
+		gap: 1.25rem;
+		margin-top: 2.5rem !important;
+	}
+	.su-einstiege section {
+		margin: 0 !important;
+	}
+	.su-einstiege h2,
+	.su-gruppe legend,
+	.su-klein {
+		font-family: var(--sl-font);
+		font-size: var(--sl-text-xs);
+		font-weight: 400;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--sl-color-gray-3);
+	}
+	.su-einstiege h2 {
+		margin: 0 0 0.4rem !important;
+	}
+	.su-einstiege button,
+	.su-chip,
+	.su-knopf {
+		font: inherit;
+		font-size: var(--sl-text-sm);
+		cursor: pointer;
+		color: var(--sl-color-text);
+		background: var(--sl-color-bg-nav);
+		border: 1px solid var(--sl-color-hairline);
+		border-radius: 999px;
+		padding: 0.3rem 0.8rem;
+		margin: 0.15rem 0.1rem !important;
+	}
+	.su-einstiege button:hover,
+	.su-chip:hover,
+	.su-knopf:hover {
+		border-color: var(--sl-color-gray-4);
+	}
+	.su-n {
+		margin-left: 0.4rem;
+		font-family: var(--sl-font-mono);
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-3);
+	}
+	.su-layout {
+		display: grid;
+		grid-template-columns: 15rem minmax(0, 1fr);
+		gap: 2rem;
+		margin-top: 1.5rem !important;
+	}
+	@media (max-width: 60rem) {
+		.su-layout {
+			grid-template-columns: 1fr;
+		}
+	}
+	.su-gruppe {
+		border: 0;
+		padding: 0;
+		margin: 0 0 1.1rem !important;
+	}
+	.su-gruppe legend {
+		margin-bottom: 0.35rem;
+	}
+	.su-chip {
+		display: inline-block;
+		text-align: left;
+		padding: 0.15rem 0.65rem;
+	}
+	.su-chip[hidden] {
+		display: none;
+	}
+	.su-chip[aria-pressed='true'] {
+		background: var(--sl-color-accent-low);
+		border-color: var(--sl-color-accent);
+	}
+	.su-alle {
+		border-style: dashed;
+	}
+	.su-summe {
+		margin: 0 0 0.75rem !important;
+		font-weight: 600;
+	}
+	.su-gruppenkarte {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.25rem 0.5rem;
+		width: 100%;
+		text-align: left;
+		font: inherit;
+		cursor: pointer;
+		color: var(--sl-color-white);
+		background: var(--sl-color-accent-low);
+		border: 1px solid var(--sl-color-accent);
+		border-radius: 0.75rem;
+		padding: 0.7rem 1rem;
+		margin: 0 0 0.6rem !important;
+	}
+	.su-gruppenkarte .su-klein {
+		width: 100%;
+		color: var(--sl-color-gray-2);
+	}
+	.su-gruppenkarte .su-n {
+		margin-left: auto;
+		color: var(--sl-color-gray-2);
+	}
+	.su-liste {
+		list-style: none;
+		padding: 0 !important;
+		margin: 0 !important;
+	}
+	.su-treffer {
+		margin: 0 !important;
+		padding: 0.9rem 0;
+		border-bottom: 1px solid var(--sl-color-hairline);
+	}
+	.su-kopf {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 0.75rem;
+	}
+	.su-titel {
+		font-size: var(--sl-text-lg);
+		font-weight: 600;
+		text-decoration: none;
+		color: var(--sl-color-white);
+	}
+	.su-titel:hover > span:last-child {
+		text-decoration: underline;
+	}
+	.su-id {
+		margin-right: 0.35rem;
+		font-family: var(--sl-font-mono);
+		font-size: var(--sl-text-sm);
+		font-weight: 400;
+		color: var(--sl-color-gray-2);
+	}
+	.su-pill {
+		flex: none;
+		font-size: var(--sl-text-xs);
+		font-weight: 700;
+		letter-spacing: 0.05em;
+		padding: 0.05rem 0.5rem;
+		border-radius: 999px;
+		background: var(--sl-color-gray-6);
+	}
+	.su-muss {
+		background: var(--pill-danger-low);
+		color: var(--pill-danger-high);
+	}
+	.su-sollte {
+		background: var(--pill-warn-low);
+		color: var(--pill-warn-high);
+	}
+	.su-kann {
+		background: var(--pill-calm-low);
+		color: var(--pill-calm-high);
+	}
+	.su-text {
+		margin: 0.3rem 0 0 !important;
+	}
+	.su mark {
+		background: var(--sl-color-accent-low);
+		color: inherit;
+		border-radius: 0.15rem;
+	}
+	.su-meta {
+		margin: 0.3rem 0 0 !important;
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-3);
+	}
+	.su-ganz {
+		margin-top: 0.3rem !important;
+		font-size: var(--sl-text-sm);
+	}
+	.su-ganz summary,
+	.su-erl summary {
+		cursor: pointer;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-2);
+	}
+	.su-erlaeuterung {
+		color: var(--sl-color-gray-2);
+	}
+	.su-knopf {
+		margin-top: 1rem !important;
+		padding: 0.4rem 1rem;
+	}
+	.su-erl {
+		margin-top: 2rem !important;
+	}
+</style>
