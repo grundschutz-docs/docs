@@ -182,6 +182,7 @@ pw.chromium.launch = (o = {}) => launch({ ...o, executablePath: process.env.CHRO
 | `vorgaenger-tooltip.test.cjs` | the predecessor tables stand in no scroll box (not in the HTML, not built by a script), no ancestor clips the tooltip of their pills and it stays inside the window at 820 to 1500 px, the table never gets wider than its space at 320 to 1500 px, and a real scroll box that overflows is reachable by keyboard with a role and a name (one that does not overflow has no tab stop) |
 | `toc-folgt.test.cjs` | the "Auf dieser Seite" list scrolls along with the page |
 | `layout-rechte-leiste.test.cjs` | width and position of the right bar at five window widths |
+| `export-filter-ueberlauf.test.cjs` | the filters of the export page: no text sticks out of its entry and no entries overlap at 320 to 2560 px; a counter-check without the fix must find overflow |
 | `label-in-name.test.cjs` | WCAG 2.5.3: the accessible name of each control contains its visible text (axe runs this rule only as experimental) |
 | `baustein-sprung.test.cjs` | the module field on the start page: suggestions while typing, keyboard use, nothing below it moves |
 | `csp.test.cjs` | no content security policy violation on 14 page types, with search (WebAssembly), suggestions, print button and theme switch; a page with one hash removed must report one |

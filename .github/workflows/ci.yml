@@ -141,7 +141,7 @@ jobs:
           - group: layout
             tests: >-
               target-size.test.cjs label-in-name.test.cjs reflow-320.test.cjs layout-rechte-leiste.test.cjs
-              layout-thrash.test.cjs pillen-tooltip-breite.test.cjs print.test.cjs
+              layout-thrash.test.cjs pillen-tooltip-breite.test.cjs print.test.cjs export-filter-ueberlauf.test.cjs
           - group: interaction
             tests: >-
               touch-tooltip.test.cjs suche-abbrechen.test.cjs banner.test.cjs suche.test.cjs

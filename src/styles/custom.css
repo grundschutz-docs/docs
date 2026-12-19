@@ -1499,9 +1499,17 @@ a.role-card:focus-visible {
 }
 
 .export-group legend {
-	padding: 0 0.4rem;
+	/* float holt die Legende in den Kasten: ohne zeichnet der Browser sie auf den Rahmen. */
+	float: left;
+	width: 100%;
+	padding: 0;
+	margin-bottom: 0.2rem;
 	font-weight: 600;
 	font-size: var(--sl-text-sm);
+}
+
+.export-group legend + * {
+	clear: both;
 }
 
 .export-options {
@@ -1515,10 +1523,23 @@ a.role-card:focus-visible {
 }
 
 .export-options-wide {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-	gap: 0.5rem 1.1rem; /* siehe .export-options */
+	/* Spalten statt Raster: gelesen wird von oben nach unten, dann die nächste Spalte, wie in einer Liste.
+	   Die Tab-Reihenfolge folgt dem HTML und damit derselben Richtung. */
+	display: block;
+	columns: 15rem;
+	column-gap: 1.1rem;
 	margin-top: 0.6rem;
+}
+
+/* Abstand zwischen den Einträgen wie vorher das gap des Rasters (siehe .export-options, WCAG 2.5.8);
+   kein Eintrag wird über zwei Spalten geteilt. */
+.export-options.export-options-wide > label {
+	/* In Spalten ein Eintrag je Zeile. Zwei Klassen, damit die spätere Regel ".export-options label" (inline-flex,
+	   dann stehen Einträge nebeneinander) nicht gewinnt. */
+	display: flex;
+	align-items: flex-start;
+	break-inside: avoid;
+	margin-bottom: 0.5rem;
 }
 
 .export-options label,
@@ -1559,6 +1580,42 @@ a.role-card:focus-visible {
 	color: var(--sl-color-gray-3);
 }
 
+/* Praktiken: Kästchen, Kürzel, Name. Das Kürzel hat eine feste Spalte, damit alle bündig stehen. */
+.export-options label.export-praktik {
+	display: grid;
+	/* minmax(0, 1fr): sonst ist die Spalte mindestens so breit wie das längste Wort
+	   ("Sicherheitsvorfallsbehandlung") und der Name läuft in die Nachbarspalte. */
+	grid-template-columns: auto 2.6rem minmax(0, 1fr);
+	align-items: baseline;
+	gap: 0 0.45rem;
+}
+
+/* Kästchen auf Höhe der ersten Zeile, auch wenn der Name umbricht (Praktiken und Spaltenlisten). */
+.export-options-wide > label > input,
+.export-praktik input {
+	align-self: start;
+	margin-top: 0.2em;
+}
+
+/* Nur lange Wörter trennen (die Seite ist lang="de"): ab 12 Zeichen, mit mindestens 6 vor und nach der
+   Trennstelle. Ohne die Grenze trennt der Browser auch "Complian-ce", nur weil die Zeile so voller wird.
+   overflow-wrap fängt den Rest ab, statt in die Nachbarspalte zu laufen. */
+.export-praktik > span:last-child {
+	min-width: 0;
+	hyphens: auto;
+	hyphenate-limit-chars: 12 6 6;
+	-webkit-hyphenate-limit-before: 6;
+	-webkit-hyphenate-limit-after: 6;
+	overflow-wrap: anywhere;
+}
+
+.export-kuerzel {
+	font-family: var(--sl-font-mono);
+	font-size: var(--sl-text-xs);
+	color: var(--sl-color-gray-3);
+	white-space: nowrap;
+}
+
 .export-hint {
 	margin: 0.5rem 0 0;
 	font-size: var(--sl-text-xs);
@@ -1590,16 +1647,105 @@ a.role-card:focus-visible {
 	margin: 0;
 }
 
-.export-actions {
+/* Die Leiste: links Zähler und Zurücksetzen, rechts Excel und "Weitere". */
+.export-leiste {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.6rem 1rem;
-	margin-top: 0.6rem !important;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
 }
 
-.export-actions > * {
-	margin: 0;
+.export-leiste-zahl,
+.export-leiste-aktionen {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem 0.9rem;
+	margin: 0 !important;
+}
+
+/* Der Zählertext darf umbrechen, damit die Knöpfe rechts in derselben Zeile bleiben. */
+.export-leiste-zahl {
+	flex: 1 1 14rem;
+	min-width: 0;
+	flex-wrap: wrap;
+}
+
+.export-leiste-aktionen {
+	flex: 0 0 auto;
+}
+
+.export-mehr {
+	position: relative;
+	margin: 0 !important;
+	/* Starlight zeichnet jedes details im Inhalt mit Randlinie links und Pfeil vor dem summary. */
+	padding: 0 !important;
+	border: 0 !important;
+}
+
+.export-mehr > summary::before {
+	display: none !important;
+}
+
+.export-mehr > summary {
+	list-style: none;
+	padding: 0.5rem 0.95rem;
+	border: 1px solid var(--sl-color-gray-4);
+	border-radius: 999px;
+	font-size: var(--sl-text-sm);
+	cursor: pointer;
+}
+
+.export-mehr > summary::-webkit-details-marker {
+	display: none;
+}
+
+.export-mehr > summary::after {
+	content: ' ▴';
+}
+
+/* Öffnet nach oben: die Leiste klebt am unteren Rand. */
+.export-mehr-liste {
+	position: absolute;
+	right: 0;
+	bottom: calc(100% + 0.5rem);
+	z-index: 2;
+	display: grid;
+	gap: 0.15rem;
+	min-width: 17rem;
+	padding: 0.5rem;
+	border: 1px solid var(--sl-color-hairline);
+	border-radius: 0.9rem;
+	background: var(--sl-color-bg-nav);
+	box-shadow: var(--glass-shadow-soft);
+}
+
+.export-mehr-liste > * {
+	margin: 0 !important;
+}
+
+.export-mehr-liste .export-button.export-button-secondary,
+.export-mehr-hinweis {
+	display: block;
+	width: 100%;
+	padding: 0.5rem 0.6rem;
+	border-radius: 0.5rem;
+	text-align: left;
+	text-decoration: none;
+	color: var(--sl-color-text);
+	font-size: var(--sl-text-sm);
+}
+
+.export-mehr-liste .export-button.export-button-secondary:not(:disabled):hover,
+.export-mehr-hinweis:hover {
+	background: var(--sl-color-gray-6);
+}
+
+.export-mehr-hinweis {
+	border-top: 1px solid var(--sl-color-hairline);
+	border-radius: 0 0 0.5rem 0.5rem;
+	margin-top: 0.2rem !important;
+	color: var(--sl-color-gray-2);
 }
 
 /* Meldung bei einem Link mit unbekannten Werten (ADR-0013) und die Zeile "Weitergeben". */
@@ -1672,10 +1818,6 @@ a.role-card:focus-visible {
 	.export-result {
 		margin-bottom: 1.5rem;
 		padding: 0.55rem 0.9rem;
-	}
-	.export-actions {
-		margin-top: 0.35rem !important;
-		gap: 0.3rem 0.9rem;
 	}
 	.export-button {
 		padding: 0.5rem 1rem;

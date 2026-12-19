@@ -50,6 +50,11 @@ const STATES = [
 	['Suchseite mit Filter ohne Treffer', '/suche/?q=Krypto&pflicht=MUSS', async (page) => {
 		await page.waitForSelector('.su-summe:not(:empty)');
 	}],
+	['Exportseite mit geöffnetem Menü "Weitere"', '/export/?praktik=KONF', async (page) => {
+		await page.waitForSelector('#export-xlsx:not([disabled])');
+		await page.click('.export-mehr summary');
+		await page.waitForSelector('.export-mehr[open] .export-mehr-liste');
+	}],
 	['Suchdialog', '/', async (page) => {
 		await page.click('site-search button');
 		await page.waitForSelector('site-search dialog[open]');
