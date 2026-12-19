@@ -49,6 +49,38 @@ def ziele(text: str) -> set[str]:
     return {re.sub(r"^/en(?=/)", "", z) for z in LINK.findall(text)}
 
 
+KOMMENTAR = re.compile(r"\{/\*.*?\*/\}", re.DOTALL)
+
+
+def eintraege(text: str) -> list[tuple[int, list[str]]]:
+    """Je Eintrag (Datum): die Zahl der Meldungen (eine je Zeile) und die Link-Ziele, sortiert und ohne Sprachpräfix."""
+    out: list[tuple[int, list[str]]] = []
+    aktuell = None
+    for zeile in KOMMENTAR.sub("", text).splitlines():
+        if EINTRAG.match(zeile):
+            aktuell = [0, []]
+            out.append(aktuell)
+        elif zeile.startswith("#"):
+            aktuell = None
+        elif aktuell is not None and zeile.strip():
+            aktuell[0] += 1
+            aktuell[1] += [re.sub(r"^/en(?=/)", "", z) for z in LINK.findall(zeile)]
+    return [(n, sorted(z)) for n, z in out]
+
+
+def punkte(text: str) -> list[int]:
+    """Je Abschnitt "###": die Zahl der Aufzählungspunkte."""
+    out: list[int] = []
+    for zeile in KOMMENTAR.sub("", text).splitlines():
+        if zeile.startswith("### "):
+            out.append(0)
+        elif zeile.startswith("## "):
+            out.append(-1)  # Grenze, damit Punkte nicht über einen Hauptabschnitt hinweg gezählt werden
+        elif zeile.startswith("- ") and out and out[-1] >= 0:
+            out[-1] += 1
+    return [n for n in out if n >= 0]
+
+
 class NeuImGleichschritt(unittest.TestCase):
     def test_beide_seiten_haben_eintraege(self):
         self.assertGreater(len(daten(lies(DE))), 0)
@@ -70,6 +102,41 @@ class NeuImGleichschritt(unittest.TestCase):
         de, en = ziele(lies(DE)), ziele(lies(EN))
         self.assertEqual(de - en, set(), "nur auf Deutsch verlinkt")
         self.assertEqual(en - de, set(), "nur auf Englisch verlinkt")
+
+
+    # Gleich viele Daten, Überschriften und Links reichen nicht: Fehlt in einer Fassung eine Meldung ohne Link, oder steht
+    # ein Link im falschen Eintrag, fiel das bisher nicht auf. Darum auch je Eintrag und je Abschnitt.
+    def test_gleich_viele_meldungen_und_links_je_eintrag(self):
+        de, en = eintraege(lies(DE)), eintraege(lies(EN))
+        self.assertEqual(len(de), len(en))
+        for d, (a, b) in zip(daten(lies(DE)), zip(de, en)):
+            with self.subTest(eintrag=d.isoformat()):
+                self.assertEqual(a[0], b[0], "Zahl der Meldungen")
+                self.assertEqual(a[1], b[1], "Link-Ziele")
+
+    def test_gleich_viele_punkte_je_abschnitt(self):
+        self.assertEqual(punkte(lies(DE)), punkte(lies(EN)))
+
+    def test_gegenproben(self):
+        """Die neuen Prüfungen schlagen an, wenn man eine Fassung absichtlich verändert."""
+        en = lies(EN)
+        # eine Meldung ohne Link streichen
+        zeilen = en.splitlines()
+        i = next(k for k, z in enumerate(zeilen) if EINTRAG.match(z) and k + 2 < len(zeilen) and zeilen[k + 2].strip())
+        ohne_meldung = "\n".join(zeilen[: i + 1] + zeilen[i + 2 :])
+        self.assertNotEqual(eintraege(lies(DE)), eintraege(ohne_meldung))
+        # einen Link in einen anderen Eintrag verschieben: Ziel bleibt auf der Seite, steht aber am falschen Datum
+        de = lies(DE)
+        verschoben = de.replace("[Daten für Sprachmodelle](/rag/).", "Daten für Sprachmodelle.", 1).replace(
+            "Das Änderungsprotokoll und die Befunde gibt es auch als Feed.",
+            "Das Änderungsprotokoll und die Befunde gibt es auch als Feed, die [Daten](/rag/) auch.", 1)
+        self.assertNotEqual(de, verschoben, "Gegenprobe hat nichts verändert")
+        self.assertEqual(ziele(de), ziele(verschoben), "Gegenprobe: alte Prüfung sieht es nicht")
+        self.assertNotEqual(eintraege(de), eintraege(verschoben))
+        # einen Aufzählungspunkt streichen
+        ohne_punkt = re.sub(r"^- \*\*Drucken:.*$\n", "", de, count=1, flags=re.MULTILINE)
+        self.assertNotEqual(de, ohne_punkt, "Gegenprobe hat nichts verändert")
+        self.assertNotEqual(punkte(de), punkte(ohne_punkt))
 
 
 if __name__ == "__main__":
