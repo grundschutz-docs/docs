@@ -89,7 +89,8 @@ const EFFORT = ['0', '1', '2', '3', '4', '5'];
 						targets.map((t) => (
 							<label>
 								<input type="checkbox" name="ziel" value={t} />
-								{t} <span class="export-count">({countByTarget.get(t)})</span>
+								{/* Name und Zahl als ein Text, wie bei den Praktiken: die Zahl bricht mit dem Namen um. */}
+								<span>{t} <span class="export-count">({countByTarget.get(t)})</span></span>
 							</label>
 						))
 					}
