@@ -24,7 +24,7 @@ const PAGES = [
 	'/vergleich/', '/vergleich/sys-1-1/', '/vergleich/isms-1/', '/befunde/', '/befunde/mapping-datei-ist-entwurf/',
 	'/en/operating-in-germany/', '/impressum/', '/404.html', '/en/404/', '/en/befunde/',
 	'/id-check/', '/gefaehrdungen/', '/grundschutzpp/', '/grenzen/', '/datenschutz/', '/vergleich/', '/barrierefreiheit/',
-	'/was-fehlt-dir/', '/en/was-fehlt-dir/', '/suche/',
+	'/was-fehlt-dir/', '/en/was-fehlt-dir/', '/suche/', '/daten/catalog/',
 ];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 const VARIANTS = [

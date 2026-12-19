@@ -130,6 +130,26 @@
   .f .repo h3 { margin: 10px 0 0; font-family: "JetBrains Mono", monospace; font-weight: 400; font-size: 34px; letter-spacing: -.02em; }
   .f .repo.c { padding: 18px 36px; } .f .repo.c h3 { font-size: 28px; margin-top: 6px; }
   .f .repo p { margin: 12px 0 0; font-size: 20px; line-height: 1.45; color: var(--mute); max-width: 520px; }
+
+  /* ---- G (catalog): same system as E ---- */
+  .g { --gx: 82%; --gy: 70%; }
+  .g .name { position: absolute; left: 74px; top: 64px; }
+  .g .verbs { position: absolute; left: 72px; top: 128px; margin: 0; font-family: Fraunces, serif; font-weight: 600; font-size: 70px; line-height: 1.04; letter-spacing: -.035em; }
+  .g .verbs span { display: block; color: var(--mute); opacity: .55; }
+  .g .verbs span.on { opacity: 1; color: var(--text); }
+  .g .verbs span.on em { font-weight: 400; font-style: italic; color: var(--accent); }
+  .g .meta { position: absolute; left: 72px; bottom: 44px; font-size: 13px; letter-spacing: .08em; color: var(--mute); }
+  .g .meta b { color: var(--text); font-weight: 500; }
+  .g .pipe { position: absolute; left: 640px; top: 76px; width: 700px; height: 600px; background: var(--panel); border: 1px solid var(--line); border-radius: 28px; box-shadow: 0 30px 80px var(--shadow); padding: 38px 44px; }
+  .g .stage { border: 1px solid var(--line); background: var(--panel2); border-radius: 18px; padding: 16px 24px; }
+  .g .stage .k { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); }
+  .g .stage .v { margin-top: 8px; font-size: 20px; color: var(--text); }
+  .g .stage.hot { background: var(--accent-low); border-color: transparent; }
+  .g .twin { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; margin-top: 10px; }
+  .g .twin .r { text-align: center; font-size: 20px; padding: 8px 0; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); }
+  .g .twin .eq { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  .g .vline { width: 2px; height: 24px; margin: 0 0 0 40px; background: var(--accent); position: relative; }
+  .g .vline::after { content: ""; position: absolute; left: -4px; bottom: -3px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
 </style>
 </head>
 <body>
@@ -146,8 +166,9 @@ const wall = Array.from({length: 24}, (_, i) => i % 5 === 0 ? '{' : `  "<i>${key
 // Org banner: one card per repository. Add a line here and re-render; the cards shrink to fit,
 // from 4 on they drop the description, and from 6 on the rest is summarised as "+ n more".
 const REPOS = [
-  ['docs', "Readable, searchable rendering of BSI's Grundschutz++ catalog."],
-  ['rag', 'The catalog as JSONL, with Qdrant indexing for your own RAG.'],
+  ['docs', 'The BSI catalog as a site you can read.'],
+  ['rag', 'The catalog as data for language models.'],
+  ['catalog', 'Checked facts, in releases you can verify.'],
 ];
 function repoCards() {
   const MAX = 5, top = 76, avail = 520, gap = 16;
@@ -198,9 +219,18 @@ e: `<div class="glow"></div>
 <div class="grain"></div>`,
 f: `<div class="glow"></div>
 <div class="abs tag mono name">github.com / grundschutz-docs</div>
-<h1 class="verbs"><span>Readable.</span><span>Searchable.</span><span class="on"><em>Self-hostable.</em></span></h1>
+<h1 class="verbs"><span>Read it.</span><span>Search it.</span><span class="on"><em>Prove</em> it.</span><span>Build on it.</span></h1>
 <div class="meta mono"><b>Unofficial</b> · independent · not affiliated with the BSI</div>
 ${repoCards()}
+<div class="grain"></div>`,
+g: `<div class="glow"></div>
+<div class="abs tag mono name">grundschutz-docs / catalog</div>
+<h1 class="verbs"><span>Read it.</span><span>Check it twice.</span><span class="on"><em>Prove</em> it.</span><span>Build on it.</span></h1>
+<div class="meta mono"><b>Unofficial</b> · independent · not affiliated with the BSI</div>
+<div class="pipe"><div class="stage"><div class="k">Every BSI state</div><div class="v">Raw OSCAL and CSV, as published</div></div><div class="vline"></div>
+<div class="stage"><div class="k">Form guard</div><div class="v">Stops on a new shape</div></div><div class="vline"></div>
+<div class="stage hot"><div class="k">Two independent readers</div><div class="twin"><div class="r mono">Go</div><div class="eq">byte-identical</div><div class="r mono">Python</div></div></div><div class="vline"></div>
+<div class="stage"><div class="k">Release</div><div class="v mono" style="font-size:17px">fb1:… · attested · verifiable</div></div></div>
 <div class="grain"></div>`,
 c: `<div class="l"><div class="wall mono">${wall}</div><div class="fade"></div></div>
 <div class="r"></div><div class="seam"></div>
