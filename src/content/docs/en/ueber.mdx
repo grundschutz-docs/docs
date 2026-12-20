@@ -62,9 +62,11 @@ every catalog page, under "Cite a requirement from this site."
 ## How the site stays current
 
 The catalog pages are **generated, not transcribed**. After a change
-to the BSI catalog, a script regenerates them; a daily CI run checks
-the source and opens a pull request on any difference. There's no
-one-time snapshot quietly going stale.
+to the BSI catalog, a script regenerates them. The BSI's data does not
+come from there directly but from a state that [catalog](/en/daten/catalog/)
+has checked and a person has released. A sync, scheduled hourly, looks for
+a new one and then opens a pull request. There's no one-time snapshot
+quietly going stale.
 
 After every run the generator checks whether the figures on the pages
 match the source — whether every requirement has an anchor, whether the
@@ -84,7 +86,7 @@ firm commitment — see above.
 Which catalog version a page reflects is noted at the top of that
 page.
 
-What changes in the catalog itself is recorded in the [changelog](/aenderungen/) (a German page): the daily run compares new BSI versions with the previous ones and appends the differences.
+What changes in the catalog itself is recorded in the [changelog](/aenderungen/) (a German page): the sync compares each newly released state with the previous ones and appends the differences.
 
 ## If I stop
 

@@ -55,9 +55,11 @@ zitieren".
 ## Wie die Seite aktuell bleibt
 
 Die Katalogseiten sind **generiert, nicht abgeschrieben**. Nach einer Änderung
-am BSI-Katalog erzeugt ein Skript sie neu; ein täglicher CI-Durchlauf prüft
-die Quelle und öffnet bei Abweichungen einen Pull Request. Es gibt also keinen
-einmalig übertragenen Stand, der langsam veraltet.
+am BSI-Katalog erzeugt ein Skript sie neu. Die Daten des BSI kommen dabei nicht
+direkt von dort, sondern aus einem Stand, den [catalog](/daten/catalog/) geprüft und
+ein Mensch freigegeben hat. Ein Abgleich, stündlich geplant, schaut nach einem neuen
+und öffnet dann einen Pull Request. Es gibt also keinen einmalig übertragenen
+Stand, der langsam veraltet.
 
 Der Generator prüft nach jedem Lauf, ob die Zahlen auf den Seiten zur Quelle
 passen — ob jede Anforderung einen Anker hat, ob die Zuordnungen vollständig
@@ -75,7 +77,7 @@ Zusage ist das nicht — siehe oben.
 
 Welchen Katalogstand eine Seite zeigt, steht jeweils oben darauf.
 
-Was sich dabei am Katalog selbst ändert, hält das [Änderungsprotokoll](/aenderungen/) fest: Der tägliche Durchlauf vergleicht neue Stände des BSI mit den vorherigen und hängt die Unterschiede an.
+Was sich dabei am Katalog selbst ändert, hält das [Änderungsprotokoll](/aenderungen/) fest: Der Abgleich vergleicht jeden neu freigegebenen Stand mit den vorherigen und hängt die Unterschiede an.
 
 ## Wenn ich aufhöre
 
