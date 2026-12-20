@@ -4379,7 +4379,7 @@ def praktiken_quelle_url():
     try:
         stand = json.loads((DATA_OUT_DIR / "upstream.json").read_text())
     except OSError:
-        return f"https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/blob/main/documentation/namespaces/practices.csv"
+        return "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/blob/main/documentation/namespaces/practices.csv"
     # Kein stiller Rueckfall auf main bei einem fehlenden Feld: so blieb beim Umstellen von upstream.json auf die
     # Freigabe (Etappe 4) unbemerkt der Link auf main stehen, bis der Vergleich der erzeugten Seiten ihn zeigte.
     commit = stand["bsi_commit"]
