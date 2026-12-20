@@ -105,7 +105,12 @@ const zeilen = echterAuszug ? baueAuszug(sample.raw) : [];
 // gebaut ist (src/data/upstream.json). Kein Zeilenanker: die Datei ist über 5 MB groß, GitHub zeigt solche
 // Dateien nicht an, ein #L123 liefe ins Leere (geprüft 2026-12-11). Nur beim echten Auszug; die
 // 404-Seite übergibt ihren eigenen und bekommt keinen Link.
-const quelleHref = echterAuszug ? `${upstream.repository}/tree/${upstream.commit}/${upstream.dateien[0].split('/').slice(0, -1).join('/')}` : undefined;
+// upstream.json nennt seit Etappe 4 die Freigabe von catalog; bsi_commit ist der BSI-Commit dieses Stands.
+const katalogDatei = upstream.dateien.find((d: string) => d.endsWith('-resolved_catalog.json'));
+if (!katalogDatei || !/^[0-9a-f]{40}$/.test(upstream.bsi_commit)) {
+	throw new Error('src/data/upstream.json: bsi_commit oder Katalogdatei fehlt');
+}
+const quelleHref = echterAuszug ? `https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/${upstream.bsi_commit}/${katalogDatei.split('/').slice(0, -1).join('/')}` : undefined;
 // Über die heutige Stelle der Anforderung (lib/orte), nicht über das Präfix der ID.
 const href = Astro.props.id === undefined ? anforderungHref(id) : undefined;
 ---

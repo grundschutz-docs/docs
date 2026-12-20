@@ -253,7 +253,12 @@ pages are hand-written for foreign companies operating in Germany.
 
 ## License
 
-- **Code**: MIT — see `LICENSE`.
+- **Code**: MIT — see `LICENSE`, except `reader/read_freigabe.py`.
+- **`reader/read_freigabe.py`** is an unchanged copy from
+  [`grundschutz-docs/catalog`](https://github.com/grundschutz-docs/catalog), Copyright (c) 2026 Bruno Deanoz,
+  under the Apache License 2.0; its text is in [`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt).
+- **Where the catalog comes from**: the site is built from a state of the BSI's catalog that
+  `grundschutz-docs/catalog` released; `src/data/upstream.json` names it (`freigabe`, the BSI commit, `fb1`).
 - **Catalog content** (the Grundschutz++ text rendered under
   `src/content/docs/grundschutzpp/`): CC BY-SA 4.0, © BSI-Bund, per the
   upstream catalog's own license. This site's generated pages inherit that

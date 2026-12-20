@@ -1,7 +1,8 @@
-"""Die Pfade der BSI-Eingabedateien stehen an drei Stellen: src/data/upstream.json (schreibt der Generator),
-.github/workflows/sync-catalog.yml und .github/workflows/generated.yml (je als GRUNDSCHUTZPP_*-Variablen,
-dazu der sparse-checkout). Verschiebt das BSI eine Datei, muss alles zusammen angepasst werden; dieser Test
-meldet, wenn eine Kopie abweicht, statt dass der naechste Sync still das Falsche holt.
+"""Die BSI-Dateien dieser Seiten kommen nur aus einem Stand, den grundschutz-docs/catalog freigegeben hat (dessen ADR
+0005 und 0006). Die Liste der Dateien steht an vier Stellen: freigabe-bedarf.json (was gelesen wird),
+src/data/upstream.json (schreibt der Generator) und je als GRUNDSCHUTZPP_*-Variablen in sync-catalog.yml und
+generated.yml. Dieser Test meldet, wenn eine Kopie abweicht, wenn ein Workflow das BSI-Repository wieder direkt
+auscheckt oder die Dateien nicht ueber scripts/freigabe.py bereitstellt.
 """
 import json
 import re
@@ -10,30 +11,36 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 UPSTREAM = json.loads((ROOT / "src" / "data" / "upstream.json").read_text(encoding="utf-8"))
+BEDARF = json.loads((ROOT / "freigabe-bedarf.json").read_text(encoding="utf-8"))
 WORKFLOWS = {name: (ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8") for name in ("sync-catalog.yml", "generated.yml")}
-VAR = re.compile(r"^\s+GRUNDSCHUTZPP_\w+:\s*upstream/(\S+)\s*$", re.M)
-SPARSE = re.compile(r"sparse-checkout:\s*\|\n((?:\s+\S+\n)+)")
+VAR = re.compile(r"^\s+GRUNDSCHUTZPP_(?!FREIGABE_REPO)\w+:\s*upstream/(\S+)\s*$", re.M)
 
 
 class UpstreamPfade(unittest.TestCase):
-    def test_workflows_lesen_dieselben_dateien_wie_upstream_json(self):
-        erwartet = set(UPSTREAM["dateien"])
-        self.assertEqual(len(erwartet), 7, "upstream.json nennt sieben Eingabedateien (seit 2026-12-18 mit practices.csv)")
+    def test_bedarf_und_upstream_json_nennen_dieselben_dateien(self):
+        self.assertEqual(len(BEDARF["dateien"]), 7, "sieben Eingabedateien (seit 2026-12-18 mit practices.csv)")
+        self.assertEqual(sorted(UPSTREAM["dateien"]), sorted(BEDARF["dateien"]))
+
+    def test_workflows_lesen_dieselben_dateien(self):
         for name, text in WORKFLOWS.items():
             with self.subTest(workflow=name):
-                self.assertEqual(set(VAR.findall(text)), erwartet)
+                self.assertEqual(set(VAR.findall(text)), set(BEDARF["dateien"]))
 
-    def test_sparse_checkout_deckt_jede_datei_ab(self):
+    def test_workflows_lesen_nur_die_freigabe(self):
         for name, text in WORKFLOWS.items():
             with self.subTest(workflow=name):
-                treffer = SPARSE.search(text)
-                self.assertIsNotNone(treffer, f"{name}: kein sparse-checkout gefunden")
-                ordner = [z.strip() for z in treffer.group(1).splitlines() if z.strip()]
-                for datei in UPSTREAM["dateien"]:
-                    self.assertTrue(any(datei.startswith(o + "/") for o in ordner), f"{name}: {datei} liegt in keinem Ordner des sparse-checkout")
+                self.assertNotIn("BSI-Bund/Stand-der-Technik-Bibliothek", text, "kein Checkout des BSI-Repositorys")
+                self.assertIn("repository: grundschutz-docs/catalog", text)
+                self.assertIn("fetch-depth: 0", text, "das Aenderungsprotokoll braucht die ganze Historie von catalog")
+                self.assertIn("scripts/freigabe.py catalog upstream", text)
+                self.assertIn("GRUNDSCHUTZPP_FREIGABE_REPO: catalog", text)
 
-    def test_pin_ist_ein_commit(self):
-        self.assertRegex(UPSTREAM["commit"], r"^[0-9a-f]{40}$")
+    def test_upstream_json_nennt_die_freigabe(self):
+        self.assertEqual(UPSTREAM["quelle"], "https://github.com/grundschutz-docs/catalog")
+        self.assertRegex(UPSTREAM["catalog_commit"], r"^[0-9a-f]{40}$")
+        self.assertRegex(UPSTREAM["freigabe"], r"^fg1:[0-9a-f]{64}$")
+        self.assertRegex(UPSTREAM["bsi_commit"], r"^[0-9a-f]{40}$")
+        self.assertRegex(UPSTREAM["fb1"], r"^fb1:[0-9a-f]{64}$")
 
 
 if __name__ == "__main__":

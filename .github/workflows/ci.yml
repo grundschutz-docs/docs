@@ -61,6 +61,7 @@ jobs:
           python3 -B scripts/tests/test_lizenzzeile.py
           python3 -B scripts/tests/test_hreflang.py
           python3 -B scripts/tests/test_upstream_pfade.py
+          python3 -B scripts/tests/test_sync_paket.py
           python3 -B scripts/tests/test_security_txt.py
           python3 -B scripts/tests/test_lighthouse_melden.py
           python3 -B scripts/tests/test_startseite_beispiellink.py

@@ -1,60 +1,61 @@
 name: Sync upstream catalog
 
+# The BSI's files come only from a state that grundschutz-docs/catalog released (its ADR 0005 and 0006): catalog reads
+# the BSI, checks every state, and a person merges each release. This workflow reads the newest released state, only
+# the files in freigabe-bedarf.json, each checked by reader/read_freigabe.py (a copy of catalog's reader), regenerates
+# the site and opens a pull request if anything changed. The change log comes from the history of the released states.
+#
+# Hourly at minute 37: catalog's gate runs at minute 17, rag's export at 47.
 on:
   schedule:
-    - cron: '0 6 * * *' # daily, 06:00 UTC — adjust once the pilot phase settles down
+    - cron: '37 * * * *'
   workflow_dispatch:
 
-# A manual run landing on top of the daily cron would otherwise push the
-# same branch from two directions at once.
+# A manual run landing on top of the hourly one would otherwise push the same branch from two directions at once.
 concurrency:
-  group: sync-catalog
+  group: sync-catalog-${{ github.ref }}
+
+permissions:
+  contents: read
 
 jobs:
+  # Reads the released state and runs the generator. Holds no key: the key of the sync app is a secret of the
+  # environment "sync", which only the job "pr" uses.
   sync:
     runs-on: ubuntu-latest
-    # The key of the sync app is a secret of the environment "sync", which only main may use: a workflow on another
-    # branch cannot read it.
-    environment: sync
     permissions:
-      contents: write
-      pull-requests: write
+      contents: read
       # For the issue that reports a failed run (last two steps). A scheduled run that fails is otherwise only a red
       # mark in the Actions tab, and a new state of the BSI goes unnoticed (found 2026-12-18).
       issues: write
+    outputs:
+      changed: ${{ steps.pack.outputs.changed }}
     steps:
       - name: Checkout this repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Checkout upstream BSI catalog
+      # With its whole history: the change log (src/data/changelog.json) compares the released states one by one.
+      - name: Checkout grundschutz-docs/catalog
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: BSI-Bund/Stand-der-Technik-Bibliothek
-          # generate_docs.py reads more than the catalog out of this repo:
-          # basethreats.csv (threat labels on the Gefährdungs-pill),
-          # tags.csv, target_object_categories.csv (the "Gilt für" pill) and
-          # the old-Kompendium mapping file (every /vergleich/ page). The first scheduled run failed on exactly this — only
-          # the catalog subtree was ever checked out.
-          sparse-checkout: |
-            control_layer/Grundschutz++
-            control_layer/Mappings
-            documentation/namespaces
-          # The changelog (src/data/changelog.json) compares the published versions of the
-          # catalog, so the generator needs the git history, not just the newest commit.
-          # With sparse-checkout and no explicit filter the action fetches with
-          # blob:none (checked in its source, git-source-provider.ts): commits and
-          # trees only, file contents on demand. The generator then loads just the two
-          # newest versions of the catalog (about 5 MB each) when a new one appeared.
-          # Without history it leaves changelog.json untouched and says so.
+          repository: grundschutz-docs/catalog
+          ref: main
           fetch-depth: 0
-          path: upstream
+          path: catalog
+          persist-credentials: false
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
 
-      - name: Regenerate docs from the upstream catalog
+      - name: The checked files of the released state
+        run: python3 -I scripts/freigabe.py catalog upstream
+
+      - name: Regenerate docs from the released state
         env:
+          GRUNDSCHUTZPP_FREIGABE_REPO: catalog
           GRUNDSCHUTZPP_CATALOG: upstream/control_layer/Grundschutz++/Grundschutz++-resolved_catalog.json
           GRUNDSCHUTZPP_BASETHREATS: upstream/documentation/namespaces/basethreats.csv
           GRUNDSCHUTZPP_MAPPING: upstream/control_layer/Mappings/IT-GS2023-zu-GSpp/ITGS-to-GS++-mapping_collection.json
@@ -67,55 +68,25 @@ jobs:
         shell: bash
         run: python3 scripts/generate_docs.py 2>&1 | tee generate.log
 
-      # Short-lived token (one hour) of the GitHub App "grundschutz-docs-sync", owned by the organisation, with
-      # contents and pull requests access only. A PR opened with it starts CI, unlike one opened with
-      # GITHUB_TOKEN. Replaces the personal SYNC_PR_TOKEN, which acted as the maintainer and expired every
-      # 90 days. No fallback: without the app the sync fails loudly instead of opening PRs without checks.
-      - name: Token of the sync app
-        id: app-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          client-id: ${{ vars.SYNC_APP_CLIENT_ID }}
-          private-key: ${{ secrets.SYNC_APP_PRIVATE_KEY }}
+      - name: Pack the generated files
+        id: pack
+        run: |
+          if [ -z "$(git status --porcelain -- . ':!upstream' ':!catalog' ':!generate.log')" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Nothing changed."
+            exit 0
+          fi
+          python3 -I scripts/sync_paket.py pack "$RUNNER_TEMP/sync.tar"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
 
-      - name: Open a PR if anything changed
-        # Every action is pinned to a commit (scripts/tests/test_actions_gepinnt.py), this one matters
-        # most: it runs with contents/pull-requests write access, where a retagged or compromised
-        # release could do real damage. Trailing version comment is Dependabot's convention for
-        # tracking pinned Action SHAs — it bumps both together.
-        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+      - name: Hand the generated files to the job "pr"
+        if: steps.pack.outputs.changed == 'true' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          token: ${{ steps.app-token.outputs.token }}
-          # Author and committer are the app's bot account, not a person.
-          author: 'grundschutz-docs-sync[bot] <369548658+grundschutz-docs-sync[bot]@users.noreply.github.com>'
-          committer: 'grundschutz-docs-sync[bot] <369548658+grundschutz-docs-sync[bot]@users.noreply.github.com>'
-          commit-message: 'chore(sync): update docs from the upstream catalog'
-          title: 'chore(sync): update docs from the upstream catalog'
-          body: |
-            The BSI's `Grundschutz++-resolved_catalog.json` changed upstream.
-            This PR regenerates the docs from the new version.
-
-            Review the diff before merging — read it, don't just trust that CI
-            passed (see CONTRIBUTING.md, "Green isn't the same as right").
-          branch: sync/upstream-catalog
-          # The generator also writes rollen/, vergleich/, and src/data/
-          # (landing.json, status.json) — not just grundschutzpp/. Those
-          # were silently excluded from every sync PR until now. The same
-          # goes for public/downloads/ (the CSV/JSON export files). zielobjekte/ and
-          # dokumente/ (and later gefaehrdungen/) were missing from this list for a day after they appeared
-          # (found 2026-10-29): a sync PR would have carried the regenerated catalog pages
-          # whose pills link into those folders, but not the folders themselves.
-          # check_sync_paths() in generate_docs.py now fails the run if an output folder
-          # of the generator is not listed here.
-          add-paths: |
-            src/content/docs/grundschutzpp/**
-            src/content/docs/rollen/**
-            src/content/docs/vergleich/**
-            src/content/docs/zielobjekte/**
-            src/content/docs/dokumente/**
-            src/content/docs/gefaehrdungen/**
-            src/data/*.json
-            public/downloads/**
+          name: sync
+          path: ${{ runner.temp }}/sync.tar
+          retention-days: 3
+          if-no-files-found: error
 
       # A failed scheduled or manual run opens an issue, or comments on the open one when the error is new, so that a
       # failure is noticed. The issue says where it stopped and shows the end of the generator's output; the output
@@ -134,9 +105,10 @@ jobs:
             echo "(the run stopped before the generator wrote anything; see the run)" > shown.txt
           fi
           {
-            echo "The daily sync with the BSI catalog failed: $RUN_URL"
+            echo "The sync with the released catalog state failed: $RUN_URL"
             echo
-            echo "Often this means the BSI changed something the generator checks for. Until it is fixed, the site"
+            echo "Often this means the BSI changed something the generator checks for, or the released state of"
+            echo "grundschutz-docs/catalog was refused (the log names the file and the check). Until it is fixed, the site"
             echo "stays on the last state that passed. This issue is closed by the next run that passes."
             echo
             echo "$fence"
@@ -168,3 +140,91 @@ jobs:
           if [ -n "$open" ]; then
             gh issue close "$open" --comment "This run passed: $RUN_URL"
           fi
+
+  # The only job that holds the key of the sync app (environment "sync", main only). It runs no generator and reads
+  # no data of the BSI: it takes the generated files from the job "sync" (only regular files under the add-paths,
+  # scripts/sync_paket.py) on the commit that was synced, and opens or updates the pull request.
+  pr:
+    needs: sync
+    if: needs.sync.outputs.changed == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: sync
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout the commit that was synced
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sync
+          path: ${{ runner.temp }}/sync
+
+      - name: Take the generated files
+        run: python3 -I scripts/sync_paket.py unpack "$RUNNER_TEMP/sync/sync.tar"
+
+      # Short-lived token (one hour) of the GitHub App "grundschutz-docs-sync", owned by the organisation, with
+      # contents and pull requests access only. A PR opened with it starts CI, unlike one opened with
+      # GITHUB_TOKEN. No fallback: without the app the sync fails loudly instead of opening PRs without checks.
+      - name: Token of the sync app
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.SYNC_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SYNC_APP_PRIVATE_KEY }}
+
+      - name: Open a PR if anything changed
+        # Every action is pinned to a commit (scripts/tests/test_actions_gepinnt.py), this one matters
+        # most: it runs with contents/pull-requests write access, where a retagged or compromised
+        # release could do real damage. Trailing version comment is Dependabot's convention for
+        # tracking pinned Action SHAs — it bumps both together.
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          # Author and committer are the app's bot account, not a person.
+          author: 'grundschutz-docs-sync[bot] <369548658+grundschutz-docs-sync[bot]@users.noreply.github.com>'
+          committer: 'grundschutz-docs-sync[bot] <369548658+grundschutz-docs-sync[bot]@users.noreply.github.com>'
+          commit-message: 'chore(sync): update docs from the released catalog state'
+          title: 'chore(sync): update docs from the released catalog state'
+          body: |
+            grundschutz-docs/catalog released a new state of the BSI's data (see `src/data/upstream.json`:
+            the identifier `freigabe`, the BSI commit and the catalog commit that released it).
+            This PR regenerates the docs from it.
+
+            Review the diff before merging — read it, don't just trust that CI
+            passed (see CONTRIBUTING.md, "Green isn't the same as right").
+          branch: sync/upstream-catalog
+          # The generator also writes rollen/, vergleich/, and src/data/
+          # (landing.json, status.json) — not just grundschutzpp/. Those
+          # were silently excluded from every sync PR until now. The same
+          # goes for public/downloads/ (the CSV/JSON export files). zielobjekte/ and
+          # dokumente/ (and later gefaehrdungen/) were missing from this list for a day after they appeared
+          # (found 2026-10-29): a sync PR would have carried the regenerated catalog pages
+          # whose pills link into those folders, but not the folders themselves.
+          # check_sync_paths() in generate_docs.py now fails the run if an output folder
+          # of the generator is not listed here.
+          add-paths: |
+            src/content/docs/grundschutzpp/**
+            src/content/docs/rollen/**
+            src/content/docs/vergleich/**
+            src/content/docs/zielobjekte/**
+            src/content/docs/dokumente/**
+            src/content/docs/gefaehrdungen/**
+            src/data/*.json
+            public/downloads/**
+
+      - name: Report a failure of the pull request step
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Sync upstream catalog failed"
+          body="The sync generated new pages, but the pull request could not be opened: $RUN_URL"
+          open=$(gh issue list --state open --search "\"$title\" in:title" --json number,title,author \
+            --jq "[.[] | select(.title == \"$title\" and .author.login == \"app/github-actions\")] | .[0].number // empty")
+          if [ -z "$open" ]; then gh issue create --title "$title" --body "$body"; else gh issue comment "$open" --body "$body"; fi

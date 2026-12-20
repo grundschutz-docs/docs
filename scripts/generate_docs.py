@@ -8,11 +8,11 @@ Grundschutz++ (eine Uebersicht plus eine Seite je altem Baustein).
 .mdx statt .md, damit die generierten Seiten echte Komponenten nutzen
 koennen (<ControlMeta> fuer Pflicht/Stufe/Aufwand, <PdcaCycle>, Filter).
 
-Erneut ausfuehren nach jedem `git pull` im Grundschutz-PlusPlus-Repo — die
-Checkliste dazu steht in CONTRIBUTING.md ("When the upstream catalog
-changes"):
+Die Daten des BSI kommen nur aus einem Stand, den grundschutz-docs/catalog freigegeben hat (dessen ADR 0005 und 0006),
+geprueft durch reader/read_freigabe.py (scripts/freigabe.py). Lokal liegt catalog als Ordner `Grundschutz-Catalog`
+neben diesem Repo (oder GRUNDSCHUTZPP_FREIGABE_REPO nennt den Checkout, mit ganzer Historie):
 
-    cd Grundschutz-PlusPlus && git pull
+    cd Grundschutz-Catalog && git pull
     python3 ../Grundschutz-Docs/scripts/generate_docs.py
     cd ../Grundschutz-Docs && pnpm run build   # oder: pnpm run dev
 """
@@ -33,18 +33,41 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+
+# The checkout of grundschutz-docs/catalog whose released state this run reads (with full history, for the change log).
+FREIGABE_REPO = Path(os.environ.get("GRUNDSCHUTZPP_FREIGABE_REPO", REPO_ROOT / "Grundschutz-Catalog"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import freigabe  # noqa: E402  (scripts/freigabe.py)
+
+
+def _eingabe_ordner():
+    """The folder the GRUNDSCHUTZPP_* defaults point into. In CI the workflow prepares it (scripts/freigabe.py) and sets
+    every variable. Locally, without them, the checked files of the released state are written into a new temporary
+    folder here. There is no default into a clone of the BSI's repository any more: catalog is the only reader of it."""
+    if os.environ.get("GRUNDSCHUTZPP_CATALOG"):
+        return Path("/nonexistent/use-the-GRUNDSCHUTZPP-variables")
+    # Without a checkout of catalog (tests that only import this module, a CI job without it) the paths point nowhere;
+    # whatever reads them then fails with a missing file, not at import.
+    if not (FREIGABE_REPO / freigabe.FOLDER / "freigabe.json").exists():
+        return Path(f"/nonexistent/no-released-state-in/{FREIGABE_REPO}")
+    import tempfile
+    ordner = Path(tempfile.mkdtemp(prefix="freigabe-"))
+    freigabe.bereitstellen(FREIGABE_REPO, ordner)
+    return ordner
+
+
+_EINGABE = _eingabe_ordner()
 DEFAULT_CATALOG_FILE = (
-    REPO_ROOT / "Grundschutz-PlusPlus" / "control_layer" / "Grundschutz++" / "Grundschutz++-resolved_catalog.json"
+    _EINGABE / "control_layer" / "Grundschutz++" / "Grundschutz++-resolved_catalog.json"
 )
 DEFAULT_BASETHREATS_FILE = (
-    REPO_ROOT / "Grundschutz-PlusPlus" / "documentation" / "namespaces" / "basethreats.csv"
+    _EINGABE / "documentation" / "namespaces" / "basethreats.csv"
 )
 DEFAULT_TAGS_FILE = (
-    REPO_ROOT / "Grundschutz-PlusPlus" / "documentation" / "namespaces" / "tags.csv"
+    _EINGABE / "documentation" / "namespaces" / "tags.csv"
 )
-# Lokal: Grundschutz-PlusPlus liegt als Ordner neben diesem Repo. In CI gibt es
-# diesen Nachbarordner nicht — dort wird der Pfad stattdessen über die Umgebungsvariable
-# gesetzt (siehe .github/workflows/sync-catalog.yml im OSS-Repo).
+# Lokal: die geprueften Dateien des freigegebenen Stands in einem temporaeren Ordner (_eingabe_ordner). In CI setzt
+# der Workflow jede Variable auf den Ordner, den scripts/freigabe.py vorbereitet hat (sync-catalog.yml, generated.yml).
 CATALOG_FILE = Path(os.environ["GRUNDSCHUTZPP_CATALOG"]) if os.environ.get("GRUNDSCHUTZPP_CATALOG") else DEFAULT_CATALOG_FILE
 BASETHREATS_FILE = (
     Path(os.environ["GRUNDSCHUTZPP_BASETHREATS"]) if os.environ.get("GRUNDSCHUTZPP_BASETHREATS") else DEFAULT_BASETHREATS_FILE
@@ -53,18 +76,18 @@ TAGS_FILE = Path(os.environ["GRUNDSCHUTZPP_TAGS"]) if os.environ.get("GRUNDSCHUT
 # Die Praktiken mit ihrem Schwerpunkt (Methodik, Organisatorisch, Technisch, ...) und ihrer Reihenfolge. Die Einordnung
 # auf den Rollenseiten kommt von hier, nicht aus einer Liste von Hand (die wich bis 2026-12-18 bei ASST, TEST und NOT
 # vom BSI ab, und die Devs-Seite behauptete, das BSI kenne diese Einteilung nicht).
-DEFAULT_PRACTICES_FILE = REPO_ROOT / "Grundschutz-PlusPlus" / "documentation" / "namespaces" / "practices.csv"
+DEFAULT_PRACTICES_FILE = _EINGABE / "documentation" / "namespaces" / "practices.csv"
 PRACTICES_FILE = (
     Path(os.environ["GRUNDSCHUTZPP_PRACTICES"]) if os.environ.get("GRUNDSCHUTZPP_PRACTICES") else DEFAULT_PRACTICES_FILE
 )
 DEFAULT_TARGETS_FILE = (
-    REPO_ROOT / "Grundschutz-PlusPlus" / "documentation" / "namespaces" / "target_object_categories.csv"
+    _EINGABE / "documentation" / "namespaces" / "target_object_categories.csv"
 )
 TARGETS_FILE = (
     Path(os.environ["GRUNDSCHUTZPP_TARGETS"]) if os.environ.get("GRUNDSCHUTZPP_TARGETS") else DEFAULT_TARGETS_FILE
 )
 DEFAULT_MAPPING_FILE = (
-    REPO_ROOT / "Grundschutz-PlusPlus" / "control_layer" / "Mappings" / "IT-GS2023-zu-GSpp" / "ITGS-to-GS++-mapping_collection.json"
+    _EINGABE / "control_layer" / "Mappings" / "IT-GS2023-zu-GSpp" / "ITGS-to-GS++-mapping_collection.json"
 )
 MAPPING_FILE = Path(os.environ["GRUNDSCHUTZPP_MAPPING"]) if os.environ.get("GRUNDSCHUTZPP_MAPPING") else DEFAULT_MAPPING_FILE
 # data/bsi-kompendium-2023-bausteine.json: eigene, einmal von BSIs
@@ -1657,7 +1680,7 @@ EXPORT_NO_TARGET = "Ohne Zielobjektkategorie"
 EXPORT_LICENSE_URL = "https://creativecommons.org/licenses/by-sa/4.0/"
 EXPORT_SOURCE_URL = "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek"
 DEFAULT_DOCUMENTATION_FILE = (
-    REPO_ROOT / "Grundschutz-PlusPlus" / "documentation" / "namespaces" / "documentation_guidelines.csv"
+    _EINGABE / "documentation" / "namespaces" / "documentation_guidelines.csv"
 )
 DOCUMENTATION_FILE = (
     Path(os.environ["GRUNDSCHUTZPP_DOCUMENTATION"])
@@ -4351,9 +4374,12 @@ def praktiken_quelle_url():
     """Die Tabelle der Praktiken im BSI-Stand dieser Seiten (src/data/upstream.json), nicht in main: dort steht
     schon eine neuere Fassung, die der Seite widersprechen kann (2026-12-18: neuer Schwerpunkt "Risiko")."""
     try:
-        commit = json.loads((DATA_OUT_DIR / "upstream.json").read_text())["commit"]
-    except (OSError, ValueError, KeyError):
-        commit = "main"
+        stand = json.loads((DATA_OUT_DIR / "upstream.json").read_text())
+    except OSError:
+        return f"https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/blob/main/documentation/namespaces/practices.csv"
+    # Kein stiller Rueckfall auf main bei einem fehlenden Feld: so blieb beim Umstellen von upstream.json auf die
+    # Freigabe (Etappe 4) unbemerkt der Link auf main stehen, bis der Vergleich der erzeugten Seiten ihn zeigte.
+    commit = stand["bsi_commit"]
     return f"https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/blob/{commit}/documentation/namespaces/practices.csv"
 DOKUMENT_QUELLE_URL = (
     "https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/blob/main/"
@@ -4926,29 +4952,27 @@ def _git(repo, *args):
     return r.stdout
 
 
+_CHANGELOG_STAENDE = {}
+
+
 def changelog_history(catalog_file):
-    """[(commit, ISO-Datum)] aller Commits, die den Katalog aendern, aelteste zuerst.
-    Leere Liste, wenn die Datei in keinem Git-Repo liegt."""
-    path = Path(catalog_file).resolve()
-    try:
-        top = Path(_git(path.parent, "rev-parse", "--show-toplevel").strip())
-    except RuntimeError:
-        return None, None, []
-    rel = path.relative_to(top.resolve()).as_posix()
-    # Ein flacher Klon zeigt eine verkuerzte Historie, ohne sich zu beschweren. So wurden am 2026-12-18 beim
-    # Neuberechnen beinahe sieben Eintraege verworfen, und eine Auswertung der Historie sah 6 statt 13 Staende.
-    if _git(top, "rev-parse", "--is-shallow-repository").strip() == "true":
-        raise SystemExit(
-            f"Das BSI-Repository unter {top} ist ein flacher Klon: die Historie des Katalogs ist unvollstaendig.\n"
-            "Erst `git -C <Pfad> fetch --unshallow`, dann neu starten (siehe AGENTS.md, Generated files)."
-        )
-    lines = _git(top, "log", "--format=%H%x09%cI", "--", rel).splitlines()
-    return top, rel, [tuple(l.split("\t")) for l in reversed(lines) if l]
+    """[(commit, ISO-Datum)] aller freigegebenen Staende, in denen sich der Katalog geaendert hat, aelteste zuerst.
+
+    Seit Etappe 4 (catalog ADR 0005) aus der Geschichte der Freigaben in catalog, nicht mehr aus der des BSI: jeder
+    Stand wird dort per git archive geholt und vom Leser geprueft (freigabe.geschichte). commit und Datum sind
+    bsi_commit und bsi_datum der Freigabe, also dieselben Werte wie frueher aus dem BSI-Repository. Gegenprobe am
+    2026-12-20: changelog.json aus den 20 Freigaben neu berechnet ist Byte fuer Byte gleich dem bisherigen.
+    Ein flacher Checkout von catalog haelt an (freigabe.geschichte), statt still Staende zu verlieren."""
+    rel = freigabe.read_freigabe.CATALOG_PATH
+    staende = freigabe.geschichte(FREIGABE_REPO, rel)
+    _CHANGELOG_STAENDE.clear()
+    _CHANGELOG_STAENDE.update({c: daten for c, _, daten in staende})
+    return "freigabe", rel, [(c, datum) for c, datum, _ in staende]
 
 
 def changelog_load(top, rel, commit):
     # Die Historie mischt beide Formate: vor 2026-12-18 lesbare ids, danach "_<uuid>".
-    return normalisiere_bsi_format(json.loads(_git(top, "show", f"{commit}:{rel}"))["catalog"])
+    return normalisiere_bsi_format(json.loads(_CHANGELOG_STAENDE[commit])["catalog"])
 
 
 def strip_internal(node):
@@ -5737,36 +5761,41 @@ def check_sync_paths():
     print(f"Sync-Pfade ok: {len(ordner) + 1} Ausgabeordner stehen im add-paths des Sync-PRs")
 
 
-def update_upstream_stand():
-    """Schreibt src/data/upstream.json: der BSI-Commit, aus dem diese Seiten erzeugt wurden.
+def eingaben_pruefen():
+    """Jede Eingabedatei dieses Laufs (GRUNDSCHUTZPP_*) muss Byte fuer Byte die Datei des freigegebenen Stands in
+    FREIGABE_REPO sein: Seiten aus einem Stand und eine upstream.json aus einem anderen waeren schlimmer als ein Abbruch.
+    Laeuft am Anfang von main(), bevor irgendetwas geschrieben wird. Gibt (upstream-Daten, Stand) zurueck."""
+    daten, st = freigabe.herkunft(FREIGABE_REPO)
+    gelesen = {
+        "control_layer/Grundschutz++/Grundschutz++-resolved_catalog.json": CATALOG_FILE,
+        "documentation/namespaces/basethreats.csv": BASETHREATS_FILE,
+        "control_layer/Mappings/IT-GS2023-zu-GSpp/ITGS-to-GS++-mapping_collection.json": MAPPING_FILE,
+        "documentation/namespaces/tags.csv": TAGS_FILE,
+        "documentation/namespaces/target_object_categories.csv": TARGETS_FILE,
+        "documentation/namespaces/documentation_guidelines.csv": DOCUMENTATION_FILE,
+        "documentation/namespaces/practices.csv": PRACTICES_FILE,
+    }
+    if set(gelesen) != set(st.dateien):
+        raise SystemExit(f"freigabe-bedarf.json und die Eingaben des Generators passen nicht zusammen: "
+                         f"{sorted(set(gelesen) ^ set(st.dateien))}")
+    anders = [p for p, datei in gelesen.items() if Path(datei).read_bytes() != st.dateien[p]]
+    if anders:
+        raise SystemExit(f"Diese Eingaben sind nicht die des freigegebenen Stands {st.kennung} in {FREIGABE_REPO}: "
+                         f"{anders}. Nichts geschrieben.")
+    return daten, st
 
-    Der CI-Job "Erzeugte Dateien == Generator" (.github/workflows/generated.yml) holt genau diesen Commit,
-    laesst den Generator laufen und vergleicht mit dem, was im Repo steht. Dafuer muss der Stand
-    festgehalten sein; ohne ihn waere "gleich" eine Frage des Tages.
 
-    Es ist der juengste Commit, der eine der sieben Eingabedateien aendert, nicht der HEAD des BSI-Repos.
-    Sonst wuerde jede Aenderung an einer anderen Datei dort (README, andere Kataloge) einen Sync-PR
-    ausloesen, in dem sich nur dieser Hash aendert. Liegen die Eingaben nicht in einem Git-Repo (lokal mit
-    Standardpfaden ohne Klon) oder hat die Arbeitskopie ungespeicherte Aenderungen an ihnen, wird nichts
-    geschrieben und das laut gesagt: ein Stand, den niemand wiederherstellen kann, waere schlimmer als keiner."""
-    dateien = [CATALOG_FILE, BASETHREATS_FILE, MAPPING_FILE, TAGS_FILE, TARGETS_FILE, DOCUMENTATION_FILE, PRACTICES_FILE]
-    try:
-        top = Path(_git(CATALOG_FILE.resolve().parent, "rev-parse", "--show-toplevel").strip()).resolve()
-        rels = [f.resolve().relative_to(top).as_posix() for f in dateien]
-        unsauber = _git(top, "status", "--porcelain", "--", *rels).strip()
-        sha = _git(top, "log", "-1", "--format=%H", "--", *rels).strip()
-    except (RuntimeError, ValueError) as e:
-        print(f"Upstream-Stand: nicht festgehalten ({e}); upstream.json bleibt unveraendert", file=sys.stderr)
-        return None
-    if unsauber or not sha:
-        print("Upstream-Stand: Eingabedateien haben ungespeicherte Aenderungen oder keinen Commit; "
-              "upstream.json bleibt unveraendert", file=sys.stderr)
-        return None
+def update_upstream_stand(daten):
+    """Schreibt src/data/upstream.json: der freigegebene Stand von catalog, aus dem diese Seiten erzeugt wurden.
+
+    Der CI-Job "Erzeugte Dateien == Generator" (.github/workflows/generated.yml) holt catalog an genau diesem
+    catalog_commit, laesst den Generator laufen und vergleicht mit dem, was im Repo steht. Festgehalten werden die
+    Kennung der Freigabe (fg1, catalog ADR 0006), BSI-Commit, Datum und fb1 (die jeder ohne catalog nachrechnen kann)
+    und der Commit von catalog, der den Stand freigegeben hat (er aendert sich nur mit einem neuen Stand). Dass die
+    Eingaben zu diesem Stand gehoeren, hat eingaben_pruefen() am Anfang des Laufs geprueft."""
     DATA_OUT_DIR.mkdir(parents=True, exist_ok=True)
-    (DATA_OUT_DIR / "upstream.json").write_text(
-        json.dumps({"repository": EXPORT_SOURCE_URL, "commit": sha, "dateien": rels}, indent="\t", ensure_ascii=False) + "\n"
-    )
-    return sha
+    (DATA_OUT_DIR / "upstream.json").write_text(json.dumps(daten, indent="\t", ensure_ascii=False) + "\n")
+    return daten["freigabe"]
 
 
 # --- Katalogzahlen in handgeschriebenen Seiten --------------------------------
@@ -6297,6 +6326,7 @@ def check_changelog(catalog, nur=None):
 
 
 def main():
+    upstream_daten, _ = eingaben_pruefen()
     data = json.loads(CATALOG_FILE.read_text())
     catalog = normalisiere_bsi_format(data["catalog"])
     # Vor dem Schreiben: diese Pruefungen brauchen keine erzeugten Seiten, und ihre Meldung ist klarer als
@@ -6499,7 +6529,7 @@ def main():
     write_bausteine_data(by_baustein, baustein_links)
     write_alte_anforderungen(all_mappings)
     changelog_stats = update_changelog(CATALOG_FILE, basethreats_by_id)
-    upstream_commit = update_upstream_stand()
+    upstream_commit = update_upstream_stand(upstream_daten)
     export_stats = write_export_data(
         catalog, params_by_id, basethreats_by_id, predecessor_index, load_documentation_guidelines()
     )
@@ -6539,7 +6569,7 @@ def main():
     print(f"{dokument_count} Dokument-Seiten + Übersicht erzeugt in {DOKUMENTE_OUT_DIR}")
     print(f"{gefaehrdung_count} Gefährdungs-Seiten + Übersicht erzeugt in {GEFAEHRDUNGEN_OUT_DIR}")
     print(f"Startseiten-Daten: {stats}")
-    print(f"Upstream-Stand: {upstream_commit[:7] if upstream_commit else 'nicht festgehalten'} (src/data/upstream.json)")
+    print(f"Upstream-Stand: {upstream_commit[:20] if upstream_commit else 'nicht festgehalten'}… (src/data/upstream.json)")
     print(f"Aenderungsprotokoll: {changelog_stats['neu']} neu, {changelog_stats['gesamt']} Staende in changelog.json")
     print(f"Export-Dateien in {EXPORT_OUT_DIR}: {export_stats}")
 

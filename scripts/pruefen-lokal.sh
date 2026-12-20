@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Prüft lokal, was die CI prüft: Lint, Generator gegen den festgelegten BSI-Stand, Build, alle Tests.
+# Prüft lokal, was die CI prüft: Lint, Generator gegen den festgelegten freigegebenen Stand, Build, alle Tests.
 #
-# Warum: Viele Tests brauchen den BSI-Katalog zum Commit in src/data/upstream.json, der Generator dazu die ganze
-# Historie (das Änderungsprotokoll entsteht aus ihr). Ohne diese Umgebung liefen sie lokal nicht, und Fehler zeigten
-# sich erst in der CI.
+# Warum: Viele Tests brauchen den BSI-Katalog des Stands in src/data/upstream.json, der Generator dazu die ganze
+# Historie der Freigaben (das Änderungsprotokoll entsteht aus ihr). Die Daten des BSI kommen nur aus einem Stand, den
+# grundschutz-docs/catalog freigegeben hat (dessen ADR 0005 und 0006), geprüft durch scripts/freigabe.py.
 #
-# Aufruf:  scripts/pruefen-lokal.sh <BSI-Klon> [--ohne-browser] [--ohne-generator]
-#   <BSI-Klon>        ein vollständiger Klon von BSI-Bund/Stand-der-Technik-Bibliothek (nicht flach). Er wird nur
-#                     gelesen: Das Skript klont ihn mit --shared in einen temporären Ordner und checkt den Stand
-#                     dort aus. Am Original ändert sich nichts, auch nicht der ausgecheckte Stand.
+# Aufruf:  scripts/pruefen-lokal.sh <catalog-Klon> [--ohne-browser] [--ohne-generator]
+#   <catalog-Klon>    ein vollständiger Klon von grundschutz-docs/catalog (nicht flach). Er wird nur gelesen: Das Skript
+#                     klont ihn mit --shared in einen temporären Ordner und checkt dort den Commit aus, der den Stand
+#                     freigegeben hat (catalog_commit in upstream.json). Am Original ändert sich nichts.
 #   --ohne-browser    Browsertests auslassen (dauern einige Minuten)
 #   --ohne-generator  Generator nicht neu laufen lassen (sonst überschreibt er die erzeugten Dateien im Arbeitsordner)
 #
@@ -20,40 +20,42 @@ set -uo pipefail
 repo=$(cd "$(dirname "$0")/.." && pwd)
 cd "$repo" || exit 2
 
-bsi="" ; browser=1 ; generator=1
+katalog="" ; browser=1 ; generator=1
 for a in "$@"; do
 	case "$a" in
 		--ohne-browser) browser=0 ;;
 		--ohne-generator) generator=0 ;;
 		-*) echo "Unbekannte Option: $a" >&2; exit 2 ;;
-		*) bsi=$a ;;
+		*) katalog=$a ;;
 	esac
 done
-[ -n "$bsi" ] || { echo "Aufruf: scripts/pruefen-lokal.sh <BSI-Klon> [--ohne-browser] [--ohne-generator]" >&2; exit 2; }
-bsi=$(cd "$bsi" 2>/dev/null && pwd) || { echo "Kein Ordner: $1" >&2; exit 2; }
+[ -n "$katalog" ] || { echo "Aufruf: scripts/pruefen-lokal.sh <catalog-Klon> [--ohne-browser] [--ohne-generator]" >&2; exit 2; }
+katalog=$(cd "$katalog" 2>/dev/null && pwd) || { echo "Kein Ordner: $1" >&2; exit 2; }
 
-commit=$(python3 -c 'import json,sys; print(json.load(open("src/data/upstream.json"))["commit"])')
-[[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "src/data/upstream.json nennt keinen gültigen Commit: '$commit'" >&2; exit 2; }
-if [ "$(git -C "$bsi" rev-parse --is-shallow-repository 2>/dev/null)" != false ]; then
-	echo "$bsi ist kein Git-Klon oder ein flacher Klon. Der Generator braucht die ganze Historie." >&2; exit 2
+commit=$(python3 -c 'import json,sys; print(json.load(open("src/data/upstream.json"))["catalog_commit"])')
+[[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "src/data/upstream.json nennt keinen gültigen catalog_commit: '$commit'" >&2; exit 2; }
+if [ "$(git -C "$katalog" rev-parse --is-shallow-repository 2>/dev/null)" != false ]; then
+	echo "$katalog ist kein Git-Klon oder ein flacher Klon. Das Änderungsprotokoll braucht die ganze Historie." >&2; exit 2
 fi
-if ! git -C "$bsi" cat-file -e "$commit^{commit}" 2>/dev/null; then
-	echo "Der BSI-Klon kennt den Commit $commit nicht. Er ist älter als der Stand der Seite." >&2
-	echo "Den Klon aktualisieren (git -C $bsi fetch) und neu starten." >&2; exit 2
+if ! git -C "$katalog" cat-file -e "$commit^{commit}" 2>/dev/null; then
+	echo "Der catalog-Klon kennt den Commit $commit nicht. Er ist älter als der Stand der Seite." >&2
+	echo "Den Klon aktualisieren (git -C $katalog fetch) und neu starten." >&2; exit 2
 fi
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-echo "BSI-Stand $commit: lokaler Klon in $tmp/upstream (das Original bleibt unberührt)"
-git clone --quiet --shared --no-checkout "$bsi" "$tmp/upstream"
-git -C "$tmp/upstream" -c advice.detachedHead=false checkout --quiet "$commit"
+echo "Freigabe aus catalog $commit: lokaler Klon in $tmp/catalog (das Original bleibt unberührt)"
+git clone --quiet --shared --no-checkout "$katalog" "$tmp/catalog"
+git -C "$tmp/catalog" -c advice.detachedHead=false checkout --quiet "$commit"
+python3 -I scripts/freigabe.py "$tmp/catalog" "$tmp/upstream" > /dev/null || { echo "Der freigegebene Stand wurde abgelehnt" >&2; exit 2; }
+export GRUNDSCHUTZPP_FREIGABE_REPO="$tmp/catalog"
 
 # Die Variablen des Generators genau wie in der CI: aus .github/workflows/generated.yml, nicht abgeschrieben.
 vars=0
 while IFS= read -r zeile; do
 	name=${zeile%%=*}; pfad=${zeile#*=}
 	export "$name=$tmp/upstream/$pfad"
-	[ -e "$tmp/upstream/$pfad" ] || { echo "Datei fehlt im BSI-Stand: $pfad ($name)" >&2; exit 2; }
+	[ -e "$tmp/upstream/$pfad" ] || { echo "Datei fehlt im freigegebenen Stand: $pfad ($name)" >&2; exit 2; }
 	vars=$((vars + 1))
 done < <(sed -nE 's/^[[:space:]]+(GRUNDSCHUTZPP_[A-Z_]+): upstream\/(.*)$/\1=\2/p' .github/workflows/generated.yml)
 [ "$vars" -gt 0 ] || { echo "Keine GRUNDSCHUTZPP_-Variablen in generated.yml gefunden" >&2; exit 2; }
@@ -163,7 +165,7 @@ else
 fi
 
 echo
-echo "Ergebnis (BSI-Stand ${commit:0:12}):"
+echo "Ergebnis (Freigabe aus catalog ${commit:0:12}):"
 printf '%s\n' "${ergebnisse[@]}"
 [ "$fehler" = 0 ] && { echo "Alles in Ordnung."; exit 0; }
 echo "$fehler fehlgeschlagen."
