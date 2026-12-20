@@ -2,7 +2,7 @@
 
 ## Status
 
-Vorgeschlagen.
+Angenommen (umgesetzt mit #176, 2026-12-20).
 
 ## Datum
 
