@@ -53,6 +53,10 @@ const MUTATIONEN = [
 	['ph nie zu f', 'const PH = /ph(?=[aeiouyrl])/g;', 'const PH = /(?!)/g;'],
 	['ID ohne Grenze', "e.a.id.startsWith(gross + '.')", 'e.a.id.startsWith(gross)'],
 	['alte ID ohne Grenze', 'return v.startsWith(a) && /^($|[.\\- (])/.test(v.slice(a.length));', 'return v.startsWith(a);'],
+	['Kürzel nie als Praktik', 'if (index.praktiken.has(kuerzel) && (q === kuerzel || [...q].length < MIN_LAENGE)) {', 'if (false) {'],
+	['Kürzel immer als Praktik', '&& (q === kuerzel || [...q].length < MIN_LAENGE)) {', ') {'],
+	// Ohne Gegenprobe: "Kürzel ohne Grenze" (startsWith(kuerzel) statt kuerzel + '.'). Kein Kürzel im Testkatalog und
+	// keins im echten Katalog (Stand 2026-12-20) ist der Anfang eines anderen; die Grenze ist Vorsorge wie bei "ID ohne Grenze".
 	['ID ohne Praktik-Prüfung', "&& index.praktiken.has(id.split('.')[0].toUpperCase())", ''],
 	['keine Trenner in IDs', ".replace(/^([a-z]{2,5})[\\s_-]+(?=\\d)/i, '$1.')", ''],
 	['UUID mit Groß und klein', 'const u = q.toLowerCase();', 'const u = q;'],

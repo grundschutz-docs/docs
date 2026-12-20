@@ -769,6 +769,46 @@
    "ganz": [],
    "gruppen": [],
    "nur_erlaeuterung": []
+  },
+  {
+   "was": "Kürzel einer Praktik allein: alle Anforderungen der Praktik",
+   "q": "GC",
+   "art": "id",
+   "treffer": [
+    "GC.1.1"
+   ]
+  },
+  {
+   "was": "Kürzel klein und zu kurz für ein Wort: trotzdem die Praktik",
+   "q": "gc",
+   "art": "id",
+   "treffer": [
+    "GC.1.1"
+   ]
+  },
+  {
+   "was": "Kürzel groß, das auch ein Wort ist: die Praktik",
+   "q": "NOT",
+   "art": "id",
+   "treffer": [
+    "NOT.4.1",
+    "NOT.4.2"
+   ]
+  },
+  {
+   "was": "zwei Buchstaben, die keine Praktik sind: zu kurz",
+   "q": "XY",
+   "art": "zu-kurz",
+   "wort": "xy"
+  },
+  {
+   "was": "Kürzel klein ab drei Zeichen (auch ein Wort): Wortsuche, nicht die Praktik",
+   "q": "dev",
+   "art": "woerter",
+   "treffer": [],
+   "ganz": [],
+   "gruppen": [],
+   "nur_erlaeuterung": []
   }
  ]
 }
