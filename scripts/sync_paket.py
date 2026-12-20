@@ -12,7 +12,6 @@ the pull request too. It accepts only regular files whose path matches a pattern
 """
 
 import fnmatch
-import io
 import os
 import sys
 import tarfile
