@@ -34,8 +34,12 @@ Dazu lag der Schlüssel der Sync-App im selben Job wie der Generator, der die Da
    den 20 Freigaben neu berechnet ist Byte für Byte gleich dem bisherigen; ein weggelassener Stand und eine geänderte
    Anforderung werden erkannt.
 3. **`src/data/upstream.json` nennt die Freigabe**: Kennung, BSI-Commit und -Datum, `fb1` und den Commit von catalog,
-   der den Stand freigegeben hat. Der Generator prüft vor dem Schreiben, dass jede gelesene Eingabe Byte für Byte die
-   Datei dieses Stands ist. `generated.yml` baut aus catalog an diesem Commit nach.
+   der den Stand freigegeben hat. Gelesen wird nur ein freigegebener Stand: Der Ordner im Checkout von catalog ist
+   unverändert, gleicht dem Ordner an dem Commit, der ihn freigegeben hat, und dieser Commit liegt auf `main` von
+   catalog (sonst hält `scripts/freigabe.py` an; ein Zweig oder ein noch nicht gemergter Kandidat erreicht die Seite
+   so nicht). Der Generator prüft vor dem Schreiben, dass jede gelesene Eingabe Byte für Byte die Datei dieses Stands
+   ist. Ein Stand, der in der Geschichte von catalog nach späteren Ständen noch einmal vorkommt, hält das
+   Änderungsprotokoll an, statt es still zurückzusetzen. `generated.yml` baut aus catalog an diesem Commit nach.
 4. **Schlüssel und Generator sind getrennt**: Der Job `sync` liest und erzeugt ohne Schlüssel; der Job `pr` hält den
    Schlüssel (Umgebung `sync`, nur `main`), führt keinen Generator aus und übernimmt nur reguläre Dateien unter den
    `add-paths` (`scripts/sync_paket.py`, eine Liste für beide Jobs).

@@ -53,7 +53,8 @@ def files(pats):
     out = []
     for dirpath, dirnames, filenames in os.walk(ROOT):
         rel_dir = Path(dirpath).relative_to(ROOT).as_posix()
-        if rel_dir == ".git" or rel_dir.startswith(".git/") or rel_dir.startswith("node_modules"):
+        top = rel_dir.split("/")[0]
+        if top in (".git", "node_modules", "catalog", "upstream", "dist") or "/.git" in f"/{rel_dir}":
             dirnames[:] = []
             continue
         for f in filenames:
@@ -83,7 +84,8 @@ def unpack(tar_path):
         members = tf.getmembers()
         for m in members:
             parts = m.name.split("/")
-            if not m.isfile() or m.name.startswith("/") or ".." in parts or "" in parts or not matches(m.name, pats):
+            if not m.isfile() or m.name.startswith("/") or ".." in parts or "" in parts or ".git" in parts \
+                    or not matches(m.name, pats):
                 raise SystemExit(f"refused: {m.name} (not a regular file under the add-paths)")
         for rel in files(pats):
             (ROOT / rel).unlink()
