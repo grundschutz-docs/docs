@@ -8,6 +8,8 @@
  *
  * Sortiert nach Funddatum, neueste zuerst — ein Register liest man von vorn.
  */
+import { BEREICH, type Bereich } from '../lib/befund';
+
 interface Befund {
 	id: string;
 	data: {
@@ -15,6 +17,7 @@ interface Befund {
 		description?: string;
 		befund?: {
 			typ: 'fakt' | 'auslegung' | 'beobachtung';
+			bereich: Bereich;
 			status: 'offen' | 'gemeldet' | 'beantwortet' | 'behoben' | 'hinfaellig';
 			gefunden: Date;
 		};
@@ -49,6 +52,7 @@ const datum = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' });
 							{TYP_LABEL[data.befund!.typ]}
 						</span>
 						<span class="befund-status">{STATUS_LABEL[data.befund!.status]}</span>
+						<span class="befund-bereich"><span aria-hidden="true">· </span>{BEREICH[data.befund!.bereich].label}</span>
 						<span class="befund-datum">{datum.format(data.befund!.gefunden)}</span>
 					</span>
 					<span class="befund-titel">{data.title}</span>
@@ -124,6 +128,7 @@ const datum = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' });
 	}
 
 	.befund-status,
+	.befund-bereich,
 	.befund-datum {
 		font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
 		font-size: var(--sl-text-2xs);

@@ -3,6 +3,7 @@ title: Die Vergleichsseiten zählten Teilanforderungen als Anforderungen
 description: Ein eigener Fehler — die Vergleichsseiten nannten die Teilanforderungen des BSI-Mappings „alte Anforderungen“. Die Abdeckung wirkte dadurch größer, als sie ist.
 befund:
   typ: fakt
+  bereich: website
   status: behoben
   gefunden: 2026-12-10
   behoben: 2026-12-10
@@ -17,6 +18,7 @@ import BefundMeta from '../../../components/BefundMeta.astro';
 
 <BefundMeta
 	typ="fakt"
+	bereich="website"
 	status="behoben"
 	gefunden={new Date('2026-12-10')}
 	behoben={new Date('2026-12-10')}

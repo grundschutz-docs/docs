@@ -3,6 +3,7 @@ title: Ein Dokumenttyp im Katalog steht nicht in der Dokumentationstabelle des B
 description: Der Anwenderkatalog nennt bei 974 Anforderungen ein Dokument. Bei 1 davon steht ein Name, den die Tabelle documentation_guidelines.csv nicht kennt (am 22.10.2026 waren es 168).
 befund:
   typ: fakt
+  bereich: bsi
   status: gemeldet
   gefunden: 2026-10-28
   betrifft: []
@@ -16,6 +17,7 @@ import BefundMeta from '../../../components/BefundMeta.astro';
 
 <BefundMeta
 	typ="fakt"
+	bereich="bsi"
 	status="gemeldet"
 	gefunden={new Date('2026-10-28')}
 	quelle="https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/blob/main/documentation/namespaces/documentation_guidelines.csv"

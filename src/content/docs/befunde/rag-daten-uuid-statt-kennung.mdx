@@ -3,6 +3,7 @@ title: Daten für Sprachmodelle trugen zwei Tage UUIDs statt Kennungen
 description: Ein eigener Fehler — nach der Formänderung des BSI vom 18. Dezember 2026 schrieb der tägliche Export der Daten für Sprachmodelle bei jeder Anforderung eine UUID statt der Kennung und einen Link, der ins Leere führte.
 befund:
   typ: fakt
+  bereich: daten-rag
   status: behoben
   gefunden: 2026-12-20
   behoben: 2026-12-20
@@ -17,6 +18,7 @@ import BefundMeta from '../../../components/BefundMeta.astro';
 
 <BefundMeta
 	typ="fakt"
+	bereich="daten-rag"
 	status="behoben"
 	gefunden={new Date('2026-12-20')}
 	behoben={new Date('2026-12-20')}

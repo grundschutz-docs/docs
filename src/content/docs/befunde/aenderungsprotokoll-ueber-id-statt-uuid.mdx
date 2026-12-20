@@ -3,6 +3,7 @@ title: Änderungsprotokoll und ID-Check verwechselten umnummerierte Anforderunge
 description: Ein eigener Fehler — Änderungsprotokoll, Feed und ID-Check verglichen Katalogstände über die ID statt über die UUID. Beim Stand vom 23. November 2026 meldeten sie deshalb 12 neue und 11 entfernte Anforderungen statt einer neuen, und 13 Änderungen gehörten zu einer anderen Anforderung.
 befund:
   typ: fakt
+  bereich: website
   status: behoben
   gefunden: 2026-12-18
   behoben: 2026-12-18
@@ -17,6 +18,7 @@ import BefundMeta from '../../../components/BefundMeta.astro';
 
 <BefundMeta
 	typ="fakt"
+	bereich="website"
 	status="behoben"
 	gefunden={new Date('2026-12-18')}
 	behoben={new Date('2026-12-18')}

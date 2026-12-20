@@ -3,6 +3,7 @@ title: Vergleichsseiten zeigten in 118 Zeilen auf die falsche Anforderung
 description: Ein eigener Fehler — wir haben das BSI-Mapping über die Anforderungs-ID verknüpft statt über die UUID. IDs wurden seit Erstellung der Datei neu vergeben.
 befund:
   typ: fakt
+  bereich: website
   status: behoben
   gefunden: 2026-12-03
   behoben: 2026-12-03
@@ -17,6 +18,7 @@ import BefundMeta from '../../../components/BefundMeta.astro';
 
 <BefundMeta
 	typ="fakt"
+	bereich="website"
 	status="behoben"
 	gefunden={new Date('2026-12-03')}
 	behoben={new Date('2026-12-03')}

@@ -15,7 +15,7 @@ BEFUNDE = Path(__file__).resolve().parent.parent.parent / "src" / "content" / "d
 def frontmatter_befund(text):
     fm = text.split("---")[1]
     felder = {}
-    for schluessel in ("typ", "status", "gefunden", "behoben", "quelle"):
+    for schluessel in ("typ", "bereich", "status", "gefunden", "behoben", "quelle"):
         m = re.search(rf"^  {schluessel}: (.+)$", fm, re.M)
         felder[schluessel] = m.group(1).strip().strip("\"'") if m else None
     m = re.search(r"^  betrifft: \[(.*?)\]", fm, re.M | re.S)
@@ -27,7 +27,7 @@ def komponenten_props(text):
     m = re.search(r"<BefundMeta(.*?)/>", text, re.S)
     props = m.group(1)
     felder = {}
-    for schluessel in ("typ", "status"):
+    for schluessel in ("typ", "bereich", "status"):
         v = re.search(rf'{schluessel}="([^"]*)"', props)
         felder[schluessel] = v.group(1) if v else None
     v = re.search(r"gefunden=\{new Date\('([^']*)'\)\}", props)
@@ -53,6 +53,32 @@ class BefundeKonsistenz(unittest.TestCase):
                 if fm[schluessel] != comp[schluessel]:
                     abweichungen.append(f"{seite.name}: {schluessel}: Frontmatter {fm[schluessel]!r}, Komponente {comp[schluessel]!r}")
         self.assertEqual(abweichungen, [])
+
+    def test_bereich_und_kanal_widersprechen_sich_nicht(self):
+        """ADR 0021: Ein eigener Fehler (Kanal beginnt mit "Eigener Fehler") liegt nie im Bereich "bsi",
+        und ein Befund in einem anderen Bereich ist immer ein eigener Fehler."""
+        seiten = [p for p in sorted(BEFUNDE.glob("*.mdx")) if p.name != "index.mdx"]
+        self.assertEqual(widersprueche(seiten), [])
+        # Gegenprobe: ein eigener Fehler, als BSI-Befund eingetragen, wird gefunden.
+        eigen = next(p for p in seiten if "\n    kanal: Eigener Fehler" in p.read_text(encoding="utf-8"))
+        falsch = eigen.read_text(encoding="utf-8").replace("\n  bereich: website\n", "\n  bereich: bsi\n", 1)
+        self.assertNotEqual(falsch, eigen.read_text(encoding="utf-8"), "Gegenprobe hat nichts veraendert")
+        self.assertEqual(len(widersprueche([eigen], {eigen: falsch})), 1)
+
+
+def widersprueche(seiten, ersatz=None):
+    out = []
+    for seite in seiten:
+        text = (ersatz or {}).get(seite) or seite.read_text(encoding="utf-8")
+        fm = text.split("---")[1]
+        bereich = re.search(r"^  bereich: (.+)$", fm, re.M)
+        kanal = re.search(r"^    kanal: (.+)$", fm, re.M)
+        eigen = bool(kanal) and kanal.group(1).startswith("Eigener Fehler")
+        if not bereich:
+            out.append(f"{seite.name}: kein bereich")
+        elif eigen == (bereich.group(1).strip() == "bsi"):
+            out.append(f"{seite.name}: bereich {bereich.group(1).strip()} und Kanal {kanal.group(1) if kanal else '(keiner)'!r} passen nicht")
+    return out
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@ title: Die Trefferausschnitte der Suche klebten Kennzeichen zusammen
 description: "Ein eigener Fehler — unter den Suchtreffern standen Pflichtgrad, Sicherheitsstufe und Aufwand ohne Leerzeichen hintereinander, etwa „SOLLTEStandard-SicherheitsstufeAufwand: 3“."
 befund:
   typ: fakt
+  bereich: website
   status: behoben
   gefunden: 2026-12-15
   behoben: 2026-12-15
@@ -18,6 +19,7 @@ import BefundMeta from '../../../components/BefundMeta.astro';
 
 <BefundMeta
 	typ="fakt"
+	bereich="website"
 	status="behoben"
 	gefunden={new Date('2026-12-15')}
 	behoben={new Date('2026-12-15')}
