@@ -100,6 +100,18 @@ const shouldRenderSearch =
 </script>
 
 <style>
+	/* Zwischen 50rem und 64rem reicht der Platz nicht: gemessen fehlten bei 800 px 161 px; mit Seitenleiste berührten
+	   die Links die Symbole rechts bis etwa 1000 px, erst ab 1016 px blieben stabil 16 px Abstand. Dort fehlen sie in der Kopfzeile, wie
+	   unter 50rem: Übersicht, Vergleich und Befunde stehen in der Seitenleiste, Über in der Fußzeile, auf der Startseite
+	   alle vier im Inhalt (gemessen bei 900 px).
+	   Außerhalb von @layer: Starlights Hilfsklasse md:sl-flex liegt in einer späteren Ebene und schlüge jede Regel
+	   darin. kopfzeile-ueberlappung.test.cjs prüft das über alle Breiten. */
+	@media (min-width: 50rem) and (max-width: 63.99rem) {
+		.quicknav {
+			display: none;
+		}
+	}
+
 	@layer starlight.core {
 		.header {
 			display: flex;
