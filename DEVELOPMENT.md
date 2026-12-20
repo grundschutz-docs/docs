@@ -15,13 +15,16 @@ real components (`ControlMeta` for the obligation/level/effort pills,
 `python3` and nothing from PyPI (standard library only), plus `git` for the
 changelog.
 
-Locally, it expects a `Grundschutz-PlusPlus` checkout of
-[`BSI-Bund/Stand-der-Technik-Bibliothek`](https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek)
-as a sibling directory. Make it a full clone, not a shallow one: the
-changelog compares the published versions, so it needs the history.
+The BSI's data comes only from a state released by
+[`grundschutz-docs/catalog`](https://github.com/grundschutz-docs/catalog) ([`adr/0022`](adr/0022-daten-nur-aus-der-freigabe.md)).
+Locally, the generator expects a checkout of catalog as the sibling directory `Grundschutz-Catalog` (or the one in
+`GRUNDSCHUTZPP_FREIGABE_REPO`). Make it a full clone, not a shallow one: the changelog compares the released states,
+so it needs the history. The generator reads only the files in `freigabe-bedarf.json`, each checked for size and
+SHA-256 by `reader/read_freigabe.py` (`scripts/freigabe.py` writes them into a temporary folder).
 
 ```sh
-cd Grundschutz-PlusPlus && git pull
+git clone https://github.com/grundschutz-docs/catalog.git Grundschutz-Catalog   # once, next to this repository
+cd Grundschutz-Catalog && git pull
 python3 ../Grundschutz-Docs/scripts/generate_docs.py
 cd ../Grundschutz-Docs && pnpm run build
 ```
@@ -62,27 +65,28 @@ requirements (`check_zusammenhang()`), the figures typed into hand-written pages
 registered in `handwritten_claims()`) and the changelog (`check_changelog()`) against the source, each
 recomputed by a second path that does not reuse the code that produced the value (for the changelog it reads
 the same git history, but flattens the whole tree instead of picking fields). A failed check ends the run with
-an error, so the daily sync opens no pull request and `generated.yml` fails. The rule and the incident behind
+an error, so the hourly sync opens no pull request and `generated.yml` fails. The rule and the incident behind
 it are in `CONTRIBUTING.md` ("Numbers on the site"). One more check is not about numbers: `check_sync_paths()`
-fails the run if the generator writes into a folder that the daily sync PR would not pick up.
+fails the run if the generator writes into a folder that the sync PR would not pick up.
 
-Instead of the sibling checkout, the generator can read its inputs from files you name
-(the sync workflow does this): `GRUNDSCHUTZPP_CATALOG`, `GRUNDSCHUTZPP_BASETHREATS`,
+Instead of preparing the files itself, the generator can read them from files you name
+(the workflows do this, after `python3 scripts/freigabe.py catalog upstream`): `GRUNDSCHUTZPP_CATALOG`, `GRUNDSCHUTZPP_BASETHREATS`,
 `GRUNDSCHUTZPP_MAPPING`, `GRUNDSCHUTZPP_TAGS`, `GRUNDSCHUTZPP_TARGETS`,
 `GRUNDSCHUTZPP_DOCUMENTATION` and `GRUNDSCHUTZPP_PRACTICES` (the practices with the focus, "Schwerpunkt", that orders
 them on the role pages). The variables are listed in `.github/workflows/sync-catalog.yml`.
 
-Each run also writes `src/data/upstream.json`: the newest BSI commit that changed one of those seven
-input files (not the head of the BSI repository, which moves for unrelated reasons). The workflow
-`.github/workflows/generated.yml` checks out exactly that commit on every push and pull request, runs
+Each run also writes `src/data/upstream.json`: the released state it read (`freigabe`, the identifier `fg1:…`), its
+BSI commit and date, `fb1`, and the commit of catalog that released it (`catalog_commit`). Before writing it, the
+generator checks that every input it read is byte for byte the file of that state. The workflow
+`.github/workflows/generated.yml` checks catalog out at exactly that commit on every push and pull request, runs
 the generator and fails if anything differs from what is committed, including files that are missing
 from the commit. That catches a hand edit of a generated page, a generator change nobody re-ran and an
-overwritten `upstream.json` before the next daily sync would silently undo them. If it fails, run the
+overwritten `upstream.json` before the next sync would silently undo them. If it fails, run the
 generator against the commit it names and commit the result.
 
-In CI, `.github/workflows/sync-catalog.yml` runs on a daily schedule,
-checks the upstream catalog out directly (with its full history, without file
-contents, they are loaded on demand), regenerates everything above, and opens a
+In CI, `.github/workflows/sync-catalog.yml` runs hourly (minute 37), checks catalog out with its full history,
+regenerates everything above from the released state in the job `sync` (no key), and hands the generated files
+to the job `pr` (environment `sync`, main only), which opens a
 pull request if anything changed — review the diff before merging (see
 CONTRIBUTING.md). It opens the pull request with a token of the GitHub App
 `grundschutz-docs-sync`, so CI runs on it ([`adr/0017`](adr/0017-automatisierung-ueber-github-app.md)).
@@ -124,11 +128,12 @@ runs in CI for every filter of the export page (`test_xlsx_filter.py`, job
 **Everything the CI checks, in one run:**
 
 ```bash
-scripts/pruefen-lokal.sh <path to a full clone of BSI-Bund/Stand-der-Technik-Bibliothek> [--ohne-browser] [--ohne-generator]
+scripts/pruefen-lokal.sh <path to a full clone of grundschutz-docs/catalog> [--ohne-browser] [--ohne-generator]
 ```
 
-It reads the BSI commit from `src/data/upstream.json`, clones your BSI clone with `--shared` into a temporary folder
-and checks the commit out there (your clone is only read), sets the `GRUNDSCHUTZPP_*` variables from
+It reads the catalog commit from `src/data/upstream.json`, clones your catalog clone with `--shared` into a temporary
+folder and checks the commit out there (your clone is only read), prepares the checked files with `scripts/freigabe.py`,
+sets the `GRUNDSCHUTZPP_*` variables from
 `.github/workflows/generated.yml`, runs shellcheck, ruff and actionlint if they are installed, runs the generator and compares its output with the committed files, builds the
 site, and runs every Python, Node and browser test. At the end it lists each result as ok, FEHLER or übersprungen
 with the reason (no Playwright in `NODE_PATH`, no `XLSX_ORACLE_DIR`, no nginx). The generator writes into the working
@@ -251,7 +256,7 @@ hidden because it carries an end date. See the header of the script for the call
 │   ├── vendor/leaveword/      # pinned copy of the feedback widget (adr/0016)
 │   └── styles/custom.css      # OKLCH palette, light + dark
 ├── .github/
-│   ├── workflows/             # ci.yml (build and tests), lint.yml, lighthouse.yml, generated.yml, commits.yml, sync-catalog.yml (daily catalog PR), bsi-milestones.yml
+│   ├── workflows/             # ci.yml (build and tests), lint.yml, lighthouse.yml, generated.yml, commits.yml, sync-catalog.yml (hourly catalog PR), bsi-milestones.yml
 │   ├── lighthouse/            # Lighthouse thresholds and page list (mobile and desktop)
 │   └── images/                # README images (see scripts/readme-bilder.cjs)
 ├── astro.config.mjs           # site title, sidebar, i18n, Starlight plugins

@@ -18,7 +18,7 @@ something that turns out not to fit or is already half-solved elsewhere.
   without errors, but whether the generated content is actually right.
   You'll need `python3` for this (stdlib only, no `pip install` or venv —
   see [DEVELOPMENT.md](DEVELOPMENT.md#how-the-docs-are-generated) for the exact invocation
-  against a `Grundschutz-PlusPlus` checkout).
+  against a checkout of `grundschutz-docs/catalog`).
 - **Look at it, don't just build it.** A green build only proves nothing
   crashed, not that it looks right — see "Green isn't the same as right"
   below.
@@ -100,8 +100,9 @@ generator fail. If it still passes, the check is decoration.
 
 The catalog this site renders lives in
 [`BSI-Bund/Stand-der-Technik-Bibliothek`](https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek)
-and moves on its own schedule. `.github/workflows/sync-catalog.yml` picks
-that up daily and opens a PR. Before merging one:
+and moves on its own schedule. [`grundschutz-docs/catalog`](https://github.com/grundschutz-docs/catalog) checks
+each new state and releases it after a person merges it; `.github/workflows/sync-catalog.yml` picks up a released
+state within the hour and opens a PR. Before merging one:
 
 1. **Re-run the generator and read the diff**, don't just trust the green
    check. A catalog edit can silently change what a requirement *says*.

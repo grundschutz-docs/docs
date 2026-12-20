@@ -1,20 +1,19 @@
-"""Der Generator bricht ab, wenn das BSI-Repository ein flacher Klon ist.
+"""Das Aenderungsprotokoll bricht ab, wenn der Checkout von catalog flach ist.
 
 Ein flacher Klon zeigt eine verkuerzte Historie, ohne sich zu beschweren. Am 2026-12-18 haette das Neuberechnen des
-Aenderungsprotokolls deshalb beinahe sieben Eintraege verworfen, und eine Auswertung der Historie sah 6 statt 13
-Staende. Der Test baut ein kleines Repository mit drei Staenden, klont es flach und erwartet den Abbruch; der volle
-Klon muss alle drei Staende liefern. Kein Netz, nur git in einem temporaeren Ordner.
+Aenderungsprotokolls deshalb beinahe sieben Eintraege verworfen (damals aus dem BSI-Repository). Seit Etappe 4
+(catalog ADR 0005) kommt die Historie aus den freigegebenen Staenden in catalog (scripts/freigabe.py, geschichte()).
+Der Test baut ein kleines Repository mit drei Commits, klont es flach und erwartet den Abbruch, bevor irgendein Stand
+gelesen wird; der volle Klon ohne Freigaben liefert keinen Stand. Kein Netz, nur git in einem temporaeren Ordner.
 """
-import importlib.util
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-PFAD = Path(__file__).resolve().parent.parent / "generate_docs.py"
-spec = importlib.util.spec_from_file_location("generate_docs", PFAD)
-g = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(g)
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import freigabe  # noqa: E402
 
 
 def git(cwd, *args):
@@ -26,10 +25,10 @@ class FlacherKlon(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         quelle = Path(cls.tmp.name) / "quelle"
-        (quelle / "k").mkdir(parents=True)
+        quelle.mkdir()
         git(quelle, "init", "-q")
         for i in range(3):
-            (quelle / "k" / "katalog.json").write_text('{"catalog": {"stand": %d}}\n' % i)
+            (quelle / "datei.txt").write_text(f"stand {i}\n")
             git(quelle, "add", ".")
             git(quelle, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", f"stand {i}")
         cls.voll = Path(cls.tmp.name) / "voll"
@@ -41,22 +40,14 @@ class FlacherKlon(unittest.TestCase):
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
-    def test_voller_klon_liefert_alle_staende(self):
-        _, _, history = g.changelog_history(self.voll / "k" / "katalog.json")
-        self.assertEqual(len(history), 3)
-
-    def test_flacher_klon_bricht_ab(self):
+    def test_flacher_checkout_bricht_ab(self):
         with self.assertRaises(SystemExit) as fehler:
-            g.changelog_history(self.flach / "k" / "katalog.json")
-        self.assertIn("flacher Klon", str(fehler.exception))
-        self.assertIn("--unshallow", str(fehler.exception))
+            freigabe.geschichte(self.flach, freigabe.read_freigabe.CATALOG_PATH)
+        self.assertIn("shallow", str(fehler.exception))
+        self.assertIn("unshallow", str(fehler.exception))
 
-    def test_ohne_git_bleibt_es_beim_hinweis(self):
-        # Liegt die Datei in keinem Repository, gibt es keine Historie, und das Protokoll bleibt unveraendert (wie bisher).
-        datei = Path(self.tmp.name) / "lose" / "katalog.json"
-        datei.parent.mkdir()
-        datei.write_text("{}")
-        self.assertEqual(g.changelog_history(datei), (None, None, []))
+    def test_voller_checkout_ohne_freigaben_liefert_keinen_stand(self):
+        self.assertEqual(freigabe.geschichte(self.voll, freigabe.read_freigabe.CATALOG_PATH), [])
 
 
 if __name__ == "__main__":

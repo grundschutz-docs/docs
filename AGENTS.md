@@ -13,9 +13,13 @@ fails the build when committed files differ from the generator output:
 Change the generator, then run it and commit both. Hand-written pages (`impressum.mdx`, `methodik.mdx`, `befunde/`, ...)
 are edited directly. Shortened meta descriptions live in `DESCRIPTION_OVERRIDES` in the generator.
 
-Running it needs the BSI repository at the commit named in `src/data/upstream.json` (full history, not shallow) and the
-`GRUNDSCHUTZPP_*` variables from `.github/workflows/generated.yml`. The generator refuses to write numbers it cannot
-recompute by a second path (`check_*()` functions); do not weaken a check to make a run pass.
+The BSI's data comes only from a state released by `grundschutz-docs/catalog` (its ADR 0005 and 0006; here ADR 0022):
+never read the BSI's repository directly. Running the generator needs a checkout of catalog with its full history,
+next to this repository as `Grundschutz-Catalog` (or named in `GRUNDSCHUTZPP_FREIGABE_REPO`); `scripts/freigabe.py`
+checks the files in `freigabe-bedarf.json` with `reader/read_freigabe.py` (a copy from catalog: never edit it here,
+copy a newer version unchanged). CI rebuilds from the catalog commit in `src/data/upstream.json`. The generator
+refuses to write numbers it cannot recompute by a second path (`check_*()` functions); do not weaken a check to make a
+run pass.
 
 ## Numbers and legal statements
 
@@ -74,7 +78,8 @@ instead. A new page type with its own scripts goes into the list in `scripts/tes
 ## Git
 
 Commit messages in English, no AI attribution trailer. Sync PRs are opened by the GitHub App `grundschutz-docs-sync`
-(organisation variable `SYNC_APP_CLIENT_ID`, secret `SYNC_APP_PRIVATE_KEY`, see `sync-catalog.yml` and ADR 0017). If the
+(organisation variable `SYNC_APP_CLIENT_ID`, secret `SYNC_APP_PRIVATE_KEY` of the environment `sync`, which only
+`main` may use; only the job `pr` of `sync-catalog.yml` holds it, see ADR 0017 and ADR 0022). If the
 sync job fails at "Token of the sync app", the app, its installation or its key is missing ("Not Found" means not
 installed): tell the maintainer and do not bypass the required checks. Read the diff before merging either way.
 

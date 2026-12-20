@@ -94,11 +94,11 @@ class StartseiteBeispiellink(unittest.TestCase):
 
     def test_quelle_zeigt_auf_den_festen_stand_im_bsi_repo(self):
         seite = (DIST / "index.html").read_text(encoding="utf-8")
-        erwartet = f"{UPSTREAM['repository']}/tree/{UPSTREAM['commit']}/control_layer/Grundschutz++"
+        erwartet = f"https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/tree/{UPSTREAM['bsi_commit']}/control_layer/Grundschutz++"
         m = re.search(r'<p class="pane-quelle"[^>]*>\s*<a href="([^"]+)"', seite)
         self.assertIsNotNone(m, "kein Quellen-Link unter dem Auszug")
         self.assertEqual(html.unescape(m.group(1)), erwartet)
-        self.assertRegex(UPSTREAM["commit"], r"^[0-9a-f]{40}$", "kein fester Commit: der Link wuerde wandern")
+        self.assertRegex(UPSTREAM["bsi_commit"], r"^[0-9a-f]{40}$", "kein fester Commit: der Link wuerde wandern")
 
     def test_404_hat_keinen_link(self):
         for datei in (DIST / "404.html", DIST / "en" / "404.html"):
