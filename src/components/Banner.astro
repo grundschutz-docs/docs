@@ -28,6 +28,20 @@ const wechsel = status.wechsel.map((w) => ({
 	detail: isEnglish ? w.detail_en : w.detail,
 }));
 const prefix = isEnglish ? 'until' : 'bis';
+// Kennungen mit Bindestrich wie "300-1" dürfen nicht am Bindestrich umbrechen ("300-" / "1"). Sie kommen in ein
+// <span class="am-stueck">; der Text bleibt Zeichen für Zeichen derselbe (banner.test.cjs vergleicht ihn genau).
+const AM_STUECK = /\d+(?:-\d+)+/g;
+const stuecke = (text: string) => {
+	const teile: { text: string; fest: boolean }[] = [];
+	let i = 0;
+	for (const m of text.matchAll(AM_STUECK)) {
+		if (m.index! > i) teile.push({ text: text.slice(i, m.index), fest: false });
+		teile.push({ text: m[0], fest: true });
+		i = m.index! + m[0].length;
+	}
+	if (i < text.length) teile.push({ text: text.slice(i), fest: false });
+	return teile;
+};
 const aktuell = {
 	phase: isEnglish ? status.phase_en : status.phase,
 	detail: isEnglish ? status.detail_en : status.detail,
@@ -45,7 +59,7 @@ const aktuell = {
 	    dort ein eigener, großgeschriebener Satz — hinter einem Gedankenstrich
 	    läse er sich holprig. */}
 	<span>
-		<span class="banner-prefix">{isEnglish ? 'Grundschutz++ is in its ' : 'Grundschutz++ ist in der '}</span><strong data-banner="phase">{aktuell.phase}</strong><span data-banner="bis" data-wort={prefix}>{status.bis && ` (${prefix} ${status.bis})`}</span>.<span class="banner-detail" data-banner="detail"> {aktuell.detail}</span>
+		<span class="banner-prefix">{isEnglish ? 'Grundschutz++ is in its ' : 'Grundschutz++ ist in der '}</span><strong data-banner="phase">{stuecke(aktuell.phase).map((t) => (t.fest ? <span class="am-stueck">{t.text}</span> : t.text))}</strong><span data-banner="bis" data-wort={prefix}>{status.bis && ` (${prefix} ${status.bis})`}</span>.<span class="banner-detail" data-banner="detail"> {stuecke(aktuell.detail).map((t) => (t.fest ? <span class="am-stueck">{t.text}</span> : t.text))}</span>
 	</span>
 	<a href="/grundschutzpp/zeitplan/">{isEnglish ? 'Timeline (German)' : 'Zum Zeitplan'}</a>
 </div>
@@ -70,10 +84,24 @@ const aktuell = {
 			.at(-1);
 		const feld = (name: string) => banner.querySelector<HTMLElement>(`[data-banner="${name}"]`);
 		const [phase, bis, detail] = [feld('phase'), feld('bis'), feld('detail')];
+		// Wie beim Bauen: Kennungen wie "300-1" in ein <span class="am-stueck">, damit sie nicht am Bindestrich umbrechen.
+		const setze = (ziel: HTMLElement, text: string) => {
+			ziel.replaceChildren();
+			let i = 0;
+			for (const m of text.matchAll(/\d+(?:-\d+)+/g)) {
+				if (m.index! > i) ziel.append(text.slice(i, m.index));
+				const fest = document.createElement('span');
+				fest.className = 'am-stueck';
+				fest.textContent = m[0];
+				ziel.append(fest);
+				i = m.index! + m[0].length;
+			}
+			if (i < text.length) ziel.append(text.slice(i));
+		};
 		if (gilt && phase && bis && detail) {
-			phase.textContent = gilt.phase;
+			setze(phase, gilt.phase);
 			bis.textContent = gilt.bis ? ` (${bis.dataset.wort} ${gilt.bis})` : '';
-			detail.textContent = ` ${gilt.detail}`;
+			setze(detail, ` ${gilt.detail}`);
 		}
 
 		const setHeight = () => {
@@ -90,6 +118,8 @@ const aktuell = {
 </script>
 
 <style>
+	/* Global, weil das Skript die Spans beim Wechseltermin selbst erzeugt; abgegrenzte Styles erreichen sie nicht. */
+	:global(.sl-banner .am-stueck) { white-space: nowrap; }
 	@layer starlight.core {
 		.sl-banner {
 			padding-inline: calc(var(--sl-nav-pad-x) + var(--sl-menu-button-size));
