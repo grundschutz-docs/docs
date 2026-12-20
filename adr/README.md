@@ -27,4 +27,4 @@ im Status, die frühere verweist zurück.
 | [0019](0019-eigene-json-datei-fuer-werkzeuge.md) | Eine eigene JSON-Datei für Werkzeuge, mit UUID und festem Schema | vorgeschlagen |
 | [0020](0020-suchseite.md) | Eine Suchseite mit Anforderungen als Treffern | vorgeschlagen |
 | [0021](0021-befunde-aus-allen-repositorys.md) | Das Befund-Register umfasst alle Angebote der Organisation | angenommen |
-| [0022](0022-daten-nur-aus-der-freigabe.md) | Die Seite liest die Daten des BSI nur aus der Freigabe von catalog | vorgeschlagen |
+| [0022](0022-daten-nur-aus-der-freigabe.md) | Die Seite liest die Daten des BSI nur aus der Freigabe von catalog | angenommen |
