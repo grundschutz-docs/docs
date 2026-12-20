@@ -13,6 +13,9 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    # The key of the sync app is a secret of the environment "sync", which only main may use: a workflow on another
+    # branch cannot read it.
+    environment: sync
     permissions:
       contents: write
       pull-requests: write
