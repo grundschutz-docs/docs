@@ -6,6 +6,9 @@ dist/
 # dependencies
 node_modules/
 
+# Python bytecode (the generator imports scripts/freigabe.py and reader/read_freigabe.py)
+__pycache__/
+
 # logs
 npm-debug.log*
 yarn-debug.log*

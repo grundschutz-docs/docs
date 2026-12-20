@@ -18,6 +18,10 @@ concurrency:
 permissions:
   contents: read
 
+# No __pycache__ next to the scripts: the comparisons with git status would see it as a change.
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+
 jobs:
   # Reads the released state and runs the generator. Holds no key: the key of the sync app is a secret of the
   # environment "sync", which only the job "pr" uses.

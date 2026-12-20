@@ -20,7 +20,9 @@ The BSI's data comes only from a state released by
 Locally, the generator expects a checkout of catalog as the sibling directory `Grundschutz-Catalog` (or the one in
 `GRUNDSCHUTZPP_FREIGABE_REPO`). Make it a full clone, not a shallow one: the changelog compares the released states,
 so it needs the history. The generator reads only the files in `freigabe-bedarf.json`, each checked for size and
-SHA-256 by `reader/read_freigabe.py` (`scripts/freigabe.py` writes them into a temporary folder).
+SHA-256 by `reader/read_freigabe.py` (`scripts/freigabe.py` writes them into a temporary folder, removed when the
+run ends). The checkout must show a released state: no changes in `conformance/states/freigabe/`, and the commit
+that released it on catalog's `main`; otherwise the run stops.
 
 ```sh
 git clone https://github.com/grundschutz-docs/catalog.git Grundschutz-Catalog   # once, next to this repository
@@ -77,7 +79,7 @@ them on the role pages). The variables are listed in `.github/workflows/sync-cat
 
 Each run also writes `src/data/upstream.json`: the released state it read (`freigabe`, the identifier `fg1:…`), its
 BSI commit and date, `fb1`, and the commit of catalog that released it (`catalog_commit`). Before writing it, the
-generator checks that every input it read is byte for byte the file of that state. The workflow
+generator checks, before it writes anything, that every input it reads is byte for byte the file of that state. The workflow
 `.github/workflows/generated.yml` checks catalog out at exactly that commit on every push and pull request, runs
 the generator and fails if anything differs from what is committed, including files that are missing
 from the commit. That catches a hand edit of a generated page, a generator change nobody re-ran and an

@@ -50,8 +50,11 @@ def _eingabe_ordner():
     # whatever reads them then fails with a missing file, not at import.
     if not (FREIGABE_REPO / freigabe.FOLDER / "freigabe.json").exists():
         return Path(f"/nonexistent/no-released-state-in/{FREIGABE_REPO}")
+    import atexit
+    import shutil
     import tempfile
     ordner = Path(tempfile.mkdtemp(prefix="freigabe-"))
+    atexit.register(shutil.rmtree, ordner, True)
     freigabe.bereitstellen(FREIGABE_REPO, ordner)
     return ordner
 
