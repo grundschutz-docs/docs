@@ -178,6 +178,14 @@ const resultTemplate = `
 							) : (
 								<pagefind-summary default-message="Suche nach einer Anforderung, einer ID (z. B. GC.5.1.1) oder einem Thema (z. B. Lieferketten)." />
 							)}
+							{/* Diese Suche geht ueber alle Seiten. Die Anforderungssuche (/suche/) hat Filter nach Pflichtgrad,
+							    Praktik, Zielobjekt und Dokument; wer hier sucht, erfuhr bisher nicht, dass es sie gibt. Der Link
+							    nimmt den Begriff mit (Skript unten). Nur deutsch: /suche/ findet deutsche Anforderungen. */}
+							{!isEnglish && (
+								<p class="gs-weiter" id="gs-weiter" hidden>
+									<a href="/suche/">Mit Filtern weitersuchen →</a>
+								</p>
+							)}
 							{/* <pagefind-filter-pane> statt <pagefind-filter-dropdown>: die
 							    Dropdown-Variante ist absolut positioniert, der Dialog hat
 							    overflow:auto -- das schneidet ein schwebendes Panel
@@ -545,6 +553,13 @@ const resultTemplate = `
 </script>
 
 <style>
+	.gs-weiter {
+		margin: 0.25rem 0 0.5rem;
+		font-size: var(--sl-text-sm);
+	}
+	.gs-weiter a {
+		text-underline-offset: 0.2em;
+	}
 	@layer starlight.core {
 		site-search {
 			display: contents;
@@ -1032,3 +1047,19 @@ const resultTemplate = `
 		}
 	}
 </style>
+
+<script>
+	// "Mit Filtern weitersuchen": nimmt den Begriff aus dem Suchfeld nach /suche/?q= mit.
+	const weiterWrap = document.getElementById('gs-search');
+	const weiter = document.getElementById('gs-weiter');
+	const weiterLink = weiter?.querySelector<HTMLAnchorElement>('a');
+	if (weiterWrap && weiter && weiterLink) {
+		weiterWrap.addEventListener('input', (event) => {
+			const target = event.target;
+			if (!(target instanceof HTMLInputElement)) return;
+			const q = target.value.trim();
+			weiterLink.href = q ? `/suche/?q=${encodeURIComponent(q)}` : '/suche/';
+			weiter.hidden = !q;
+		});
+	}
+</script>

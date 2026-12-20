@@ -205,6 +205,13 @@ export function suchen(index: Index, eingabe: string): Antwort {
 		const u = q.toLowerCase();
 		return { art: 'uuid', treffer: index.eintraege.filter((e) => e.a.uuid === u).map(nurEintrag) };
 	}
+	// Das Kürzel einer Praktik allein ("GC", "TEST") zeigt alle Anforderungen der Praktik, wie "GC.1" alle unter GC.1.
+	// Manche Kürzel sind auch Wörter ("test", "not", "dev", "arch"): klein geschrieben ab MIN_LAENGE Zeichen bleibt es
+	// eine Wortsuche; groß geschrieben, oder zu kurz für ein Wort ("gc"), ist es das Kürzel.
+	const kuerzel = q.toUpperCase();
+	if (index.praktiken.has(kuerzel) && (q === kuerzel || [...q].length < MIN_LAENGE)) {
+		return { art: 'id', treffer: index.eintraege.filter((e) => e.a.id.startsWith(kuerzel + '.')).map(nurEintrag) };
+	}
 	const id = idForm(q);
 	// Eine neue ID nur mit dem Kürzel einer Praktik: "TLS.1.2" ist keine ID, sondern ein Wort.
 	if (NEUE_ID.test(id) && index.praktiken.has(id.split('.')[0].toUpperCase())) {

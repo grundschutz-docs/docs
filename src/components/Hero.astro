@@ -76,6 +76,44 @@ if (image) {
 			{tagline && <div class="tagline" set:html={tagline} />}
 		</div>
 		{
+			/* Die Anforderungssuche (/suche/) war von der Startseite aus nicht zu erreichen. Ein schlichtes Formular,
+			   kein Skript: /suche/ liest ?q= selbst (SuchSeite.astro, ausAdresse), ein leeres Absenden fuehrt auf die
+			   Suchseite. Sichtbare Beschriftung statt nur Platzhalter (der verschwindet beim Tippen). Nur deutsch:
+			   /suche/ findet deutsche Anforderungen. */
+			isLandingPage && (
+				<form class="start-suche" action="/suche/" method="get" role="search" aria-labelledby="start-suche-titel">
+					<label id="start-suche-titel" for="start-suche-q">Im Katalog suchen</label>
+					<div class="start-suche-feld">
+						<svg class="start-suche-lupe" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"
+							><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"></circle><path
+								d="m15.5 15.5 5 5"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"></path></svg
+						>
+						<input
+							id="start-suche-q"
+							type="search"
+							name="q"
+							autocomplete="off"
+							spellcheck="false"
+							placeholder="z. B. Lieferketten oder GC.5.1.1"
+							aria-describedby="start-suche-hinweis"
+						/>
+						<button type="submit">Suchen</button>
+					</div>
+					<p class="start-suche-hinweis" id="start-suche-hinweis">
+						Auch alte IDs aus dem Kompendium finden ihre neue Anforderung, z.&nbsp;B. APP.1.1.
+					</p>
+					{/* Vorschau beim Tippen (Skript unten). Die Zahl steht in einer Statuszeile, die Hilfstechnik ansagt; die
+					    Liste selbst wird nicht vorgelesen, sie ist mit Tab erreichbar. Ohne Skript bleibt beides leer. */}
+					<p class="start-suche-status" data-start-status role="status" aria-live="polite"></p>
+					<ol class="start-suche-treffer" data-start-treffer hidden></ol>
+					<a class="start-suche-alle" data-start-alle href="/suche/" hidden></a>
+				</form>
+			)
+		}
+		{
 			actions.length > 0 && (
 				<div class="sl-flex actions">
 					{actions.map(
@@ -114,6 +152,85 @@ if (image) {
 		{isLandingPage && <LandingStats />}
 	</div>
 </div>
+
+<script>
+	// Vorschau auf der Startseite: die ersten fuenf Treffer der Anforderungssuche, mit derselben Logik wie /suche/
+	// (src/lib/suche.ts). Die Daten (~0,5 MB) laedt erst, wer ins Feld klickt oder tippt: die Startseite bleibt fuer
+	// alle anderen so schnell wie vorher. Ohne Skript fuehrt das Formular auf /suche/.
+	import { indexieren, suchen, MIN_LAENGE, MAX_WOERTER, type Daten, type Index } from '../lib/suche';
+
+	const form = document.querySelector<HTMLFormElement>('.start-suche');
+	if (form) {
+		const eingabe = form.querySelector<HTMLInputElement>('input[name="q"]')!;
+		const status = form.querySelector<HTMLElement>('[data-start-status]')!;
+		const liste = form.querySelector<HTMLOListElement>('[data-start-treffer]')!;
+		const alle = form.querySelector<HTMLAnchorElement>('[data-start-alle]')!;
+		let index: Index | undefined;
+		let laden: Promise<void> | undefined;
+		let warte: number | undefined;
+		const VORSCHAU = 5;
+
+		const holen = () =>
+			(laden ??= fetch('/suche/katalog.json')
+				.then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+				.then((d: Daten) => {
+					index = indexieren(d);
+				})
+				.catch(() => {
+					status.textContent = 'Die Vorschau konnte nicht geladen werden. „Suchen“ führt zur Suchseite.';
+				}));
+
+		const zahl = (n: number) => (n === 1 ? '1 Anforderung' : `${n.toLocaleString('de-DE')} Anforderungen`);
+
+		function zeigen() {
+			const q = eingabe.value.trim();
+			liste.replaceChildren();
+			liste.hidden = true;
+			alle.hidden = true;
+			if (!q) return void (status.textContent = '');
+			if (!index) return void (status.textContent = 'Suche wird geladen …');
+			const antwort = suchen(index, q);
+			if (antwort.art === 'leer') return void (status.textContent = '');
+			if (antwort.art === 'zu-kurz') return void (status.textContent = `„${antwort.wort}“ ist zu kurz: mindestens ${MIN_LAENGE} Zeichen.`);
+			if (antwort.art === 'zu-viele') return void (status.textContent = `Höchstens ${MAX_WOERTER} Wörter.`);
+			const treffer = antwort.treffer;
+			alle.href = `/suche/?q=${encodeURIComponent(q)}`;
+			if (!treffer.length) {
+				status.textContent = 'Keine Treffer in Titel und Text.';
+				alle.textContent = 'Auf der Suchseite weitersuchen →';
+				alle.hidden = false;
+				return;
+			}
+			status.textContent = zahl(treffer.length);
+			for (const t of treffer.slice(0, VORSCHAU)) {
+				const li = document.createElement('li');
+				const a = document.createElement('a');
+				a.href = t.a.seite;
+				const id = document.createElement('span');
+				id.className = 'start-suche-id';
+				id.textContent = t.a.id;
+				a.append(id, ' ', t.a.titel);
+				li.append(a);
+				liste.append(li);
+			}
+			liste.hidden = false;
+			alle.textContent = treffer.length > VORSCHAU ? `Alle ${zahl(treffer.length)} mit Filtern ansehen →` : 'Mit Filtern ansehen →';
+			alle.hidden = false;
+		}
+
+		eingabe.addEventListener('focus', holen, { once: true });
+		eingabe.addEventListener('input', () => {
+			window.clearTimeout(warte);
+			warte = window.setTimeout(() => {
+				if (index) zeigen();
+				else {
+					zeigen();
+					holen().then(zeigen);
+				}
+			}, 120);
+		});
+	}
+</script>
 
 <style>
 	/* Suchseite: einspaltig, mittig, knapper Abstand. Sobald Treffer da sind, rückt das Suchfeld nach oben und der
@@ -188,6 +305,126 @@ if (image) {
 			gap: 1rem 2rem;
 			flex-wrap: wrap;
 			justify-content: center;
+		}
+
+		/* Suchfeld auf der Startseite: dieselbe Pillenform wie auf /suche/, damit man sie dort wiedererkennt. */
+		.start-suche {
+			display: flex;
+			flex-direction: column;
+			gap: 0.4rem;
+			width: min(100%, 34rem);
+		}
+
+		.start-suche label {
+			font-size: var(--sl-text-sm);
+			font-weight: 600;
+			color: var(--sl-color-white);
+		}
+
+		.start-suche-feld {
+			position: relative;
+			display: flex;
+			align-items: center;
+			background: var(--sl-color-bg-nav);
+			border: 1px solid var(--sl-color-gray-4);
+			border-radius: 999px;
+			box-shadow: var(--glass-shadow-soft);
+		}
+
+		.start-suche-feld:focus-within {
+			outline: 2px solid var(--sl-color-accent);
+			outline-offset: 2px;
+		}
+
+		.start-suche-lupe {
+			position: absolute;
+			left: 1rem;
+			color: var(--sl-color-gray-3);
+			pointer-events: none;
+		}
+
+		.start-suche input {
+			flex: 1;
+			min-width: 0;
+			margin: 0;
+			padding: 0.85rem 0.5rem 0.85rem 2.9rem;
+			font: inherit;
+			font-size: var(--sl-text-base);
+			color: var(--sl-color-text);
+			background: transparent;
+			border: 0;
+			outline: none;
+		}
+
+		.start-suche button {
+			margin: 0.3rem;
+			padding: 0.55rem 1.1rem;
+			font: inherit;
+			font-size: var(--sl-text-sm);
+			font-weight: 600;
+			color: var(--sl-color-black);
+			background: var(--sl-color-white);
+			border: 0;
+			border-radius: 999px;
+			cursor: pointer;
+		}
+
+		.start-suche button:hover {
+			background: var(--sl-color-accent-high);
+		}
+
+		.start-suche-hinweis {
+			margin: 0;
+			font-size: var(--sl-text-xs);
+			color: var(--sl-color-gray-3);
+		}
+
+		.start-suche-status {
+			margin: 0.4rem 0 0;
+			font-size: var(--sl-text-sm);
+			color: var(--sl-color-gray-2);
+		}
+
+		.start-suche-status:empty {
+			display: none;
+		}
+
+		.start-suche-treffer {
+			margin: 0;
+			padding: 0;
+			list-style: none;
+			border: 1px solid var(--sl-color-gray-5);
+			border-radius: 0.75rem;
+			overflow: hidden;
+		}
+
+		/* Die Eintraege erzeugt das Skript: sie tragen nicht das Merkmal der scoped Styles, daher :global(). */
+		.start-suche-treffer :global(li + li) {
+			border-top: 1px solid var(--sl-color-gray-5);
+		}
+
+		.start-suche-treffer :global(a) {
+			display: block;
+			padding: 0.55rem 0.9rem;
+			color: var(--sl-color-text);
+			text-decoration: none;
+			line-height: 1.35;
+		}
+
+		.start-suche-treffer :global(a:hover),
+		.start-suche-treffer :global(a:focus-visible) {
+			background: var(--sl-color-gray-6);
+		}
+
+		.start-suche-treffer :global(.start-suche-id) {
+			font-family: var(--sl-font-mono);
+			font-size: var(--sl-text-xs);
+			color: var(--sl-color-gray-3);
+		}
+
+		.start-suche-alle {
+			font-size: var(--sl-text-sm);
+			text-underline-offset: 0.2em;
 		}
 
 		/* Bewusst leise: eine Randnotiz, die beantwortet, wer hier spricht --
