@@ -1,3 +1,4 @@
+import { BEREICHE } from './lib/befund';
 import { defineCollection, z } from 'astro:content';
 import { docsLoader, i18nLoader } from '@astrojs/starlight/loaders';
 import { docsSchema, i18nSchema } from '@astrojs/starlight/schema';
@@ -21,6 +22,11 @@ const befund = z
 		 * wirkt fester, als sie ist, der Defekt wird zur Meinung.
 		 */
 		typ: z.enum(['fakt', 'auslegung', 'beobachtung']),
+		/**
+		 * Wo der Befund liegt (ADR 0021): in den Daten des BSI oder als eigener Fehler in einem
+		 * Angebot der Organisation. Pflichtfeld, Werte in src/lib/befund.ts.
+		 */
+		bereich: z.enum(BEREICHE),
 		/**
 		 * Lebenszyklus. "gemeldet" verlangt die Meldeangaben — ein Befund, der
 		 * behauptet gemeldet zu sein, muss sagen wo und wann.

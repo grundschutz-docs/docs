@@ -15,9 +15,11 @@
 import { getCollection } from 'astro:content';
 import bausteine from '../data/bausteine.json';
 import { anforderungHref } from '../lib/orte';
+import { BEREICH, type Bereich } from '../lib/befund';
 
 interface Props {
 	typ: 'fakt' | 'auslegung' | 'beobachtung';
+	bereich: Bereich;
 	status: 'offen' | 'gemeldet' | 'beantwortet' | 'behoben' | 'hinfaellig';
 	gefunden: Date;
 	behoben?: Date;
@@ -26,7 +28,7 @@ interface Props {
 	meldung?: { kanal: string; datum: Date; link?: string };
 }
 
-const { typ, status, gefunden, behoben, betrifft = [], quelle, meldung } = Astro.props;
+const { typ, bereich, status, gefunden, behoben, betrifft = [], quelle, meldung } = Astro.props;
 
 // "Betrifft" nennt Anforderungen (GC.5.1.1) und alte Bausteine (ORP.2). Jede ID wird zu einem
 // Link, sofern es die Zielseite gibt: die Praktik-Seite mit Anker, die Vergleichsseite des
@@ -72,6 +74,7 @@ const STATUS = {
 
 const t = TYP[typ];
 const s = STATUS[status];
+const b = BEREICH[bereich];
 const datum = new Intl.DateTimeFormat('de-DE', { dateStyle: 'long' });
 ---
 
@@ -84,6 +87,11 @@ const datum = new Intl.DateTimeFormat('de-DE', { dateStyle: 'long' });
 	{' '}
 	<span class="pill" data-family="neutral" data-role="meta" data-tooltip={s.hint} aria-label={`${s.label}. ${s.hint}`} tabindex="0">
 		{s.label}
+		<span class="pill-hint" aria-hidden="true" data-pagefind-ignore>?</span>
+	</span>
+	{' '}
+	<span class="pill" data-family="neutral" data-role="meta" data-tooltip={b.hint} aria-label={`Bereich: ${b.label}. ${b.hint}`} tabindex="0">
+		{b.label}
 		<span class="pill-hint" aria-hidden="true" data-pagefind-ignore>?</span>
 	</span>
 	{' '}

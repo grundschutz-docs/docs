@@ -3,6 +3,7 @@ title: Die Mapping-Datei des BSI ist als Entwurf gekennzeichnet und lässt 17 Ba
 description: Die Zuordnung altes Kompendium → Grundschutz++ trägt in ihren Metadaten status "draft"; 17 von 111 Bausteinen fehlen, im Oktober waren 156 Beziehungstypen als Standardwert markiert. Angefragt beim BSI.
 befund:
   typ: fakt
+  bereich: bsi
   status: gemeldet
   gefunden: 2026-10-18
   betrifft: [APP.2.3, CON.2, CON.3, CON.6, IND.2.2, IND.2.3, INF.5, INF.6, INF.7, INF.9, NET.4.3, OPS.1.2.4, ORP.4, SYS.1.2.2, SYS.1.3, SYS.2.4, SYS.3.2.3]
@@ -16,6 +17,7 @@ import BefundMeta from '../../../components/BefundMeta.astro';
 
 <BefundMeta
 	typ="fakt"
+	bereich="bsi"
 	status="gemeldet"
 	gefunden={new Date('2026-10-18')}
 	betrifft={['APP.2.3', 'CON.2', 'CON.3', 'CON.6', 'IND.2.2', 'IND.2.3', 'INF.5', 'INF.6', 'INF.7', 'INF.9', 'NET.4.3', 'OPS.1.2.4', 'ORP.4', 'SYS.1.2.2', 'SYS.1.3', 'SYS.2.4', 'SYS.3.2.3']}

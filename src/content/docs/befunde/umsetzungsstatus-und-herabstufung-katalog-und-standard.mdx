@@ -3,6 +3,7 @@ title: Katalog und Standard 300-1 nennen den Umsetzungsstatus und den Anlass fü
 description: UMS.1.1 kennt zwei Statuswerte, der Standard drei („nicht anwendbar“). STM.4.1 nennt die Herabstufung des Sicherheitsniveaus als Anlass für eine Risikobetrachtung, die Aufzählung im Standard nicht.
 befund:
   typ: beobachtung
+  bereich: bsi
   status: beantwortet
   gefunden: 2026-10-27
   betrifft: [UMS.1.1, STM.4.1]
@@ -16,6 +17,7 @@ import BefundMeta from '../../../components/BefundMeta.astro';
 
 <BefundMeta
 	typ="beobachtung"
+	bereich="bsi"
 	status="beantwortet"
 	gefunden={new Date('2026-10-27')}
 	betrifft={['UMS.1.1', 'STM.4.1']}

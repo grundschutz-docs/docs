@@ -3,6 +3,7 @@ title: Das Zielobjekt „Räume“ ist in der CSV des BSI und im Standard 300-1 
 description: Bei 4 von 39 Zielobjektkategorien weichen Definition oder Beispiel in target_object_categories.csv vom Anhang 1 des BSI-Standards 300-1 ab, bei „Räume“ und „Netze“ inhaltlich. Welche Fassung die richtige ist, nennen wir nicht.
 befund:
   typ: fakt
+  bereich: bsi
   status: gemeldet
   gefunden: 2026-10-27
   betrifft: []
@@ -16,6 +17,7 @@ import BefundMeta from '../../../components/BefundMeta.astro';
 
 <BefundMeta
 	typ="fakt"
+	bereich="bsi"
 	status="gemeldet"
 	gefunden={new Date('2026-10-27')}
 	quelle="https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/blob/main/documentation/namespaces/target_object_categories.csv"

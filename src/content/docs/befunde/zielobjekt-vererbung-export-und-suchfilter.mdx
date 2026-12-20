@@ -3,6 +3,7 @@ title: Die Zielobjekt-Auswahl ignorierte die Vererbung der Kategorien
 description: Der Filter im Export fand nur direkt zugeordnete Zielobjektkategorien, für „Webserver“ 6 statt 87 Anforderungen. Der Katalog verlangt die Vererbung in STM.2.1.4.1. Der Suchfilter verhält sich genauso.
 befund:
   typ: fakt
+  bereich: website
   status: behoben
   gefunden: 2026-10-28
   behoben: 2026-10-28
@@ -17,6 +18,7 @@ import BefundMeta from '../../../components/BefundMeta.astro';
 
 <BefundMeta
 	typ="fakt"
+	bereich="website"
 	status="behoben"
 	gefunden={new Date('2026-10-28')}
 	behoben={new Date('2026-10-28')}

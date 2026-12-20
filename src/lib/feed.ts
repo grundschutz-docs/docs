@@ -6,6 +6,7 @@
 // BSI-Texte. Das hält die Einträge kurz und lesbar. Die Zusammenfassung wird aus den Daten
 // berechnet, nicht von Hand formuliert: eine Änderung kann mehrere Felder betreffen.
 
+import { BEREICH, type Bereich } from './befund.ts';
 import { datumDe } from './datum.ts';
 
 type Feld = { name: string };
@@ -159,6 +160,7 @@ export type Befund = {
 	titel: string;
 	beschreibung: string;
 	typ: 'fakt' | 'auslegung' | 'beobachtung';
+	bereich: Bereich;
 	status: 'offen' | 'gemeldet' | 'beantwortet' | 'behoben' | 'hinfaellig';
 	gefunden: Date;
 	behoben?: Date;
@@ -194,7 +196,7 @@ export function befundBeitraege(b: Befund, base: string): Beitrag[] {
 	else if (b.status === 'gemeldet' && b.meldung && !meldungSpaeter) stand.push('bereits gemeldet');
 	const zusatz = stand.length ? ` (${stand.join(', ')})` : '';
 	const kopfNeu = `Neuer Befund${zusatz}: ${b.titel}`;
-	const kat = [TYP[b.typ]];
+	const kat = [TYP[b.typ], BEREICH[b.bereich].label];
 	const out: Beitrag[] = [
 		{
 			titel: kopfNeu,
