@@ -1,0 +1,84 @@
+---
+title: Daten für Sprachmodelle trugen zwei Tage UUIDs statt Kennungen
+description: Ein eigener Fehler — nach der Formänderung des BSI vom 18. Dezember 2026 schrieb der tägliche Export der Daten für Sprachmodelle bei jeder Anforderung eine UUID statt der Kennung und einen Link, der ins Leere führte.
+befund:
+  typ: fakt
+  status: behoben
+  gefunden: 2026-12-20
+  behoben: 2026-12-20
+  betrifft: []
+  quelle: grundschutz-docs/rag, export.py (normalize_bsi_format(), check_records())
+  meldung:
+    kanal: Eigener Fehler, behoben im Repository grundschutz-docs/rag
+    datum: 2026-12-20
+---
+
+import BefundMeta from '../../../components/BefundMeta.astro';
+
+<BefundMeta
+	typ="fakt"
+	status="behoben"
+	gefunden={new Date('2026-12-20')}
+	behoben={new Date('2026-12-20')}
+	betrifft={[]}
+	quelle="grundschutz-docs/rag, export.py (normalize_bsi_format(), check_records())"
+	meldung={{ kanal: 'Eigener Fehler, behoben im Repository grundschutz-docs/rag', datum: new Date('2026-12-20') }}
+/>
+
+## Befund
+
+Die [Daten für Sprachmodelle](/daten/rag/) entstehen jeden Tag neu aus dem Katalog des BSI. Mit dem Stand vom
+18. Dezember 2026 hat das BSI die Form seiner Daten geändert: Jede Gruppe und jede Anforderung bekam eine UUID als
+`id`, die lesbare Kennung wie `GC.1.1` steht seitdem in einem anderen Feld. Der Export las weiter `id`.
+
+Vom 18. bis zum 20. Dezember 2026 stand deshalb in der Datei bei **jeder** Anforderung:
+
+- in `id` eine UUID statt der Kennung, in `group_id` ebenso;
+- am Anfang von `text`, dem Feld, das in die Vektordatenbank eingebettet wird, die UUID statt der Kennung;
+- in `source_url` ein Link, der ins Leere führte.
+
+Alle anderen Felder waren dieselben wie in der korrigierten Datei, darunter die Texte der Anforderungen, Pflichtgrad,
+Stufe, Aufwand, Gefährdungen und die Verweise auf das alte Kompendium. Wer die Daten eingebettet hat, bekam also die
+richtigen Texte, aber Treffer mit UUID statt Kennung und mit totem Link.
+
+Diese Website war nicht betroffen: Ihr Generator liest die neue Form seit dem 18. Dezember.
+
+## Wie es dazu kam
+
+Der Export prüfte nicht, ob die Daten des BSI noch die Form hatten, für die er geschrieben war, und auch nicht, ob
+sein Ergebnis noch wie eine Anforderungsliste aussah. Er lief durch, ohne Fehlermeldung, und der tägliche Ablauf
+übernahm die Datei. Zwei Tage lang fiel es niemandem auf.
+
+Genau diesen Fall sollte [catalog](/daten/catalog/) abfangen: Dessen Formwächter hat beim BSI-Stand vom 18. Dezember
+angehalten. Der Export für Sprachmodelle nutzte ihn nicht, er las die Daten des BSI direkt.
+
+## Nachprüfen
+
+Die erste Zeile der Datei muss mit einer lesbaren Kennung beginnen, nicht mit einem Unterstrich und einer UUID:
+
+```sh
+curl -s https://raw.githubusercontent.com/grundschutz-docs/rag/main/data/grundschutzpp-controls.jsonl \
+  | head -1 | cut -c1-60
+```
+
+Die Datei vor der Korrektur liegt in der Geschichte des Repositorys, Commit `a0bd310`.
+
+## Was daraus folgte
+
+- **Der Export liest die Kennung aus dem richtigen Feld** und hält an, statt zu raten: wenn eine Anforderung nicht
+  genau eine Kennung hat, wenn UUID und Kennung nicht zusammenpassen oder wenn alte und neue Form gemischt vorkommen.
+- **Vor dem Schreiben prüft er jede Zeile:** lesbare und eindeutige Kennung, eindeutige UUID, ein Text, der mit der
+  Kennung beginnt, ein Link in der Form dieser Website. Eine falsche Datei wird nicht mehr geschrieben.
+- **Die Datei wurde am 20. Dezember neu erzeugt** und mit den geprüften Daten von catalog für denselben BSI-Stand
+  verglichen: dieselben UUIDs, und bei jeder Anforderung dieselbe Kennung, derselbe Pflichtgrad, dieselbe Stufe und
+  dieselbe Praktik. Die Links führen wieder zu Seiten dieser Website.
+- **Wer seit dem 18. Dezember einen Index gebaut hat,** hat darin Einträge unter der UUID. Nach dem nächsten Lauf mit
+  der neuen Datei bleiben sie übrig, und `index.py` entfernt sie aus Vorsicht nicht von selbst, weil es mehr als ein
+  Zehntel wären. Einmal mit `--force-prune` laufen lassen.
+
+## Grenzen
+
+- Wer die Datei zwischen dem 18. und dem 20. Dezember kopiert hat, hat die falsche Fassung. Wir wissen nicht, wer das
+  ist, und können niemanden direkt benachrichtigen.
+- Die Prüfung vor dem Schreiben fängt diesen Fehler und ähnliche ab, aber nicht jede künftige Formänderung des BSI.
+  Dafür soll der Export den Formwächter von catalog nutzen; das ist noch nicht umgesetzt.
