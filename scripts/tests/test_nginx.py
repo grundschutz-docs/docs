@@ -245,6 +245,18 @@ class NginxAuslieferung(unittest.TestCase):
         # Eine RISK-Kennung, die es nicht gibt, bleibt 404 (keine Seite, die es nicht gibt).
         self.assertEqual(self.get("/RISK.1.2")[0], 404)
 
+    def test_rag_ist_nach_daten_rag_umgezogen(self):
+        for pfad, ziel in (("/rag/", "/daten/rag/"), ("/rag", "/daten/rag/"), ("/en/rag/", "/en/daten/rag/"),
+                           ("/en/rag", "/en/daten/rag/"), ("/rag/?utm_source=x", "/daten/rag/?utm_source=x")):
+            with self.subTest(pfad=pfad):
+                status, headers, _ = self.get(pfad)
+                self.assertEqual(status, 301, pfad)
+                self.assertEqual(headers.get("location"), ziel)
+        # Nur genau diese Adressen: das Ziel selbst und Pfade darunter werden nicht umgeleitet.
+        for pfad in ("/daten/rag/", "/en/daten/rag/", "/rag/x/", "/en/rag/x/"):
+            with self.subTest(pfad=pfad):
+                self.assertNotIn(self.get(pfad)[0], (301, 302), pfad)
+
     def test_kurzlink_unbekannte_praefixe_bleiben_404(self):
         # Kein Weiterleiten auf eine Seite, die es nicht gibt.
         for pfad in ("/XYZ.1.1", "/xyz.1.1", "/GC", "/GC.", "/GC.a.b", "/GC.5.1.1.x"):

@@ -43,6 +43,7 @@ const BSI_CATALOG = 'https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek';
 	<div class="footer-columns">
 		<nav aria-labelledby="footer-lookup">
 			<p class="col-title" id="footer-lookup">{isEnglish ? 'Look things up' : 'Nachschlagen'}</p>
+			<a href="/suche/">{isEnglish ? 'Catalog search (German)' : 'Suche im Katalog'}</a>
 			<a href="/grundschutzpp/">{isEnglish ? 'Catalog by practice (German)' : 'Katalog nach Praktik'}</a>
 			<a href="/zielobjekte/">{isEnglish ? 'By target object (German)' : 'Nach Zielobjekt'}</a>
 			<a href="/dokumente/">{isEnglish ? 'By document (German)' : 'Nach Dokument'}</a>
@@ -62,7 +63,8 @@ const BSI_CATALOG = 'https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek';
 			<a href="/export/">{isEnglish ? 'Export for Excel, with a sheet for your own values (German)' : 'Export für Excel, mit Festlegungsblatt'}</a>
 			<a href="/id-check/">{isEnglish ? 'ID check: have my requirements changed? (German)' : 'ID-Check: Haben sich meine IDs geändert?'}</a>
 			<a href={isEnglish ? '/en/ueber/#linking-to-and-citing-requirements' : '/ueber/#anforderungen-verlinken-und-zitieren'}>{isEnglish ? 'Short links and citing' : 'Kurzlinks und Zitieren'}</a>
-			<a href={`${legalPrefix}/rag/`}>{isEnglish ? 'Data for language models' : 'Daten für Sprachmodelle'}</a>
+			<a href={`${legalPrefix}/daten/catalog/`}>{isEnglish ? 'Verified data (catalog)' : 'Geprüfte Daten (catalog)'}</a>
+			<a href={`${legalPrefix}/daten/rag/`}>{isEnglish ? 'Data for language models' : 'Daten für Sprachmodelle'}</a>
 			<a href="/aenderungen/#abonnieren">{isEnglish ? 'Subscribe: catalog changes (German, RSS)' : 'Abonnieren: Katalogänderungen (RSS)'}</a>
 			<a href={`${legalPrefix}/befunde/#abonnieren`}>{isEnglish ? 'Subscribe: findings (German, RSS)' : 'Abonnieren: Befunde (RSS)'}</a>
 			<a href="https://github.com/grundschutz-docs/docs">{isEnglish ? 'Source code on GitHub' : 'Quellcode auf GitHub'}</a>

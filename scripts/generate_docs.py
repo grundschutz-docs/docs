@@ -3414,8 +3414,9 @@ def render_devs_page(themenfelder, groups_by_id):
         "Aufwandsschätzung und zugeordnete Basisgefährdungen direkt am "
         "Text, als Badges mit Hover-Erklärung — keine ISMS-Prozess-"
         "Erklärung davor, kein Umweg über das Managementsystem.\n\n"
-        "Für eigene Werkzeuge gibt es den Katalog auch als "
-        "[Daten für Sprachmodelle (RAG)](/rag/) und als "
+        "Für eigene Programme gibt es den Katalog auch [als Daten](/daten/): "
+        "als [geprüfte Fakten zu jedem Stand](/daten/catalog/), als "
+        "[Daten für Sprachmodelle (RAG)](/daten/rag/) und als "
         "[Tabelle (CSV oder Excel)](/export/), auch je Praktik.\n\n"
         "Du betreibst ein bestimmtes System, zum Beispiel einen Webserver oder Cloud-Dienste? "
         "Dann sortiere nach [Zielobjektkategorie](/zielobjekte/): je Kategorie die "
@@ -6009,28 +6010,28 @@ def handwritten_claims(f):
         ("en/methodik.mdx", r"In the catalog, (\d+) of ([\d,]+) requirements carry such data, covering (\d+) distinct",
          [s(f["mit_gefaehrdungen"]), en(f["gesamt"]), s(f["gefaehrdungen_verschieden"])]),
         ("en/methodik.mdx", r"all (\d+) categories occur", [f["kategorien_alle_genutzt"]]),
-        # rag.mdx
-        ("rag.mdx", r"mit allen (\d+) Anforderungen", [s(f["gesamt"])]),
-        ("rag.mdx", r"Bei (\d+) Anforderungen in (\d+) Praktiken", [s(f["gesamt"]), s(f["praktiken"])]),
-        ("rag.mdx", r"kommt in (\w+) Anforderungen vor, verteilt auf (\w+) Praktiken",
+        # daten/rag.mdx
+        ("daten/rag.mdx", r"mit allen (\d+) Anforderungen", [s(f["gesamt"])]),
+        ("daten/rag.mdx", r"Bei (\d+) Anforderungen in (\d+) Praktiken", [s(f["gesamt"]), s(f["praktiken"])]),
+        ("daten/rag.mdx", r"kommt in (\w+) Anforderungen vor, verteilt auf (\w+) Praktiken",
          [wd(f["pentest_anforderungen"]), wd(f["pentest_praktiken"])]),
-        ("rag.mdx", r"Bei (\d+) Anforderungen steht die ID der alten", [s(f["mit_vorgaenger"])]),
-        ("rag.mdx", r"In der Datei stehen (\d+) MUSS-, (\d+) SOLLTE- und (\d+) KANN-Anforderungen",
+        ("daten/rag.mdx", r"Bei (\d+) Anforderungen steht die ID der alten", [s(f["mit_vorgaenger"])]),
+        ("daten/rag.mdx", r"In der Datei stehen (\d+) MUSS-, (\d+) SOLLTE- und (\d+) KANN-Anforderungen",
          [s(f["muss_normal"]), s(f["sollte_gesamt"]), s(f["kann_erhoeht"])]),
-        ("rag.mdx", r"Alle (\d+) MUSS-Anforderungen gehören zur Stufe \*normal-SdT\*, alle (\d+) KANN",
+        ("daten/rag.mdx", r"Alle (\d+) MUSS-Anforderungen gehören zur Stufe \*normal-SdT\*, alle (\d+) KANN",
          [f["muss_alle_normal"], f["kann_alle_erhoeht"]]),
-        ("rag.mdx", r"und (\d+) Bausteine haben noch keine", [s(f["bausteine_ohne_zuordnung"])]),
-        # en/rag.mdx
-        ("en/rag.mdx", r"with all (\d+) requirements", [s(f["gesamt"])]),
-        ("en/rag.mdx", r"With (\d+) requirements in (\d+) practices", [s(f["gesamt"]), s(f["praktiken"])]),
-        ("en/rag.mdx", r"appears in (\w+) requirements, spread over (\w+) practices",
+        ("daten/rag.mdx", r"und (\d+) Bausteine haben noch keine", [s(f["bausteine_ohne_zuordnung"])]),
+        # en/daten/rag.mdx
+        ("en/daten/rag.mdx", r"with all (\d+) requirements", [s(f["gesamt"])]),
+        ("en/daten/rag.mdx", r"With (\d+) requirements in (\d+) practices", [s(f["gesamt"]), s(f["praktiken"])]),
+        ("en/daten/rag.mdx", r"appears in (\w+) requirements, spread over (\w+) practices",
          [we(f["pentest_anforderungen"]), we(f["pentest_praktiken"])]),
-        ("en/rag.mdx", r"For (\d+) requirements, the ID of the old", [s(f["mit_vorgaenger"])]),
-        ("en/rag.mdx", r"The file contains (\d+) MUSS, (\d+) SOLLTE and (\d+) KANN requirements",
+        ("en/daten/rag.mdx", r"For (\d+) requirements, the ID of the old", [s(f["mit_vorgaenger"])]),
+        ("en/daten/rag.mdx", r"The file contains (\d+) MUSS, (\d+) SOLLTE and (\d+) KANN requirements",
          [s(f["muss_normal"]), s(f["sollte_gesamt"]), s(f["kann_erhoeht"])]),
-        ("en/rag.mdx", r"All (\d+) MUSS requirements are at level \*normal-SdT\*, and all (\d+) KANN",
+        ("en/daten/rag.mdx", r"All (\d+) MUSS requirements are at level \*normal-SdT\*, and all (\d+) KANN",
          [f["muss_alle_normal"], f["kann_alle_erhoeht"]]),
-        ("en/rag.mdx", r"and (\d+) Bausteine have no mapping", [s(f["bausteine_ohne_zuordnung"])]),
+        ("en/daten/rag.mdx", r"and (\d+) Bausteine have no mapping", [s(f["bausteine_ohne_zuordnung"])]),
         # befunde/drei-sollte-mit-stufe-erhoeht.mdx
         # befunde/aenderungsprotokoll-ueber-id-statt-uuid.mdx (Stand vom 23.11.2026, aus changelog.json)
         ("befunde/aenderungsprotokoll-ueber-id-statt-uuid.mdx", r"\n(\d+) Anforderungen bekamen eine neue ID, und \*\*(\d+) IDs bezeichnen",

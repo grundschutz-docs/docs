@@ -261,6 +261,7 @@ export default defineConfig({
 				{
 					label: 'Grundschutz++',
 					items: [
+						{ label: 'Suche im Katalog', translations: { en: 'Catalog search (German)' }, slug: 'suche' },
 						{ label: 'Übersicht', translations: { en: 'Overview' }, slug: 'grundschutzpp' },
 						{ label: 'Vergleich: Alt ↔ Neu', translations: { en: 'Comparison: old ↔ new' }, slug: 'vergleich' },
 						{ label: 'Themen', translations: { en: 'Topics' }, slug: 'grundschutzpp/themen' },
@@ -331,17 +332,19 @@ export default defineConfig({
 					],
 				},
 				{
-					// Eigene Gruppe: RAG ist ein Werkzeug auf dem Katalog, nicht Teil
-					// des Katalogs. Die Übersetzung steht hier, weil die Gruppe sonst
-					// unter /en/ mit deutschem Namen erscheint.
+					// Eigene Gruppe: was auf dem Katalog aufbaut, nicht Teil des Katalogs.
+					// Zuerst Export und ID-Check für Menschen, dann die Daten für
+					// Programme (/daten/). Die Übersetzung steht hier, weil die Gruppe
+					// sonst unter /en/ mit deutschem Namen erscheint.
 					label: 'Daten & Werkzeuge',
 					collapsed: true,
 					translations: { en: 'Data & tools' },
 					items: [
 						{ label: 'Export für Excel', translations: { en: 'Excel export (German)' }, slug: 'export' },
 						{ label: 'ID-Check', translations: { en: 'ID check (German)' }, slug: 'id-check' },
+						{ label: 'Daten im Überblick', translations: { en: 'Data at a glance' }, slug: 'daten' },
 						{ label: 'Geprüfte Daten (catalog)', translations: { en: 'Verified data (catalog)' }, slug: 'daten/catalog' },
-						{ label: 'Daten für Sprachmodelle', translations: { en: 'Data for language models' }, slug: 'rag' },
+						{ label: 'Daten für Sprachmodelle', translations: { en: 'Data for language models' }, slug: 'daten/rag' },
 					],
 				},
 			],
