@@ -5,7 +5,7 @@ und vergleicht, was sich nicht übersetzen lässt:
 
 - die Daten der Einträge, in derselben Reihenfolge und neueste zuerst,
 - die Gliederung (Zahl der Überschriften je Ebene),
-- die Ziele der internen Links (ohne Sprachpräfix und Anker, also /rag/ und /en/rag/ zählen als dasselbe),
+- die Ziele der internen Links (ohne Sprachpräfix und Anker, also /daten/rag/ und /en/daten/rag/ zählen als dasselbe),
 - je Eintrag die Zahl der Meldungen und die Link-Ziele, je Abschnitt die Zahl der Aufzählungspunkte (seit 2026-12-19:
   eine fehlende Meldung ohne Link oder ein Link im falschen Eintrag fiel vorher nicht auf).
 
@@ -129,9 +129,9 @@ class NeuImGleichschritt(unittest.TestCase):
         self.assertNotEqual(eintraege(lies(DE)), eintraege(ohne_meldung))
         # einen Link in einen anderen Eintrag verschieben: Ziel bleibt auf der Seite, steht aber am falschen Datum
         de = lies(DE)
-        verschoben = de.replace("[Daten für Sprachmodelle](/rag/).", "Daten für Sprachmodelle.", 1).replace(
+        verschoben = de.replace("[Daten für Sprachmodelle](/daten/rag/).", "Daten für Sprachmodelle.", 1).replace(
             "Das Änderungsprotokoll und die Befunde gibt es auch als Feed.",
-            "Das Änderungsprotokoll und die Befunde gibt es auch als Feed, die [Daten](/rag/) auch.", 1)
+            "Das Änderungsprotokoll und die Befunde gibt es auch als Feed, die [Daten](/daten/rag/) auch.", 1)
         self.assertNotEqual(de, verschoben, "Gegenprobe hat nichts verändert")
         self.assertEqual(ziele(de), ziele(verschoben), "Gegenprobe: alte Prüfung sieht es nicht")
         self.assertNotEqual(eintraege(de), eintraege(verschoben))

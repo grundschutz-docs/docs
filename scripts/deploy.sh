@@ -85,7 +85,7 @@ echo "==> Verifying"
 # deshalb nichts (2026-10-29: Live-Tests direkt danach lieferten Fehlalarme). Fertig ist der Deploy
 # erst, wenn ALLE Adressen dreimal hintereinander mit 200 antworten, geprueft alle 2 Sekunden,
 # hoechstens 60 Sekunden lang.
-PATHS_TO_CHECK="/ /en/ /export/ /zielobjekte/ /dokumente/ /sitemap-index.xml /downloads/grundschutzpp-anforderungen.csv /pagefind/pagefind-entry.json"
+PATHS_TO_CHECK="/ /en/ /export/ /zielobjekte/ /dokumente/ /daten/ /en/daten/ /sitemap-index.xml /downloads/grundschutzpp-anforderungen.csv /pagefind/pagefind-entry.json"
 stable=0
 failed=""
 for _ in $(seq 1 30); do

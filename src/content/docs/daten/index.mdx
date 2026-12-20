@@ -1,0 +1,49 @@
+---
+title: Daten zu Grundschutz++
+description: Der Grundschutz++-Katalog des BSI als Daten für eigene Programme. Geprüfte Fakten zu jedem Stand, Daten für Sprachmodelle und Tabellen zum aktuellen Stand.
+---
+
+<span data-pagefind-meta="section:Daten"></span>
+
+> Datengrundlagen für eigene Programme, keine Auskunft. Maßgeblich ist der Originalkatalog des BSI. Das Projekt ist unabhängig und nicht mit dem BSI verbunden.
+
+Wer Grundschutz++ lesen will, ist auf den anderen Seiten dieser Website richtig. Hier geht es um den Katalog als Daten: für eigene Programme, Auswertungen und Assistenten. Es gibt drei Wege, und jeder beantwortet eine andere Frage.
+
+## Welcher Weg wofür
+
+<div class="stack-table daten-wege">
+
+| <span class="sr-only">Merkmal</span> | [Geprüfte Daten (catalog)](/daten/catalog/) | [Daten für Sprachmodelle](/daten/rag/) | [Dateien zum aktuellen Stand](#dateien-zum-aktuellen-stand) |
+|---|---|---|---|
+| **Die Frage** | Hat sich etwas geändert, und lese ich noch richtig? | Wo steht etwas zu meiner Frage? | Was steht heute im Katalog? |
+| **BSI-Stände** | jeder seit Juli 2026 | der aktuelle | der aktuelle |
+| **Texte der Anforderungen** | nein, je Text eine Prüfsumme | ja | ja |
+| **Form** | ein Faktenbuch je Stand (JSONL), in Releases | eine JSONL-Datei, Skript für Qdrant | CSV, Excel |
+| **Nachprüfbar** | Prüfsummen, Herkunftsnachweis, selbst nachrechnen | Link zur lesbaren Seite je Anforderung | Quellenangabe je Zeile |
+
+</div>
+
+## Geprüfte Daten (catalog)
+
+Für Programme, die sich auf die Form der Daten verlassen. Ein Formwächter hält an, wenn das BSI den Aufbau seiner Daten ändert. Zwei unabhängige Programme lesen jeden Stand und müssen Byte für Byte dasselbe ergeben. Jedes Release lässt sich nachprüfen, bis zum Nachrechnen aus den Daten des BSI.
+
+[Mehr zu catalog](/daten/catalog/)
+
+## Daten für Sprachmodelle
+
+Für Assistenten, die erst im Katalog nachschlagen und dann antworten (RAG). Eine Anforderung je Zeile, mit Text, Pflichtgrad und Link zur lesbaren Seite, dazu ein Skript für die Vektordatenbank Qdrant. Läuft auf Wunsch vollständig lokal.
+
+[Mehr zu den Daten für Sprachmodelle](/daten/rag/)
+
+## Dateien zum aktuellen Stand
+
+So, wie diese Website den Katalog zeigt:
+
+- **[Alle Anforderungen als CSV](/downloads/grundschutzpp-anforderungen.csv)**, auch je Praktik.
+- **[Export für Excel](/export/):** Du wählst selbst aus, welche Anforderungen du brauchst, und lädst sie als Excel-Tabelle oder CSV.
+
+Die Spalten folgen dem, was diese Website zeigt, und können sich mit ihr ändern. Wer sich auf eine feste Form verlassen will, nimmt [catalog](/daten/catalog/).
+
+## Lizenz
+
+Die Daten stammen aus dem [Anwenderkatalog Grundschutz++ des BSI](https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek) und stehen wie er unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de). Wer sie weitergibt, nennt das BSI als Urheber, verweist auf die Lizenz, gibt eigene Änderungen an und gibt Bearbeitungen unter derselben Lizenz weiter. Einzelheiten stehen bei jeder Quelle: in der [LIZENZ.txt](/downloads/LIZENZ.txt) neben den Dateien und in den Repositorys [catalog](https://github.com/grundschutz-docs/catalog) und [rag](https://github.com/grundschutz-docs/rag).

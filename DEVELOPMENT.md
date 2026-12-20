@@ -328,5 +328,5 @@ translated.
 - **Findings** (`/befunde/`) — a public register of inconsistencies found in
   the catalog, and of this site's own mistakes. RSS: `/befunde/feed.xml` (new
   findings, and when one was reported or fixed; the fix date is a required field)
-- **Data for language models** (`/rag/`) — the catalog as JSONL, see
+- **Data for language models** (`/daten/rag/`, before 2026-12-20 `/rag/`, which redirects) — the catalog as JSONL, see
   [Related](README.md#related)

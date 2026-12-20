@@ -13,7 +13,7 @@ Dafür gibt es [`grundschutz-docs/catalog`](https://github.com/grundschutz-docs/
 
 ## Was catalog macht
 
-**Es hält an, wenn sich die Form ändert.** Ein Formwächter leitet aus jedem Stand ab, wie die Daten aufgebaut sind. Ist der Aufbau neu, fehlt ein Pflichtfeld oder zeigt ein Verweis ins Leere, stoppt er. Weiter geht es erst, wenn ein Mensch zugestimmt hat.
+**Es hält an, wenn sich die Form ändert.** Ein Formwächter leitet aus jedem Stand ab, wie die Daten aufgebaut sind, und vergleicht ihn mit dem Stand, dem zuletzt ein Mensch zugestimmt hat. Weicht der Aufbau ab, steht irgendwo ein Zeichen, das dort noch nie stand, fehlt ein Pflichtfeld oder zeigt ein Verweis ins Leere, stoppt er. Weiter geht es erst, wenn ein Mensch zugestimmt hat. Auch der Wächter selbst wird geprüft: Bei jeder Änderung greift ein Prüfstand ihn mit absichtlich veränderten Fassungen eines echten Stands an, etwa einem unsichtbaren Zeichen mitten in einer Anforderung.
 
 **Es liest jeden Stand zweimal.** Zwei Programme, in Go und in Python, unabhängig voneinander und nur nach einer gemeinsamen Spezifikation geschrieben, lesen jeden Stand. Ihre Ergebnisse müssen Byte für Byte gleich sein.
 
@@ -29,7 +29,7 @@ Jedes Release lässt sich auf drei Wegen prüfen, vom schnellen zum vollständig
 
 ## Was catalog schon gefunden hat
 
-Beim Abgleich mit dieser Website fiel auf, dass in einer Spalte unserer Downloads Platzhalter roh stehen geblieben waren. Die eigenen Prüfungen der Website hatten das übersehen; inzwischen ist es behoben. Genau für solche Fälle braucht es einen zweiten, unabhängigen Weg.
+Beim Abgleich mit dieser Website fiel auf, dass in unseren Downloads Platzhalter roh stehen geblieben waren. Die eigenen Prüfungen der Website hatten das übersehen; inzwischen ist es behoben. Genau für solche Fälle braucht es einen zweiten, unabhängigen Weg.
 
 ## Für wen
 
@@ -42,4 +42,5 @@ Wer den Katalog lesen will, ist auf dieser Website richtig: catalog enthält kei
 
 - [Repository, Releases und Spezifikation](https://github.com/grundschutz-docs/catalog)
 - [Anleitung: ein Release prüfen und lesen](https://github.com/grundschutz-docs/catalog/blob/main/docs/using-a-release.md) (englisch)
-- [Daten für Sprachmodelle](/rag/), die andere Datenquelle dieser Seite
+- [Daten für Sprachmodelle](/daten/rag/): der Katalog als JSONL für eigene Assistenten
+- [Alle Daten im Überblick](/daten/)

@@ -1,0 +1,51 @@
+---
+title: Grundschutz++ as data
+description: The BSI's Grundschutz++ catalog as data for your own programs. Verified facts for every version, data for language models, and files of the current version.
+---
+
+<span data-pagefind-meta="section:Data"></span>
+
+> Data foundations for your own programs, not an answer service. The BSI's original catalog is always authoritative. The project is independent and not affiliated with the BSI.
+
+To read Grundschutz++, use the other pages of this site. This page is about the catalog as data: for your own programs, analyses and assistants. There are three ways, and each answers a different question.
+
+## Which way for what
+
+<div class="stack-table daten-wege">
+
+| <span class="sr-only">Aspect</span> | [Verified data (catalog)](/en/daten/catalog/) | [Data for language models](/en/daten/rag/) | [Files of the current version](#files-of-the-current-version) |
+|---|---|---|---|
+| **The question** | Has something changed, and am I still reading it correctly? | Where does the catalog say something about my question? | What does the catalog say today? |
+| **BSI versions** | every one since July 2026 | the current one | the current one |
+| **Requirement texts** | no, a checksum for each text | yes | yes |
+| **Form** | one fact book per version (JSONL), in releases | one JSONL file, a script for Qdrant | CSV, Excel |
+| **Verifiable by** | checksums, provenance attestation, recomputing it yourself | a link to the readable page of each requirement | a source note in every row |
+
+</div>
+
+Where texts are included, they are in German, as the BSI publishes them.
+
+## Verified data (catalog)
+
+For programs that rely on the form of the data. A form guard stops when the BSI changes how its data is structured. Two independent programs read every version and must produce the same bytes. Every release can be verified, down to recomputing it from the BSI's own data.
+
+[More on catalog](/en/daten/catalog/)
+
+## Data for language models
+
+For assistants that look things up in the catalog first and then answer (RAG). One requirement per line, with its text, its obligation level and a link to the readable page, plus a script for the vector database Qdrant. Runs fully local if you want.
+
+[More on the data for language models](/en/daten/rag/)
+
+## Files of the current version
+
+The catalog as this site shows it:
+
+- **[All requirements as CSV](/downloads/grundschutzpp-anforderungen.csv)**, also per practice.
+- **[Excel export](/export/) (German):** choose the requirements you need and download them as an Excel table or CSV.
+
+The columns follow what this site shows and may change with it; column names and contents are German. If you need a fixed form, use [catalog](/en/daten/catalog/).
+
+## License
+
+The data comes from the [BSI's Grundschutz++ user catalog](https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek) and, like it, is under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). If you pass it on, name the BSI as the author, link to the license, state your own changes, and share adaptations under the same license. Details are with each source: in [LIZENZ.txt](/downloads/LIZENZ.txt) (German) next to the files, and in the [catalog](https://github.com/grundschutz-docs/catalog) and [rag](https://github.com/grundschutz-docs/rag) repositories.

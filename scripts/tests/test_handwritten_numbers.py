@@ -129,9 +129,9 @@ class HandgeschriebeneZahlen(unittest.TestCase):
 
     def test_umformulierte_aussage_faellt_auf(self):
         # Ohne das wuerde ein umgeschriebener Satz still aus der Pruefung fallen.
-        self.edit("en/rag.mdx", "appears in eleven requirements", "shows up in eleven requirements")
+        self.edit("en/daten/rag.mdx", "appears in eleven requirements", "shows up in eleven requirements")
         meldungen = self.problems()
-        self.assertTrue(any("en/rag.mdx" in m and "nicht mehr gefunden" in m for m in meldungen), meldungen)
+        self.assertTrue(any("en/daten/rag.mdx" in m and "nicht mehr gefunden" in m for m in meldungen), meldungen)
 
     def test_aenderung_im_katalog_wird_gefunden(self):
         # Ein MUSS wird SOLLTE: dann stimmen die Zahlen in methodik, rag und im Befund nicht mehr.
@@ -145,7 +145,7 @@ class HandgeschriebeneZahlen(unittest.TestCase):
                                 p["value"] = "SOLLTE"
                 break
         dateien = {m.split(":")[0] for m in self.problems(geaendert)}
-        self.assertTrue({"methodik.mdx", "rag.mdx", "en/methodik.mdx", "en/rag.mdx"} <= dateien, dateien)
+        self.assertTrue({"methodik.mdx", "daten/rag.mdx", "en/methodik.mdx", "en/daten/rag.mdx"} <= dateien, dateien)
 
 
 if __name__ == "__main__":

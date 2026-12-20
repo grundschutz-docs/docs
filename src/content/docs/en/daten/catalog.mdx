@@ -1,0 +1,48 @@
+---
+title: "catalog: verified data for Grundschutz++"
+description: The BSI's Grundschutz++ catalog as verified, versioned facts. A form guard, two independent readers, and releases that anyone can verify.
+---
+
+> This is a data foundation for programs, not a readable edition and not an answer service. The BSI's original catalog is always authoritative. The project is independent and not affiliated with the BSI.
+
+Grundschutz++ is the catalog of security requirements of Germany's Federal Office for Information Security (BSI). The BSI develops it in the open and publishes it as OSCAL data on GitHub, where it changes often.
+
+On 1 October 2026 the BSI inserted a new column into one of its tables, in the middle. A program that reads the columns by position kept running, with no error message, and from that day on read the wrong column. On 18 December every requirement got a new identifier, and the readable one moved to a different field.
+
+That is not a mistake by the BSI. But anyone working with the raw data often notices such changes only when the results are already wrong, and by then they look right.
+
+That is what [`grundschutz-docs/catalog`](https://github.com/grundschutz-docs/catalog) is for.
+
+## What catalog does
+
+**It stops when the form changes.** A form guard derives from every version how the data is structured and compares it with the version a person last accepted. If the structure differs, a character appears where it never appeared before, a required field is missing or a reference points nowhere, it stops. Nothing goes further until a person has accepted it. The guard itself is tested too: on every change, a test bench attacks it with deliberately altered copies of a real version, such as an invisible character in the middle of a requirement.
+
+**It reads every version twice.** Two programs, in Go and in Python, written independently of each other from a shared specification only, read every version. Their output must be identical byte for byte.
+
+**It delivers facts, not texts.** A fact book records for each requirement what can be checked: identifier, UUID, obligation level, mappings, and a checksum for every text. The texts themselves stay with the BSI. That keeps the fact book small, and every text can be checked against its source.
+
+## Verify instead of trust
+
+Every release can be verified in three ways, from quick to complete:
+
+1. **Checksums:** a program from the repository recomputes all files and the fingerprint of every fact book.
+2. **Provenance:** an attestation from GitHub shows that the files were built by the repository's release workflow, from the main branch.
+3. **Recompute it yourself:** from the BSI's repository and either of the two readers, every fact book can be rebuilt, byte for byte.
+
+## What catalog has found so far
+
+Comparing it with this site showed that placeholders had been left unresolved in our downloads. The site's own checks had missed it; it is fixed now. Cases like that are why a second, independent path is needed.
+
+## Who it is for
+
+- Developers who build Grundschutz++ into their own applications and do not want to guess, when the BSI publishes a new version, whether everything still holds.
+- Auditors and researchers who compare versions or want to recompute a statement.
+
+To read the catalog, use this site (German): catalog holds no readable texts and no explanations.
+
+## Further
+
+- [Repository, releases and specification](https://github.com/grundschutz-docs/catalog)
+- [Guide: verify and read a release](https://github.com/grundschutz-docs/catalog/blob/main/docs/using-a-release.md)
+- [Data for language models](/en/daten/rag/): the catalog as JSONL for your own assistants
+- [All data at a glance](/en/daten/)
