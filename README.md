@@ -27,11 +27,11 @@ Informationstechnik (BSI).
   <a href="https://grundschutz-docs.de">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset=".github/images/home-dark.png">
-      <img alt="Start page of grundschutz-docs.de: the headline 'Grundschutz++, lesbar aufbereitet', an excerpt of the BSI's raw OSCAL entry for a requirement above and the readable page it becomes below, plus the key figures of the catalog" src=".github/images/home-light.png" width="860">
+      <img alt="Start page of grundschutz-docs.de: the headline 'Grundschutz++, lesbar aufbereitet', a search field for the catalog (it also finds old Kompendium IDs), an excerpt of the BSI's raw OSCAL entry for a requirement above and the readable page it becomes below, plus the key figures of the catalog" src=".github/images/home-light.png" width="860">
     </picture>
   </a>
   <br>
-  <sub>The start page: an excerpt of the BSI's raw OSCAL entry above, the readable page it becomes below. German UI, English landing page at <a href="https://grundschutz-docs.de/en/">/en/</a>. The window frame is drawn; the page inside is the real site, rendered by <code>scripts/readme-bilder.cjs</code>.</sub>
+  <sub>The start page: a catalog search that also finds old Kompendium IDs, and an excerpt of the BSI's raw OSCAL entry above, the readable page it becomes below. German UI, English landing page at <a href="https://grundschutz-docs.de/en/">/en/</a>. The window frame is drawn; the page inside is the real site, rendered by <code>scripts/readme-bilder.cjs</code>.</sub>
 </p>
 
 <p align="center">
