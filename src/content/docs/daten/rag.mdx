@@ -7,7 +7,7 @@ head:
   # BSI: das Material stammt vom BSI, die Seite ist kein offizielles
   # BSI-Angebot (siehe Head.astro). Ohne creator meldet die Search Console
   # eine Warnung. Bewusst ohne publisher. isBasedOn nennt die Quelle, license
-  # die Lizenz des Katalogs. Kein dateModified, weil der tägliche Sync es sonst
+  # die Lizenz des Katalogs. Kein dateModified, weil der Sync es sonst
   # von Hand nachziehen müsste und ein fester Wert schnell lügt.
   - tag: script
     attrs:
@@ -36,7 +36,7 @@ Wer deshalb selbst im Katalog nachschlägt, hat das zweite Problem: Er weiß nic
 
 Beides lässt sich angehen, wenn der Katalog als Daten vorliegt. Ein Assistent schlägt dann zuerst nach und antwortet auf Grundlage dieser Textstellen, nicht aus dem Gedächtnis des Modells. Das nennt man RAG (*Retrieval-Augmented Generation*). Gesucht wird nach der Bedeutung der Frage, nicht nach dem Kapitel. Jeder Treffer kommt mit ID und Link zur lesbaren Seite, du kannst ihn also gegenlesen.
 
-Dafür liegt hier alles bereit: [`grundschutz-docs/rag`](https://github.com/grundschutz-docs/rag) enthält alle Anforderungen als eine JSONL-Datei, täglich mit dem BSI abgeglichen, und ein Skript, das sie in die Vektordatenbank [Qdrant](https://qdrant.tech) schreibt.
+Dafür liegt hier alles bereit: [`grundschutz-docs/rag`](https://github.com/grundschutz-docs/rag) enthält alle Anforderungen als eine JSONL-Datei, abgeglichen mit dem freigegebenen Stand des Katalogs (stündlich geplant), und ein Skript, das sie in die Vektordatenbank [Qdrant](https://qdrant.tech) schreibt.
 
 Ich habe mich viel mit RAG beschäftigt und dabei oft mit dem Grundschutz++-Katalog gearbeitet. Mein Eindruck: Gerade für Betreiber kritischer Infrastrukturen und ähnliche Branchen zählt es, mit den eigenen Daten auf eigener Hardware zu arbeiten. Der Katalog liegt hier ohnehin schon aufbereitet vor, der Schritt zur fertigen Datei für Programme war deshalb klein.
 
@@ -90,10 +90,11 @@ Das Sprachmodell, das am Ende die Antwort schreibt, wählst du getrennt davon. A
 ## So funktioniert es
 
 1. **Das BSI veröffentlicht den Katalog** als OSCAL-JSON im öffentlichen Repository [Stand-der-Technik-Bibliothek](https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek). Das ist die einzige Quelle.
-2. **`export.py` macht daraus Zeilen.** Es läuft täglich in der CI und braucht nur die Standardbibliothek von Python. Es schreibt eine Zeile je Anforderung, löst Gefährdungen und Tags in Klartext auf, hängt die Verweise auf die alten Anforderungen an und setzt Titel, Pflichtgrad, Anforderung und Erläuterung zu einem Block `text` zusammen, der sich direkt einbetten lässt.
-3. **Die JSONL-Datei liegt fertig im Repository**, bewusst ohne Embeddings. So wählst du das Modell selbst, und die Datei bleibt für jedes andere Werkzeug brauchbar. Wer dem Export nicht traut, erzeugt ihn mit `export.py` selbst aus dem BSI-Original.
-4. **`run.sh` bettet ein und indexiert.** Jeder `text`-Block wird zu einem Vektor, einer Zahlenreihe, die seine Bedeutung abbildet. Vektor und vollständiger Datensatz landen in Qdrant. Die ID des Eintrags leitet sich von der Anforderungs-ID ab, ein erneuter Lauf nach einer Katalogänderung überschreibt also, statt zu verdoppeln.
-5. **`query.sh` sucht.** Die Frage wird mit demselben Modell eingebettet, Qdrant liefert die nächsten Anforderungen.
+2. **[catalog](/daten/catalog/) gibt ihn frei.** catalog ist die einzige Stelle, die beim BSI liest. Es prüft jeden neuen Stand (die Form der Daten, zwei unabhängige Leser, die Geschichte des BSI), und ein Mensch gibt jeden Stand frei. Das Repository `rag` liest das BSI nie direkt.
+3. **`export.py` macht daraus Zeilen.** Es läuft in der CI, stündlich geplant, und braucht nur die Standardbibliothek von Python. Es liest nur die Dateien eines freigegebenen Stands, über den Leser von catalog, der Größe und SHA-256 jeder Datei prüft und alles andere ablehnt. Es schreibt eine Zeile je Anforderung, löst Gefährdungen und Tags in Klartext auf, hängt die Verweise auf die alten Anforderungen an und setzt Titel, Pflichtgrad, Anforderung und Erläuterung zu einem Block `text` zusammen, der sich direkt einbetten lässt.
+4. **Die JSONL-Datei liegt fertig im Repository**, bewusst ohne Embeddings. So wählst du das Modell selbst, und die Datei bleibt für jedes andere Werkzeug brauchbar.
+5. **`run.sh` bettet ein und indexiert.** Jeder `text`-Block wird zu einem Vektor, einer Zahlenreihe, die seine Bedeutung abbildet. Vektor und vollständiger Datensatz landen in Qdrant. Die ID des Eintrags leitet sich von der Anforderungs-ID ab, ein erneuter Lauf nach einer Katalogänderung überschreibt also, statt zu verdoppeln.
+6. **`query.sh` sucht.** Die Frage wird mit demselben Modell eingebettet, Qdrant liefert die nächsten Anforderungen.
 
 ## Selbst ausprobieren
 
