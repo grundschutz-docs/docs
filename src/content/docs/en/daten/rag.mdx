@@ -34,7 +34,7 @@ Anyone who looks it up in the catalog instead has the second problem: not knowin
 
 Both can be tackled once the catalog is available as data. An assistant first looks things up and answers from those passages, not from the model's memory. This is called RAG (*retrieval-augmented generation*). The search goes by the meaning of the question, not by chapter. Every hit comes with an ID and a link to the readable page, so you can check it.
 
-Everything for that is here: [`grundschutz-docs/rag`](https://github.com/grundschutz-docs/rag) holds all requirements as a single JSONL file, synced with the BSI every day, and a script that writes them into the vector database [Qdrant](https://qdrant.tech).
+Everything for that is here: [`grundschutz-docs/rag`](https://github.com/grundschutz-docs/rag) holds all requirements as a single JSONL file, synced with the released state of the catalog (scheduled hourly), and a script that writes them into the vector database [Qdrant](https://qdrant.tech).
 
 I have spent a lot of time on RAG and often worked with the Grundschutz++ catalog along the way. My impression: for operators of critical infrastructure and similar sectors, working with your own data on your own hardware matters. The catalog is already prepared here anyway, so the step to a finished file for programs was small.
 
@@ -88,10 +88,11 @@ The language model that finally writes the answer you choose separately. There t
 ## How it works
 
 1. **The BSI publishes the catalog** as OSCAL JSON in the public [Stand-der-Technik-Bibliothek](https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek) repository. That is the only source.
-2. **`export.py` turns it into lines.** It runs daily in CI and needs only Python's standard library. It writes one line per requirement, resolves threats and tags into plain text, attaches the links to the old requirements, and joins title, modal verb, requirement and guidance into one `text` block that can be embedded as it is.
-3. **The JSONL file sits ready in the repository**, deliberately without embeddings. You pick the model yourself, and the file stays useful for any other tool. If you do not trust the export, generate it yourself from the BSI original with `export.py`.
-4. **`run.sh` embeds and indexes.** Each `text` block becomes a vector, a row of numbers that represents its meaning. Vector and full record go into Qdrant. The entry's ID derives from the requirement ID, so running it again after a catalog update overwrites instead of duplicating.
-5. **`query.sh` searches.** The question is embedded with the same model, and Qdrant returns the nearest requirements.
+2. **[catalog](/en/daten/catalog/) releases it.** catalog is the only place that reads the BSI. It checks every new state (the form of the data, two independent readers, the BSI's history), and a person releases each one. The `rag` repository never reads the BSI directly.
+3. **`export.py` turns it into lines.** It runs in CI, scheduled hourly, and needs only Python's standard library. It reads only the files of a released state, through catalog's reader, which checks the size and SHA-256 of every file and refuses anything else. It writes one line per requirement, resolves threats and tags into plain text, attaches the links to the old requirements, and joins title, modal verb, requirement and guidance into one `text` block that can be embedded as it is.
+4. **The JSONL file sits ready in the repository**, deliberately without embeddings. You pick the model yourself, and the file stays useful for any other tool.
+5. **`run.sh` embeds and indexes.** Each `text` block becomes a vector, a row of numbers that represents its meaning. Vector and full record go into Qdrant. The entry's ID derives from the requirement ID, so running it again after a catalog update overwrites instead of duplicating.
+6. **`query.sh` searches.** The question is embedded with the same model, and Qdrant returns the nearest requirements.
 
 ## Try it yourself
 

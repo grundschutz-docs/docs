@@ -117,9 +117,10 @@ right, and what checks that:
   ID. The generator stops when mapped UUIDs disappear.
 - **No hand edits to generated pages.** CI regenerates the site from the
   pinned upstream commit and fails when the committed pages differ.
-- **Catalog updates are reviewed, not just merged.** A daily job opens a pull
-  request when the BSI changes the catalog, from a GitHub App rather than a
-  personal token ([`adr/0017`](adr/0017-automatisierung-ueber-github-app.md)).
+- **Catalog updates are reviewed, not just merged.** A job, scheduled hourly,
+  opens a pull request when catalog releases a new state of the BSI catalog
+  ([`adr/0022`](adr/0022-daten-nur-aus-der-freigabe.md)), from a GitHub App rather
+  than a personal token ([`adr/0017`](adr/0017-automatisierung-ueber-github-app.md)).
   It goes through the same checks as any other change.
 - **Tests that have been seen failing.** A new check is first run against a
   build without the fix, to see it fail. Browser tests cover accessibility

@@ -1,7 +1,7 @@
 ---
 // Filter und Download für die Exportseite. Die Daten kommen aus
 // public/downloads/grundschutzpp-anforderungen.json (vom Generator geschrieben,
-// täglich mit dem Katalog abgeglichen). Das Markup der Filter entsteht beim Bauen
+// mit jedem freigegebenen Stand neu erzeugt). Das Markup der Filter entsteht beim Bauen
 // aus genau dieser Datei, der Browser lädt sie danach nur noch zum Filtern nach.
 // Nur Markup + Script hier drin, die CSS-Regeln liegen global in custom.css
 // (gleiches Muster wie VergleichFilter.astro).
@@ -161,7 +161,7 @@ const EFFORT = ['0', '1', '2', '3', '4', '5'];
     für alle, die einfach "alles" oder eine ganze Praktik wollen. */}
 <h2 id="fertige-dateien">Fertige Dateien zum Download</h2>
 <p>
-	Datenstand des Katalogs: {data.stand}. Die Dateien werden täglich mit dem Katalog des BSI abgeglichen.
+	Datenstand des Katalogs: {data.stand}. Die Dateien entstehen mit jedem neuen freigegebenen Stand neu; der Abgleich ist stündlich geplant.
 </p>
 <ul class="export-files">
 	<li>
