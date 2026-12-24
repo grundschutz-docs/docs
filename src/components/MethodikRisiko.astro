@@ -1,6 +1,6 @@
 ---
 // Die 35 Mindestkriterien der Risikobetrachtung (Standard 300-1, Anhang 3) als Lineal: ein Teilstrich je Kriterium,
-// nach den fünf Phasen des Anhangs gegliedert. Die Teilstriche 32 bis 34 sind gold: Die drei Auslöser einer eigenen
+// nach den vier Phasen des Anhangs und der Gruppe der phasenübergreifenden Anforderungen gegliedert. Die Teilstriche 32 bis 34 sind gold: Die drei Auslöser einer eigenen
 // Risikobetrachtung (2.11) sind selbst Kriterien. Die Nummern sind laut Anhang keine Reihenfolge, darum ohne Pfeile.
 // Phasen und Auslöser stehen in src/lib/methodik-fakten.json (Feld "risiko"). Die Titel der Kriterien stehen hier nicht
 // (BSI-Text, den wir nicht nachbilden); die Seite verweist auf den Anhang.
@@ -52,7 +52,7 @@ const schmalH = yAus;
 	<svg class="mk-breit" viewBox={`0 0 880 ${breitH}`} aria-labelledby="mkr-t mkr-d">
 		<title id="mkr-t">Die {anzahl} Mindestkriterien der Risikobetrachtung und die drei Auslöser</title>
 		<desc id="mkr-d">
-			Anhang 3 des Standards nennt {anzahl} Mindestkriterien in fünf Phasen: {phasen.map((p) => `${p.name} (${p.von} bis ${p.bis})`).join(', ')}. Die
+			Anhang 3 des Standards nennt {anzahl} Mindestkriterien in vier Phasen und einer Gruppe phasenübergreifender Anforderungen: {phasen.map((p) => `${p.name} (${p.von} bis ${p.bis})`).join(', ')}. Die
 			Kriterien {ausloeser.map((a) => a.nr).join(', ')} sind die drei Auslöser: {ausloeser.map((a) => a.text).join('; ')}.
 		</desc>
 
@@ -96,7 +96,7 @@ const schmalH = yAus;
 	<svg class="mk-schmal" viewBox={`0 0 ${sw} ${schmalH}`} aria-labelledby="mkr-t2 mkr-d2">
 		<title id="mkr-t2">Die {anzahl} Mindestkriterien der Risikobetrachtung und die drei Auslöser</title>
 		<desc id="mkr-d2">
-			{anzahl} Mindestkriterien in fünf Phasen: {phasen.map((p) => `${p.name} (${p.von} bis ${p.bis})`).join(', ')}. Die Kriterien
+			{anzahl} Mindestkriterien in vier Phasen und einer Gruppe phasenübergreifender Anforderungen: {phasen.map((p) => `${p.name} (${p.von} bis ${p.bis})`).join(', ')}. Die Kriterien
 			{ausloeser.map((a) => a.nr).join(', ')} sind die drei Auslöser: {ausloeser.map((a) => a.text).join('; ')}.
 		</desc>
 		{
@@ -137,7 +137,7 @@ const schmalH = yAus;
 	</svg>
 
 	<Fragment slot="unterschrift">
-		Ein Teilstrich je Mindestkriterium, geordnet nach den fünf Phasen des Anhangs. Die Nummern dienen laut Standard nur der Verweisung und sind keine Reihenfolge.
+		Ein Teilstrich je Mindestkriterium, geordnet nach den vier Phasen des Anhangs und der Gruppe der phasenübergreifenden Anforderungen. Die Nummern dienen laut Standard nur der Verweisung und sind keine Reihenfolge.
 		Die Titel der Kriterien stehen im Standard.
 	</Fragment>
 </MethodikAbb>

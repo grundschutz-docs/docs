@@ -102,7 +102,7 @@ class Bereich(unittest.TestCase):
         self.assertEqual(klebt, [])
 
     def test_mindestkriterien_phasen_und_ausloeser(self):
-        """Anhang 3: 35 Kriterien in fünf Phasen ohne Lücke; die drei Auslöser liegen in der letzten Phase."""
+        """Anhang 3: 35 Kriterien in vier Phasen und einer phasenübergreifenden Gruppe ohne Lücke; die drei Auslöser liegen in der letzten Phase."""
         r = self.f["risiko"]
         naechstes = 1
         for ph in r["phasen"]:
