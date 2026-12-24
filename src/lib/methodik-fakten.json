@@ -434,6 +434,11 @@
 			"nr": 7,
 			"quelle": "Anhang 2",
 			"katalog": false
+		},
+		"entscheidungen": {
+			"nr": 8,
+			"quelle": "Kapitel 2.10",
+			"katalog": false
 		}
 	},
 	"geschaeftsprozess": {
@@ -479,5 +484,36 @@
 			}
 		],
 		"hinweis": "Eine einzelne Tätigkeit ist für sich genommen kein Geschäftsprozess, sondern Teil eines größeren."
+	},
+	"entscheidungen": {
+		"kapitel": "2.10",
+		"leitung": "Institutionsleitung: trägt die Entscheidungen und gibt sie frei, nicht delegierbar",
+		"punkte": [
+			{
+				"verb": "festlegen",
+				"was": "den Anwendungsbereich",
+				"kap": "2.3"
+			},
+			{
+				"verb": "freigeben",
+				"was": "den Schutzbedarf der Prozesse",
+				"kap": "2.6"
+			},
+			{
+				"verb": "festlegen",
+				"was": "die Reihenfolge der Prozesse",
+				"kap": "2.10"
+			},
+			{
+				"verb": "freigeben",
+				"was": "die Ressourcen",
+				"kap": "2.10"
+			},
+			{
+				"verb": "freigeben",
+				"was": "die Leitlinie",
+				"kap": "2.7"
+			}
+		]
 	}
 }

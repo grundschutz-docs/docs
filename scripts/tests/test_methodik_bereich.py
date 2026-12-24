@@ -58,7 +58,8 @@ class Bereich(unittest.TestCase):
         genannt = [(s["slug"] or "Überblick", k) for s in self.f["seiten"] for k in s.get("kapitel", [])]
         genannt += [(f"Schritt {s['nr']}", s["kapitel"]) for s in self.f["schritte"]]
         genannt += [(b["id"], b["kapitel"]) for b in self.f["begriffe"]]
-        genannt += [("ketten", self.f["ketten"]["kapitel"]), ("risiko", self.f["risiko"]["kapitel"]), ("nichterfuellung", self.f["nichterfuellung"]["kapitel"]), ("geschaeftsprozess", self.f["geschaeftsprozess"]["kapitel"])]
+        genannt += [("ketten", self.f["ketten"]["kapitel"]), ("risiko", self.f["risiko"]["kapitel"]), ("nichterfuellung", self.f["nichterfuellung"]["kapitel"]), ("geschaeftsprozess", self.f["geschaeftsprozess"]["kapitel"]), ("entscheidungen", self.f["entscheidungen"]["kapitel"])]
+        genannt += [("entscheidung " + p["was"], p["kap"]) for p in self.f["entscheidungen"]["punkte"]]
         genannt += [("auslöser " + str(a["nr"]), k.strip()) for a in self.f["risiko"]["ausloeser"] for k in a["quelle"].split(",")]
         self.assertEqual([w for w in genannt if w[1] not in gueltig], [])
 
@@ -145,6 +146,12 @@ class Bereich(unittest.TestCase):
         self.assertEqual(len(g["felder"]), 5)
         self.assertTrue(all(k["kurz"].strip() and k["text"].strip() for k in g["kriterien"]))
         self.assertTrue(all(f["name"].strip() and f["text"].strip() for f in g["felder"]))
+
+    def test_fuenf_entscheidungen_der_leitung(self):
+        """2.10: die Leitung entscheidet über fünf Dinge; die Verben sind "festlegen" oder "freigeben"."""
+        e = self.f["entscheidungen"]
+        self.assertEqual(len(e["punkte"]), 5)
+        self.assertTrue(all(p["verb"] in ("festlegen", "freigeben") for p in e["punkte"]))
 
     def test_begriffe(self):
         ids = [b["id"] for b in self.f["begriffe"]]
