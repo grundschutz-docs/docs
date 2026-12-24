@@ -6126,6 +6126,39 @@ def handwritten_catalog_facts(catalog, mapping_data, stats):
     }
 
 
+def methodik_beispiel_zahlen(mit, ohne, kategorien_je_anforderung, vorfahren):
+    """Zahlen zum erfundenen Beispiel "Tannenhof" (Seite Beispiel): je Asset die Anforderungen seiner Kategorie, getrennt
+    nach Sicherheitsstufe, dazu die Vereinigung ueber alle Assets (jede Anforderung nur einmal) und die Anforderungen
+    ohne Kategorie. Welche Assets es gibt, steht von Hand in src/lib/methodik-fakten.json (Feld "beispiel"); der Generator
+    zaehlt nur. Er sagt nicht, welche Stufe fuer welches Asset gilt (300-1, 3.4.2): beide Stufen stehen getrennt.
+    """
+    fakten = json.loads((Path(__file__).resolve().parent.parent / "src" / "lib" / "methodik-fakten.json").read_text(encoding="utf-8"))
+    stufe = lambda c: "erhoeht" if prop_value(c, "sec_level") == "erhöht" else "standard"  # noqa: E731
+    stufen_mit = [stufe(c) for c in mit]
+    zeilen, vereinigung = [], set()
+    for asset in fakten["beispiel"]["assets"]:
+        name = asset["kategorie"]
+        if name not in TARGETS:
+            raise SystemExit(f"methodik-zahlen: Beispiel nennt unbekannte Kategorie {name!r}")
+        ahnen = {name, *vorfahren(name)}
+        treffer = {i for i, ks in enumerate(kategorien_je_anforderung) if ks & ahnen}
+        vereinigung |= treffer
+        zeilen.append({"kategorie": name,
+                       "standard": sum(1 for i in treffer if stufen_mit[i] == "standard"),
+                       "erhoeht": sum(1 for i in treffer if stufen_mit[i] == "erhoeht")})
+    ohne_stufen = [stufe(c) for c in ohne]
+    ergebnis = {
+        "assets": zeilen,
+        "summe": {"standard": sum(z["standard"] for z in zeilen), "erhoeht": sum(z["erhoeht"] for z in zeilen)},
+        "vereinigung": {"standard": sum(1 for i in vereinigung if stufen_mit[i] == "standard"),
+                        "erhoeht": sum(1 for i in vereinigung if stufen_mit[i] == "erhoeht")},
+        "ohne_kategorie": {"standard": ohne_stufen.count("standard"), "erhoeht": ohne_stufen.count("erhoeht")},
+    }
+    if sum(ergebnis["vereinigung"].values()) != len(vereinigung):
+        raise SystemExit("methodik-zahlen: Beispiel, Vereinigung nicht nachvollziehbar")
+    return ergebnis
+
+
 def write_methodik_zahlen(catalog):
     """Zahlen und Struktur fuer die Grafiken des Methodik-Bereichs: src/data/methodik-zahlen.json.
 
@@ -6178,6 +6211,7 @@ def write_methodik_zahlen(catalog):
             "geerbt": anwendbar - direkt[name],
             "anwendbar": anwendbar,
         })
+    beispiel = methodik_beispiel_zahlen(mit, ohne, kategorien_je_anforderung, vorfahren)
     verben = Counter(part_prop_value(c, "statement", "modal_verb") for c in controls)
     if set(verben) != {"MUSS", "SOLLTE", "KANN"} or sum(verben.values()) != len(controls):
         raise SystemExit(f"methodik-zahlen: Modalverben unerwartet: {dict(verben)}")
@@ -6187,6 +6221,7 @@ def write_methodik_zahlen(catalog):
         "modalverben": {"MUSS": verben["MUSS"], "SOLLTE": verben["SOLLTE"], "KANN": verben["KANN"]},
         "paket": gruppen,
         "kategorien": kategorien,
+        "beispiel": beispiel,
     }
     (DATA_OUT_DIR / "methodik-zahlen.json").write_text(json.dumps(daten, indent="\t", ensure_ascii=False) + "\n")
     return daten

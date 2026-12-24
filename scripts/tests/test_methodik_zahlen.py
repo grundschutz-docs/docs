@@ -51,6 +51,27 @@ class MethodikZahlen(unittest.TestCase):
                 self.assertEqual(kat["anwendbar"], anwendbar)
                 self.assertEqual(kat["direkt"] + kat["geerbt"], kat["anwendbar"])
 
+    def test_beispiel_tannenhof_zaehlt_auf_dem_zweiten_weg_dasselbe(self):
+        """Das Beispiel: je Asset und in der Vereinigung (jede Anforderung einmal) nach Sicherheitsstufe, aus der
+        exportierten Katalogdatei nachgezählt. Gemeinsame Annahme: die Zuordnung der Kategorien im Katalog."""
+        fakten = json.loads((ROOT / "src" / "lib" / "methodik-fakten.json").read_text(encoding="utf-8"))
+        b = self.z["beispiel"]
+        self.assertEqual([x["kategorie"] for x in b["assets"]], [x["kategorie"] for x in fakten["beispiel"]["assets"]])
+        mit = [x for x in self.a if x["zielobjekte"] != OHNE]
+        standard = "Standard-Sicherheitsstufe"
+        vereinigt = {}
+        for zeile in b["assets"]:
+            treffer = {x["id"]: x["stufe"] for x in mit if zeile["kategorie"] in x["zielobjekte"] or zeile["kategorie"] in x["unterkategorien"]}
+            vereinigt.update(treffer)
+            self.assertEqual(zeile["standard"], sum(1 for v in treffer.values() if v == standard), zeile["kategorie"])
+            self.assertEqual(zeile["erhoeht"], sum(1 for v in treffer.values() if v != standard), zeile["kategorie"])
+        self.assertEqual(b["vereinigung"]["standard"], sum(1 for v in vereinigt.values() if v == standard))
+        self.assertEqual(b["vereinigung"]["erhoeht"], sum(1 for v in vereinigt.values() if v != standard))
+        self.assertLess(sum(b["vereinigung"].values()), sum(b["summe"].values()), "ohne Doppelzählung wäre es kein Beispiel")
+        ohne = [x for x in self.a if x["zielobjekte"] == OHNE]
+        self.assertEqual(b["ohne_kategorie"], {"standard": sum(1 for x in ohne if x["stufe"] == standard), "erhoeht": sum(1 for x in ohne if x["stufe"] != standard)})
+        self.assertEqual(sum(b["ohne_kategorie"].values()), self.z["gesamt"] - self.z["paket"]["mit_kategorie"] - 0)
+
     def test_baum_ist_ein_baum(self):
         namen = {k["name"] for k in self.z["kategorien"]}
         self.assertEqual(len(namen), len(self.z["kategorien"]), "doppelter Name")

@@ -173,6 +173,19 @@ class Bereich(unittest.TestCase):
         schritte = [e["schritt"] for e in w["ergebnisse"]]
         self.assertEqual(schritte, sorted(schritte), "Ergebnisse folgen den Schritten")
 
+    def test_beispiel_assets_passen_zu_kategorien_und_prozessen(self):
+        """Tannenhof: jedes Asset nennt eine Kategorie des Katalogs und bekannte Prozesse; der Serverraum trägt beide."""
+        bsp = self.f["beispiel"]
+        zahlen = json.loads((ROOT / "src" / "data" / "methodik-zahlen.json").read_text(encoding="utf-8"))
+        kategorien = {k["name"] for k in zahlen["kategorien"]}
+        ids = {p["id"] for p in bsp["prozesse"]}
+        for a in bsp["assets"]:
+            self.assertIn(a["kategorie"], kategorien, a["name"])
+            self.assertTrue(a["prozesse"] and set(a["prozesse"]) <= ids, a["name"])
+        self.assertEqual([a["kategorie"] for a in bsp["assets"]], [a["kategorie"] for a in zahlen["beispiel"]["assets"]],
+                         "Zahlen veraltet: Generator neu laufen lassen")
+        self.assertEqual(next(a for a in bsp["assets"] if a["kategorie"] == "Serverräume")["prozesse"], list(ids and [p["id"] for p in bsp["prozesse"]]))
+
     def test_umbruchfunktion_liefert_keine_leere_zeile(self):
         """Ein zu langes erstes Wort darf keine leere Zeile vorwegschieben (Fall "Kontinuierliche Verbesserung")."""
         text = (ROOT / "src" / "lib" / "zeichnen.ts").read_text(encoding="utf-8")

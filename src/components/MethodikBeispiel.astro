@@ -1,0 +1,188 @@
+---
+// Das Beispiel "Tannenhof" (erfundener Pflegedienst) als Zeichnung: zehn Assets mit ihrer Kategorie, welche der zwei Prozesse
+// auf sie angewiesen sind (Punkte), und wie viele Anforderungen die Kategorie mitbringt (Balken, getrennt nach Sicherheitsstufe).
+// Rechts steht, was daraus im Paket wird: Jede Anforderung zählt nur einmal, darum ist die Vereinigung viel kleiner als die Summe.
+// Gold trägt nur diese Zahl. Welche Sicherheitsstufe für welches Asset gilt (3.4.2), sagt die Zeichnung nicht: beide stehen getrennt.
+// Assets und Prozesse stehen von Hand in src/lib/methodik-fakten.json (Feld "beispiel"), die Zahlen kommen vom Generator
+// (src/data/methodik-zahlen.json, Feld "beispiel"). Rahmen: MethodikAbb.astro.
+import fakten from '../lib/methodik-fakten.json';
+import zahlen from '../data/methodik-zahlen.json';
+import { umbrechen } from '../lib/zeichnen';
+import MethodikAbb from './MethodikAbb.astro';
+
+const { prozesse, assets: vorgabe } = fakten.beispiel;
+const z = zahlen.beispiel;
+const n = (x: number) => x.toLocaleString('de-DE');
+// Namen und Prozesse stehen von Hand in der Datenquelle, die Zahlen kommen je Asset in derselben Reihenfolge vom Generator
+const je = vorgabe.map((a, i) => ({ ...z.assets[i], ...a, gesamt: z.assets[i].standard + z.assets[i].erhoeht }));
+const summe = z.summe.standard + z.summe.erhoeht;
+const paket = z.vereinigung.standard + z.vereinigung.erhoeht;
+const doppelt = summe - paket;
+const ohne = z.ohne_kategorie.standard + z.ohne_kategorie.erhoeht;
+const insgesamt = paket + ohne;
+const maxGesamt = Math.max(...je.map((a) => a.gesamt));
+
+// ---- breit -------------------------------------------------------------------------------------------------------
+const yKopf = 112;
+const y0 = 150;
+const dy = 52;
+const xP = prozesse.map((_, i) => 304 + i * 62);
+const xBalken = 446;
+const px = 1.3;
+const xPanel = 700;
+const hoehe = y0 + je.length * dy + 20;
+
+// ---- schmal ------------------------------------------------------------------------------------------------------
+const wichtigFuer = (a: (typeof je)[number]) => a.prozesse.map((p) => prozesse.find((x) => x.id === p)!.name).join(' und ');
+let sy = 58;
+const sZeilen = je.map((a) => {
+	const name = umbrechen(a.name, 30);
+	const meta = umbrechen(`${a.kategorie}, wichtig für ${wichtigFuer(a)}`, 44);
+	const y = sy;
+	sy += name.length * 18 + meta.length * 17 + 36;
+	return { a, name, meta, y };
+});
+const sPanel = sy + 10;
+const sText = (t: string) => umbrechen(t, 42);
+const sSumme = sText(`Summe der Einzelwerte: ${n(summe)}, davon ${doppelt} doppelt gezählt`);
+const sDazu = sText(`Dazu für jeden Informationsverbund: ${n(ohne)}`);
+const sZus = sText(`Zusammen, wenn beide Stufen gelten: ${n(insgesamt)} von ${n(zahlen.gesamt)}`);
+const sImPaket = sText(`im Paket aus den Kategorien: ${z.vereinigung.standard} Standard, ${z.vereinigung.erhoeht} erhöht`);
+const sHoehe = sPanel + 70 + sImPaket.length * 19 + 20 + (sSumme.length + sDazu.length + sZus.length) * 19 + 60;
+---
+
+<MethodikAbb id="beispiel">
+	<Fragment slot="titel">
+		{je.length} Assets bringen {n(summe)} Anforderungen mit. Ins Paket kommen {n(paket)}, denn jede Anforderung zählt nur einmal.
+	</Fragment>
+
+	<svg class="mk-breit" viewBox={`0 0 880 ${hoehe}`} aria-labelledby="mkb-t mkb-d">
+		<title id="mkb-t">Tannenhof: zehn Assets und das Anforderungspaket</title>
+		<desc id="mkb-d">
+			Die Zahlen gelten für den erfundenen Pflegedienst. Je Asset die Kategorie und die Anforderungen im Katalog, getrennt nach
+			Sicherheitsstufe: {je.map((a) => `${a.name}, ${a.kategorie}: ${a.standard} Standard und ${a.erhoeht} erhöht, wichtig für ${a.prozesse.map((p) => prozesse.find((x) => x.id === p)!.name).join(' und ')}`).join('; ')}.
+			Zusammen sind es {n(summe)}, ohne Doppelzählung {n(paket)} ({z.vereinigung.standard} Standard, {z.vereinigung.erhoeht} erhöht). Dazu kommen {n(ohne)}
+			Anforderungen, die für jeden Informationsverbund gelten, insgesamt {n(insgesamt)} von {n(zahlen.gesamt)}.
+		</desc>
+
+		{
+			prozesse.map((p, i) => (
+				<g>
+					<line x1={xP[i]} y1={yKopf - 6} x2={xP[i]} y2={y0 - 30} class="mk-haar" />
+					<text x={xP[i] - 4} y={yKopf - 14} transform={`rotate(-38 ${xP[i] - 4} ${yKopf - 14})`} class="mk-beschriftung mk-stark">{p.name}</text>
+				</g>
+			))
+		}
+		<text x={xBalken} y={yKopf - 30} class="mk-leise-text">Anforderungen im Katalog</text>
+		<g>
+			<rect x={xBalken} y={yKopf - 18} width="14" height="9" class="mk-balken-std" />
+			<text x={xBalken + 20} y={yKopf - 9} class="mk-leise-text">Standardstufe</text>
+			<rect x={xBalken + 130} y={yKopf - 18} width="14" height="9" class="mk-balken-erh" />
+			<text x={xBalken + 150} y={yKopf - 9} class="mk-leise-text">erhöhte Stufe</text>
+		</g>
+
+		{
+			je.map((a, i) => {
+				const y = y0 + i * dy;
+				const name = umbrechen(a.name, 34);
+				return (
+					<g>
+						<line x1="0" y1={y - 22} x2={xBalken + maxGesamt * px + 50} y2={y - 22} class="mk-haar" />
+						<text x="0" y={y} class="mk-beschriftung mk-stark">
+							{name.map((t, k) => <tspan x="0" dy={k === 0 ? 0 : 18}>{t}</tspan>)}
+						</text>
+						<text x="0" y={y + name.length * 18} class="mk-leise-text">{a.kategorie}</text>
+						{prozesse.map((p, k) => a.prozesse.includes(p.id) && <circle cx={xP[k]} cy={y - 5} r="5" class="mk-punkt-tinte" />)}
+						<rect x={xBalken} y={y - 14} width={a.standard * px} height="10" class="mk-balken-std" />
+						<rect x={xBalken + a.standard * px} y={y - 14} width={a.erhoeht * px} height="10" class="mk-balken-erh" />
+						<text x={xBalken + a.gesamt * px + 10} y={y - 4} class="mk-ziffer">{a.gesamt}</text>
+					</g>
+				);
+			})
+		}
+		<line x1="0" y1={y0 + je.length * dy - 22} x2={xBalken + maxGesamt * px + 50} y2={y0 + je.length * dy - 22} class="mk-haar" />
+
+		<line x1={xPanel - 20} y1="30" x2={xPanel - 20} y2={hoehe - 16} class="mk-haar" />
+		<text x={xPanel} y="50" class="mk-leise-text">Im Paket aus den Kategorien</text>
+		<text x={xPanel} y="112" class="mk-gross">{n(paket)}</text>
+		<text x={xPanel} y="138" class="mk-leise-text">{z.vereinigung.standard} Standard, {z.vereinigung.erhoeht} erhöht</text>
+
+		<text x={xPanel} y="196" class="mk-leise-text">Summe der {je.length} Einzelwerte</text>
+		<text x={xPanel} y="228" class="mk-ziffer mk-ruhig-ziffer">{n(summe)}</text>
+		<text x={xPanel} y="252" class="mk-leise-text">{doppelt} davon doppelt gezählt</text>
+
+		<text x={xPanel} y="318" class="mk-leise-text">Dazu für jeden</text>
+		<text x={xPanel} y="336" class="mk-leise-text">Informationsverbund</text>
+		<text x={xPanel} y="368" class="mk-ziffer mk-ruhig-ziffer">{n(ohne)}</text>
+		<text x={xPanel} y="392" class="mk-leise-text">{z.ohne_kategorie.standard} Standard, {z.ohne_kategorie.erhoeht} erhöht</text>
+
+		<text x={xPanel} y="458" class="mk-leise-text">Zusammen, wenn beide</text>
+		<text x={xPanel} y="476" class="mk-leise-text">Stufen gelten</text>
+		<text x={xPanel} y="508" class="mk-ziffer">{n(insgesamt)} <tspan class="mk-leise-text">von {n(zahlen.gesamt)}</tspan></text>
+	</svg>
+
+	<svg class="mk-schmal" viewBox={`0 0 340 ${sHoehe}`} aria-labelledby="mkb-t2 mkb-d2">
+		<title id="mkb-t2">Tannenhof: zehn Assets und das Anforderungspaket</title>
+		<desc id="mkb-d2">
+			Je Asset die Kategorie und die Zahl der Anforderungen im Katalog: {je.map((a) => `${a.name}, ${a.kategorie}: ${a.gesamt}`).join('; ')}. Zusammen sind es
+			{n(summe)}, ohne Doppelzählung {n(paket)}. Dazu {n(ohne)} für jeden Informationsverbund, insgesamt {n(insgesamt)} von {n(zahlen.gesamt)}, wenn beide
+			Sicherheitsstufen gelten.
+		</desc>
+		<text x="0" y="14" class="mk-leise-text">Balken: gefüllt Standardstufe, offen erhöhte Stufe</text>
+		{
+			sZeilen.map(({ a, name, meta, y }) => (
+				<g>
+					<line x1="0" y1={y - 20} x2="340" y2={y - 20} class="mk-haar" />
+					<text x="0" y={y} class="mk-beschriftung mk-stark">
+						{name.map((t, k) => <tspan x="0" dy={k === 0 ? 0 : 18}>{t}</tspan>)}
+					</text>
+					<text x="340" y={y} text-anchor="end" class="mk-ziffer">{a.gesamt}</text>
+					<text x="0" y={y + name.length * 18} class="mk-leise-text">
+						{meta.map((t, k) => <tspan x="0" dy={k === 0 ? 0 : 17}>{t}</tspan>)}
+					</text>
+					<rect x="0" y={y + name.length * 18 + meta.length * 17 + 4} width={a.standard * 2.2} height="6" class="mk-balken-std" />
+					<rect x={a.standard * 2.2} y={y + name.length * 18 + meta.length * 17 + 4} width={a.erhoeht * 2.2} height="6" class="mk-balken-erh" />
+				</g>
+			))
+		}
+		<line x1="0" y1={sPanel - 10} x2="340" y2={sPanel - 10} class="mk-linie-gold" />
+		<text x="0" y={sPanel + 60} class="mk-gross">{n(paket)}</text>
+		<text x="0" y={sPanel + 88} class="mk-leise-text">
+			{sImPaket.map((t, k) => <tspan x="0" dy={k === 0 ? 0 : 19}>{t}</tspan>)}
+		</text>
+		{
+			(() => {
+				let y = sPanel + 88 + sImPaket.length * 19 + 28;
+				return [sSumme, sDazu, sZus].map((zeilen) => {
+					const el = (
+						<text x="0" y={y} class="mk-beschriftung">
+							{zeilen.map((t, k) => <tspan x="0" dy={k === 0 ? 0 : 19}>{t}</tspan>)}
+						</text>
+					);
+					y += zeilen.length * 19 + 14;
+					return el;
+				});
+			})()
+		}
+	</svg>
+
+	<Fragment slot="unterschrift">
+		{fakten.beispiel.name} ist erfunden ({fakten.beispiel.kurz}); es ist nicht das Beispiel des BSI. Die Zahlen sind echt: Sie zählen die Anforderungen der
+		Kategorien im Katalog. Welche der beiden Sicherheitsstufen für ein Asset gilt, hängt vom Schutzbedarf ab und ist hier nicht entschieden; darum stehen
+		beide getrennt.
+	</Fragment>
+</MethodikAbb>
+
+<style is:global>
+	.mk-abb .mk-balken-std {
+		fill: var(--sl-color-gray-3);
+	}
+	.mk-abb .mk-balken-erh {
+		fill: none;
+		stroke: var(--sl-color-gray-3);
+		stroke-width: 1;
+	}
+	.mk-abb .mk-ruhig-ziffer {
+		fill: var(--sl-color-gray-2);
+	}
+</style>

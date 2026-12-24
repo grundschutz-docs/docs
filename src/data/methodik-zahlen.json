@@ -325,5 +325,71 @@
 			"geerbt": 37,
 			"anwendbar": 41
 		}
-	]
+	],
+	"beispiel": {
+		"assets": [
+			{
+				"kategorie": "Serverräume",
+				"standard": 39,
+				"erhoeht": 34
+			},
+			{
+				"kategorie": "Webanwendungen",
+				"standard": 67,
+				"erhoeht": 24
+			},
+			{
+				"kategorie": "Mobile Endgeräte",
+				"standard": 72,
+				"erhoeht": 40
+			},
+			{
+				"kategorie": "Cloud-Dienste",
+				"standard": 78,
+				"erhoeht": 30
+			},
+			{
+				"kategorie": "Externe Netzanschlüsse",
+				"standard": 39,
+				"erhoeht": 11
+			},
+			{
+				"kategorie": "Dateiserver",
+				"standard": 62,
+				"erhoeht": 22
+			},
+			{
+				"kategorie": "Gebäude",
+				"standard": 35,
+				"erhoeht": 27
+			},
+			{
+				"kategorie": "Mitarbeitende",
+				"standard": 80,
+				"erhoeht": 13
+			},
+			{
+				"kategorie": "E-Mail",
+				"standard": 79,
+				"erhoeht": 26
+			},
+			{
+				"kategorie": "IT-Systeme",
+				"standard": 67,
+				"erhoeht": 30
+			}
+		],
+		"summe": {
+			"standard": 618,
+			"erhoeht": 257
+		},
+		"vereinigung": {
+			"standard": 382,
+			"erhoeht": 150
+		},
+		"ohne_kategorie": {
+			"standard": 322,
+			"erhoeht": 46
+		}
+	}
 }

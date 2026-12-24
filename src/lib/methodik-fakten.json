@@ -489,6 +489,13 @@
 			"katalog": false,
 			"kurz": "Die Methodik auf einer Seite",
 			"seite": "spickzettel"
+		},
+		"beispiel": {
+			"nr": 13,
+			"quelle": "Kapitel 3.4, 3.4.2",
+			"katalog": true,
+			"kurz": "Tannenhof: zehn Assets, ein Paket",
+			"seite": "beispiel"
 		}
 	},
 	"geschaeftsprozess": {
@@ -722,5 +729,96 @@
 			"name": "Risikobetrachtung",
 			"kap": "4.2"
 		}
+	},
+	"beispiel": {
+		"name": "Tannenhof Pflegedienste gGmbH",
+		"kurz": "erfundener ambulanter Pflegedienst, 60 Beschäftigte, ein Standort",
+		"prozesse": [
+			{
+				"id": "pflege",
+				"name": "Pflegedokumentation",
+				"schutz": "Vertraulichkeit hoch, Integrität und Verfügbarkeit normal"
+			},
+			{
+				"id": "dienst",
+				"name": "Dienstplanung",
+				"schutz": "alles normal"
+			}
+		],
+		"assets": [
+			{
+				"name": "Serverraum der Zentrale",
+				"kategorie": "Serverräume",
+				"prozesse": [
+					"pflege",
+					"dienst"
+				]
+			},
+			{
+				"name": "Pflege-Software (Webanwendung)",
+				"kategorie": "Webanwendungen",
+				"prozesse": [
+					"pflege"
+				]
+			},
+			{
+				"name": "Tablets der Pflegekräfte",
+				"kategorie": "Mobile Endgeräte",
+				"prozesse": [
+					"pflege"
+				]
+			},
+			{
+				"name": "Dienstplan im Cloud-Dienst",
+				"kategorie": "Cloud-Dienste",
+				"prozesse": [
+					"dienst"
+				]
+			},
+			{
+				"name": "Internetanschluss",
+				"kategorie": "Externe Netzanschlüsse",
+				"prozesse": [
+					"pflege",
+					"dienst"
+				]
+			},
+			{
+				"name": "Dateiserver der Verwaltung",
+				"kategorie": "Dateiserver",
+				"prozesse": [
+					"dienst"
+				]
+			},
+			{
+				"name": "Verwaltungsgebäude",
+				"kategorie": "Gebäude",
+				"prozesse": [
+					"pflege",
+					"dienst"
+				]
+			},
+			{
+				"name": "Pflegekräfte",
+				"kategorie": "Mitarbeitende",
+				"prozesse": [
+					"pflege"
+				]
+			},
+			{
+				"name": "E-Mail",
+				"kategorie": "E-Mail",
+				"prozesse": [
+					"dienst"
+				]
+			},
+			{
+				"name": "Altgerät: Dokumentenscanner",
+				"kategorie": "IT-Systeme",
+				"prozesse": [
+					"pflege"
+				]
+			}
+		]
 	}
 }
