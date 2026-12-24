@@ -42,19 +42,19 @@ const istHub = eintrag.art === 'hub';
 		<dl class="mk-steckbrief">
 			{phasen.length > 0 && (
 				<div>
-					<dt>Phase im Kreislauf</dt>
-					<dd>{phasen.join(' und ')} (PDCA)</dd>
+					<dt>Phase</dt>
+					<dd>{phasen.join(' und ')}</dd>
 				</div>
 			)}
 			{kapitel.length > 0 && (
 				<div>
-					<dt>Im Standard 300-1</dt>
+					<dt>Im Standard</dt>
 					<dd>{kapitel.map((k) => (/^\d/.test(k) ? `Kapitel ${k}` : k)).join(', ')}</dd>
 				</div>
 			)}
 			{praktiken.length > 0 && (
 				<div>
-					<dt>Im Katalog</dt>
+					<dt>Im Katalog, unsere Zuordnung</dt>
 					<dd>
 						{praktiken.map((p, i) => (
 							<>
@@ -62,7 +62,6 @@ const istHub = eintrag.art === 'hub';
 								<a href={`/grundschutzpp/${p.toLowerCase()}/`}>{p}</a>
 							</>
 						))}
-						<span class="mk-hinweis"> (Zuordnung von uns, keine Angabe des BSI)</span>
 					</dd>
 				</div>
 			)}
@@ -86,36 +85,29 @@ const istHub = eintrag.art === 'hub';
 		color: var(--sl-color-gray-2);
 		margin-bottom: 0.75rem;
 	}
+	/* Kein Kasten: zwei feine Linien, die Werte in der Schrift der Überschriften. Starlight setzt Abstände für Fließtext
+	   (.sl-markdown-content ... + ...), im Steckbrief gelten unsere, darum !important. */
 	.mk-steckbrief {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem 2rem;
-		margin: 0 0 1.5rem;
-		padding: 0.75rem 1rem;
-		border: 1px solid var(--sl-color-gray-5);
-		border-radius: 0.25rem;
-		background: var(--sl-color-gray-6);
-		font-size: var(--sl-text-sm);
+		gap: 0.5rem 3rem;
+		margin: 0 0 2rem;
+		padding: 0.9rem 0 1rem;
+		border-block: 1px solid var(--sl-color-gray-5);
 	}
-	/* Starlight setzt Abstände und Einrückung für Fließtext (.sl-markdown-content ... + ...); im Steckbrief gelten
-	   unsere, darum !important. */
 	.mk-steckbrief > div {
 		margin: 0 !important;
 	}
 	.mk-steckbrief dt {
 		margin: 0 !important;
+		font-size: var(--sl-text-sm);
 		color: var(--sl-color-gray-2);
-		font-size: var(--sl-text-xs);
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
 	}
 	.mk-steckbrief dd {
-		margin: 0.15rem 0 0 !important;
+		margin: 0.1rem 0 0 !important;
 		padding: 0;
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-size: var(--sl-text-lg);
 		color: var(--sl-color-white);
-	}
-	.mk-hinweis {
-		color: var(--sl-color-gray-2);
-		font-size: var(--sl-text-xs);
 	}
 </style>

@@ -1,0 +1,292 @@
+---
+// Paketfluss: "Was gilt für jeden Informationsverbund, und was hängt an den Assets?" (Standard 300-1, 3.4).
+// Eigene Zeichnung im Stil einer Bauzeichnung (arbeit/DESIGN-methodik.md): feine Linien, direkte Beschriftung, ein
+// einziger goldener Körper. Alle Zahlen kommen aus src/data/methodik-zahlen.json (Generator), keine ist getippt.
+// Zwei Zeichnungen aus derselben Datenlage: breit (Bänder) und schmal (Balken mit Maßlinien). Eine skalierte
+// Zeichnung würde auf dem Handy zu klein; die Beschriftung bleibt in beiden in lesbarer Größe.
+import zahlen from '../data/methodik-zahlen.json';
+
+const { paket, gesamt } = zahlen;
+const immer = paket.methodik + paket.risiko + paket.ohne_kategorie;
+const bedingt = paket.mit_kategorie;
+const beispiel = zahlen.kategorien.find((k) => k.name === 'Webserver');
+if (!beispiel) throw new Error('MethodikPaketfluss: Beispielkategorie "Webserver" fehlt in den Zahlen');
+const de = (n: number) => n.toLocaleString('de-DE');
+const methodikRisiko = paket.methodik + paket.risiko;
+
+// ---- breit: Bänder ------------------------------------------------------------------------------------------
+const G = 3; // Fuge zwischen den Teilen des Balkens
+const H = 262;
+const top = 28;
+const einheit = (H - 2 * G) / gesamt;
+const hM = methodikRisiko * einheit;
+const hO = paket.ohne_kategorie * einheit;
+const hK = bedingt * einheit;
+const yM = top;
+const yO = yM + hM + G;
+const yK = yO + hO + G;
+const barX = 262;
+const barB = 24;
+const blockX = 520;
+const blockB = 32;
+const versatz = 56; // das bedingte Band sinkt unter das goldene
+const yC = yO + hO + versatz;
+const breitH = Math.ceil(yC + hK + 24);
+const mitte = (barX + barB + blockX) / 2;
+const band = (x1: number, y1: number, h: number, x2: number, y2: number) =>
+	`M${x1},${y1} C${mitte},${y1} ${mitte},${y2} ${x2},${y2} L${x2},${y2 + h} C${mitte},${y2 + h} ${mitte},${y1 + h} ${x1},${y1 + h} Z`;
+const x1 = barX + barB;
+const textX = blockX + blockB + 26;
+
+// ---- schmal: Balken mit Maßlinien -----------------------------------------------------------------------------
+const SB = 340;
+const sEinheit = (SB - 2 * G) / gesamt;
+const wM = methodikRisiko * sEinheit;
+const wO = paket.ohne_kategorie * sEinheit;
+const wK = bedingt * sEinheit;
+const sY = 14;
+const sH = 24;
+const sXO = wM + G;
+const sXK = sXO + wO + G;
+const mass1 = sY + sH + 18;
+const sGold = wM + G + wO; // Breite des goldenen Teils
+---
+
+<figure class="mk-fluss">
+	<p class="mk-bildtitel">
+		<span class="mk-zahl">{de(immer)}</span> Anforderungen kommen in jedes Paket,{' '}
+		bis zu <span class="mk-zahl mk-zahl-ruhig">{de(bedingt)}</span> hängen an deinen Assets.
+	</p>
+
+	<svg class="mk-breit" viewBox={`0 0 880 ${breitH}`} role="img" aria-labelledby="mkf-t mkf-d">
+		<title id="mkf-t">Wie sich die {de(gesamt)} Anforderungen des Katalogs aufteilen</title>
+		<desc id="mkf-d">
+			Von {de(gesamt)} Anforderungen gehören {de(methodikRisiko)} zur Methodik und zum Risikomanagement und {de(paket.ohne_kategorie)}
+			haben keine Zielobjektkategorie. Diese {de(immer)} kommen in jedes Anforderungspaket, unabhängig von den Assets. {de(bedingt)} Anforderungen
+			haben eine Zielobjektkategorie. Welche davon gelten, hängt von den Assets ab. Ein Webserver bringt {de(beispiel.anwendbar)} mit.
+		</desc>
+		<defs>
+			<pattern id="mkf-schraffur-b" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+				<line x1="0" y1="0" x2="0" y2="7" class="mk-haar" />
+			</pattern>
+		</defs>
+
+		<!-- Balken des Katalogs -->
+		<rect x={barX} y={yM} width={barB} height={hM} class="mk-gold-leicht mk-kontur-gold" />
+		<rect x={barX} y={yO} width={barB} height={hO} class="mk-gold-leicht mk-kontur-gold" />
+		<rect x={barX} y={yK} width={barB} height={hK} class="mk-leer mk-strich" />
+		<rect x={barX} y={yK} width={barB} height={hK} fill="url(#mkf-schraffur-b)" class="mk-leise" />
+
+		<!-- Beschriftung links, an den Balken gesetzt -->
+		<g class="mk-beschriftung" text-anchor="end">
+			<text x={barX - 16} y={yM + hM / 2} dominant-baseline="central">
+				<tspan class="mk-ziffer">{de(methodikRisiko)}</tspan><tspan dx="10">Methodik und Risiko</tspan>
+			</text>
+			<text x={barX - 16} y={yO + hO / 2} dominant-baseline="central">
+				<tspan class="mk-ziffer">{de(paket.ohne_kategorie)}</tspan><tspan dx="10">ohne Zielobjektkategorie</tspan>
+			</text>
+			<text x={barX - 16} y={yK + hK / 2} dominant-baseline="central">
+				<tspan class="mk-ziffer">{de(bedingt)}</tspan><tspan dx="10">mit Zielobjektkategorie</tspan>
+			</text>
+		</g>
+
+		<!-- Bänder -->
+		<path d={band(x1, yM, hM, blockX, top)} class="mk-gold-leicht" />
+		<path d={band(x1, yO, hO, blockX, top + hM + G)} class="mk-gold-leicht" />
+		<path d={band(x1, yK, hK, blockX, yC)} class="mk-leer mk-strich" />
+		<path d={band(x1, yK, hK, blockX, yC)} fill="url(#mkf-schraffur-b)" class="mk-leise" />
+
+		<!-- Ziele -->
+		<rect x={blockX} y={top} width={blockB} height={hM + G + hO} class="mk-gold" />
+		<rect x={blockX} y={yC} width={blockB} height={hK} class="mk-leer mk-strich" />
+		<rect x={blockX} y={yC} width={blockB} height={hK} fill="url(#mkf-schraffur-b)" class="mk-leise" />
+
+		<!-- Aussage rechts -->
+		<text x={textX} y={top + 50} class="mk-gross">{de(immer)}</text>
+		<text x={textX} y={top + 80} class="mk-beschriftung mk-stark">kommen in jedes Paket</text>
+		<text x={textX} y={top + 102} class="mk-beschriftung mk-leise-text">Unabhängig von deinen Assets.</text>
+
+		<text x={textX} y={yC + 50} class="mk-gross mk-gross-ruhig">
+			<tspan class="mk-klein">bis zu</tspan><tspan dx="10">{de(bedingt)}</tspan>
+		</text>
+		<text x={textX} y={yC + 80} class="mk-beschriftung mk-stark">hängen an deinen Assets</text>
+		<text x={textX} y={yC + 102} class="mk-beschriftung mk-leise-text">Ein Webserver allein bringt {de(beispiel.anwendbar)} mit,</text>
+		<text x={textX} y={yC + 121} class="mk-beschriftung mk-leise-text">davon {de(beispiel.geerbt)} von übergeordneten Kategorien.</text>
+	</svg>
+
+	<svg class="mk-schmal" viewBox={`0 0 ${SB} 408`} role="img" aria-labelledby="mkf-t2 mkf-d2">
+		<title id="mkf-t2">Wie sich die {de(gesamt)} Anforderungen des Katalogs aufteilen</title>
+		<desc id="mkf-d2">
+			Von {de(gesamt)} Anforderungen kommen {de(immer)} in jedes Paket: {de(methodikRisiko)} aus Methodik und
+			Risikomanagement und {de(paket.ohne_kategorie)} ohne Zielobjektkategorie. {de(bedingt)} haben eine Zielobjektkategorie und
+			hängen an den Assets. Ein Webserver bringt {de(beispiel.anwendbar)} mit.
+		</desc>
+		<defs>
+			<pattern id="mkf-schraffur-s" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+				<line x1="0" y1="0" x2="0" y2="7" class="mk-haar" />
+			</pattern>
+		</defs>
+
+		<rect x="0" y={sY} width={wM} height={sH} class="mk-gold-leicht mk-kontur-gold" />
+		<rect x={sXO} y={sY} width={wO} height={sH} class="mk-gold-leicht mk-kontur-gold" />
+		<rect x={sXK} y={sY} width={wK} height={sH} class="mk-leer mk-strich" />
+		<rect x={sXK} y={sY} width={wK} height={sH} fill="url(#mkf-schraffur-s)" class="mk-leise" />
+
+		<!-- Maßlinien -->
+		<g class="mk-mass-gold">
+			<line x1="0" y1={mass1} x2={sGold} y2={mass1} />
+			<line x1="0" y1={mass1 - 5} x2="0" y2={mass1 + 5} />
+			<line x1={sGold} y1={mass1 - 5} x2={sGold} y2={mass1 + 5} />
+		</g>
+		<g class="mk-mass-ruhig">
+			<line x1={sXK} y1={mass1} x2={SB} y2={mass1} />
+			<line x1={sXK} y1={mass1 - 5} x2={sXK} y2={mass1 + 5} />
+			<line x1={SB} y1={mass1 - 5} x2={SB} y2={mass1 + 5} />
+		</g>
+
+		<text x="0" y="112" class="mk-gross">{de(immer)}</text>
+		<text x="0" y="140" class="mk-beschriftung mk-stark">kommen in jedes Paket</text>
+		<text x="0" y="162" class="mk-beschriftung mk-leise-text">
+			<tspan class="mk-ziffer">{de(methodikRisiko)}</tspan><tspan dx="6">Methodik und Risiko</tspan>
+		</text>
+		<text x="0" y="184" class="mk-beschriftung mk-leise-text">
+			<tspan class="mk-ziffer">{de(paket.ohne_kategorie)}</tspan><tspan dx="6">ohne Zielobjektkategorie</tspan>
+		</text>
+
+		<line x1="0" y1="214" x2={SB} y2="214" class="mk-haar" />
+
+		<text x="0" y="276" class="mk-gross mk-gross-ruhig">
+			<tspan class="mk-klein">bis zu</tspan><tspan dx="8">{de(bedingt)}</tspan>
+		</text>
+		<text x="0" y="304" class="mk-beschriftung mk-stark">hängen an deinen Assets</text>
+		<text x="0" y="326" class="mk-beschriftung mk-leise-text">Ein Webserver allein bringt {de(beispiel.anwendbar)} mit,</text>
+		<text x="0" y="346" class="mk-beschriftung mk-leise-text">davon {de(beispiel.geerbt)} von übergeordneten Kategorien.</text>
+	</svg>
+
+	<figcaption>
+		Katalog, Stand {zahlen.stand.split('-').reverse().join('.')}, {de(gesamt)} Anforderungen. Nach Kapitel 3.4 des Standards,
+		eigene Zeichnung. Welche der {de(bedingt)} gelten, entscheiden die Zielobjektkategorien der Assets. Die {de(immer)} gehören nach dem Standard immer ins Paket (3.4.1).
+	</figcaption>
+</figure>
+
+<style>
+	.mk-fluss {
+		margin: 2.5rem 0;
+	}
+	.mk-bildtitel {
+		margin: 0 0 1.25rem;
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-size: var(--sl-text-xl);
+		line-height: 1.3;
+		color: var(--sl-color-white);
+		max-width: 38rem;
+	}
+	.mk-zahl {
+		color: var(--sl-color-accent);
+		font-variant-numeric: lining-nums;
+	}
+	.mk-zahl-ruhig {
+		color: var(--sl-color-gray-2);
+	}
+	svg {
+		display: block;
+		width: 100%;
+		height: auto;
+		overflow: visible;
+	}
+	.mk-schmal {
+		display: none;
+		max-width: 24rem;
+	}
+	@media (max-width: 40rem) {
+		.mk-breit {
+			display: none;
+		}
+		.mk-schmal {
+			display: block;
+		}
+	}
+
+	/* Flächen und Linien */
+	.mk-gold {
+		fill: var(--sl-color-accent);
+	}
+	.mk-gold-leicht {
+		fill: var(--sl-color-accent);
+		fill-opacity: 0.22;
+	}
+	.mk-kontur-gold {
+		stroke: var(--sl-color-accent);
+		stroke-width: 1;
+	}
+	.mk-leer {
+		fill: none;
+	}
+	.mk-strich {
+		stroke: var(--sl-color-gray-3);
+		stroke-width: 1;
+		stroke-dasharray: 4 4;
+	}
+	.mk-haar {
+		stroke: var(--sl-color-gray-4);
+		stroke-width: 1;
+	}
+	.mk-leise {
+		opacity: 0.8;
+	}
+	.mk-mass-gold line {
+		stroke: var(--sl-color-accent);
+		stroke-width: 1;
+	}
+	.mk-mass-ruhig line {
+		stroke: var(--sl-color-gray-3);
+		stroke-width: 1;
+		stroke-dasharray: 4 4;
+	}
+	.mk-mass-ruhig line:nth-child(n + 2) {
+		stroke-dasharray: none;
+	}
+
+	/* Schrift */
+	text {
+		font-family: var(--sl-font);
+	}
+	.mk-beschriftung {
+		font-size: 15px;
+		fill: var(--sl-color-gray-1);
+	}
+	.mk-stark {
+		fill: var(--sl-color-white);
+		font-weight: 600;
+	}
+	.mk-leise-text {
+		fill: var(--sl-color-gray-2);
+		font-size: 14px;
+	}
+	.mk-ziffer {
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-size: 17px;
+		font-variant-numeric: lining-nums tabular-nums;
+		fill: var(--sl-color-white);
+	}
+	.mk-gross {
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-size: 56px;
+		font-variant-numeric: lining-nums;
+		fill: var(--sl-color-accent);
+	}
+	.mk-gross-ruhig {
+		fill: var(--sl-color-gray-1);
+	}
+	.mk-klein {
+		font-family: var(--sl-font);
+		font-size: 16px;
+		fill: var(--sl-color-gray-2);
+	}
+	figcaption {
+		margin-top: 1rem;
+		max-width: 44rem;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-2);
+	}
+</style>

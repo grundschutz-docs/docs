@@ -58,7 +58,6 @@ class Bereich(unittest.TestCase):
         genannt = [(s["slug"] or "Überblick", k) for s in self.f["seiten"] for k in s.get("kapitel", [])]
         genannt += [(f"Schritt {s['nr']}", s["kapitel"]) for s in self.f["schritte"]]
         genannt += [(b["id"], b["kapitel"]) for b in self.f["begriffe"]]
-        genannt += [("weg:" + k["id"], k["kapitel"]) for k in self.f["weg"]]
         self.assertEqual([w for w in genannt if w[1] not in gueltig], [])
 
     def test_schritte(self):
@@ -66,23 +65,6 @@ class Bereich(unittest.TestCase):
         slugs = {s["slug"] for s in self.f["seiten"]}
         for s in self.f["schritte"]:
             self.assertIn(s["seite"], slugs, f"Schritt {s['nr']} ohne Seite")
-
-    def test_weg_zum_anforderungspaket(self):
-        """Die Stationen der Grafik: eindeutig, jede verlinkte Seite und jeder Anker im Glossar gibt es."""
-        ids = [k["id"] for k in self.f["weg"]]
-        self.assertEqual(len(ids), len(set(ids)))
-        self.assertEqual(len(ids), 6, "Der Weg im Standard (Kapitel 3.4) hat sechs Stationen")
-        self.assertEqual([k["id"] for k in self.f["weg"] if k.get("optional")], ["risikobetrachtung"])
-        slugs = {s["slug"] for s in self.f["seiten"]}
-        begriffe = {b["id"] for b in self.f["begriffe"]}
-        for k in self.f["weg"]:
-            self.assertTrue(k["titel"].strip() and k["text"].strip(), k["id"])
-            if k.get("ziel"):
-                seite, _, anker = k["ziel"].partition("#")
-                self.assertIn(seite.strip("/"), slugs, f"{k['id']}: Seite {seite} gibt es nicht")
-                if anker:
-                    self.assertEqual(seite, "glossar/")
-                    self.assertIn(anker, begriffe, f"{k['id']}: Begriff {anker} gibt es nicht")
 
     def test_begriffe(self):
         ids = [b["id"] for b in self.f["begriffe"]]

@@ -6126,6 +6126,68 @@ def handwritten_catalog_facts(catalog, mapping_data, stats):
     }
 
 
+def write_methodik_zahlen(catalog):
+    """Zahlen und Struktur fuer die Grafiken des Methodik-Bereichs: src/data/methodik-zahlen.json.
+
+    "paket": die Anforderungen in vier Gruppen (300-1, 3.4): Methodik-Anforderungen und Anforderungen ohne
+    Zielobjektkategorie gelten fuer jeden Informationsverbund, die mit Kategorie haengen an den Assets. Die
+    Gruppen muessen sich zur Gesamtzahl addieren, sonst bricht der Lauf ab (eine Zahl, die der Generator nicht
+    nachrechnen kann, wird nicht geschrieben).
+    "kategorien": je Zielobjektkategorie die direkt zugeordneten Anforderungen und die von den uebergeordneten
+    Kategorien geerbten (STM.2.1.4.1: ein Asset bekommt auch die Kategorien ueber seiner eigenen). "anwendbar" ist
+    die Summe, also was fuer ein Asset dieser Kategorie gilt.
+    """
+    controls = list(collect_controls(catalog))
+    praktik_von_id = praktik_je_anforderung(catalog)
+    mit = [c for c in controls if control_targets(c)]
+    ohne = [c for c in controls if not control_targets(c)]
+    gruppen = {
+        "methodik": sum(1 for c in ohne if praktik_von_id[c["id"]] in MANAGEMENT_CYCLE_IDS),
+        "risiko": sum(1 for c in ohne if praktik_von_id[c["id"]] in RISIKO_GROUPS),
+    }
+    gruppen["ohne_kategorie"] = len(ohne) - gruppen["methodik"] - gruppen["risiko"]
+    gruppen["mit_kategorie"] = len(mit)
+    if sum(gruppen.values()) != len(controls):
+        raise SystemExit(f"methodik-zahlen: die Gruppen ergeben {sum(gruppen.values())}, der Katalog hat {len(controls)}")
+
+    direkt = Counter(t for c in mit for t in set(control_targets(c)))
+    unbekannt = set(direkt) - set(TARGETS)
+    if unbekannt:
+        raise SystemExit(f"methodik-zahlen: Kategorien ohne Eintrag in der CSV des BSI: {sorted(unbekannt)}")
+
+    def vorfahren(name):
+        kette = []
+        while TARGETS[name]["parent"]:
+            name = TARGETS[name]["parent"]
+            kette.append(name)
+        return kette
+
+    # Je Anforderung die Menge ihrer Kategorien. Eine Anforderung gilt fuer eine Kategorie, wenn eine davon auf der
+    # Kategorie oder darueber liegt; mit Mengen statt Summen zaehlt sie nur einmal, auch wenn sie einer Kategorie
+    # und ihrer Elternkategorie zugleich zugeordnet ist (300-1, 3.4: jede Anforderung nur einmal im Paket).
+    kategorien_je_anforderung = [set(control_targets(c)) for c in mit]
+    kategorien = []
+    for name, info in TARGETS.items():
+        ahnen = {name, *vorfahren(name)}
+        anwendbar = sum(1 for ks in kategorien_je_anforderung if ks & ahnen)
+        kategorien.append({
+            "name": name,
+            "eltern": info["parent"],
+            "ebene": len(vorfahren(name)) + 1,
+            "direkt": direkt[name],
+            "geerbt": anwendbar - direkt[name],
+            "anwendbar": anwendbar,
+        })
+    daten = {
+        "stand": catalog["metadata"]["last-modified"][:10],
+        "gesamt": len(controls),
+        "paket": gruppen,
+        "kategorien": kategorien,
+    }
+    (DATA_OUT_DIR / "methodik-zahlen.json").write_text(json.dumps(daten, indent="\t", ensure_ascii=False) + "\n")
+    return daten
+
+
 def changelog_facts():
     """Zahlen zum Stand vom 2026-11-23 (93fbe83) aus changelog.json, fuer den Befund zum Aenderungsprotokoll. Der
     Eintrag aendert sich nicht mehr; die Pruefung haelt den Befund an der Datei fest, falls sie neu berechnet wird.
@@ -6725,6 +6787,7 @@ def main():
         catalog, control_index, by_baustein, all_mappings, params_by_id, baustein_links
     )
     write_status_data()
+    write_methodik_zahlen(catalog)
     write_bausteine_data(by_baustein, baustein_links)
     write_alte_anforderungen(all_mappings)
     changelog_stats = update_changelog(CATALOG_FILE, basethreats_by_id)
