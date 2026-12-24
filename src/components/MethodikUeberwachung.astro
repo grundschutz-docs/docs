@@ -22,7 +22,7 @@ const yZiel = 412;
 const xPfeil = 300;
 const xPlan = xB[2];
 const xRisiko = 800;
-const risikoZeilen = umbrechen(risiko.text, 27);
+const risikoZeilen = umbrechen(risiko.text, 22);
 
 // ---- schmal ------------------------------------------------------------------------------------------------------
 const sx = 36;
@@ -48,7 +48,7 @@ const schmalH = sZ + 98 + risikoSchmal.length * 19;
 ---
 
 <MethodikAbb id="ueberwachung">
-	<Fragment slot="titel">Die Ergebnisse von Schritt 4 und 5 speisen zwei Stellen: den Umsetzungsplan und die Risikobetrachtung.</Fragment>
+	<Fragment slot="titel">Schritt 4 und 5 speisen zwei Stellen: den Umsetzungsplan und die Risikobetrachtung.</Fragment>
 
 	<svg class="mk-breit" viewBox={`0 0 880 ${yZiel + 50}`} aria-labelledby="mku-t mku-d">
 		<title id="mku-t">Überwachung und Verbesserung im Zusammenhang</title>
@@ -150,7 +150,7 @@ const schmalH = sZ + 98 + risikoSchmal.length * 19;
 		}
 		<line x1="0" y1={sZ - 28} x2="340" y2={sZ - 28} class="mk-haar" />
 		<text x="0" y={sZ} class="mk-name"><tspan class="mk-nr">{plan.kap}</tspan><tspan dx="9">{plan.name}</tspan></text>
-		<text x="0" y={sZ + 20} class="mk-leise-text">aus 6.3 eingebettet</text>
+		<text x="0" y={sZ + 20} class="mk-leise-text">6.3: in den Plan aufgenommen</text>
 		<path d={`M0,${sZ + 44} H340`} class="mk-linie-gold" />
 		<text x="0" y={sZ + 76} class="mk-name"><tspan class="mk-nr">{risiko.kap}</tspan><tspan dx="9">{risiko.name}</tspan></text>
 		<text x="0" y={sZ + 98} class="mk-leise-text">
@@ -159,8 +159,9 @@ const schmalH = sZ + 98 + risikoSchmal.length * 19;
 	</svg>
 
 	<Fragment slot="unterschrift">
-		Das Modalverb steht nur dort, wo es das Kapitel prägt: In Schritt 4 verlangt allein das Monitoring (5.4) etwas verbindlich. Der Pfeil zeigt von Gruppe zu Gruppe,
-		nicht von Teil zu Teil. Ergebnisse aus Schritt 4 und 5 lösen laut Einleitung von Kapitel {risiko.quelle} einen Zyklus der Risikobetrachtung aus.
+		Die Modalverben sind in den Kapiteln gemischt; genannt ist, was ein Kapitel jeweils prägt, und nichts, wo der Text keines hat. Der Pfeil zeigt von Gruppe zu Gruppe, nicht von Teil
+		zu Teil. Schwachstellen und geänderte Bedrohungslagen lösen laut Einleitung von Kapitel {risiko.quelle} einen Zyklus der Risikobetrachtung aus; das Monitoring (5.4) verlangt dafür
+		Verfahren.
 	</Fragment>
 </MethodikAbb>
 

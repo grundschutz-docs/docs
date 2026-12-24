@@ -12,8 +12,9 @@ const gross = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 // ---- breit -------------------------------------------------------------------------------------------------------
 const xs = punkte.map((_, i) => 80 + i * 180);
-const yK = 56;
-const yMitte = 190;
+const leitungZeilen = umbrechen(leitung, 58);
+const yK = 72;
+const yMitte = 206;
 
 // ---- schmal ------------------------------------------------------------------------------------------------------
 const sy0 = 84;
@@ -23,21 +24,23 @@ const schmalH = sy0 + punkte.length * sd - 36;
 
 <MethodikAbb id="entscheidungen">
 	<Fragment slot="titel">
-		{gross(ziffer[punkte.length])} Entscheidungen liegen bei der Institutionsleitung, und sie kann ihre Verantwortung nicht delegieren.
+		Unter anderem diese {ziffer[punkte.length]} Entscheidungen liegen bei der Institutionsleitung, und die Verantwortung dafür kann sie nicht delegieren.
 	</Fragment>
 
-	<svg class="mk-breit" viewBox="0 0 880 300" aria-labelledby="mke2-t mke2-d">
+	<svg class="mk-breit" viewBox="0 0 880 316" aria-labelledby="mke2-t mke2-d">
 		<title id="mke2-t">Die fünf Entscheidungen der Institutionsleitung</title>
 		<desc id="mke2-d">
-			Die Arbeitsebene bereitet Entscheidungsvorlagen vor. Die Institutionsleitung trägt die für das ISMS relevanten Entscheidungen und gibt sie frei, die
-			Verantwortung kann nicht delegiert werden. Sie legt fest oder gibt frei: {punkte.map((p) => `${p.verb} ${p.was}`).join(', ')}.
+			Der Institutionsleitung werden Entscheidungsvorlagen vorgelegt. Sie trägt die für das ISMS relevanten Entscheidungen und gibt sie frei, die
+			Verantwortung kann nicht delegiert werden. Die Liste ist nicht abschließend. Sie legt fest oder gibt frei: {punkte.map((p) => `${p.verb} ${p.was}`).join(', ')}.
 		</desc>
 
 		<g>
 			<line x1={xs[0] - 50} y1={yK} x2={xs[xs.length - 1] + 50} y2={yK} class="mk-linie-gold" />
 			<line x1={xs[0] - 50} y1={yK} x2={xs[0] - 50} y2={yK + 12} class="mk-linie-gold" />
 			<line x1={xs[xs.length - 1] + 50} y1={yK} x2={xs[xs.length - 1] + 50} y2={yK + 12} class="mk-linie-gold" />
-			<text x={(xs[0] + xs[xs.length - 1]) / 2} y={yK - 16} text-anchor="middle" class="mk-beschriftung mk-stark">{leitung}</text>
+			<text x={(xs[0] + xs[xs.length - 1]) / 2} y={yK - 16 - (leitungZeilen.length - 1) * 19} text-anchor="middle" class="mk-beschriftung mk-stark">
+					{leitungZeilen.map((z, j) => <tspan x={(xs[0] + xs[xs.length - 1]) / 2} dy={j === 0 ? 0 : 19}>{z}</tspan>)}
+				</text>
 		</g>
 
 		{
@@ -53,7 +56,7 @@ const schmalH = sy0 + punkte.length * sd - 36;
 				</g>
 			))
 		}
-		<text x="0" y="294" class="mk-leise-text">Die Arbeitsebene bereitet für jede Entscheidung eine Vorlage vor.</text>
+		<text x="0" y="310" class="mk-leise-text">Der Leitung werden dazu Entscheidungsvorlagen vorgelegt.</text>
 	</svg>
 
 	<svg class="mk-schmal" viewBox={`0 0 340 ${schmalH}`} aria-labelledby="mke2-t2 mke2-d2">
@@ -75,8 +78,8 @@ const schmalH = sy0 + punkte.length * sd - 36;
 	</svg>
 
 	<Fragment slot="unterschrift">
-		Nach Kapitel {fakten.entscheidungen.kapitel} bekommt die Institutionsleitung Entscheidungsvorlagen zu diesen Themen. Die Verantwortung für das ISMS bleibt bei ihr.
-		Die Kapitel unter den Punkten sagen, wo der Standard den jeweiligen Inhalt beschreibt.
+		Nach Kapitel {fakten.entscheidungen.kapitel} werden der Institutionsleitung Entscheidungsvorlagen „insbesondere“ zu diesen Themen vorgelegt; die Liste ist nicht abschließend.
+		Die Verantwortung für die Umsetzung eines ISMS bleibt bei ihr. Die Kapitel unter den Punkten sagen, wo der Standard den jeweiligen Inhalt beschreibt.
 	</Fragment>
 </MethodikAbb>
 

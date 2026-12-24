@@ -267,7 +267,7 @@
 			"id": "sicherheitsniveau",
 			"begriff": "Sicherheitsniveau",
 			"kapitel": "3.4.2",
-			"text": "Jede Anforderung trägt eines der Niveaus „normal-SdT“ oder „erhöht“. Welche man auswählt, richtet sich nach dem Schutzbedarf des betrachteten Geschäftsprozesses. Anforderungen des Niveaus „erhöht“ enthalten das Modalverb KANN und sind optional."
+			"text": "Jede Anforderung trägt eines der Niveaus „normal-SdT“ oder „erhöht“. Welche man auswählt, richtet sich nach dem Schutzbedarf des betrachteten Geschäftsprozesses. Anforderungen des Niveaus „erhöht“ enthalten das Modalverb KANN und sind optional. „Erhöht“ ist nicht dasselbe wie hoher Schutzbedarf: Ein hoher Schutzbedarf verlangt eine eigene Risikobetrachtung, die Stufe „erhöht“ ist optional."
 		},
 		{
 			"id": "parameter",
@@ -544,7 +544,7 @@
 	},
 	"entscheidungen": {
 		"kapitel": "2.10",
-		"leitung": "Institutionsleitung: trägt die Entscheidungen und gibt sie frei, nicht delegierbar",
+		"leitung": "Institutionsleitung: trägt die für das ISMS relevanten Entscheidungen und gibt sie frei; die Verantwortung ist nicht delegierbar",
 		"punkte": [
 			{
 				"verb": "festlegen",
@@ -589,12 +589,12 @@
 			{
 				"kap": "4.3",
 				"name": "Umsetzung planen",
-				"notiz": "je Maßnahme: Anforderung, Datum, Person"
+				"notiz": "je Maßnahme: Anforderung, Datum, prüfende Person"
 			},
 			{
 				"kap": "4.4",
 				"name": "Zuständigkeiten und Fristen",
-				"notiz": "Leitung genehmigt"
+				"notiz": "Leitung gibt das Vorgehen frei"
 			},
 			{
 				"kap": "4.5",
@@ -608,7 +608,7 @@
 		},
 		"rueck": {
 			"kap": "6.3",
-			"text": "Korrekturen und Verbesserungen aus Schritt 5 fließen in den Plan zurück"
+			"text": "Der Korrektur- und Verbesserungsplan aus Schritt 5 wird in den Umsetzungsplan aufgenommen"
 		}
 	},
 	"ueberwachung": {
@@ -617,12 +617,12 @@
 			{
 				"kap": "5.1",
 				"name": "Leistungsbewertung",
-				"modal": ""
+				"modal": "erforderlich, teils sollte"
 			},
 			{
 				"kap": "5.2",
 				"name": "Internes Audit",
-				"modal": "überwiegend sollte"
+				"modal": "teils muss, überwiegend sollte"
 			},
 			{
 				"kap": "5.3",
@@ -632,12 +632,12 @@
 			{
 				"kap": "5.4",
 				"name": "Monitoring",
-				"modal": "muss"
+				"modal": "drei Verfahren: muss"
 			},
 			{
 				"kap": "5.5",
 				"name": "Validierung",
-				"modal": "überwiegend sollte"
+				"modal": "sollte"
 			}
 		],
 		"verbessern": [
@@ -649,7 +649,7 @@
 			{
 				"kap": "6.2",
 				"name": "Verbesserungspotenziale",
-				"modal": "kann"
+				"modal": "kann und sollte"
 			},
 			{
 				"kap": "6.3",
@@ -659,7 +659,7 @@
 			{
 				"kap": "6.4",
 				"name": "Evaluation",
-				"modal": ""
+				"modal": "sollte"
 			}
 		],
 		"plan": {
@@ -669,7 +669,7 @@
 		"risiko": {
 			"kap": "4.2",
 			"name": "Risikobetrachtung",
-			"text": "Ergebnisse aus Schritt 4 und 5 lösen einen Zyklus der Risikobetrachtung aus",
+			"text": "Schwachstellen und geänderte Bedrohungslagen lösen einen Zyklus der Risikobetrachtung aus",
 			"quelle": "6"
 		}
 	},
@@ -712,15 +712,15 @@
 				"kurz": ""
 			},
 			{
-				"name": "Auditergebnisse",
-				"kap": "5.2",
+				"name": "Auditberichte",
+				"kap": "5.2.2",
 				"schritt": 4,
 				"ausloeser": null,
 				"kurz": ""
 			}
 		],
 		"rueck": {
-			"text": "Schritt 5: Korrekturen und Verbesserungen fließen in den Plan zurück",
+			"text": "Schritt 5: Der Korrektur- und Verbesserungsplan wird in den Umsetzungsplan aufgenommen",
 			"kap": "6.3",
 			"von": 5,
 			"nach": 4

@@ -186,6 +186,25 @@ class Bereich(unittest.TestCase):
                          "Zahlen veraltet: Generator neu laufen lassen")
         self.assertEqual(next(a for a in bsp["assets"] if a["kategorie"] == "Serverräume")["prozesse"], list(ids and [p["id"] for p in bsp["prozesse"]]))
 
+    def test_aussagen_nach_dem_gegenlesen_gegen_den_standard(self):
+        """Korrekturen aus dem Gegenlesen gegen den Standardtext (2026-12-24), damit sie nicht zurückkehren:
+        2.10 nennt die Themen "insbesondere" (nicht abschließend), 4.3 verlangt die dokumentierende oder prüfende Person
+        (nicht die verantwortliche), die Vorschläge aus 6.3 gehen in einen eigenen Plan, der in den Umsetzungsplan
+        aufgenommen wird, und die Einleitung von Kapitel 6 nennt Schwachstellen und geänderte Bedrohungslagen."""
+        f = self.f
+        self.assertIn("relevanten", f["entscheidungen"]["leitung"])
+        komp = (ROOT / "src" / "components" / "MethodikEntscheidungen.astro").read_text(encoding="utf-8")
+        self.assertIn("Unter anderem", komp)
+        self.assertIn("nicht abschließend", komp)
+        notizen = {x["kap"]: x["notiz"] for x in f["umsetzung"]["stationen"]}
+        self.assertIn("prüfende Person", notizen["4.3"])
+        self.assertNotIn("verantwortlich", notizen["4.3"])
+        self.assertIn("Vorgehen", notizen["4.4"])
+        self.assertIn("Korrektur- und Verbesserungsplan", f["umsetzung"]["rueck"]["text"])
+        self.assertIn("Korrektur- und Verbesserungsplan", f["wirkung"]["rueck"]["text"])
+        self.assertIn("Schwachstellen", f["ueberwachung"]["risiko"]["text"])
+        self.assertEqual(f["ueberwachung"]["risiko"]["quelle"], "6")
+
     def test_umbruchfunktion_liefert_keine_leere_zeile(self):
         """Ein zu langes erstes Wort darf keine leere Zeile vorwegschieben (Fall "Kontinuierliche Verbesserung")."""
         text = (ROOT / "src" / "lib" / "zeichnen.ts").read_text(encoding="utf-8")
@@ -222,11 +241,11 @@ class Bereich(unittest.TestCase):
         self.assertEqual(k, ["4.1", "4.2", "4.3", "4.4", "4.5"])
 
     def test_ueberwachung_kapitel_5_und_6_vollstaendig(self):
-        """5.1 bis 5.5 und 6.1 bis 6.4 in dieser Reihenfolge; 5.4 ist der einzige "muss"-Block von Schritt 4."""
+        """5.1 bis 5.5 und 6.1 bis 6.4 in dieser Reihenfolge; die Modalverben sind je Kapitel gemischt, keines gilt als einziger "muss"-Block."""
         u = self.f["ueberwachung"]
         self.assertEqual([x["kap"] for x in u["pruefen"]], ["5.1", "5.2", "5.3", "5.4", "5.5"])
         self.assertEqual([x["kap"] for x in u["verbessern"]], ["6.1", "6.2", "6.3", "6.4"])
-        self.assertEqual([x["kap"] for x in u["pruefen"] if x["modal"] == "muss"], ["5.4"])
+        self.assertNotRegex(" ".join(x["modal"] for x in u["pruefen"]), r"einzig", "5.4 ist nicht der einzige muss-Block (5.2.1 hat auch müssen)")
 
     def test_begriffe(self):
         ids = [b["id"] for b in self.f["begriffe"]]
