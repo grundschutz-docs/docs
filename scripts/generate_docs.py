@@ -194,20 +194,23 @@ TIMELINE = [
         # nach der it-sa; die Bezeichnung beschreibt, sie ist kein Begriff des BSI.
         date(2026, 10, 30), date(2026, 12, 31),
         "Phase nach der Veröffentlichung von BSI-Standard 300-1",
-        "Das BSI hat die Methodik am 26.10.2026 als BSI-Standard 300-1 veröffentlicht. Schulungskonzepte hat das BSI am 14.12.2026 veröffentlicht, ein Anwendungsbeispiel hat es für Ende Januar 2027 angekündigt.",
+        "Das BSI hat die Methodik am 26.10.2026 als BSI-Standard 300-1 veröffentlicht. Schulungskonzepte hat das BSI im Dezember 2026 veröffentlicht, ein Anwendungsbeispiel hat es für Ende Januar 2027 angekündigt.",
         "phase after the publication of BSI Standard 300-1",
-        "The BSI published the methodology as BSI Standard 300-1 on 26 October 2026. The BSI published training concepts on 14 December 2026 and has announced a worked example for the end of January 2027.",
+        "The BSI published the methodology as BSI Standard 300-1 on 26 October 2026. The BSI published training concepts in December 2026 and has announced a worked example for the end of January 2027.",
         None, True,
     ),
     (
-        # Der Meilensteinplan nennt weiter "Mitte Dezember 2026". Veroeffentlicht ist es laut BSI-Seite
-        # "Schulungskonzept Grundschutz++" (Datum 14.12.2026, geprueft am 24.12.2026); der Plan selbst
-        # zieht das nicht nach, der Abgleich (check_bsi_milestones.py) meldet es also nicht.
+        # Der Meilensteinplan nennt weiter "Mitte Dezember 2026". Die drei Dokumente liegen auf der BSI-Seite
+        # "Schulungskonzept Grundschutz++" (Download-Seiten "Datum 14.12.2026"); in den PDFs steht "Version 1.0,
+        # 09.12.2026, Initiale Veroeffentlichung" (gelesen am 24.12.2026); die Dateien auf dem Server sind vom
+        # 21.12.2026 (Last-Modified). Wann sie zuerst oeffentlich waren, ist nicht belegt; darum steht hier
+        # das Datum der Download-Seiten und die Version, kein "veroeffentlicht am". Der Plan selbst zieht den
+        # Termin nicht nach; seit 2026-12-24 beobachtet check_bsi_milestones.py auch die Seiten darum.
         date(2026, 12, 14), date(2026, 12, 14),
         "Schulungskonzepte",
-        "Das BSI hat am 14.12.2026 das Schulungskonzept und das Curriculum Grundschutz++ sowie die Prüfungsbedingungen für den GS++-Praktiker veröffentlicht.",
+        "Das BSI bietet das Schulungskonzept und das Curriculum Grundschutz++ sowie die Prüfungsbedingungen für den GS++-Praktiker zum Download an, jeweils als Version 1.0 vom 09.12.2026. Die Download-Seiten tragen das Datum 14.12.2026.",
         "training concepts",
-        "On 14 December 2026 the BSI published the training concept and curriculum for Grundschutz++ and the exam conditions for the GS++ practitioner.",
+        "The BSI offers the Grundschutz++ training concept and curriculum and the exam conditions for the GS++ practitioner for download, each as version 1.0 of 9 December 2026. The download pages are dated 14 December 2026.",
         "14.12.2026", False,
     ),
     (

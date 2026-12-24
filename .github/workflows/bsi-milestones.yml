@@ -1,10 +1,13 @@
 name: BSI milestone plan
 
 # The timeline is transcribed by hand from the BSI's milestone plan. This job tells the
-# maintainer when the plan changes. It never edits the site.
+# maintainer when the plan changes, and when a page or document around it is new or changed
+# (the plan table does not say when a milestone is met: on 2026-12-14 the training documents
+# appeared as downloads while the table still said "Mitte Dezember"). It never edits the site.
 on:
   schedule:
-    - cron: '30 6 * * *'
+    # Every six hours: a document published in the morning should not wait a day.
+    - cron: '17 */6 * * *'
   workflow_dispatch:
   # Shows on a pull request that the BSI page can still be read from a GitHub runner.
   pull_request:
@@ -49,14 +52,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          title="BSI milestone plan changed"
+          title="BSI Grundschutz++ pages changed"
           open=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
           {
-            echo "The BSI milestone plan differs from the transcribed state."
+            echo "The BSI milestone plan or the pages and documents around it differ from the recorded state."
             echo
-            echo "1. Check the plan on bsi.bund.de."
-            echo "2. Adjust TIMELINE and BSI_MEILENSTEINE_STAND in scripts/generate_docs.py and run the generator."
-            echo "3. Run scripts/check_bsi_milestones.py --update and commit both."
+            echo "1. Check the plan and the changed pages on bsi.bund.de."
+            echo "2. A new or replaced document: download and read it (own empty folder), then decide what the site says. The BSI terms of use apply: https://www.bsi.bund.de/DE/Service/Nutzungsbedingungen/Nutzungsbedingungen_node.html"
+            echo "3. Adjust TIMELINE and BSI_MEILENSTEINE_STAND in scripts/generate_docs.py and run the generator."
+            echo "4. Run scripts/check_bsi_milestones.py --update and commit both."
             echo
             echo '```diff'
             cat diff.txt
