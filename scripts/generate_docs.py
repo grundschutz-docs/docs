@@ -163,7 +163,7 @@ BSI_MEILENSTEINE_URL = (
     "Standards-und-Zertifizierung/Grundschutz-in-der-Informationssicherheit/"
     "Grundschutz-Plus-Plus/grundschutz-plus-plus_node.html"
 )
-BSI_MEILENSTEINE_STAND = "10.12.2026"
+BSI_MEILENSTEINE_STAND = "24.12.2026"
 TIMELINE = [
     (
         date(2026, 4, 1), date(2026, 8, 31),
@@ -194,16 +194,16 @@ TIMELINE = [
         # nach der it-sa; die Bezeichnung beschreibt, sie ist kein Begriff des BSI.
         date(2026, 10, 30), date(2026, 12, 31),
         "Phase nach der Veröffentlichung von BSI-Standard 300-1",
-        "Das BSI hat die Methodik am 26.10.2026 als BSI-Standard 300-1 veröffentlicht. Schulungskonzepte und ein Anwendungsbeispiel hat das BSI für Dezember 2026 angekündigt.",
+        "Das BSI hat die Methodik am 26.10.2026 als BSI-Standard 300-1 veröffentlicht. Schulungskonzepte hat das BSI für Mitte Dezember 2026 angekündigt, ein Anwendungsbeispiel für Ende Januar 2027.",
         "phase after the publication of BSI Standard 300-1",
-        "The BSI published the methodology as BSI Standard 300-1 on 26 October 2026. The BSI has announced training concepts and a worked example for December 2026.",
+        "The BSI published the methodology as BSI Standard 300-1 on 26 October 2026. The BSI has announced training concepts for mid-December 2026 and a worked example for the end of January 2027.",
         None, True,
     ),
     (
         date(2026, 12, 1), date(2026, 12, 31),
-        "Schulungskonzepte und Anwendungsbeispiel",
-        "Das BSI hat Schulungskonzepte für GS++-Praktiker und -Berater für Mitte Dezember 2026 angekündigt und für Dezember 2026 ein Anwendungsbeispiel anhand der fiktiven Beispielbehörde „BDIT“.",
-        "training concepts and worked example", "Announced by the BSI for mid-December and December 2026.",
+        "Schulungskonzepte",
+        "Das BSI hat Schulungskonzepte für GS++-Praktiker und -Berater für Mitte Dezember 2026 angekündigt.",
+        "training concepts", "Announced by the BSI for mid-December 2026.",
         "12.2026", False,
     ),
     (
@@ -222,6 +222,15 @@ TIMELINE = [
         "phase after certification opens",
         "According to the BSI's milestone plan, Grundschutz++ has been certifiable since 1 January 2027. The early-adopter phase is due to start in the first quarter of 2027.",
         None, True,
+    ),
+    (
+        # Das BSI nennt nur "Ende Januar 2027". Die Tage 25. bis 31.01. sind kein BSI-Datum, sie
+        # steuern nur die Anzeige "laeuft"; die Spalte zeigt range_text.
+        date(2027, 1, 25), date(2027, 1, 31),
+        "Anwendungsbeispiel",
+        "Das BSI hat für Ende Januar 2027 ein Anwendungsbeispiel anhand der fiktiven Beispielbehörde „BDIT“ angekündigt. Im Meilensteinplan Stand Oktober 2026 stand dafür noch Dezember 2026.",
+        "worked example", "Announced by the BSI for the end of January 2027 (previously December 2026).",
+        "Ende Januar 2027", False,
     ),
     (
         date(2027, 4, 1), date(2027, 12, 31),
@@ -6480,13 +6489,17 @@ def main():
         "---\n\n",
         "Grundschutz++ ersetzt das bisherige IT-Grundschutz-Kompendium nicht von "
         "heute auf morgen. Die Termine folgen dem "
-        f"[Meilensteinplan des BSI]({BSI_MEILENSTEINE_URL}) (Stand Oktober 2026, "
+        f"[Meilensteinplan des BSI]({BSI_MEILENSTEINE_URL}) (Stand Dezember 2026, "
         f"von uns am {BSI_MEILENSTEINE_STAND} abgerufen); das BSI passt ihn laufend an. "
         "Der bisherige IT-Grundschutz bleibt laut BSI in einer „mehrjährigen "
         "Übergangszeit“ anwendbar. Ein Enddatum dafür und ein Datum für die "
         "vollständige Ablösung des Kompendiums nennt das BSI nicht. Fest steht "
         "nur das Ende der Zertifizierbarkeit nach bisherigem IT-Grundschutz am "
         "30.11.2031.\n\n"
+        "**Geänderter Termin:** Das BSI hat das Anwendungsbeispiel mit der fiktiven "
+        "Beispielbehörde „BDIT“ verschoben. Bei unserem Abruf am 10.12.2026 stand es "
+        "für Dezember 2026 im Plan, seit dem Stand Dezember 2026 für Ende Januar 2027. "
+        "Die übrigen Termine sind unverändert.\n\n"
         "Zwischen den Meilensteinen ändert sich der Katalog laufend. Die "
         "Unterschiede zwischen den veröffentlichten Ständen stehen im "
         "[Änderungsprotokoll](/aenderungen/).\n",
