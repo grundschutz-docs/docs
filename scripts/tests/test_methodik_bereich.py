@@ -58,7 +58,7 @@ class Bereich(unittest.TestCase):
         genannt = [(s["slug"] or "Überblick", k) for s in self.f["seiten"] for k in s.get("kapitel", [])]
         genannt += [(f"Schritt {s['nr']}", s["kapitel"]) for s in self.f["schritte"]]
         genannt += [(b["id"], b["kapitel"]) for b in self.f["begriffe"]]
-        genannt += [("ketten", self.f["ketten"]["kapitel"]), ("risiko", self.f["risiko"]["kapitel"]), ("nichterfuellung", self.f["nichterfuellung"]["kapitel"])]
+        genannt += [("ketten", self.f["ketten"]["kapitel"]), ("risiko", self.f["risiko"]["kapitel"]), ("nichterfuellung", self.f["nichterfuellung"]["kapitel"]), ("geschaeftsprozess", self.f["geschaeftsprozess"]["kapitel"])]
         genannt += [("auslöser " + str(a["nr"]), k.strip()) for a in self.f["risiko"]["ausloeser"] for k in a["quelle"].split(",")]
         self.assertEqual([w for w in genannt if w[1] not in gueltig], [])
 
@@ -137,6 +137,14 @@ class Bereich(unittest.TestCase):
             text = f.read_text(encoding="utf-8")
             if "const umbrechen" in text:
                 self.assertIn("if (zeile && (zeile + ' ' + wort)", text, f"{f.name}: umbrechen() schiebt eine leere Zeile vor")
+
+    def test_geschaeftsprozess_vier_kriterien_fuenf_angaben(self):
+        """Anhang 2: vier Kriterien, fünf Angaben (die Zahlen stehen im Bildtitel)."""
+        g = self.f["geschaeftsprozess"]
+        self.assertEqual(len(g["kriterien"]), 4)
+        self.assertEqual(len(g["felder"]), 5)
+        self.assertTrue(all(k["kurz"].strip() and k["text"].strip() for k in g["kriterien"]))
+        self.assertTrue(all(f["name"].strip() and f["text"].strip() for f in g["felder"]))
 
     def test_begriffe(self):
         ids = [b["id"] for b in self.f["begriffe"]]

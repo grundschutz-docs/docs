@@ -429,6 +429,55 @@
 			"nr": 6,
 			"quelle": "Kapitel 4.1.2",
 			"katalog": true
+		},
+		"geschaeftsprozess": {
+			"nr": 7,
+			"quelle": "Anhang 2",
+			"katalog": false
 		}
+	},
+	"geschaeftsprozess": {
+		"kapitel": "Anhang 2",
+		"kriterien": [
+			{
+				"kurz": "Wiederkehrend",
+				"text": "regelmäßig oder anlassbezogen"
+			},
+			{
+				"kurz": "Wesentlich",
+				"text": "für den Auftrag oder die Leistungen der Institution"
+			},
+			{
+				"kurz": "Nachvollziehbares Ergebnis",
+				"text": "der Ablauf führt zu einem"
+			},
+			{
+				"kurz": "Mehrere Tätigkeiten",
+				"text": "die sachlich zusammenhängen"
+			}
+		],
+		"felder": [
+			{
+				"name": "Kennung",
+				"text": "eine ID"
+			},
+			{
+				"name": "Name",
+				"text": "des Prozesses"
+			},
+			{
+				"name": "Fachlich verantwortlich",
+				"text": "Person, Rolle oder Organisationseinheit"
+			},
+			{
+				"name": "Kurzbeschreibung",
+				"text": "Zweck, Ergebnis, Beitrag zu den Zielen"
+			},
+			{
+				"name": "Wesentliche Anwendungen",
+				"text": "die den Prozess tragen"
+			}
+		],
+		"hinweis": "Eine einzelne Tätigkeit ist für sich genommen kein Geschäftsprozess, sondern Teil eines größeren."
 	}
 }
