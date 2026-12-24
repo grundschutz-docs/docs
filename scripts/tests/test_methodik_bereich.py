@@ -67,6 +67,8 @@ class Bereich(unittest.TestCase):
         genannt += [("umsetzung " + x["name"], x["kap"]) for x in self.f["umsetzung"]["stationen"]] + [("umsetzung prüfung", self.f["umsetzung"]["pruefung"]["kap"]), ("umsetzung rück", self.f["umsetzung"]["rueck"]["kap"])]
         u = self.f["ueberwachung"]
         genannt += [("überwachung " + x["name"], x["kap"]) for x in u["pruefen"] + u["verbessern"]] + [("überwachung plan", u["plan"]["kap"]), ("überwachung risiko", u["risiko"]["kap"]), ("überwachung auslöser", u["risiko"]["quelle"])]
+        w = self.f["wirkung"]
+        genannt += [("wirkung " + e["name"], k.strip()) for e in w["ergebnisse"] for k in e["kap"].split(",")] + [("wirkung rück", w["rueck"]["kap"]), ("wirkung ziel", w["ziel"]["kap"])]
         genannt += [("auslöser " + str(a["nr"]), k.strip()) for a in self.f["risiko"]["ausloeser"] for k in a["quelle"].split(",")]
         self.assertEqual([w for w in genannt if w[1] not in gueltig], [])
 
@@ -161,6 +163,15 @@ class Bereich(unittest.TestCase):
             self.assertTrue(eintrag["kurz"].strip(), f"{z['id']}: kein Kurztitel")
             self.assertIn(eintrag["seite"], slugs, f"{z['id']}: Seite unbekannt")
             self.assertEqual([o[0] for o in z["orte"]], [eintrag["seite"] or "index"], z["id"])
+
+    def test_wirkungskette_ausloeser_stimmen_mit_dem_lineal_ueberein(self):
+        """Die drei Auslöser der Wirkungskette sind genau die Kriterien 32 bis 34 des Lineals, je an einem Ergebnis."""
+        w = self.f["wirkung"]
+        nr = sorted(e["ausloeser"] for e in w["ergebnisse"] if e["ausloeser"])
+        self.assertEqual(nr, sorted(a["nr"] for a in self.f["risiko"]["ausloeser"]))
+        self.assertTrue(all(e["kurz"].strip() for e in w["ergebnisse"] if e["ausloeser"]))
+        schritte = [e["schritt"] for e in w["ergebnisse"]]
+        self.assertEqual(schritte, sorted(schritte), "Ergebnisse folgen den Schritten")
 
     def test_umbruchfunktion_liefert_keine_leere_zeile(self):
         """Ein zu langes erstes Wort darf keine leere Zeile vorwegschieben (Fall "Kontinuierliche Verbesserung")."""

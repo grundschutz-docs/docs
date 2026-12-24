@@ -1,0 +1,155 @@
+---
+// Was jeder Schritt dem nächsten liefert (Überblick): sechs Ergebnisse als Kette auf einer Haarlinie, darüber die Schritte als
+// Klammern, darunter der goldene Seitenweg: Drei Ergebnisse können einen Auslöser für eine eigene Risikobetrachtung (4.2) enthalten
+// (Kriterien 32 bis 34 des Anhangs 3). Gold trägt nur dieser Seitenweg. Schritt 5 steht als Rücklauf zum Plan (6.3), ohne eigenes Ergebnis
+// in der Kette, damit die Zeichnung nicht die Rückkopplungen von Schritt 3 wiederholt.
+// Inhalte in src/lib/methodik-fakten.json (Feld "wirkung"). Rahmen: MethodikAbb.astro.
+import fakten from '../lib/methodik-fakten.json';
+import { umbrechen } from '../lib/zeichnen';
+import MethodikAbb from './MethodikAbb.astro';
+
+const { ergebnisse, rueck, ziel } = fakten.wirkung;
+const ziffer = ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf'];
+const gross = (s: string) => s[0].toUpperCase() + s.slice(1);
+const nAusl = ergebnisse.filter((e) => e.ausloeser).length;
+
+// ---- breit -------------------------------------------------------------------------------------------------------
+const xs = ergebnisse.map((_, i) => 64 + i * 148);
+const yL = 176;
+const yKl = 44;
+const yGold = 300;
+const gruppen: { schritt: number; von: number; bis: number }[] = [];
+ergebnisse.forEach((e, i) => {
+	const letzte = gruppen[gruppen.length - 1];
+	if (letzte && letzte.schritt === e.schritt) letzte.bis = i;
+	else gruppen.push({ schritt: e.schritt, von: i, bis: i });
+});
+const mitAusl = ergebnisse.map((e, i) => ({ ...e, i })).filter((e) => e.ausloeser);
+const xMitte = (xs[mitAusl[0].i] + xs[mitAusl[mitAusl.length - 1].i]) / 2;
+const rueckZeilen = umbrechen(rueck.text, 28);
+
+// ---- schmal ------------------------------------------------------------------------------------------------------
+const sx = 36;
+const sy0 = 40;
+const sd = 78;
+const sy = ergebnisse.map((_, i) => sy0 + i * sd + (ergebnisse.slice(0, i).filter((e) => e.ausloeser).length * 22));
+const sEnde = sy[sy.length - 1];
+const rueckSchmal = umbrechen(rueck.text, 38);
+const schmalH = sEnde + 52 + rueckSchmal.length * 19 + 90;
+---
+
+<MethodikAbb id="wirkungskette">
+	<Fragment slot="titel">
+		Jeder Schritt liefert dem nächsten sein Ergebnis, und {ziffer[nAusl]} Ergebnisse können eine eigene Risikobetrachtung auslösen.
+	</Fragment>
+
+	<svg class="mk-breit" viewBox="0 0 880 440" aria-labelledby="mkw-t mkw-d">
+		<title id="mkw-t">Was jeder Schritt dem nächsten liefert</title>
+		<desc id="mkw-d">
+			Die Ergebnisse in der Reihenfolge der Schritte: {ergebnisse.map((e) => `${e.name} (Schritt ${e.schritt}, Kapitel ${e.kap})`).join(', ')}.
+			Drei davon können einen Auslöser für eine Risikobetrachtung enthalten: {mitAusl.map((e) => `${e.name}: ${e.kurz}`).join('; ')}.
+			Sie führen zur {ziel.name} (Kapitel {ziel.kap}). {rueck.text} (Kapitel {rueck.kap}).
+		</desc>
+
+		{
+			gruppen.map((g) => {
+				const xl = xs[g.von] - 62;
+				const xr = xs[g.bis] + 62;
+				return (
+					<g>
+						<g class="mk-mass">
+							<line x1={xl} y1={yKl + 18} x2={xr} y2={yKl + 18} />
+							<line x1={xl} y1={yKl + 18} x2={xl} y2={yKl + 28} />
+							<line x1={xr} y1={yKl + 18} x2={xr} y2={yKl + 28} />
+						</g>
+						<text x={(xl + xr) / 2} y={yKl} text-anchor="middle" class="mk-kursiv-klein">Schritt {g.schritt}</text>
+					</g>
+				);
+			})
+		}
+
+		<line x1={xs[0]} y1={yL} x2={xs[xs.length - 1]} y2={yL} class="mk-haar" />
+		{
+			ergebnisse.map((e, i) => {
+				const name = umbrechen(e.name, 16);
+				return (
+					<g>
+						<text x={xs[i]} y={yL - 30 - name.length * 19 - 20 + 20} text-anchor="middle" class="mk-name mk-eng">
+							{name.map((z, k) => <tspan x={xs[i]} dy={k === 0 ? 0 : 19}>{z}</tspan>)}
+						</text>
+						<text x={xs[i]} y={yL - 24} text-anchor="middle" class="mk-leise-text">Kapitel {e.kap}</text>
+						<circle cx={xs[i]} cy={yL} r="6" class="mk-punkt-tinte" />
+					</g>
+				);
+			})
+		}
+
+		{
+			mitAusl.map((e) => (
+				<g>
+					<line x1={xs[e.i]} y1={yL + 10} x2={xs[e.i]} y2={yGold} class="mk-linie-gold" />
+					<text x={xs[e.i] + 12} y={yL + 40} class="mk-leise-text">
+						{umbrechen(`Auslöser ${e.ausloeser}: ${e.kurz}`, 15).map((z, k) => <tspan x={xs[e.i] + 12} dy={k === 0 ? 0 : 17}>{z}</tspan>)}
+					</text>
+				</g>
+			))
+		}
+		<line x1={xs[mitAusl[0].i]} y1={yGold} x2={xs[mitAusl[mitAusl.length - 1].i]} y2={yGold} class="mk-linie-gold" />
+		<line x1={xMitte} y1={yGold} x2={xMitte} y2={yGold + 34} class="mk-linie-gold" />
+		<path d={`M${xMitte - 6},${yGold + 24} L${xMitte},${yGold + 36} L${xMitte + 6},${yGold + 24}`} class="mk-linie-gold" />
+		<text x={xMitte} y={yGold + 70} text-anchor="middle" class="mk-nr-gross">{ziel.kap}</text>
+		<text x={xMitte} y={yGold + 96} text-anchor="middle" class="mk-name">{ziel.name}</text>
+
+		{
+			(() => {
+				const a = xs[rueck.von];
+				const b = xs[rueck.nach];
+				const y = yL + 52;
+				return (
+					<g>
+						<path d={`M${a},${yL + 10} V${y} H${b} V${yL + 14}`} class="mk-leit" />
+						<path d={`M${b - 5},${yL + 24} L${b},${yL + 12} L${b + 5},${yL + 24}`} class="mk-leit" />
+						<text x={a + 62} y={y + 24} text-anchor="end" class="mk-leise-text">
+							{rueckZeilen.map((z, k) => <tspan x={a + 62} dy={k === 0 ? 0 : 17}>{z}</tspan>)}
+						</text>
+					</g>
+				);
+			})()
+		}
+	</svg>
+
+	<svg class="mk-schmal" viewBox={`0 0 340 ${schmalH}`} aria-labelledby="mkw-t2 mkw-d2">
+		<title id="mkw-t2">Was jeder Schritt dem nächsten liefert</title>
+		<desc id="mkw-d2">
+			Die Ergebnisse untereinander: {ergebnisse.map((e) => `${e.name} (Schritt ${e.schritt}, Kapitel ${e.kap})`).join(', ')}. Drei davon können eine
+			Risikobetrachtung auslösen: {mitAusl.map((e) => `${e.name}: ${e.kurz}`).join('; ')}. {rueck.text}.
+		</desc>
+		<line x1={sx} y1={sy[0] - 8} x2={sx} y2={sEnde - 8} class="mk-haar" />
+		{
+			ergebnisse.map((e, i) => (
+				<g>
+					<circle cx={sx} cy={sy[i] - 8} r="6" class="mk-punkt-tinte" />
+					<text x={sx + 28} y={sy[i] - 2} class="mk-name"><tspan class="mk-nr">{e.schritt}</tspan><tspan dx="9">{e.name}</tspan></text>
+					<text x={sx + 28} y={sy[i] + 20} class="mk-leise-text">Schritt {e.schritt}, Kapitel {e.kap}</text>
+					{e.ausloeser && (
+						<g>
+							<line x1={sx - 14} y1={sy[i] + 30} x2={sx + 6} y2={sy[i] + 30} class="mk-linie-gold" />
+							<text x={sx + 28} y={sy[i] + 40} class="mk-goldtext mk-leise-text">Auslöser {e.ausloeser}: {e.kurz}</text>
+						</g>
+					)}
+				</g>
+			))
+		}
+		<text x="0" y={sEnde + 48} class="mk-leise-text">
+			{rueckSchmal.map((z, k) => <tspan x="0" dy={k === 0 ? 0 : 19}>{z}</tspan>)}
+		</text>
+		<line x1="0" y1={sEnde + 52 + rueckSchmal.length * 19 + 14} x2="340" y2={sEnde + 52 + rueckSchmal.length * 19 + 14} class="mk-linie-gold" />
+		<text x="0" y={sEnde + 52 + rueckSchmal.length * 19 + 50} class="mk-name">{ziel.name}</text>
+		<text x="0" y={sEnde + 52 + rueckSchmal.length * 19 + 72} class="mk-leise-text">Kapitel {ziel.kap}, angestoßen durch die drei Auslöser</text>
+	</svg>
+
+	<Fragment slot="unterschrift">
+		Die Kette zeigt, was ein Schritt dem nächsten übergibt. Drei Ergebnisse können nach Kapitel 2.11 eine eigene Risikobetrachtung auslösen (Kriterien 32 bis 34
+		im Anhang 3). Die Rückkopplungen aus Schritt 5 zeigt die Zeichnung auf der Seite zu Schritt 3 genauer.
+	</Fragment>
+</MethodikAbb>

@@ -475,6 +475,13 @@
 			"katalog": false,
 			"kurz": "Überwachung und Verbesserung im Zusammenhang",
 			"seite": "ueberwachung-und-verbesserung"
+		},
+		"wirkungskette": {
+			"nr": 11,
+			"quelle": "Kapitel 2, 3, 4, 5, 6.3",
+			"katalog": false,
+			"kurz": "Was jeder Schritt dem nächsten liefert",
+			"seite": ""
 		}
 	},
 	"geschaeftsprozess": {
@@ -650,6 +657,63 @@
 			"name": "Risikobetrachtung",
 			"text": "Ergebnisse aus Schritt 4 und 5 lösen einen Zyklus der Risikobetrachtung aus",
 			"quelle": "6"
+		}
+	},
+	"wirkung": {
+		"kapitel": "2",
+		"ergebnisse": [
+			{
+				"name": "Prozesse mit Schutzbedarf",
+				"kap": "2.5, 2.6",
+				"schritt": 1,
+				"ausloeser": 32,
+				"kurz": "hoher Schutzbedarf"
+			},
+			{
+				"name": "Assets und Kategorien",
+				"kap": "3.2, 3.4",
+				"schritt": 2,
+				"ausloeser": 33,
+				"kurz": "Asset nicht abgedeckt"
+			},
+			{
+				"name": "Anforderungspaket",
+				"kap": "3.4",
+				"schritt": 2,
+				"ausloeser": null,
+				"kurz": ""
+			},
+			{
+				"name": "Umsetzungsstatus",
+				"kap": "4.1.1",
+				"schritt": 3,
+				"ausloeser": 34,
+				"kurz": "SOLLTE nicht erfüllt"
+			},
+			{
+				"name": "Umsetzungsplan",
+				"kap": "4.3",
+				"schritt": 3,
+				"ausloeser": null,
+				"kurz": ""
+			},
+			{
+				"name": "Auditergebnisse",
+				"kap": "5.2",
+				"schritt": 4,
+				"ausloeser": null,
+				"kurz": ""
+			}
+		],
+		"rueck": {
+			"text": "Schritt 5: Korrekturen und Verbesserungen fließen in den Plan zurück",
+			"kap": "6.3",
+			"von": 5,
+			"nach": 4
+		},
+		"ziel": {
+			"name": "Risikobetrachtung",
+			"kap": "4.2"
 		}
 	}
 }
