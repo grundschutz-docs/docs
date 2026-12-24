@@ -307,5 +307,53 @@
 				4
 			]
 		]
+	},
+	"risiko": {
+		"kapitel": "Anhang 3",
+		"anzahl": 35,
+		"phasen": [
+			{
+				"name": "Initiierung",
+				"von": 1,
+				"bis": 10
+			},
+			{
+				"name": "Identifikation",
+				"von": 11,
+				"bis": 17
+			},
+			{
+				"name": "Bewertung",
+				"von": 18,
+				"bis": 22
+			},
+			{
+				"name": "Behandlung",
+				"von": 23,
+				"bis": 31
+			},
+			{
+				"name": "Phasenübergreifend",
+				"von": 32,
+				"bis": 35
+			}
+		],
+		"ausloeser": [
+			{
+				"nr": 32,
+				"text": "Ein Geschäftsprozess hat bei mindestens einem Schutzziel hohen Schutzbedarf",
+				"quelle": "2.6, 2.11"
+			},
+			{
+				"nr": 33,
+				"text": "Ein relevantes Asset ist durch die Kategorien nicht hinreichend abgedeckt",
+				"quelle": "2.11"
+			},
+			{
+				"nr": 34,
+				"text": "Eine anwendbare SOLLTE-Anforderung wird auf absehbare Zeit oder endgültig nicht erfüllt",
+				"quelle": "2.11"
+			}
+		]
 	}
 }

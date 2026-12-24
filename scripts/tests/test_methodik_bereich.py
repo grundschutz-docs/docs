@@ -58,7 +58,8 @@ class Bereich(unittest.TestCase):
         genannt = [(s["slug"] or "Überblick", k) for s in self.f["seiten"] for k in s.get("kapitel", [])]
         genannt += [(f"Schritt {s['nr']}", s["kapitel"]) for s in self.f["schritte"]]
         genannt += [(b["id"], b["kapitel"]) for b in self.f["begriffe"]]
-        genannt += [("ketten", self.f["ketten"]["kapitel"])]
+        genannt += [("ketten", self.f["ketten"]["kapitel"]), ("risiko", self.f["risiko"]["kapitel"])]
+        genannt += [("auslöser " + str(a["nr"]), k.strip()) for a in self.f["risiko"]["ausloeser"] for k in a["quelle"].split(",")]
         self.assertEqual([w for w in genannt if w[1] not in gueltig], [])
 
     def test_schritte(self):
@@ -89,6 +90,23 @@ class Bereich(unittest.TestCase):
             for m in re.finditer(r"[^\s{}>]\n[ \t]*<span", text):
                 klebt.append(f"{f.name}: ...{text[max(0, m.start() - 20):m.end()].strip()!r}")
         self.assertEqual(klebt, [])
+
+    def test_mindestkriterien_phasen_und_ausloeser(self):
+        """Anhang 3: 35 Kriterien in fünf Phasen ohne Lücke; die drei Auslöser liegen in der letzten Phase."""
+        r = self.f["risiko"]
+        naechstes = 1
+        for ph in r["phasen"]:
+            self.assertEqual(ph["von"], naechstes, f"{ph['name']}: Lücke oder Überlappung")
+            self.assertLessEqual(ph["von"], ph["bis"])
+            naechstes = ph["bis"] + 1
+        self.assertEqual(naechstes - 1, r["anzahl"])
+        self.assertEqual(r["anzahl"], 35)
+        letzte = r["phasen"][-1]
+        self.assertEqual([a["nr"] for a in r["ausloeser"]], [32, 33, 34])
+        for a in r["ausloeser"]:
+            self.assertTrue(letzte["von"] <= a["nr"] <= letzte["bis"])
+        # Neutralität (Aufträge je Seite): in den Auslösern kein "dauerhaft" als eigene Kategorie
+        self.assertTrue(all("dauerhaft" not in a["text"].lower() for a in r["ausloeser"]))
 
     def test_begriffe(self):
         ids = [b["id"] for b in self.f["begriffe"]]
