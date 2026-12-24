@@ -4,7 +4,7 @@ Der Bereich liegt in src/content/docs/<basis>/ (im Entwurf methodik-neu, nach de
 Tatsache steht einmal in src/lib/methodik-fakten.json; die Seiten und Bausteine zeigen sie nur an. Geprüft wird
 ohne Build:
 
-- Dateien und Seitenliste der Datenquelle sind dieselben, jede Seite trägt Kopf und Fuß mit ihrem eigenen Namen,
+- Dateien und Seitenliste der Datenquelle sind dieselben, jede Seite trägt den Kopf mit ihrem eigenen Namen,
 - jede Kapitelangabe nennt ein Kapitel, das der Standard 300-1 hat (Liste in der Datenquelle),
 - Begriffe haben eine Kennung, einen Text und ein Kapitel, und "siehe auch" zeigt auf vorhandene Begriffe,
 - die Schrittseiten haben die feste Gliederung in fester Reihenfolge,
@@ -60,12 +60,11 @@ class Bereich(unittest.TestCase):
         genannt += [(b["id"], b["kapitel"]) for b in self.f["begriffe"]]
         self.assertEqual([w for w in genannt if w[1] not in gueltig], [])
 
-    def test_schritte_und_reihenfolge(self):
+    def test_schritte(self):
         self.assertEqual([s["nr"] for s in self.f["schritte"]], [1, 2, 3, 4, 5])
         slugs = {s["slug"] for s in self.f["seiten"]}
         for s in self.f["schritte"]:
             self.assertIn(s["seite"], slugs, f"Schritt {s['nr']} ohne Seite")
-        self.assertEqual(self.f["reihenfolge"], list(dict.fromkeys(s["seite"] for s in self.f["schritte"])))
 
     def test_begriffe(self):
         ids = [b["id"] for b in self.f["begriffe"]]
@@ -76,7 +75,7 @@ class Bereich(unittest.TestCase):
                 self.assertTrue(b["begriff"].strip() and b["text"].strip().endswith("."))
                 self.assertTrue(set(b.get("siehe", [])) <= set(ids), "siehe auch: unbekannter Begriff")
 
-    def test_jede_seite_hat_kopf_fuss_und_beschreibung(self):
+    def test_jede_seite_hat_kopf_und_beschreibung(self):
         for s in self.f["seiten"]:
             slug = s["slug"]
             with self.subTest(slug or "Überblick"):
@@ -86,7 +85,6 @@ class Bereich(unittest.TestCase):
                 self.assertRegex(kopf.group(1), r"(?m)^title: \"[^\"]+\"$")
                 self.assertRegex(kopf.group(1), r"(?m)^description: \"[^\"]{40,200}\"$")
                 self.assertIn(f'<MethodikKopf seite="{slug}" />', text)
-                self.assertIn(f'<MethodikFuss seite="{slug}" />', text)
 
     def test_schrittseiten_haben_die_feste_gliederung(self):
         for s in self.f["seiten"]:
@@ -111,6 +109,14 @@ class Bereich(unittest.TestCase):
                  if p.is_file() and p.suffix in {".mdx", ".md", ".astro", ".ts", ".json", ".mjs"}
                  and "methodik-neu" in p.read_text(encoding="utf-8")]
         self.assertEqual(reste, [], "Reste des Entwurfsnamens nach dem Austausch")
+
+    def test_blaettern_beginnt_und_endet_im_bereich(self):
+        """Starlight blättert in der Reihenfolge der Seitenleiste. Der Überblick darf nicht auf die alte Seite
+        zurückführen (prev: false), der Spickzettel nicht auf die nächste Gruppe (next: false)."""
+        erste = datei(self.f, "").read_text(encoding="utf-8")
+        letzte = datei(self.f, self.f["seiten"][-1]["slug"]).read_text(encoding="utf-8")
+        self.assertRegex(erste.split("---")[1], r"(?m)^prev: false$")
+        self.assertRegex(letzte.split("---")[1], r"(?m)^next: false$")
 
     def test_jede_seite_steht_in_der_seitenleiste(self):
         konfig = KONFIG.read_text(encoding="utf-8")

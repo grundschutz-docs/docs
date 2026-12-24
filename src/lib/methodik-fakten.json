@@ -116,12 +116,6 @@
 			"seite": "ueberwachung-und-verbesserung"
 		}
 	],
-	"reihenfolge": [
-		"erhebung-und-planung",
-		"anforderungsanalyse",
-		"realisierung",
-		"ueberwachung-und-verbesserung"
-	],
 	"seiten": [
 		{
 			"slug": "",
