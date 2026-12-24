@@ -153,6 +153,15 @@ class Bereich(unittest.TestCase):
         ids = set(zeichnungen_verzeichnis.komponenten_je_zeichnung())
         self.assertEqual(ids - set(self.f["zeichnungen"]), set(), "id ohne Eintrag in der Datenquelle")
 
+    def test_verzeichnis_der_zeichnungen_nennt_die_wirkliche_seite(self):
+        """Die Seitenangabe im Zeichnungsverzeichnis (Datenquelle) stimmt mit dem überein, was im Quelltext eingebaut ist."""
+        slugs = {s["slug"] for s in self.f["seiten"]}
+        for z in zeichnungen_verzeichnis.verzeichnis():
+            eintrag = self.f["zeichnungen"][z["id"]]
+            self.assertTrue(eintrag["kurz"].strip(), f"{z['id']}: kein Kurztitel")
+            self.assertIn(eintrag["seite"], slugs, f"{z['id']}: Seite unbekannt")
+            self.assertEqual([o[0] for o in z["orte"]], [eintrag["seite"] or "index"], z["id"])
+
     def test_umbruchfunktion_liefert_keine_leere_zeile(self):
         """Ein zu langes erstes Wort darf keine leere Zeile vorwegschieben (Fall "Kontinuierliche Verbesserung")."""
         text = (ROOT / "src" / "lib" / "zeichnen.ts").read_text(encoding="utf-8")

@@ -339,6 +339,7 @@ export default defineConfig({
 								{ label: 'Geschäftsprozesse', translations: { en: 'Business processes' }, slug: 'methodik-neu/geschaeftsprozesse' },
 								{ label: 'Beispiel', translations: { en: 'Example' }, slug: 'methodik-neu/beispiel' },
 								{ label: 'Glossar', translations: { en: 'Glossary' }, slug: 'methodik-neu/glossar' },
+								{ label: 'Alle Zeichnungen', translations: { en: 'All drawings' }, slug: 'methodik-neu/zeichnungen' },
 								{ label: 'Spickzettel', translations: { en: 'Cheat sheet' }, slug: 'methodik-neu/spickzettel' },
 							],
 						},

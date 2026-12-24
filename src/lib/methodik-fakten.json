@@ -220,6 +220,12 @@
 			"kapitel": []
 		},
 		{
+			"slug": "zeichnungen",
+			"titel": "Alle Zeichnungen",
+			"art": "werkzeug",
+			"kapitel": []
+		},
+		{
 			"slug": "spickzettel",
 			"titel": "Spickzettel zum Ausdrucken",
 			"art": "werkzeug",
@@ -403,52 +409,72 @@
 		"kreislauf": {
 			"nr": 1,
 			"quelle": "Kapitel 1",
-			"katalog": false
+			"katalog": false,
+			"kurz": "Der Kreislauf: fünf Schritte in vier Phasen",
+			"seite": ""
 		},
 		"ketten": {
 			"nr": 2,
 			"quelle": "Kapitel 3.2",
-			"katalog": false
+			"katalog": false,
+			"kurz": "Abhängigkeitsketten bei hohem und normalem Schutzbedarf",
+			"seite": "anforderungsanalyse"
 		},
 		"vererbung": {
 			"nr": 3,
 			"quelle": "Kapitel 3.4.2",
-			"katalog": true
+			"katalog": true,
+			"kurz": "Vererbung der Anforderungen über die Zielobjektkategorien",
+			"seite": "anforderungsanalyse"
 		},
 		"paketfluss": {
 			"nr": 4,
 			"quelle": "Kapitel 3.4",
-			"katalog": true
+			"katalog": true,
+			"kurz": "Wie sich das Anforderungspaket zusammensetzt",
+			"seite": "anforderungsanalyse"
 		},
 		"lineal": {
 			"nr": 5,
 			"quelle": "Anhang 3, Kapitel 2.11",
-			"katalog": false
+			"katalog": false,
+			"kurz": "Die Mindestkriterien der Risikobetrachtung",
+			"seite": "risikobetrachtung"
 		},
 		"ablauf": {
 			"nr": 6,
 			"quelle": "Kapitel 4.1.2",
-			"katalog": true
+			"katalog": true,
+			"kurz": "Nicht erfüllte Anforderungen: der Ablauf nach Kapitel 4.1.2",
+			"seite": "nichterfuellung"
 		},
 		"geschaeftsprozess": {
 			"nr": 7,
 			"quelle": "Anhang 2",
-			"katalog": false
+			"katalog": false,
+			"kurz": "Wann ein Ablauf ein Geschäftsprozess ist",
+			"seite": "geschaeftsprozesse"
 		},
 		"entscheidungen": {
 			"nr": 8,
 			"quelle": "Kapitel 2.10",
-			"katalog": false
+			"katalog": false,
+			"kurz": "Die Entscheidungen der Institutionsleitung",
+			"seite": "erhebung-und-planung"
 		},
 		"rueckkopplung": {
 			"nr": 9,
 			"quelle": "Kapitel 4, 6.3",
-			"katalog": false
+			"katalog": false,
+			"kurz": "Schritt 3 mit seinen Rückkopplungen",
+			"seite": "realisierung"
 		},
 		"ueberwachung": {
 			"nr": 10,
 			"quelle": "Kapitel 5, 6",
-			"katalog": false
+			"katalog": false,
+			"kurz": "Überwachung und Verbesserung im Zusammenhang",
+			"seite": "ueberwachung-und-verbesserung"
 		}
 	},
 	"geschaeftsprozess": {

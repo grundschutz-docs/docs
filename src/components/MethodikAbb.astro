@@ -16,7 +16,7 @@ if (!z) throw new Error(`MethodikAbb: unbekannte Zeichnung "${id}"`);
 const stand = zahlen.stand.split('-').reverse().join('.');
 ---
 
-<figure class="mk-abb">
+<figure class="mk-abb" id={`abbildung-${z.nr}`}>
 	<p class="mk-abb-titel"><slot name="titel" /></p>
 	<div class="mk-abb-bild"><slot /></div>
 	<figcaption>

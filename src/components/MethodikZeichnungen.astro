@@ -1,0 +1,79 @@
+---
+// Verzeichnis aller Zeichnungen im Methodik-Bereich: Nummer, Titel, Seite, Quelle. Alles kommt aus src/lib/methodik-fakten.json
+// (Feld "zeichnungen"); ein Test vergleicht die Seitenangabe mit dem, was im Quelltext wirklich eingebaut ist
+// (scripts/zeichnungen_verzeichnis.py). Jede Zeichnung trägt einen Anker (#abbildung-<Nummer>).
+import fakten from '../lib/methodik-fakten.json';
+
+const liste = Object.values(fakten.zeichnungen)
+	.sort((a, b) => a.nr - b.nr)
+	.map((z) => {
+		const seite = fakten.seiten.find((s) => s.slug === z.seite)!;
+		return { ...z, seitenTitel: seite.titel, href: `${fakten.basis}${z.seite ? z.seite + '/' : ''}#abbildung-${z.nr}` };
+	});
+---
+
+<ol class="mk-verzeichnis">
+	{
+		liste.map((z) => (
+			<li>
+				<span class="mk-vnr" aria-hidden="true">{z.nr}</span>
+				<div>
+					<a href={z.href} class="mk-vtitel">
+						<span class="mk-sr">Zeichnung {z.nr}: </span>{z.kurz}
+					</a>
+					<p class="mk-vmeta">
+						Auf der Seite {z.seitenTitel}. Quelle: {z.quelle}.
+					</p>
+				</div>
+			</li>
+		))
+	}
+</ol>
+
+<style>
+	.mk-verzeichnis {
+		list-style: none;
+		margin: 2rem 0;
+		padding: 0;
+	}
+	.mk-verzeichnis li {
+		display: grid;
+		grid-template-columns: 3.5rem minmax(0, 1fr);
+		column-gap: 1rem;
+		align-items: baseline;
+		margin: 0 !important;
+		padding: 1.1rem 0;
+		border-top: 1px solid var(--sl-color-gray-5);
+	}
+	.mk-vnr {
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-size: var(--sl-text-3xl);
+		line-height: 1;
+		font-variant-numeric: lining-nums;
+		color: var(--sl-color-gray-2);
+	}
+	.mk-vtitel {
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-size: var(--sl-text-xl);
+		line-height: 1.25;
+		color: var(--sl-color-white);
+		text-decoration: none;
+	}
+	.mk-vtitel:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+	.mk-vmeta {
+		margin: 0.3rem 0 0 !important;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-2);
+	}
+	.mk-sr {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+</style>
