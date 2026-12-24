@@ -14,5 +14,50 @@
 		"31. Dezember 2027 | Ende der Early-Adopter-Phase | Die Early-Adopter-Phase für die Anwendung des BSI-Standards 300-1 endet.",
 		"2027 ff. | Internationalisierung des GS++ | Integration anderer Managementsysteme in den GS++.",
 		"30. November 2031 | Ende der Zertifizierbarkeit IT-Grundschutz | Die Zertifizierbarkeit des IT-Grundschutz endet (fünf Jahre nach Veröffentlichung des GS++)."
-	]
+	],
+	"seiten": {
+		"https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/Grundschutz-in-der-Informationssicherheit/Grundschutz-Plus-Plus/grundschutz-plus-plus_node.html": {
+			"titel": "Grundschutz++",
+			"datum": "",
+			"dateien": [],
+			"seiten": {
+				"https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/Grundschutz-in-der-Informationssicherheit/Grundschutz-Plus-Plus/Schulungskonzept_GS-PlusPlus/schulungskonzept_gs-plusplus_node.html": "Schulungskonzept Grundschutz++"
+			}
+		},
+		"https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/Grundschutz-in-der-Informationssicherheit/Grundschutz-Plus-Plus/Schulungskonzept_GS-PlusPlus/schulungskonzept_gs-plusplus_node.html": {
+			"titel": "Schulungskonzept Grundschutz++",
+			"datum": "",
+			"dateien": [],
+			"seiten": {
+				"https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/Grundschutz-in-der-Informationssicherheit/Grundschutz-Plus-Plus/grundschutz-plus-plus_node.html": "Grundschutz++",
+				"https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/Grundschutz_PlusPlus/schulungskonzept_gs-plusplus.html": "Schulungskonzept Grundschutz++",
+				"https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/Grundschutz_PlusPlus/curriculum_gs-plusplus.html": "Curriculum Grundschutz++",
+				"https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/Grundschutz_PlusPlus/pruefungsbedingungen_gs-plusplus.html": "Prüfungsbedingungen GS++ Praktiker"
+			}
+		},
+		"https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/Grundschutz_PlusPlus/schulungskonzept_gs-plusplus.html": {
+			"titel": "Schulungskonzept Grundschutz++",
+			"datum": "14.12.2026",
+			"dateien": [
+				"https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/Grundschutz_PlusPlus/schulungskonzept_gs-plusplus.pdf?v=4"
+			],
+			"seiten": {}
+		},
+		"https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/Grundschutz_PlusPlus/curriculum_gs-plusplus.html": {
+			"titel": "Curriculum Grundschutz++",
+			"datum": "14.12.2026",
+			"dateien": [
+				"https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/Grundschutz_PlusPlus/curriculum_gs-plusplus.pdf?v=5"
+			],
+			"seiten": {}
+		},
+		"https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/Grundschutz_PlusPlus/pruefungsbedingungen_gs-plusplus.html": {
+			"titel": "Prüfungsbedingungen Grundschutz++ Praktiker",
+			"datum": "14.12.2026",
+			"dateien": [
+				"https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/Grundschutz_PlusPlus/pruefungsbedingungen_gs-plusplus.pdf?v=4"
+			],
+			"seiten": {}
+		}
+	}
 }
