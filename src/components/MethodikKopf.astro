@@ -97,15 +97,21 @@ const istHub = eintrag.art === 'hub';
 		background: var(--sl-color-gray-6);
 		font-size: var(--sl-text-sm);
 	}
+	/* Starlight setzt Abstände und Einrückung für Fließtext (.sl-markdown-content ... + ...); im Steckbrief gelten
+	   unsere, darum !important. */
+	.mk-steckbrief > div {
+		margin: 0 !important;
+	}
 	.mk-steckbrief dt {
+		margin: 0 !important;
 		color: var(--sl-color-gray-2);
 		font-size: var(--sl-text-xs);
 		text-transform: uppercase;
 		letter-spacing: 0.04em;
 	}
 	.mk-steckbrief dd {
-		margin: 0;
-		margin-inline-start: 0;
+		margin: 0.15rem 0 0 !important;
+		padding: 0;
 		color: var(--sl-color-white);
 	}
 	.mk-hinweis {

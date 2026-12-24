@@ -269,5 +269,48 @@
 			"kapitel": "3.5",
 			"text": "Variabel gestaltbare Stellen in einer Anforderung, zum Beispiel „regelmäßig“. Sie zeigen Spielräume auf und lassen sich automatisiert prüfen. Die Institution konkretisiert sie bei oder nach der Erstellung des Anforderungspakets, sofern keine festen Parameter (etwa durch eine Blaupause) vorliegen."
 		}
+	],
+	"weg": [
+		{
+			"id": "geschaeftsprozess",
+			"titel": "Geschäftsprozess",
+			"text": "hat je Schutzziel einen Schutzbedarf: normal oder hoch",
+			"kapitel": "2.6",
+			"ziel": "geschaeftsprozesse/"
+		},
+		{
+			"id": "assets",
+			"titel": "Assets",
+			"text": "Anwendungen, IT-Systeme, Netze und Räume, die den Prozess tragen",
+			"kapitel": "3.2"
+		},
+		{
+			"id": "zielobjektkategorien",
+			"titel": "Zielobjektkategorien",
+			"text": "jedes Asset bekommt eine Kategorie, dazu die darüber",
+			"kapitel": "3.4.2",
+			"ziel": "glossar/#zielobjektkategorie"
+		},
+		{
+			"id": "anforderungen",
+			"titel": "Anforderungen",
+			"text": "je Kategorie hinterlegt, das Niveau folgt dem Schutzbedarf",
+			"kapitel": "3.4.2"
+		},
+		{
+			"id": "anforderungspaket",
+			"titel": "Anforderungspaket",
+			"text": "alles zusammen, jede Anforderung nur einmal",
+			"kapitel": "3.4",
+			"ziel": "glossar/#anforderungspaket"
+		},
+		{
+			"id": "risikobetrachtung",
+			"titel": "Risikobetrachtung",
+			"text": "bei hohem Schutzbedarf nötig",
+			"kapitel": "2.11",
+			"ziel": "risikobetrachtung/",
+			"optional": true
+		}
 	]
 }
