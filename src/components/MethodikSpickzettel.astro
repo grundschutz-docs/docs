@@ -14,6 +14,11 @@ const wege = nichterfuellung.aeste;
 const massnahme = umsetzung.stationen.find((s) => s.kap === '4.3')!;
 ---
 
+<p class="mk-druck">
+	<button type="button" class="mk-druckknopf" data-spickzettel-drucken>Spickzettel drucken</button>
+	<span class="mk-druck-hinweis">Gedruckt wird nur das Blatt auf einer A4-Seite, ohne Menü und ohne den Text drumherum.</span>
+</p>
+
 <MethodikAbb id="spickzettel">
 	<Fragment slot="titel">
 		{gross(ziffer[schritte.length])} Schritte, {ziffer[risiko.ausloeser.length]} Auslöser, {ziffer[wege.length]} Wege bei einer nicht erfüllten Anforderung: die Methodik auf einer Seite.
@@ -70,11 +75,40 @@ const massnahme = umsetzung.stationen.find((s) => s.kap === '4.3')!;
 	</div>
 
 	<Fragment slot="unterschrift">
-		{nichterfuellung.hinweis} Zum Ausdrucken die Seite im Browser drucken.
+		{nichterfuellung.hinweis}
 	</Fragment>
 </MethodikAbb>
 
+<script>
+	// Kein onclick im HTML: die Content-Security-Policy (scripts/csp.mjs) blockiert Inline-Handler.
+	for (const knopf of document.querySelectorAll('[data-spickzettel-drucken]')) knopf.addEventListener('click', () => window.print());
+</script>
+
 <style is:global>
+	.mk-druck {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 1rem;
+		margin: 1.5rem 0 0 !important;
+	}
+	.mk-druckknopf {
+		padding: 0.45rem 1rem;
+		border: 1px solid var(--sl-color-gray-3);
+		border-radius: 0.25rem;
+		background: none;
+		color: var(--sl-color-white);
+		font: inherit;
+		font-size: var(--sl-text-sm);
+		cursor: pointer;
+	}
+	.mk-druckknopf:hover {
+		border-color: var(--sl-color-accent);
+	}
+	.mk-druck-hinweis {
+		color: var(--sl-color-gray-2);
+		font-size: var(--sl-text-sm);
+	}
 	.mk-abb .mk-blatt {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -191,14 +225,21 @@ const massnahme = umsetzung.stationen.find((s) => s.kap === '4.3')!;
 			border-top: 1px solid var(--sl-color-gray-4);
 		}
 	}
-	/* Ausdruck: Das Blatt bleibt zusammen auf einer Seite und behält die breite Anordnung (die Druckbreite ist schmaler als 48rem) */
+	/* Ausdruck: Auf der Spickzettel-Seite erscheint nur das Blatt, auf einer Seite im Hochformat (Seitengröße und Ränder bestimmt der Druckdialog).
+	   Menü, Kopf, Fußzeile und der Text drumherum fallen weg; das Blatt behält die breite Anordnung
+	   (die Druckbreite ist schmaler als 48rem). */
 	@media print {
+		body:has(.mk-blatt) .sl-markdown-content > :not(.mk-abb),
+		body:has(.mk-blatt) .content-panel > .sl-container > h1,
+		body:has(.mk-blatt) .content-panel:has(> .sl-container > h1) + .content-panel .mk-entwurf {
+			display: none !important;
+		}
 		.mk-abb:has(.mk-blatt) {
-			break-before: page;
+			margin: 0;
 			break-inside: avoid;
 		}
 		.mk-abb .mk-blatt {
-			font-size: 9pt;
+			font-size: 10.5pt;
 			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 		}
 		.mk-abb .mk-teil {
@@ -217,6 +258,14 @@ const massnahme = umsetzung.stationen.find((s) => s.kap === '4.3')!;
 		}
 		.mk-abb .mk-weg-bed {
 			min-height: 2.7em;
+		}
+		.mk-abb .mk-weg li {
+			hyphens: auto;
+			overflow-wrap: break-word;
+			font-size: 9.5pt;
+		}
+		.mk-druck {
+			display: none !important;
 		}
 	}
 </style>
