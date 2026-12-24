@@ -2167,3 +2167,25 @@ main h1::after,
 :root {
 	--sl-content-width: 52rem;
 }
+
+/* Marken in den Meldungen von "Neu & nützlich": kleine Schildchen, die Art der Meldung steht im Text (nie nur in der Farbe) */
+.marke {
+	display: inline-block;
+	margin-right: 0.45em;
+	padding: 0 0.6em;
+	border: 1px solid var(--sl-color-gray-3);
+	border-radius: 1em;
+	color: var(--sl-color-gray-1);
+	font-size: var(--sl-text-xs);
+	font-weight: 600;
+	line-height: 1.7;
+	vertical-align: 0.08em;
+	white-space: nowrap;
+}
+.marke-neu {
+	border-color: var(--sl-color-accent);
+	color: var(--sl-color-text-accent);
+}
+.marke-bsi {
+	border-style: dashed;
+}
