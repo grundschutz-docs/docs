@@ -18,6 +18,7 @@ ohne Build:
 import json
 import os
 import re
+import sys
 import unittest
 from pathlib import Path
 
@@ -25,6 +26,9 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 FAKTEN = ROOT / "src" / "lib" / "methodik-fakten.json"
 DOCS = ROOT / "src" / "content" / "docs"
 KONFIG = ROOT / "astro.config.mjs"
+sys.path.insert(0, str(ROOT / "scripts"))
+import zeichnungen_verzeichnis  # noqa: E402
+
 GLIEDERUNG = ["Ziel", "Eingaben", "Was zu tun ist", "Ergebnis", "Stolpersteine", "Im Standard und im Katalog"]
 
 
@@ -134,6 +138,20 @@ class Bereich(unittest.TestCase):
         for name, v in z.items():
             for teil in v["quelle"].replace("Kapitel ", "").split(", "):
                 self.assertIn(teil, gueltig, f"{name}: {teil}")
+
+    def test_jede_zeichnung_hat_eine_komponente_und_steht_einmal_auf_einer_seite(self):
+        """Nichts vergessen: Das Verzeichnis (aus dem Quelltext abgeleitet) und die Datenquelle stimmen überein.
+        Jede Nummer hat genau eine Komponente, jede Zeichnungs-Komponente hat eine Nummer, jede Zeichnung steht
+        genau einmal auf genau einer Seite."""
+        liste = zeichnungen_verzeichnis.verzeichnis()
+        for z in liste:
+            self.assertEqual(len(z["komponenten"]), 1, f"{z['id']}: Komponenten {z['komponenten']}")
+            self.assertEqual(len(z["orte"]), 1, f"{z['id']}: Orte {z['orte']}")
+        mit_nummer = {k for z in liste for k in z["komponenten"]}
+        alle = {k for ks in zeichnungen_verzeichnis.komponenten_je_zeichnung().values() for k in ks}
+        self.assertEqual(alle - mit_nummer, set(), "Komponente zeichnet, steht aber nicht in der Datenquelle")
+        ids = set(zeichnungen_verzeichnis.komponenten_je_zeichnung())
+        self.assertEqual(ids - set(self.f["zeichnungen"]), set(), "id ohne Eintrag in der Datenquelle")
 
     def test_umbruchfunktion_liefert_keine_leere_zeile(self):
         """Ein zu langes erstes Wort darf keine leere Zeile vorwegschieben (Fall "Kontinuierliche Verbesserung")."""
