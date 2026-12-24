@@ -1,0 +1,209 @@
+---
+// Schritt 4 und 5 (Standard 300-1, Kapitel 5 und 6) als Zusammenhang: oben die fünf Teile der Überwachung, darunter die vier der
+// Verbesserung, dann die zwei Ziele: der Umsetzungsplan (6.3, Haarlinie) und die Risikobetrachtung (Gold: Ergebnisse aus Schritt 4
+// und 5 lösen einen Zyklus aus). Das Modalverb steht nur dort, wo es das Kapitel prägt; 5.4 ist der einzige "muss"-Block.
+// Zwischen den Gruppen zeichnen wir einen Pfeil von Gruppe zu Gruppe, keine Einzelkanten: welcher Teil von 5 welchen von 6 speist,
+// legt der Standard nicht Teil für Teil fest. Inhalte in src/lib/methodik-fakten.json (Feld "ueberwachung").
+import fakten from '../lib/methodik-fakten.json';
+import MethodikAbb from './MethodikAbb.astro';
+
+const { pruefen, verbessern, plan, risiko } = fakten.ueberwachung;
+const umbrechen = (text: string, max: number) => {
+	const zeilen: string[] = [];
+	let zeile = '';
+	for (const wort of text.split(' ')) {
+		if (zeile && (zeile + ' ' + wort).trim().length > max) {
+			zeilen.push(zeile);
+			zeile = wort;
+		} else zeile = (zeile + ' ' + wort).trim();
+	}
+	return [...zeilen, zeile];
+};
+const alle = (l: { kap: string; name: string; modal: string }[]) => l.map((s) => `${s.kap} ${s.name}${s.modal ? ` (${s.modal})` : ''}`).join(', ');
+
+// ---- breit -------------------------------------------------------------------------------------------------------
+const xA = pruefen.map((_, i) => 16 + i * 180);
+const xB = verbessern.map((_, i) => 24 + i * 200);
+const yA = 50;
+const yKlA = 158;
+const yKlB = 216;
+const yB = 280;
+const yZiel = 412;
+const xPfeil = 300;
+const xPlan = xB[2];
+const xRisiko = 800;
+const risikoZeilen = umbrechen(risiko.text, 27);
+
+// ---- schmal ------------------------------------------------------------------------------------------------------
+const sx = 36;
+const zeilenSchmal = (s: { name: string; modal: string }) => [...umbrechen(s.name, 27), ...(s.modal ? [s.modal] : [])];
+const stapel = (liste: { name: string; modal: string }[], y0: number) => {
+	let y = y0;
+	return liste.map((s) => {
+		const z = zeilenSchmal(s);
+		const eintrag = { y, z };
+		y += 28 + (z.length - 1) * 19 + 16;
+		return eintrag;
+	});
+};
+const sA0 = 64;
+const sA = stapel(pruefen, sA0);
+const sAEnde = sA[sA.length - 1].y;
+const sB0 = sAEnde + 120;
+const sB = stapel(verbessern, sB0);
+const sBEnde = sB[sB.length - 1].y;
+const sZ = sBEnde + 76;
+const risikoSchmal = umbrechen(risiko.text, 40);
+const schmalH = sZ + 98 + risikoSchmal.length * 19;
+---
+
+<MethodikAbb id="ueberwachung">
+	<Fragment slot="titel">Die Ergebnisse von Schritt 4 und 5 speisen zwei Stellen: den Umsetzungsplan und die Risikobetrachtung.</Fragment>
+
+	<svg class="mk-breit" viewBox={`0 0 880 ${yZiel + 50}`} aria-labelledby="mku-t mku-d">
+		<title id="mku-t">Überwachung und Verbesserung im Zusammenhang</title>
+		<desc id="mku-d">
+			Schritt 4, Überwachung: {alle(pruefen)}. Schritt 5, Verbesserung: {alle(verbessern)}. Die Ergebnisse münden in den {plan.name} (Kapitel {plan.kap}) und
+			{' '}lösen nach der Einleitung von Kapitel {risiko.quelle} einen Zyklus der {risiko.name} aus (Kapitel {risiko.kap}).
+		</desc>
+
+		<text x="0" y={yA - 22} class="mk-gruppe">Schritt 4, Überwachung</text>
+		<line x1={xA[0]} y1={yA} x2={xA[xA.length - 1]} y2={yA} class="mk-haar" />
+		{
+			pruefen.map((s, i) => {
+				const name = umbrechen(s.name, 16);
+				return (
+					<g>
+						<circle cx={xA[i]} cy={yA} r="6" class="mk-punkt-tinte" />
+						<text x={xA[i] + 18} y={yA + 34} class="mk-nr-gross">{s.kap}</text>
+						<text x={xA[i] + 18} y={yA + 58} class="mk-name2">
+							{name.map((z, k) => <tspan x={xA[i] + 18} dy={k === 0 ? 0 : 19}>{z}</tspan>)}
+						</text>
+						{s.modal && <text x={xA[i] + 18} y={yA + 58 + name.length * 19 + 2} class="mk-leise-text mk-modal">{s.modal}</text>}
+					</g>
+				);
+			})
+		}
+		<g class="mk-mass">
+			<line x1={xA[0]} y1={yKlA} x2={xA[xA.length - 1]} y2={yKlA} />
+			<line x1={xA[0]} y1={yKlA} x2={xA[0]} y2={yKlA - 8} />
+			<line x1={xA[xA.length - 1]} y1={yKlA} x2={xA[xA.length - 1]} y2={yKlA - 8} />
+		</g>
+		<line x1={xPfeil} y1={yKlA} x2={xPfeil} y2={yKlB - 2} class="mk-leit" />
+		<path d={`M${xPfeil - 5},${yKlB - 12} L${xPfeil},${yKlB - 2} L${xPfeil + 5},${yKlB - 12}`} class="mk-leit" />
+		<text x={xPfeil + 14} y={yKlA + 24} class="mk-leise-text">münden in</text>
+		<g class="mk-mass">
+			<line x1={xB[0]} y1={yKlB} x2={xB[xB.length - 1]} y2={yKlB} />
+			<line x1={xB[0]} y1={yKlB} x2={xB[0]} y2={yKlB + 8} />
+			<line x1={xB[xB.length - 1]} y1={yKlB} x2={xB[xB.length - 1]} y2={yKlB + 8} />
+		</g>
+
+		<text x="0" y={yB - 34} class="mk-gruppe">Schritt 5, Verbesserung</text>
+		<line x1={xB[0]} y1={yB} x2={xB[xB.length - 1]} y2={yB} class="mk-haar" />
+		{
+			verbessern.map((s, i) => {
+				const name = umbrechen(s.name, 16);
+				return (
+					<g>
+						<circle cx={xB[i]} cy={yB} r="6" class="mk-punkt-tinte" />
+						<text x={xB[i] + 18} y={yB + 34} class="mk-nr-gross">{s.kap}</text>
+						<text x={xB[i] + 18} y={yB + 58} class="mk-name2">
+							{name.map((z, k) => <tspan x={xB[i] + 18} dy={k === 0 ? 0 : 19}>{z}</tspan>)}
+						</text>
+						{s.modal && <text x={xB[i] + 18} y={yB + 58 + name.length * 19 + 2} class="mk-leise-text mk-modal">{s.modal}</text>}
+					</g>
+				);
+			})
+		}
+
+		<line x1={xPlan} y1={yB + 8} x2={xPlan} y2={yZiel - 22} class="mk-leit" />
+		<path d={`M${xPlan - 5},${yZiel - 32} L${xPlan},${yZiel - 22} L${xPlan + 5},${yZiel - 32}`} class="mk-leit" />
+		<text x={xPlan + 18} y={yZiel + 5} class="mk-nr-gross">{plan.kap}</text>
+		<text x={xPlan + 64} y={yZiel + 4} class="mk-name2">{plan.name}</text>
+
+		<path d={`M${xB[xB.length - 1] + 12},${yB} H${xRisiko} V${yZiel - 22}`} class="mk-linie-gold" />
+		<path d={`M${xRisiko - 6},${yZiel - 32} L${xRisiko},${yZiel - 20} L${xRisiko + 6},${yZiel - 32}`} class="mk-linie-gold" />
+		<text x={xRisiko} y={yZiel + 14} text-anchor="end" class="mk-nr-gross">{risiko.kap}</text>
+		<text x={xRisiko} y={yZiel + 38} text-anchor="end" class="mk-name2">{risiko.name}</text>
+		<text x={xRisiko} y={yB - 24 - (risikoZeilen.length - 1) * 17} text-anchor="end" class="mk-leise-text">
+			{risikoZeilen.map((z, j) => <tspan x={xRisiko} dy={j === 0 ? 0 : 17}>{z}</tspan>)}
+		</text>
+	</svg>
+
+	<svg class="mk-schmal" viewBox={`0 0 340 ${schmalH}`} aria-labelledby="mku-t2 mku-d2">
+		<title id="mku-t2">Überwachung und Verbesserung im Zusammenhang</title>
+		<desc id="mku-d2">
+			Schritt 4: {alle(pruefen)}. Schritt 5: {alle(verbessern)}. Die Ergebnisse münden in den {plan.name} (Kapitel {plan.kap}). {risiko.text} (Kapitel {risiko.kap}).
+		</desc>
+		<text x="0" y={sA0 - 30} class="mk-gruppe">Schritt 4, Überwachung</text>
+		<line x1={sx} y1={sA[0].y} x2={sx} y2={sAEnde} class="mk-haar" />
+		{
+			pruefen.map((st, i) => (
+				<g>
+					<circle cx={sx} cy={sA[i].y} r="6" class="mk-punkt-tinte" />
+					<text x={sx + 28} y={sA[i].y - 2} class="mk-name2"><tspan class="mk-nr">{st.kap}</tspan><tspan dx="9">{sA[i].z[0]}</tspan></text>
+					{sA[i].z.slice(1).map((z, j) => <text x={sx + 28} y={sA[i].y + 20 + j * 19} class={`mk-leise-text${st.modal && j === sA[i].z.length - 2 ? ' mk-modal' : ''}`}>{z}</text>)}
+				</g>
+			))
+		}
+		<text x="0" y={sB0 - 62} class="mk-leise-text">münden in</text>
+		<text x="0" y={sB0 - 30} class="mk-gruppe">Schritt 5, Verbesserung</text>
+		<line x1={sx} y1={sB[0].y} x2={sx} y2={sB[sB.length - 1].y} class="mk-haar" />
+		{
+			verbessern.map((st, i) => (
+				<g>
+					<circle cx={sx} cy={sB[i].y} r="6" class="mk-punkt-tinte" />
+					<text x={sx + 28} y={sB[i].y - 2} class="mk-name2"><tspan class="mk-nr">{st.kap}</tspan><tspan dx="9">{sB[i].z[0]}</tspan></text>
+					{sB[i].z.slice(1).map((z, j) => <text x={sx + 28} y={sB[i].y + 20 + j * 19} class={`mk-leise-text${st.modal && j === sB[i].z.length - 2 ? ' mk-modal' : ''}`}>{z}</text>)}
+				</g>
+			))
+		}
+		<line x1="0" y1={sZ - 28} x2="340" y2={sZ - 28} class="mk-haar" />
+		<text x="0" y={sZ} class="mk-name2"><tspan class="mk-nr">{plan.kap}</tspan><tspan dx="9">{plan.name}</tspan></text>
+		<text x="0" y={sZ + 20} class="mk-leise-text">aus 6.3 eingebettet</text>
+		<path d={`M0,${sZ + 44} H340`} class="mk-linie-gold" />
+		<text x="0" y={sZ + 76} class="mk-name2"><tspan class="mk-nr">{risiko.kap}</tspan><tspan dx="9">{risiko.name}</tspan></text>
+		<text x="0" y={sZ + 98} class="mk-leise-text">
+			{risikoSchmal.map((z, j) => <tspan x="0" dy={j === 0 ? 0 : 19}>{z}</tspan>)}
+		</text>
+	</svg>
+
+	<Fragment slot="unterschrift">
+		Das Modalverb steht nur dort, wo es das Kapitel prägt: In Schritt 4 verlangt allein das Monitoring (5.4) etwas verbindlich. Der Pfeil zeigt von Gruppe zu Gruppe,
+		nicht von Teil zu Teil. Ergebnisse aus Schritt 4 und 5 lösen laut Einleitung von Kapitel {risiko.quelle} einen Zyklus der Risikobetrachtung aus.
+	</Fragment>
+</MethodikAbb>
+
+<style is:global>
+	.mk-abb .mk-punkt-tinte {
+		fill: var(--sl-color-gray-1);
+		stroke: var(--sl-color-bg);
+		stroke-width: 3;
+	}
+	.mk-abb .mk-nr-gross {
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-size: 24px;
+		font-variant-numeric: lining-nums;
+		fill: var(--sl-color-white);
+	}
+	.mk-abb .mk-nr {
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-size: 20px;
+		font-variant-numeric: lining-nums;
+		fill: var(--sl-color-white);
+	}
+	.mk-abb .mk-name2 {
+		font-size: 15px;
+		font-weight: 600;
+		fill: var(--sl-color-white);
+	}
+	.mk-abb .mk-gruppe {
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-style: italic;
+		font-size: 19px;
+		fill: var(--sl-color-white);
+	}
+	.mk-abb .mk-modal {
+		font-style: italic;
+	}
+</style>

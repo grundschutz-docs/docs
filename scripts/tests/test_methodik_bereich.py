@@ -61,6 +61,8 @@ class Bereich(unittest.TestCase):
         genannt += [("ketten", self.f["ketten"]["kapitel"]), ("risiko", self.f["risiko"]["kapitel"]), ("nichterfuellung", self.f["nichterfuellung"]["kapitel"]), ("geschaeftsprozess", self.f["geschaeftsprozess"]["kapitel"]), ("entscheidungen", self.f["entscheidungen"]["kapitel"])]
         genannt += [("entscheidung " + p["was"], p["kap"]) for p in self.f["entscheidungen"]["punkte"]]
         genannt += [("umsetzung " + x["name"], x["kap"]) for x in self.f["umsetzung"]["stationen"]] + [("umsetzung prüfung", self.f["umsetzung"]["pruefung"]["kap"]), ("umsetzung rück", self.f["umsetzung"]["rueck"]["kap"])]
+        u = self.f["ueberwachung"]
+        genannt += [("überwachung " + x["name"], x["kap"]) for x in u["pruefen"] + u["verbessern"]] + [("überwachung plan", u["plan"]["kap"]), ("überwachung risiko", u["risiko"]["kap"]), ("überwachung auslöser", u["risiko"]["quelle"])]
         genannt += [("auslöser " + str(a["nr"]), k.strip()) for a in self.f["risiko"]["ausloeser"] for k in a["quelle"].split(",")]
         self.assertEqual([w for w in genannt if w[1] not in gueltig], [])
 
@@ -158,6 +160,13 @@ class Bereich(unittest.TestCase):
         """Kapitel 4: fünf Stationen 4.1 bis 4.5 in dieser Reihenfolge."""
         k = [x["kap"] for x in self.f["umsetzung"]["stationen"]]
         self.assertEqual(k, ["4.1", "4.2", "4.3", "4.4", "4.5"])
+
+    def test_ueberwachung_kapitel_5_und_6_vollstaendig(self):
+        """5.1 bis 5.5 und 6.1 bis 6.4 in dieser Reihenfolge; 5.4 ist der einzige "muss"-Block von Schritt 4."""
+        u = self.f["ueberwachung"]
+        self.assertEqual([x["kap"] for x in u["pruefen"]], ["5.1", "5.2", "5.3", "5.4", "5.5"])
+        self.assertEqual([x["kap"] for x in u["verbessern"]], ["6.1", "6.2", "6.3", "6.4"])
+        self.assertEqual([x["kap"] for x in u["pruefen"] if x["modal"] == "muss"], ["5.4"])
 
     def test_begriffe(self):
         ids = [b["id"] for b in self.f["begriffe"]]
