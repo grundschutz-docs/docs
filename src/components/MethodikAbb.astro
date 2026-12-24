@@ -168,6 +168,46 @@ const stand = zahlen.stand.split('-').reverse().join('.');
 		fill: var(--sl-color-gray-2);
 	}
 
+	/* Zeichen der Stationen und Gruppen: eine Definition für alle Zeichnungen (früher je Komponente, dabei fehlte einmal der Punkt) */
+	.mk-abb .mk-punkt-tinte {
+		fill: var(--sl-color-gray-1);
+		stroke: var(--sl-color-bg);
+		stroke-width: 3;
+	}
+	.mk-abb .mk-nr-gross {
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-size: 26px;
+		font-variant-numeric: lining-nums;
+		fill: var(--sl-color-white);
+	}
+	.mk-abb .mk-nr {
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-size: 22px;
+		font-variant-numeric: lining-nums;
+		fill: var(--sl-color-white);
+	}
+	.mk-abb .mk-name {
+		font-size: 16px;
+		font-weight: 600;
+		fill: var(--sl-color-white);
+	}
+	.mk-abb .mk-name.mk-eng {
+		font-size: 15px;
+	}
+	.mk-abb .mk-kursiv,
+	.mk-abb .mk-kursiv-klein {
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-style: italic;
+		font-size: 22px;
+		fill: var(--sl-color-white);
+	}
+	.mk-abb .mk-kursiv-klein {
+		font-size: 19px;
+	}
+	.mk-abb .mk-modal {
+		font-style: italic;
+	}
+
 	/* Unterschrift und Planschild */
 	.mk-abb figcaption {
 		margin-top: 1.25rem;

@@ -3,22 +3,12 @@
 // die Leitung legt fest oder gibt frei. Gold trägt nur die Klammer über allen fünf: Die Verantwortung ist nicht delegierbar.
 // Inhalte in src/lib/methodik-fakten.json (Feld "entscheidungen"). Rahmen: MethodikAbb.astro.
 import fakten from '../lib/methodik-fakten.json';
+import { umbrechen } from '../lib/zeichnen';
 import MethodikAbb from './MethodikAbb.astro';
 
 const { punkte, leitung } = fakten.entscheidungen;
 const ziffer = ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf'];
 const gross = (s: string) => s[0].toUpperCase() + s.slice(1);
-const umbrechen = (text: string, max: number) => {
-	const zeilen: string[] = [];
-	let zeile = '';
-	for (const wort of text.split(' ')) {
-		if (zeile && (zeile + ' ' + wort).trim().length > max) {
-			zeilen.push(zeile);
-			zeile = wort;
-		} else zeile = (zeile + ' ' + wort).trim();
-	}
-	return [...zeilen, zeile];
-};
 
 // ---- breit -------------------------------------------------------------------------------------------------------
 const xs = punkte.map((_, i) => 80 + i * 180);
@@ -55,7 +45,7 @@ const schmalH = sy0 + punkte.length * sd - 36;
 				<g>
 					<line x1={xs[i]} y1={yK + 12} x2={xs[i]} y2={yK + 26} class="mk-leit" />
 					<line x1={xs[i]} y1={yK + 66} x2={xs[i]} y2={yMitte - 34} class="mk-leit" />
-					<text x={xs[i]} y={yK + 50} text-anchor="middle" class="mk-verb2">{p.verb}</text>
+					<text x={xs[i]} y={yK + 50} text-anchor="middle" class="mk-kursiv">{p.verb}</text>
 					<text x={xs[i]} y={yMitte - 4} text-anchor="middle" class="mk-beschriftung mk-stark">
 						{umbrechen(p.was, 16).map((z, j) => <tspan x={xs[i]} dy={j === 0 ? 0 : 20}>{z}</tspan>)}
 					</text>
@@ -76,7 +66,7 @@ const schmalH = sy0 + punkte.length * sd - 36;
 		{
 			punkte.map((p, i) => (
 				<g>
-					<text x="14" y={sy0 + i * sd + 8} class="mk-verb2">{p.verb}</text>
+					<text x="14" y={sy0 + i * sd + 8} class="mk-kursiv">{p.verb}</text>
 					<text x="124" y={sy0 + i * sd + 8} class="mk-beschriftung mk-stark">{p.was}</text>
 					<text x="124" y={sy0 + i * sd + 30} class="mk-leise-text">Kapitel {p.kap}</text>
 				</g>
@@ -91,10 +81,4 @@ const schmalH = sy0 + punkte.length * sd - 36;
 </MethodikAbb>
 
 <style is:global>
-	.mk-abb .mk-verb2 {
-		font-family: 'Fraunces Variable', Georgia, serif;
-		font-style: italic;
-		font-size: 22px;
-		fill: var(--sl-color-white);
-	}
 </style>

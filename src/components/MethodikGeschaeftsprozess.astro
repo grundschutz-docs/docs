@@ -4,22 +4,12 @@
 // Die Kriterien und Angaben stehen in src/lib/methodik-fakten.json (Feld "geschaeftsprozess"), in eigenen Worten.
 // Rahmen: MethodikAbb.astro.
 import fakten from '../lib/methodik-fakten.json';
+import { umbrechen } from '../lib/zeichnen';
 import MethodikAbb from './MethodikAbb.astro';
 
 const { kriterien, felder, hinweis } = fakten.geschaeftsprozess;
 const ziffer = ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf'];
 const gross = (s: string) => s[0].toUpperCase() + s.slice(1);
-const umbrechen = (text: string, max: number) => {
-	const zeilen: string[] = [];
-	let zeile = '';
-	for (const wort of text.split(' ')) {
-		if (zeile && (zeile + ' ' + wort).trim().length > max) {
-			zeilen.push(zeile);
-			zeile = wort;
-		} else zeile = (zeile + ' ' + wort).trim();
-	}
-	return [...zeilen, zeile];
-};
 
 // ---- breit -------------------------------------------------------------------------------------------------------
 const xs = kriterien.map((_, i) => 96 + i * 120);
@@ -84,7 +74,7 @@ const schmalH = sKartY + 36 + felder.length * sZeile + 34 + hinweisSchmal.length
 		</g>
 
 		<rect x={kartX} y={kartY} width={kartB} height={kartH} class="mk-leer mk-kontur" />
-		<text x={kartX + 16} y={kartY + 24} class="mk-titel-kart">Mindestens zu dokumentieren</text>
+		<text x={kartX + 16} y={kartY + 24} class="mk-kursiv-klein">Mindestens zu dokumentieren</text>
 		<line x1={kartX} y1={kartY + 36} x2={kartX + kartB} y2={kartY + 36} class="mk-haar" />
 		{
 			felder.map((f, i) => (
@@ -119,7 +109,7 @@ const schmalH = sKartY + 36 + felder.length * sZeile + 34 + hinweisSchmal.length
 			))
 		}
 		<rect x="0" y={sKartY} width="340" height={36 + felder.length * sZeile} class="mk-leer mk-kontur" />
-		<text x="16" y={sKartY + 24} class="mk-titel-kart">Mindestens zu dokumentieren</text>
+		<text x="16" y={sKartY + 24} class="mk-kursiv-klein">Mindestens zu dokumentieren</text>
 		<line x1="0" y1={sKartY + 36} x2="340" y2={sKartY + 36} class="mk-haar" />
 		{
 			felder.map((f, i) => (
@@ -140,15 +130,4 @@ const schmalH = sKartY + 36 + felder.length * sZeile + 34 + hinweisSchmal.length
 </MethodikAbb>
 
 <style is:global>
-	.mk-abb .mk-titel-kart {
-		font-family: 'Fraunces Variable', Georgia, serif;
-		font-style: italic;
-		font-size: 17px;
-		fill: var(--sl-color-white);
-	}
-	.mk-abb .mk-punkt-tinte {
-		fill: var(--sl-color-gray-1);
-		stroke: var(--sl-color-bg);
-		stroke-width: 3;
-	}
 </style>

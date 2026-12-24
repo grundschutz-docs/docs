@@ -5,20 +5,10 @@
 // Zwischen den Gruppen zeichnen wir einen Pfeil von Gruppe zu Gruppe, keine Einzelkanten: welcher Teil von 5 welchen von 6 speist,
 // legt der Standard nicht Teil für Teil fest. Inhalte in src/lib/methodik-fakten.json (Feld "ueberwachung").
 import fakten from '../lib/methodik-fakten.json';
+import { umbrechen } from '../lib/zeichnen';
 import MethodikAbb from './MethodikAbb.astro';
 
 const { pruefen, verbessern, plan, risiko } = fakten.ueberwachung;
-const umbrechen = (text: string, max: number) => {
-	const zeilen: string[] = [];
-	let zeile = '';
-	for (const wort of text.split(' ')) {
-		if (zeile && (zeile + ' ' + wort).trim().length > max) {
-			zeilen.push(zeile);
-			zeile = wort;
-		} else zeile = (zeile + ' ' + wort).trim();
-	}
-	return [...zeilen, zeile];
-};
 const alle = (l: { kap: string; name: string; modal: string }[]) => l.map((s) => `${s.kap} ${s.name}${s.modal ? ` (${s.modal})` : ''}`).join(', ');
 
 // ---- breit -------------------------------------------------------------------------------------------------------
@@ -67,7 +57,7 @@ const schmalH = sZ + 98 + risikoSchmal.length * 19;
 			{' '}lösen nach der Einleitung von Kapitel {risiko.quelle} einen Zyklus der {risiko.name} aus (Kapitel {risiko.kap}).
 		</desc>
 
-		<text x="0" y={yA - 22} class="mk-gruppe">Schritt 4, Überwachung</text>
+		<text x="0" y={yA - 22} class="mk-kursiv-klein">Schritt 4, Überwachung</text>
 		<line x1={xA[0]} y1={yA} x2={xA[xA.length - 1]} y2={yA} class="mk-haar" />
 		{
 			pruefen.map((s, i) => {
@@ -76,7 +66,7 @@ const schmalH = sZ + 98 + risikoSchmal.length * 19;
 					<g>
 						<circle cx={xA[i]} cy={yA} r="6" class="mk-punkt-tinte" />
 						<text x={xA[i] + 18} y={yA + 34} class="mk-nr-gross">{s.kap}</text>
-						<text x={xA[i] + 18} y={yA + 58} class="mk-name2">
+						<text x={xA[i] + 18} y={yA + 58} class="mk-name mk-eng">
 							{name.map((z, k) => <tspan x={xA[i] + 18} dy={k === 0 ? 0 : 19}>{z}</tspan>)}
 						</text>
 						{s.modal && <text x={xA[i] + 18} y={yA + 58 + name.length * 19 + 2} class="mk-leise-text mk-modal">{s.modal}</text>}
@@ -98,7 +88,7 @@ const schmalH = sZ + 98 + risikoSchmal.length * 19;
 			<line x1={xB[xB.length - 1]} y1={yKlB} x2={xB[xB.length - 1]} y2={yKlB + 8} />
 		</g>
 
-		<text x="0" y={yB - 34} class="mk-gruppe">Schritt 5, Verbesserung</text>
+		<text x="0" y={yB - 34} class="mk-kursiv-klein">Schritt 5, Verbesserung</text>
 		<line x1={xB[0]} y1={yB} x2={xB[xB.length - 1]} y2={yB} class="mk-haar" />
 		{
 			verbessern.map((s, i) => {
@@ -107,7 +97,7 @@ const schmalH = sZ + 98 + risikoSchmal.length * 19;
 					<g>
 						<circle cx={xB[i]} cy={yB} r="6" class="mk-punkt-tinte" />
 						<text x={xB[i] + 18} y={yB + 34} class="mk-nr-gross">{s.kap}</text>
-						<text x={xB[i] + 18} y={yB + 58} class="mk-name2">
+						<text x={xB[i] + 18} y={yB + 58} class="mk-name mk-eng">
 							{name.map((z, k) => <tspan x={xB[i] + 18} dy={k === 0 ? 0 : 19}>{z}</tspan>)}
 						</text>
 						{s.modal && <text x={xB[i] + 18} y={yB + 58 + name.length * 19 + 2} class="mk-leise-text mk-modal">{s.modal}</text>}
@@ -119,12 +109,12 @@ const schmalH = sZ + 98 + risikoSchmal.length * 19;
 		<line x1={xPlan} y1={yB + 8} x2={xPlan} y2={yZiel - 22} class="mk-leit" />
 		<path d={`M${xPlan - 5},${yZiel - 32} L${xPlan},${yZiel - 22} L${xPlan + 5},${yZiel - 32}`} class="mk-leit" />
 		<text x={xPlan + 18} y={yZiel + 5} class="mk-nr-gross">{plan.kap}</text>
-		<text x={xPlan + 64} y={yZiel + 4} class="mk-name2">{plan.name}</text>
+		<text x={xPlan + 64} y={yZiel + 4} class="mk-name mk-eng">{plan.name}</text>
 
 		<path d={`M${xB[xB.length - 1] + 12},${yB} H${xRisiko} V${yZiel - 22}`} class="mk-linie-gold" />
 		<path d={`M${xRisiko - 6},${yZiel - 32} L${xRisiko},${yZiel - 20} L${xRisiko + 6},${yZiel - 32}`} class="mk-linie-gold" />
 		<text x={xRisiko} y={yZiel + 14} text-anchor="end" class="mk-nr-gross">{risiko.kap}</text>
-		<text x={xRisiko} y={yZiel + 38} text-anchor="end" class="mk-name2">{risiko.name}</text>
+		<text x={xRisiko} y={yZiel + 38} text-anchor="end" class="mk-name mk-eng">{risiko.name}</text>
 		<text x={xRisiko} y={yB - 24 - (risikoZeilen.length - 1) * 17} text-anchor="end" class="mk-leise-text">
 			{risikoZeilen.map((z, j) => <tspan x={xRisiko} dy={j === 0 ? 0 : 17}>{z}</tspan>)}
 		</text>
@@ -135,34 +125,34 @@ const schmalH = sZ + 98 + risikoSchmal.length * 19;
 		<desc id="mku-d2">
 			Schritt 4: {alle(pruefen)}. Schritt 5: {alle(verbessern)}. Die Ergebnisse münden in den {plan.name} (Kapitel {plan.kap}). {risiko.text} (Kapitel {risiko.kap}).
 		</desc>
-		<text x="0" y={sA0 - 30} class="mk-gruppe">Schritt 4, Überwachung</text>
-		<line x1={sx} y1={sA[0].y} x2={sx} y2={sAEnde} class="mk-haar" />
+		<text x="0" y={sA0 - 30} class="mk-kursiv-klein">Schritt 4, Überwachung</text>
+		<line x1={sx} y1={sA[0].y - 8} x2={sx} y2={sAEnde - 8} class="mk-haar" />
 		{
 			pruefen.map((st, i) => (
 				<g>
-					<circle cx={sx} cy={sA[i].y} r="6" class="mk-punkt-tinte" />
-					<text x={sx + 28} y={sA[i].y - 2} class="mk-name2"><tspan class="mk-nr">{st.kap}</tspan><tspan dx="9">{sA[i].z[0]}</tspan></text>
+					<circle cx={sx} cy={sA[i].y - 8} r="6" class="mk-punkt-tinte" />
+					<text x={sx + 28} y={sA[i].y - 2} class="mk-name"><tspan class="mk-nr">{st.kap}</tspan><tspan dx="9">{sA[i].z[0]}</tspan></text>
 					{sA[i].z.slice(1).map((z, j) => <text x={sx + 28} y={sA[i].y + 20 + j * 19} class={`mk-leise-text${st.modal && j === sA[i].z.length - 2 ? ' mk-modal' : ''}`}>{z}</text>)}
 				</g>
 			))
 		}
 		<text x="0" y={sB0 - 62} class="mk-leise-text">münden in</text>
-		<text x="0" y={sB0 - 30} class="mk-gruppe">Schritt 5, Verbesserung</text>
-		<line x1={sx} y1={sB[0].y} x2={sx} y2={sB[sB.length - 1].y} class="mk-haar" />
+		<text x="0" y={sB0 - 30} class="mk-kursiv-klein">Schritt 5, Verbesserung</text>
+		<line x1={sx} y1={sB[0].y - 8} x2={sx} y2={sB[sB.length - 1].y - 8} class="mk-haar" />
 		{
 			verbessern.map((st, i) => (
 				<g>
-					<circle cx={sx} cy={sB[i].y} r="6" class="mk-punkt-tinte" />
-					<text x={sx + 28} y={sB[i].y - 2} class="mk-name2"><tspan class="mk-nr">{st.kap}</tspan><tspan dx="9">{sB[i].z[0]}</tspan></text>
+					<circle cx={sx} cy={sB[i].y - 8} r="6" class="mk-punkt-tinte" />
+					<text x={sx + 28} y={sB[i].y - 2} class="mk-name"><tspan class="mk-nr">{st.kap}</tspan><tspan dx="9">{sB[i].z[0]}</tspan></text>
 					{sB[i].z.slice(1).map((z, j) => <text x={sx + 28} y={sB[i].y + 20 + j * 19} class={`mk-leise-text${st.modal && j === sB[i].z.length - 2 ? ' mk-modal' : ''}`}>{z}</text>)}
 				</g>
 			))
 		}
 		<line x1="0" y1={sZ - 28} x2="340" y2={sZ - 28} class="mk-haar" />
-		<text x="0" y={sZ} class="mk-name2"><tspan class="mk-nr">{plan.kap}</tspan><tspan dx="9">{plan.name}</tspan></text>
+		<text x="0" y={sZ} class="mk-name"><tspan class="mk-nr">{plan.kap}</tspan><tspan dx="9">{plan.name}</tspan></text>
 		<text x="0" y={sZ + 20} class="mk-leise-text">aus 6.3 eingebettet</text>
 		<path d={`M0,${sZ + 44} H340`} class="mk-linie-gold" />
-		<text x="0" y={sZ + 76} class="mk-name2"><tspan class="mk-nr">{risiko.kap}</tspan><tspan dx="9">{risiko.name}</tspan></text>
+		<text x="0" y={sZ + 76} class="mk-name"><tspan class="mk-nr">{risiko.kap}</tspan><tspan dx="9">{risiko.name}</tspan></text>
 		<text x="0" y={sZ + 98} class="mk-leise-text">
 			{risikoSchmal.map((z, j) => <tspan x="0" dy={j === 0 ? 0 : 19}>{z}</tspan>)}
 		</text>
@@ -175,35 +165,4 @@ const schmalH = sZ + 98 + risikoSchmal.length * 19;
 </MethodikAbb>
 
 <style is:global>
-	.mk-abb .mk-punkt-tinte {
-		fill: var(--sl-color-gray-1);
-		stroke: var(--sl-color-bg);
-		stroke-width: 3;
-	}
-	.mk-abb .mk-nr-gross {
-		font-family: 'Fraunces Variable', Georgia, serif;
-		font-size: 24px;
-		font-variant-numeric: lining-nums;
-		fill: var(--sl-color-white);
-	}
-	.mk-abb .mk-nr {
-		font-family: 'Fraunces Variable', Georgia, serif;
-		font-size: 20px;
-		font-variant-numeric: lining-nums;
-		fill: var(--sl-color-white);
-	}
-	.mk-abb .mk-name2 {
-		font-size: 15px;
-		font-weight: 600;
-		fill: var(--sl-color-white);
-	}
-	.mk-abb .mk-gruppe {
-		font-family: 'Fraunces Variable', Georgia, serif;
-		font-style: italic;
-		font-size: 19px;
-		fill: var(--sl-color-white);
-	}
-	.mk-abb .mk-modal {
-		font-style: italic;
-	}
 </style>

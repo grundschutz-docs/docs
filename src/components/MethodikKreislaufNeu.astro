@@ -5,22 +5,12 @@
 // Statt des üblichen Kreises (PDCA-Standardgrafik) dieselbe Zeichensprache wie das Lineal der Mindestkriterien.
 // Namen, Phasen und Kapitel kommen aus src/lib/methodik-fakten.json. Rahmen: MethodikAbb.astro.
 import fakten from '../lib/methodik-fakten.json';
+import { umbrechen } from '../lib/zeichnen';
 import MethodikAbb from './MethodikAbb.astro';
 
 const schritte = fakten.schritte;
 const basis = fakten.basis;
 const href = (s: (typeof schritte)[number]) => `${basis}${s.seite}/`;
-const umbrechen = (text: string, max: number) => {
-	const zeilen: string[] = [];
-	let zeile = '';
-	for (const wort of text.split(' ')) {
-		if (zeile && (zeile + ' ' + wort).trim().length > max) {
-			zeilen.push(zeile);
-			zeile = wort;
-		} else zeile = (zeile + ' ' + wort).trim();
-	}
-	return [...zeilen, zeile];
-};
 
 // ---- breit -------------------------------------------------------------------------------------------------------
 const xs = schritte.map((_, i) => 34 + i * 176);
@@ -42,10 +32,10 @@ const sy0 = 40;
 const sd = 84;
 const sStat = schritte.map((s, i) => ({ s, y: sy0 + i * sd }));
 const sEnde = sStat[sStat.length - 1].y;
-const rA = { x: sx - 10, y: sEnde };
-const rC1 = { x: 2, y: sEnde + 44 };
-const rC2 = { x: 2, y: sy0 - 44 };
-const rE = { x: sx - 11, y: sy0 };
+const rA = { x: sx - 10, y: sEnde - 8 };
+const rC1 = { x: 2, y: sEnde + 36 };
+const rC2 = { x: 2, y: sy0 - 52 };
+const rE = { x: sx - 11, y: sy0 - 8 };
 const rl = Math.hypot(rE.x - rC2.x, rE.y - rC2.y);
 const rd = { x: (rE.x - rC2.x) / rl, y: (rE.y - rC2.y) / rl };
 const rp = { x: -rd.y, y: rd.x };
@@ -71,7 +61,7 @@ const rueckSpitze = `M${(rE.x - rd.x * 9 + rp.x * 5).toFixed(1)},${(rE.y - rd.y 
 						<line x1={xl(p)} y1={yB - 64} x2={xl(p)} y2={yB - 54} />
 						<line x1={xr(p)} y1={yB - 64} x2={xr(p)} y2={yB - 54} />
 					</g>
-					<text x={(xl(p) + xr(p)) / 2} y={yB - 78} text-anchor="middle" class="mk-phase">{p.name}</text>
+					<text x={(xl(p) + xr(p)) / 2} y={yB - 78} text-anchor="middle" class="mk-kursiv">{p.name}</text>
 				</g>
 			))
 		}
@@ -108,13 +98,13 @@ const rueckSpitze = `M${(rE.x - rd.x * 9 + rp.x * 5).toFixed(1)},${(rE.y - rd.y 
 			Fünf Schritte untereinander: {schritte.map((s) => `${s.nr} ${s.titel} (${s.pdca})`).join(', ')}. Nach dem letzten Schritt geht es bei Schritt 1
 			weiter.
 		</desc>
-		<line x1={sx} y1={sy0} x2={sx} y2={sEnde} class="mk-haar" />
+		<line x1={sx} y1={sy0 - 8} x2={sx} y2={sEnde - 8} class="mk-haar" />
 		<path d={rueckPfad} class="mk-linie-gold" />
 		<path d={rueckSpitze} class="mk-linie-gold" />
 		{
 			sStat.map(({ s, y }) => (
 				<a href={href(s)} class="mk-station">
-					<circle cx={sx} cy={y} r="6" class="mk-punkt-tinte" />
+					<circle cx={sx} cy={y - 8} r="6" class="mk-punkt-tinte" />
 					<text x={sx + 28} y={y - 2} class="mk-name">
 						<tspan class="mk-nr">{s.nr}</tspan>
 						<tspan dx="9">{s.titel}</tspan>
@@ -133,34 +123,6 @@ const rueckSpitze = `M${(rE.x - rd.x * 9 + rp.x * 5).toFixed(1)},${(rE.y - rd.y 
 </MethodikAbb>
 
 <style is:global>
-	.mk-abb .mk-punkt-tinte {
-		fill: var(--sl-color-gray-1);
-		stroke: var(--sl-color-bg);
-		stroke-width: 3;
-	}
-	.mk-abb .mk-phase {
-		font-family: 'Fraunces Variable', Georgia, serif;
-		font-style: italic;
-		font-size: 22px;
-		fill: var(--sl-color-white);
-	}
-	.mk-abb .mk-nr-gross {
-		font-family: 'Fraunces Variable', Georgia, serif;
-		font-size: 28px;
-		font-variant-numeric: lining-nums;
-		fill: var(--sl-color-white);
-	}
-	.mk-abb .mk-nr {
-		font-family: 'Fraunces Variable', Georgia, serif;
-		font-size: 22px;
-		font-variant-numeric: lining-nums;
-		fill: var(--sl-color-white);
-	}
-	.mk-abb .mk-name {
-		font-size: 16px;
-		font-weight: 600;
-		fill: var(--sl-color-white);
-	}
 	.mk-abb .mk-station {
 		cursor: pointer;
 	}

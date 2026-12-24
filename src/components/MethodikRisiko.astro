@@ -5,6 +5,7 @@
 // Phasen und Auslöser stehen in src/lib/methodik-fakten.json (Feld "risiko"). Die Titel der Kriterien stehen hier nicht
 // (BSI-Text, den wir nicht nachbilden); die Seite verweist auf den Anhang.
 import fakten from '../lib/methodik-fakten.json';
+import { umbrechen } from '../lib/zeichnen';
 import MethodikAbb from './MethodikAbb.astro';
 
 const { anzahl, phasen, ausloeser, kapitel } = fakten.risiko;
@@ -33,17 +34,6 @@ const sR = 6;
 const sH = 26;
 const sMass = sR + sH + 18;
 const sListe = sMass + 50;
-const umbrechen = (text: string, max: number) => {
-	const zeilen: string[] = [];
-	let zeile = '';
-	for (const wort of text.split(' ')) {
-		if (zeile && (zeile + ' ' + wort).trim().length > max) {
-			zeilen.push(zeile);
-			zeile = wort;
-		} else zeile = (zeile + ' ' + wort).trim();
-	}
-	return [...zeilen, zeile];
-};
 const sAusl = ausloeser.map((a) => ({ ...a, zeilen: umbrechen(a.text, 33) }));
 let yAus = sListe + phasen.length * 28 + 26;
 const sAuslPos = sAusl.map((a) => {

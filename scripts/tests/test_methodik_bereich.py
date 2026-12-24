@@ -155,10 +155,19 @@ class Bereich(unittest.TestCase):
 
     def test_umbruchfunktion_liefert_keine_leere_zeile(self):
         """Ein zu langes erstes Wort darf keine leere Zeile vorwegschieben (Fall "Kontinuierliche Verbesserung")."""
+        text = (ROOT / "src" / "lib" / "zeichnen.ts").read_text(encoding="utf-8")
+        self.assertIn("if (zeile && (zeile + ' ' + wort)", text, "umbrechen() schiebt eine leere Zeile vor")
+
+    def test_keine_komponente_hat_eine_eigene_kopie_der_hilfen(self):
+        """umbrechen() und die Stationszeichen stehen einmal (src/lib/zeichnen.ts, MethodikAbb.astro), nicht je Komponente."""
         for f in sorted((ROOT / "src" / "components").glob("Methodik*.astro")):
             text = f.read_text(encoding="utf-8")
-            if "const umbrechen" in text:
-                self.assertIn("if (zeile && (zeile + ' ' + wort)", text, f"{f.name}: umbrechen() schiebt eine leere Zeile vor")
+            self.assertNotIn("const umbrechen", text, f"{f.name}: eigene Kopie von umbrechen()")
+            if f.name != "MethodikAbb.astro":
+                for kl in ("mk-punkt-tinte", "mk-nr-gross", "mk-nr", "mk-name", "mk-kursiv", "mk-kursiv-klein", "mk-modal"):
+                    self.assertNotRegex(text, r"\.mk-abb \." + kl + r"\s*[,{]", f"{f.name}: eigene Regel für .{kl}")
+            else:
+                self.assertIn(".mk-abb .mk-punkt-tinte", text)
 
     def test_geschaeftsprozess_vier_kriterien_fuenf_angaben(self):
         """Anhang 2: vier Kriterien, fünf Angaben (die Zahlen stehen im Bildtitel)."""

@@ -4,20 +4,10 @@
 // Umsetzungsplan zurück. Gold trägt nur dieser Rückfluss: Der Plan ist ein lebendes Dokument.
 // Inhalte in src/lib/methodik-fakten.json (Feld "umsetzung"). Rahmen: MethodikAbb.astro.
 import fakten from '../lib/methodik-fakten.json';
+import { umbrechen } from '../lib/zeichnen';
 import MethodikAbb from './MethodikAbb.astro';
 
 const { stationen, pruefung, rueck } = fakten.umsetzung;
-const umbrechen = (text: string, max: number) => {
-	const zeilen: string[] = [];
-	let zeile = '';
-	for (const wort of text.split(' ')) {
-		if (zeile && (zeile + ' ' + wort).trim().length > max) {
-			zeilen.push(zeile);
-			zeile = wort;
-		} else zeile = (zeile + ' ' + wort).trim();
-	}
-	return [...zeilen, zeile];
-};
 const planIndex = stationen.findIndex((s) => s.kap === '4.3');
 const risikoIndex = stationen.findIndex((s) => s.kap === '4.2');
 
@@ -78,7 +68,7 @@ const schmalH = sEnde + 60 + rueckSchmal.length * 19;
 					<g>
 						<circle cx={xs[i]} cy={yB} r="6" class="mk-punkt-tinte" />
 						<text x={xs[i] + 18} y={yB + 36} class="mk-nr-gross">{s.kap}</text>
-						<text x={xs[i] + 18} y={yB + 62} class="mk-name2">
+						<text x={xs[i] + 18} y={yB + 62} class="mk-name">
 							{name.map((z, k) => <tspan x={xs[i] + 18} dy={k === 0 ? 0 : 19}>{z}</tspan>)}
 						</text>
 						<text x={xs[i] + 18} y={yB + 62 + name.length * 19 + 4} class="mk-leise-text">
@@ -96,12 +86,12 @@ const schmalH = sEnde + 60 + rueckSchmal.length * 19;
 			Fünf Stationen untereinander: {stationen.map((s) => `${s.kap} ${s.name} (${s.notiz})`).join(', ')}. Die Risikobetrachtung wird jährlich überprüft.
 			{rueck.text} (Kapitel {rueck.kap}).
 		</desc>
-		<line x1={sx} y1={sy0} x2={sx} y2={sEnde} class="mk-haar" />
+		<line x1={sx} y1={sy0 - 8} x2={sx} y2={sEnde - 8} class="mk-haar" />
 		{
 			stationen.map((s, i) => (
 				<g>
-					<circle cx={sx} cy={ys[i]} r="6" class="mk-punkt-tinte" />
-					<text x={sx + 28} y={ys[i] - 2} class="mk-name2">
+					<circle cx={sx} cy={ys[i] - 8} r="6" class="mk-punkt-tinte" />
+					<text x={sx + 28} y={ys[i] - 2} class="mk-name">
 						<tspan class="mk-nr">{s.kap}</tspan>
 						<tspan dx="9">{s.name}</tspan>
 					</text>
@@ -111,8 +101,8 @@ const schmalH = sEnde + 60 + rueckSchmal.length * 19;
 				</g>
 			))
 		}
-		<path d={`M${sx + 180},${sEnde + 44} H${sx - 22} V${ys[planIndex]} H${sx - 12}`} class="mk-linie-gold" />
-		<path d={`M${sx - 18},${ys[planIndex] - 6} L${sx - 10},${ys[planIndex]} L${sx - 18},${ys[planIndex] + 6}`} class="mk-linie-gold" />
+		<path d={`M${sx + 180},${sEnde + 44} H${sx - 22} V${ys[planIndex] - 8} H${sx - 12}`} class="mk-linie-gold" />
+		<path d={`M${sx - 18},${ys[planIndex] - 14} L${sx - 10},${ys[planIndex] - 8} L${sx - 18},${ys[planIndex] - 2}`} class="mk-linie-gold" />
 		<text x="0" y={sEnde + 72} class="mk-beschriftung mk-stark">
 			{rueckSchmal.map((z, j) => <tspan x="0" dy={j === 0 ? 0 : 19}>{z}</tspan>)}
 		</text>
@@ -125,26 +115,4 @@ const schmalH = sEnde + 60 + rueckSchmal.length * 19;
 </MethodikAbb>
 
 <style is:global>
-	.mk-abb .mk-punkt-tinte {
-		fill: var(--sl-color-gray-1);
-		stroke: var(--sl-color-bg);
-		stroke-width: 3;
-	}
-	.mk-abb .mk-nr-gross {
-		font-family: 'Fraunces Variable', Georgia, serif;
-		font-size: 26px;
-		font-variant-numeric: lining-nums;
-		fill: var(--sl-color-white);
-	}
-	.mk-abb .mk-nr {
-		font-family: 'Fraunces Variable', Georgia, serif;
-		font-size: 22px;
-		font-variant-numeric: lining-nums;
-		fill: var(--sl-color-white);
-	}
-	.mk-abb .mk-name2 {
-		font-size: 16px;
-		font-weight: 600;
-		fill: var(--sl-color-white);
-	}
 </style>

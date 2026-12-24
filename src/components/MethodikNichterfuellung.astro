@@ -7,6 +7,7 @@
 // Entscheidung aus mehreren Kapiteln, "dauerhaft" steht nie allein, und der Hinweis sagt, was hier nicht eingezeichnet ist.
 // Inhalte des Ablaufs: src/lib/methodik-fakten.json (Feld "nichterfuellung").
 import fakten from '../lib/methodik-fakten.json';
+import { umbrechen } from '../lib/zeichnen';
 import zahlen from '../data/methodik-zahlen.json';
 import MethodikAbb from './MethodikAbb.astro';
 
@@ -15,17 +16,6 @@ const mv = zahlen.modalverben;
 const gesamt = zahlen.gesamt;
 const de = (n: number) => n.toLocaleString('de-DE');
 const reihenfolge = ['KANN', 'SOLLTE', 'MUSS'] as const;
-const umbrechen = (text: string, max: number) => {
-	const zeilen: string[] = [];
-	let zeile = '';
-	for (const wort of text.split(' ')) {
-		if (zeile && (zeile + ' ' + wort).trim().length > max) {
-			zeilen.push(zeile);
-			zeile = wort;
-		} else zeile = (zeile + ' ' + wort).trim();
-	}
-	return [...zeilen, zeile];
-};
 
 // ---- breit: Balken, Bänder, Ablauf -------------------------------------------------------------------------------
 const G = 3;
