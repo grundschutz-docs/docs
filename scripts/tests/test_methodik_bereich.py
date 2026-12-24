@@ -58,6 +58,7 @@ class Bereich(unittest.TestCase):
         genannt = [(s["slug"] or "Überblick", k) for s in self.f["seiten"] for k in s.get("kapitel", [])]
         genannt += [(f"Schritt {s['nr']}", s["kapitel"]) for s in self.f["schritte"]]
         genannt += [(b["id"], b["kapitel"]) for b in self.f["begriffe"]]
+        genannt += [("ketten", self.f["ketten"]["kapitel"])]
         self.assertEqual([w for w in genannt if w[1] not in gueltig], [])
 
     def test_schritte(self):
@@ -65,6 +66,29 @@ class Bereich(unittest.TestCase):
         slugs = {s["slug"] for s in self.f["seiten"]}
         for s in self.f["schritte"]:
             self.assertIn(s["seite"], slugs, f"Schritt {s['nr']} ohne Seite")
+
+    def test_abhaengigkeitsketten(self):
+        """Die Zeichnung zu 3.2: bei hohem Schutzbedarf die Kette, bei normalem nur ein Teil davon (ein Minimum)."""
+        k = self.f["ketten"]
+        n = len(k["glieder"])
+        self.assertEqual(n, 5)
+        for art in ("hoch", "normal"):
+            for von, nach in k[art]:
+                self.assertTrue(0 <= von < nach < n, f"{art}: {von}->{nach}")
+        self.assertEqual(k["hoch"], [[i, i + 1] for i in range(n - 1)], "hoher Schutzbedarf: lückenlose Kette")
+        # normal: nur Paare zwischen Gliedern, die es auch bei hohem Schutzbedarf gibt, und keines mit dem Geschäftsprozess
+        self.assertTrue(all(0 not in paar for paar in k["normal"]), "normal: der Geschäftsprozess gehört nicht dazu (3.2)")
+        self.assertEqual(len(k["normal"]), 2)
+
+    def test_kein_wort_klebt_am_span_nach_dem_zeilenumbruch(self):
+        """Astro entfernt Leerraum am Zeilenende vor einem Tag: "von\n<span>fünf</span>" wird zu "vonfünf". Es ist
+        dreimal passiert (alle in Bildtiteln). Zwischen Wort und Span muss {' '} stehen."""
+        klebt = []
+        for f in sorted((ROOT / "src" / "components").glob("Methodik*.astro")):
+            text = f.read_text(encoding="utf-8")
+            for m in re.finditer(r"[^\s{}>]\n[ \t]*<span", text):
+                klebt.append(f"{f.name}: ...{text[max(0, m.start() - 20):m.end()].strip()!r}")
+        self.assertEqual(klebt, [])
 
     def test_begriffe(self):
         ids = [b["id"] for b in self.f["begriffe"]]
