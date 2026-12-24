@@ -52,29 +52,30 @@ Each business process gets a protection need for confidentiality, integrity and 
 
 You may define additional categories of your own, but they have to be mapped onto these two. For a certifiable ISMS, the lowest category must always meet the state of the art.
 
-If you are setting up an ISMS for the first time, the standard says to start with the most important business process in the highest category and then work through the rest in turn.
+If you are setting up an ISMS for the first time, the standard recommends starting with the most important business process in the highest category and then working through the rest in turn.
 
-**Protection needs decide whether a risk assessment is required.** With normal protection needs you do not have to carry out one of your own, because the catalog is already based on a general BSI risk assessment (2.11). With high protection needs, one is required. More on that below.
+**Protection needs are the main trigger for a risk assessment, but not the only one.** With normal protection needs you do not have to carry out one of your own, because the catalog is already based on a general BSI risk assessment (2.11). That is the rule of thumb: two further triggers (an asset that is not adequately covered, an applicable SOLLTE requirement that is permanently not met) apply at normal protection needs as well. With high protection needs, one is always required. More on that below.
 
 ## Step 2: requirements analysis
 
 This step turns the catalog into an **individual requirements package** (*Anforderungspaket*) for your information domain (3.4). The way there:
 
 1. **Delimit the information domain** (3.1), [STM.1.1](/grundschutzpp/stm/#STM.1.1) and [STM.1.2](/grundschutzpp/stm/#STM.1.2). The scope sets the formal extent of the ISMS; the information domain maps it in terms of content and technology.
-2. **Record the assets** (3.2), [STM.2.1.2](/grundschutzpp/stm/#STM.2.1.2). For high protection needs you must document which assets belong to the business process and how they depend on each other. For normal protection needs, document at least the dependencies between applications, IT systems and rooms. Figures 3 and 4 show the chains: for high protection needs business process, application, IT system, network or network component, room. For normal protection needs it is application to IT system and IT system to room.
+2. **Record the assets** (3.2), [STM.2.1.2](/grundschutzpp/stm/#STM.2.1.2). For high protection needs you must document which assets belong to the business process and how they depend on each other. For normal protection needs, document at least the dependencies between applications, IT systems and rooms. Figures 3 and 4 show the chains: for high protection needs business process, application, IT system, network or network component, room. For normal protection needs it is application to IT system and IT system to room. According to the standard, the chains serve as guidance. What matters is that the essential dependencies are documented in a traceable way, in any form you like, for example a table, a CMDB or a network plan.
 3. **Map assets to target object categories** (3.4.2), [STM.2.1.3](/grundschutzpp/stm/#STM.2.1.3). These are standardized classes such as "web servers", "cloud services" or "server rooms". Annex 1 of the standard defines 39 of them, and the BSI also provides them as a [CSV file](https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/blob/main/documentation/namespaces/target_object_categories.csv). They form a hierarchy of seven root nodes and four levels (figure 6): an asset also receives the categories above its own ([STM.2.1.4.1](/grundschutzpp/stm/#STM.2.1.4.1)).
 4. **Consider blueprints** (3.3). A blueprint is a ready-made catalog of requirements for a particular scenario, with predefined parameters. For some organizations there may be mandatory blueprints.
 5. **Add requirements** (3.4.3) if an asset is not covered by the catalog or if duties arise from compliance or the stakeholder analysis: [STM.2.1.6](/grundschutzpp/stm/#STM.2.1.6) and [STM.2.1.7](/grundschutzpp/stm/#STM.2.1.7).
 6. **Set parameters** (3.5), [STM.5.1](/grundschutzpp/stm/#STM.5.1). Parameters are the variable parts of a requirement, such as "regularly". The organization makes them concrete.
 
-The package contains three kinds of requirements (3.4):
+The standard distinguishes three kinds of requirements (3.4):
 
 - **Methodology requirements** apply to every information domain and are mandatory. They sit in the methodology practices (GC, STM, UMS, VRB, PERF) and reflect ISO 27001 clauses 4 to 10. "An individual approach is not intended" (3.4.1). In the catalog that is **95** requirements.
 - **Requirements without a target object category** from the technical and organizational practices are likewise mandatory ([STM.2.1.5](/grundschutzpp/stm/#STM.2.1.5)). In the catalog that is **269**.
 - **Requirements with a target object category** apply as far as you have assets in that category ([STM.2.1.4](/grundschutzpp/stm/#STM.2.1.4)). In the catalog, **646** requirements carry the category in a field called `target_object_categories`.
-- **Risk management requirements:** Since the version of 18 December 2026, the BSI no longer keeps risk management as the methodology practice RISK but in practices of their own with the focus "Risiko" (risk) ([RRM](/grundschutzpp/rrm/), [RBT](/grundschutzpp/rbt/)). Standard 300-1 (version 1.0) does not assign them to any of the three types explicitly. All **4** have no target object category and are therefore mandatory in any case (3.4.1).
 
-Together that makes the 1,014 requirements.
+**A feature of the catalog, not of the standard:** According to figure 2 of the standard, the practice RISK belongs to the methodology practices, so its requirements would be kind 1. Since the version of 18 December 2026, the BSI no longer keeps risk management as the methodology practice RISK but in practices of their own with the focus "Risiko" (risk) ([RRM](/grundschutzpp/rrm/), [RBT](/grundschutzpp/rbt/)). Standard 300-1 in version 1.0 does not know this split yet. It concerns few requirements. All **4** have no target object category and are therefore mandatory in any case (3.4.1).
+
+Together with the three kinds above, that makes the 1,014 requirements.
 
 A requirement that affects several assets of the same category enters the package only once ([STM.2.1.4.2](/grundschutzpp/stm/#STM.2.1.4.2)).
 
@@ -91,7 +92,7 @@ Every requirement carries a modal verb and a security level. In the catalog (ver
 | SOLLTE (should) | 3 | erhöht (elevated) |
 | KANN (may) | 227 | erhöht (elevated) |
 
-On the levels, the standard says (3.4.2): requirements at the **elevated** level contain the modal verb KANN and are optional. You can use them to find further measures where the risk is elevated.
+On the levels, the standard says (3.4.2): which requirements you select for a business process depends on its protection needs. Requirements at the **elevated** level contain the modal verb KANN and are optional. You can use them in a risk assessment to find further measures where the risk is elevated. The standard does not expressly equate the protection need "high" with the level "elevated".
 
 The three SOLLTE requirements at the elevated level are [BES.1.4](/grundschutzpp/bes/#BES.1.4), [DET.4.13.1](/grundschutzpp/det/#DET.4.13.1) and [REA.2.5](/grundschutzpp/rea/#REA.2.5). That does not quite match the standard's sentence. If you filter by level, keep them in mind.
 
@@ -99,7 +100,7 @@ The three SOLLTE requirements at the elevated level are [BES.1.4](/grundschutzpp
 
 ### Determine the implementation status
 
-The status of **every** requirement in the package has to be checked ([UMS.1.1](/grundschutzpp/ums/#UMS.1.1)). The standard knows three values (4.1.1): "fulfilled", "not fulfilled" and "not applicable". "Not applicable" needs a documented reason, for example when the underlying component does not exist in the information domain.
+The status of **every** requirement in the package has to be checked ([UMS.1.1](/grundschutzpp/ums/#UMS.1.1)). The standard knows three values (4.1.1): "fulfilled", "not fulfilled" and "not applicable". A requirement may count as "not applicable" if it cannot be met functionally or if the underlying component does not exist in the information domain. Every "not applicable" requirement needs a documented reason.
 
 The catalog puts it more briefly: the status is basically "implemented (yes)" or "not implemented (no)", and a requirement counts as implemented only if all requirements it depends on are implemented too. "Not applicable" is not mentioned there. In practice it helps to read both texts together.
 
@@ -107,14 +108,14 @@ To keep track of the status, this site offers a spreadsheet to fill in: [Excel e
 
 ### What happens when a requirement is not met
 
-If a requirement is not yet met but already in the implementation plan, the risk that is not yet covered must be identified and reported to top management, which has to bear it (4.1.1). Everything else depends on the modal verb (4.1.2):
+If a requirement is not yet met but already in the implementation plan, the risk that is not yet covered must be identified and reported to top management, which has to bear it (4.1.1). After that, the requirements at the level normal-SdT are checked first. Everything else depends on the modal verb (4.1.2):
 
 - **KANN:** optional, need not be considered.
 - **SOLLTE, temporarily not met:** fulfilment is planned for later. A sound justification is enough. This does not trigger a risk assessment.
 - **SOLLTE, permanently not met:** meaning "for the foreseeable future or for good". Then a **risk assessment** is mandatory, and the residual risk goes to top management for approval.
-- **MUSS:** mandatory. A risk assessment **cannot replace** fulfilment. According to the standard, an exemption or risk acceptance is **not possible**.
+- **MUSS:** mandatory. For a MUSS requirement that is not met, measures to meet it must be defined. A risk assessment **cannot replace** fulfilment. According to the standard, an exemption or risk acceptance is **not possible**.
 
-The standard warns that if permanent non-fulfilments of SOLLTE requirements pile up, the state of the art as a whole may count as not reached, so a certification could find a significant deviation.
+According to the standard, permanent non-fulfilment is the exception. It warns that if permanent non-fulfilments of SOLLTE requirements pile up, the state of the art as a whole may count as not reached, so a certification could find a significant deviation.
 
 In the catalog, [UMS.5.1](/grundschutzpp/ums/#UMS.5.1) is titled "Authorization of exceptions". It refers to exemptions where obligations conflict. Both statements apply side by side.
 
@@ -122,11 +123,11 @@ In the catalog, [UMS.5.1](/grundschutzpp/ums/#UMS.5.1) is titled "Authorization 
 
 The requirements package becomes an implementation plan ([UMS.2.1](/grundschutzpp/ums/#UMS.2.1), [UMS.2.2](/grundschutzpp/ums/#UMS.2.2)) (4.3). For each measure, record at least the related requirement, the date of implementation or review, and the person who documents or checks it. If checks are automated, record the tool, the time and the result.
 
-Add owners and deadlines ([UMS.3.1](/grundschutzpp/ums/#UMS.3.1), [UMS.4.1](/grundschutzpp/ums/#UMS.4.1)) (4.4) and progress tracking ([UMS.6.1](/grundschutzpp/ums/#UMS.6.1), [UMS.6.2](/grundschutzpp/ums/#UMS.6.2)) (4.5). The standard recommends implementing the requirements of parent nodes in the category hierarchy first, because they are mostly conceptual ("establish a procedure").
+Add owners and deadlines ([UMS.3.1](/grundschutzpp/ums/#UMS.3.1), [UMS.4.1](/grundschutzpp/ums/#UMS.4.1)) (4.4) and progress tracking ([UMS.6.1](/grundschutzpp/ums/#UMS.6.1), [UMS.6.2](/grundschutzpp/ums/#UMS.6.2)) (4.5). The standard recommends giving priority to the requirements of parent nodes in the category hierarchy when implementing (4.3). According to the standard they are mostly conceptual, for example "establish a procedure" (3.4.2).
 
 ## When a risk assessment is mandatory
 
-The catalog already contains a **general risk assessment** based on an assumed typical threat situation. The underlying threats are stored as metadata on the requirements. In the catalog, 915 of 1,014 requirements carry such data, covering 47 distinct elementary threats (Annex 4). With normal protection needs, this is all you need.
+The catalog already contains a **general risk assessment** based on an assumed typical threat situation. The underlying threats are stored as metadata on the requirements. In the catalog, 915 of 1,014 requirements carry such data, covering 47 distinct elementary threats (Annex 4). With normal protection needs it is the basis, as long as neither of the other two triggers below applies.
 
 An **explicit risk assessment** is required in these cases, according to the standard (2.11):
 
@@ -151,7 +152,7 @@ You choose how to identify, assess and treat risks, for example following ISO/IE
 
 ## Steps 4 and 5: monitor and improve
 
-The standard requires (5):
+The standard describes (5):
 
 - a **performance evaluation** of the ISMS (5.1). According to the standard, uniform rules for it are still to come, and until then organizations are free. In the [timeline](/en/grundschutzpp/zeitplan/) the BSI gives 26 February 2027 for the performance measurement concept.
 - an **internal audit programme** (5.2), meant above all to show room for improvement
