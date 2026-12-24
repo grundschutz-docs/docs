@@ -194,17 +194,21 @@ TIMELINE = [
         # nach der it-sa; die Bezeichnung beschreibt, sie ist kein Begriff des BSI.
         date(2026, 10, 30), date(2026, 12, 31),
         "Phase nach der Veröffentlichung von BSI-Standard 300-1",
-        "Das BSI hat die Methodik am 26.10.2026 als BSI-Standard 300-1 veröffentlicht. Schulungskonzepte hat das BSI für Mitte Dezember 2026 angekündigt, ein Anwendungsbeispiel für Ende Januar 2027.",
+        "Das BSI hat die Methodik am 26.10.2026 als BSI-Standard 300-1 veröffentlicht. Schulungskonzepte hat das BSI am 14.12.2026 veröffentlicht, ein Anwendungsbeispiel hat es für Ende Januar 2027 angekündigt.",
         "phase after the publication of BSI Standard 300-1",
-        "The BSI published the methodology as BSI Standard 300-1 on 26 October 2026. The BSI has announced training concepts for mid-December 2026 and a worked example for the end of January 2027.",
+        "The BSI published the methodology as BSI Standard 300-1 on 26 October 2026. The BSI published training concepts on 14 December 2026 and has announced a worked example for the end of January 2027.",
         None, True,
     ),
     (
-        date(2026, 12, 1), date(2026, 12, 31),
+        # Der Meilensteinplan nennt weiter "Mitte Dezember 2026". Veroeffentlicht ist es laut BSI-Seite
+        # "Schulungskonzept Grundschutz++" (Datum 14.12.2026, geprueft am 24.12.2026); der Plan selbst
+        # zieht das nicht nach, der Abgleich (check_bsi_milestones.py) meldet es also nicht.
+        date(2026, 12, 14), date(2026, 12, 14),
         "Schulungskonzepte",
-        "Das BSI hat Schulungskonzepte für GS++-Praktiker und -Berater für Mitte Dezember 2026 angekündigt.",
-        "training concepts", "Announced by the BSI for mid-December 2026.",
-        "12.2026", False,
+        "Das BSI hat am 14.12.2026 das Schulungskonzept und das Curriculum Grundschutz++ sowie die Prüfungsbedingungen für den GS++-Praktiker veröffentlicht.",
+        "training concepts",
+        "On 14 December 2026 the BSI published the training concept and curriculum for Grundschutz++ and the exam conditions for the GS++ practitioner.",
+        "14.12.2026", False,
     ),
     (
         date(2027, 1, 1), None,
