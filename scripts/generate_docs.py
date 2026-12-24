@@ -1611,6 +1611,32 @@ RANGE_TEXT_EN = {
 }
 
 
+# Unsere englischen Begriffe fuer deutsche BSI-Woerter (das BSI kennt nur die deutschen). Quelle fuer die Tabelle
+# "Terms used on this page" und fuer jede weitere englische Seite, die diese Woerter braucht (z. B. eine Seite zu
+# Schulung und Pruefung): dort dieselben Begriffe nehmen, nicht neu uebersetzen. test_zeitplan_englisch.py prueft,
+# dass jeder deutsche Begriff auf der deutschen und jeder englische auf der englischen Zeitplan-Seite vorkommt.
+GLOSSAR_EN = [
+    ("Praktiker (GS++-Praktiker)", "GS++ practitioner"),
+    ("Berater (GS++-Berater)", "GS++ consultant"),
+    ("Auditteamleiter", "audit team leader"),
+    ("Schulungskonzept", "training concept"),
+    ("Prüfungsbedingungen", "exam conditions"),
+    ("Anwendungsbeispiel", "worked example"),
+    ("Beispielbehörde", "example agency"),
+    ("Leistungsmessung", "performance measurement"),
+    ("Leistungskennzahlen", "performance indicators"),
+    ("zertifizierbar / Zertifizierbarkeit", "certifiable / certifiability"),
+    ("Übergangszeit", "transition period"),
+]
+
+
+def glossar_tabelle_en():
+    """Markdown-Tabelle der Begriffe; die Klammerzusaetze im deutschen Begriff stehen nur in der Tabelle."""
+    zeilen = ["| German (BSI) | English (our rendering) |", "|---|---|"]
+    zeilen += [f"| {de} | {en} |" for de, en in GLOSSAR_EN]
+    return "\n".join(zeilen)
+
+
 def format_range_en(start, end):
     """Wie format_range(), englisch: 'Apr 2026 – Aug 2026', '27–29 Oct 2026', 'from Jan 2027'."""
     if end is None:
@@ -6598,6 +6624,9 @@ def main():
         "Between milestones the catalog changes continuously. The differences between published states are in the "
         "[change log](/aenderungen/) (German).\n",
         render_timeline("en"),
+        "## Terms used on this page\n\n"
+        "The BSI uses only the German terms. The English terms are ours, so that you can match this page to the "
+        "BSI's German documents.\n\n" + glossar_tabelle_en() + "\n",
     ]
     EN_OUT_DIR.mkdir(parents=True, exist_ok=True)
     (EN_OUT_DIR / "zeitplan.mdx").write_text("\n".join(zeitplan_en))

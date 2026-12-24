@@ -80,6 +80,24 @@ class ZeitplanEnglisch(unittest.TestCase):
         self.assertEqual(f(date(2027, 1, 1), None), "from Jan 2027")
         self.assertEqual(g.datum_en("24.12.2026"), "24 December 2026")
 
+    def test_glossar_passt_zu_beiden_seiten(self):
+        # Jeder deutsche Begriff (Klammer und Schrägstrich aufgelöst) steht auf der deutschen Seite, jeder englische
+        # auf der englischen Zeitleiste: die Tabelle kann nicht von den Texten abweichen.
+        de_text = re.sub(r"<[^>]+>", " ", self.de).lower()
+        en_text = re.sub(r"<[^>]+>", " ", self.en).lower()
+        for de, en in self.g.GLOSSAR_EN:
+            for wort in re.split(r" / | \(", de.replace(")", "")):
+                stamm = wort.replace("GS++-", "").lower()
+                self.assertIn(stamm, de_text, f"deutscher Begriff nicht auf der deutschen Seite: {wort}")
+            for wort in en.split(" / "):
+                self.assertIn(wort.lower(), en_text, f"englischer Begriff nicht auf der englischen Seite: {wort}")
+
+    def test_glossar_steht_auf_der_erzeugten_seite(self):
+        seite = (ROOT / "src" / "content" / "docs" / "en" / "grundschutzpp" / "zeitplan.mdx").read_text(encoding="utf-8")
+        self.assertIn("## Terms used on this page", seite)
+        for de, en in self.g.GLOSSAR_EN:
+            self.assertIn(f"| {de} | {en} |", seite)
+
     def test_erzeugte_seite_nennt_die_uebersetzung_und_das_original(self):
         seite = (ROOT / "src" / "content" / "docs" / "en" / "grundschutzpp" / "zeitplan.mdx").read_text(encoding="utf-8")
         self.assertIn("This page is our translation", seite)
