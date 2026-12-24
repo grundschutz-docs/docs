@@ -121,6 +121,23 @@ class Bereich(unittest.TestCase):
         for k in ("4.1.1", "2.11"):
             self.assertIn(k, n["hinweis"])
 
+    def test_zeichnungen_haben_eine_nummer_und_eine_quelle(self):
+        """Das Planschild jeder Zeichnung (Nummer, Quelle) kommt aus der Datenquelle: Nummern eindeutig und lückenlos,
+        jede Quelle nennt Kapitel, die der Standard hat."""
+        z = self.f["zeichnungen"]
+        self.assertEqual(sorted(v["nr"] for v in z.values()), list(range(1, len(z) + 1)))
+        gueltig = set(self.f["standard"]["kapitel"])
+        for name, v in z.items():
+            for teil in v["quelle"].replace("Kapitel ", "").split(", "):
+                self.assertIn(teil, gueltig, f"{name}: {teil}")
+
+    def test_umbruchfunktion_liefert_keine_leere_zeile(self):
+        """Ein zu langes erstes Wort darf keine leere Zeile vorwegschieben (Fall "Kontinuierliche Verbesserung")."""
+        for f in sorted((ROOT / "src" / "components").glob("Methodik*.astro")):
+            text = f.read_text(encoding="utf-8")
+            if "const umbrechen" in text:
+                self.assertIn("if (zeile && (zeile + ' ' + wort)", text, f"{f.name}: umbrechen() schiebt eine leere Zeile vor")
+
     def test_begriffe(self):
         ids = [b["id"] for b in self.f["begriffe"]]
         self.assertEqual(len(ids), len(set(ids)), "doppelte Kennung")

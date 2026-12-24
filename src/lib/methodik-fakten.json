@@ -398,5 +398,37 @@
 			}
 		],
 		"hinweis": "Kapitel 4.1.1 und 2.11 enthalten weitere Aussagen zu noch nicht erfüllten Anforderungen in der Umsetzungsplanung. Sie sind hier nicht eingezeichnet."
+	},
+	"zeichnungen": {
+		"kreislauf": {
+			"nr": 1,
+			"quelle": "Kapitel 1",
+			"katalog": false
+		},
+		"ketten": {
+			"nr": 2,
+			"quelle": "Kapitel 3.2",
+			"katalog": false
+		},
+		"vererbung": {
+			"nr": 3,
+			"quelle": "Kapitel 3.4.2",
+			"katalog": true
+		},
+		"paketfluss": {
+			"nr": 4,
+			"quelle": "Kapitel 3.4",
+			"katalog": true
+		},
+		"lineal": {
+			"nr": 5,
+			"quelle": "Anhang 3, Kapitel 2.11",
+			"katalog": false
+		},
+		"ablauf": {
+			"nr": 6,
+			"quelle": "Kapitel 4.1.2",
+			"katalog": true
+		}
 	}
 }

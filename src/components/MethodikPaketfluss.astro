@@ -5,6 +5,7 @@
 // Zwei Zeichnungen aus derselben Datenlage: breit (Bänder) und schmal (Balken mit Maßlinien). Eine skalierte
 // Zeichnung würde auf dem Handy zu klein; die Beschriftung bleibt in beiden in lesbarer Größe.
 import zahlen from '../data/methodik-zahlen.json';
+import MethodikAbb from './MethodikAbb.astro';
 
 const { paket, gesamt } = zahlen;
 const immer = paket.methodik + paket.risiko + paket.ohne_kategorie;
@@ -52,11 +53,10 @@ const mass1 = sY + sH + 18;
 const sGold = wM + G + wO; // Breite des goldenen Teils
 ---
 
-<figure class="mk-fluss">
-	<p class="mk-bildtitel">
-		<span class="mk-zahl">{de(immer)}</span> Anforderungen kommen in jedes Paket,{' '}
-		bis zu <span class="mk-zahl mk-zahl-ruhig">{de(bedingt)}</span> hängen an deinen Assets.
-	</p>
+<MethodikAbb id="paketfluss">
+	<Fragment slot="titel">
+		<span class="mk-zahl">{de(immer)}</span> Anforderungen kommen in jedes Paket, bis zu {de(bedingt)} hängen an deinen Assets.
+	</Fragment>
 
 	<svg class="mk-breit" viewBox={`0 0 880 ${breitH}`} role="img" aria-labelledby="mkf-t mkf-d">
 		<title id="mkf-t">Wie sich die {de(gesamt)} Anforderungen des Katalogs aufteilen</title>
@@ -163,131 +163,23 @@ const sGold = wM + G + wO; // Breite des goldenen Teils
 		<text x="0" y="346" class="mk-beschriftung mk-leise-text">davon {de(beispiel.geerbt)} von übergeordneten Kategorien.</text>
 	</svg>
 
-	<figcaption>
-		Katalog, Stand {zahlen.stand.split('-').reverse().join('.')}, {de(gesamt)} Anforderungen. Nach Kapitel 3.4 des Standards,
-		eigene Zeichnung. Welche der {de(bedingt)} gelten, entscheiden die Zielobjektkategorien der Assets. Die {de(immer)} gehören nach dem Standard immer ins Paket (3.4.1).
-	</figcaption>
-</figure>
+	<Fragment slot="unterschrift">
+		Welche der {de(bedingt)} gelten, entscheiden die Zielobjektkategorien der Assets. Die {de(immer)} gehören nach dem Standard immer ins Paket (3.4.1).
+	</Fragment>
+</MethodikAbb>
 
-<style>
-	.mk-fluss {
-		margin: 2.5rem 0;
-	}
-	.mk-bildtitel {
-		margin: 0 0 1.25rem;
-		font-family: 'Fraunces Variable', Georgia, serif;
-		/* 24 px: ab dieser Größe gilt Text als "groß" (WCAG 1.4.3), das Gold des Hellmodus hat 3,6 : 1 */
-		font-size: var(--sl-text-2xl);
-		line-height: 1.3;
-		color: var(--sl-color-white);
-		max-width: 38rem;
-	}
-	.mk-zahl {
-		color: var(--sl-color-accent);
-		font-variant-numeric: lining-nums;
-	}
-	.mk-zahl-ruhig {
-		color: var(--sl-color-gray-2);
-	}
-	svg {
-		display: block;
-		width: 100%;
-		height: auto;
-		overflow: visible;
-	}
-	.mk-schmal {
-		display: none;
-		max-width: 24rem;
-	}
-	@media (max-width: 40rem) {
-		.mk-breit {
-			display: none;
-		}
-		.mk-schmal {
-			display: block;
-		}
-	}
 
-	/* Flächen und Linien */
-	.mk-gold {
-		fill: var(--sl-color-accent);
-	}
-	.mk-gold-leicht {
-		fill: var(--sl-color-accent);
-		fill-opacity: 0.22;
-	}
-	.mk-kontur-gold {
+<style is:global>
+	.mk-abb .mk-mass-gold line {
 		stroke: var(--sl-color-accent);
 		stroke-width: 1;
 	}
-	.mk-leer {
-		fill: none;
-	}
-	.mk-strich {
+	.mk-abb .mk-mass-ruhig line {
 		stroke: var(--sl-color-gray-3);
 		stroke-width: 1;
 		stroke-dasharray: 4 4;
 	}
-	.mk-haar {
-		stroke: var(--sl-color-gray-4);
-		stroke-width: 1;
-	}
-	.mk-leise {
-		opacity: 0.8;
-	}
-	.mk-mass-gold line {
-		stroke: var(--sl-color-accent);
-		stroke-width: 1;
-	}
-	.mk-mass-ruhig line {
-		stroke: var(--sl-color-gray-3);
-		stroke-width: 1;
-		stroke-dasharray: 4 4;
-	}
-	.mk-mass-ruhig line:nth-child(n + 2) {
+	.mk-abb .mk-mass-ruhig line:nth-child(n + 2) {
 		stroke-dasharray: none;
-	}
-
-	/* Schrift */
-	text {
-		font-family: var(--sl-font);
-	}
-	.mk-beschriftung {
-		font-size: 15px;
-		fill: var(--sl-color-gray-1);
-	}
-	.mk-stark {
-		fill: var(--sl-color-white);
-		font-weight: 600;
-	}
-	.mk-leise-text {
-		fill: var(--sl-color-gray-2);
-		font-size: 14px;
-	}
-	.mk-ziffer {
-		font-family: 'Fraunces Variable', Georgia, serif;
-		font-size: 17px;
-		font-variant-numeric: lining-nums tabular-nums;
-		fill: var(--sl-color-white);
-	}
-	.mk-gross {
-		font-family: 'Fraunces Variable', Georgia, serif;
-		font-size: 56px;
-		font-variant-numeric: lining-nums;
-		fill: var(--sl-color-accent);
-	}
-	.mk-gross-ruhig {
-		fill: var(--sl-color-gray-1);
-	}
-	.mk-klein {
-		font-family: var(--sl-font);
-		font-size: 16px;
-		fill: var(--sl-color-gray-2);
-	}
-	figcaption {
-		margin-top: 1rem;
-		max-width: 44rem;
-		font-size: var(--sl-text-sm);
-		color: var(--sl-color-gray-2);
 	}
 </style>

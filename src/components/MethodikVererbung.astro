@@ -5,6 +5,7 @@
 // Aufklappen. Alle Zahlen kommen aus src/data/methodik-zahlen.json (Generator); das Beispiel ist die tiefste
 // Kategorie. Eigene Zeichnung im Stil einer Bauzeichnung (arbeit/DESIGN-methodik.md).
 import zahlen from '../data/methodik-zahlen.json';
+import MethodikAbb from './MethodikAbb.astro';
 
 const kat = zahlen.kategorien;
 const nachName = new Map(kat.map((k) => [k.name, k]));
@@ -52,11 +53,10 @@ const bp = (n: number) => `${((n / maximum) * 100).toFixed(2)}%`;
 const wurzelDesBeispiels = kette[0].name;
 ---
 
-<figure class="mk-erbe">
-	<p class="mk-bildtitel">
-		{beispiel.name} haben <span class="mk-zahl">{de(beispiel.direkt)}</span> eigene Anforderungen und erben{' '}
-		<span class="mk-zahl mk-zahl-ruhig">{de(beispiel.geerbt)}</span>.
-	</p>
+<MethodikAbb id="vererbung">
+	<Fragment slot="titel">
+		{beispiel.name} haben <span class="mk-zahl">{de(beispiel.direkt)}</span> eigene Anforderungen und erben {de(beispiel.geerbt)}.
+	</Fragment>
 
 	<svg class="mk-breit" viewBox={`0 0 880 ${breitH}`} aria-labelledby="mke-t mke-d">
 		<title id="mke-t">Wie {beispiel.name} ihre Anforderungen erben</title>
@@ -130,13 +130,15 @@ const wurzelDesBeispiels = kette[0].name;
 		<text x="0" y={sMass + 106} class="mk-beschriftung mk-leise-text">{de(beispiel.direkt)} eigene, {de(beispiel.geerbt)} geerbte.</text>
 	</svg>
 
-	<figcaption>
-		Katalog, Stand {zahlen.stand.split('-').reverse().join('.')}. Nach Kapitel 3.4.2 des Standards, eigene Zeichnung. Jede Stufe zeigt, was die
-		Kategorie neu dazubringt, ohne dass eine Anforderung doppelt zählt. Schraffiert ist geerbt, golden ist eigen.
-	</figcaption>
+	<Fragment slot="unterschrift">
+		Jede Stufe zeigt, was die Kategorie neu dazubringt, ohne dass eine Anforderung doppelt zählt. Schraffiert ist geerbt, golden ist eigen. Ein Asset bekommt auch die
+		Kategorien über seiner eigenen und damit deren Anforderungen (3.4.2).
+	</Fragment>
+</MethodikAbb>
 
 	<div class="mk-baum">
-		<p class="mk-baumtitel">Alle {de(kat.length)} Kategorien</p>
+		<h3 class="mk-baumtitel" id="alle-kategorien">Alle {de(kat.length)} Kategorien im Überblick</h3>
+		<p class="mk-baumtext">Eigene und geerbte Anforderungen je Kategorie, nach den sieben Wurzeln gruppiert. Aufklappen zeigt die Kategorien darunter.</p>
 		{
 			wurzeln.map((w) => {
 				const alle = [w, ...nachfahren(w)];
@@ -170,116 +172,32 @@ const wurzelDesBeispiels = kette[0].name;
 			})
 		}
 	</div>
-</figure>
 
-<style>
-	.mk-erbe {
-		margin: 2.5rem 0;
-	}
-	.mk-bildtitel {
-		margin: 0 0 1.25rem;
-		font-family: 'Fraunces Variable', Georgia, serif;
-		font-size: var(--sl-text-2xl);
-		line-height: 1.3;
-		color: var(--sl-color-white);
-		max-width: 38rem;
-	}
-	.mk-zahl {
-		color: var(--sl-color-accent);
-		font-variant-numeric: lining-nums;
-	}
-	.mk-zahl-ruhig {
-		color: var(--sl-color-gray-2);
-	}
-	svg {
-		display: block;
-		width: 100%;
-		height: auto;
-		overflow: visible;
-	}
-	.mk-schmal {
-		display: none;
-		max-width: 24rem;
-	}
-	@media (max-width: 40rem) {
-		.mk-breit {
-			display: none;
-		}
-		.mk-schmal {
-			display: block;
-		}
-	}
-	.mk-gold {
-		fill: var(--sl-color-accent);
-	}
-	.mk-leer {
-		fill: none;
-	}
-	.mk-strich {
-		stroke: var(--sl-color-gray-3);
-		stroke-width: 1;
-		stroke-dasharray: 4 4;
-	}
-	.mk-haar {
-		stroke: var(--sl-color-gray-4);
-		stroke-width: 1;
-	}
-	.mk-leise {
-		opacity: 0.8;
-	}
-	.mk-punkt {
+<style is:global>
+	.mk-abb .mk-punkt {
 		stroke: var(--sl-color-gray-4);
 		stroke-width: 1;
 		stroke-dasharray: 1 4;
 		stroke-linecap: round;
 	}
-	.mk-mass line {
-		stroke: var(--sl-color-accent);
-		stroke-width: 1;
-	}
-	text {
-		font-family: var(--sl-font);
-	}
-	.mk-beschriftung {
-		font-size: 15px;
-		fill: var(--sl-color-gray-1);
-	}
-	.mk-stark {
-		fill: var(--sl-color-white);
-		font-weight: 600;
-	}
-	.mk-leise-text {
-		fill: var(--sl-color-gray-2);
-		font-size: 14px;
-	}
-	.mk-ziffer {
-		font-family: 'Fraunces Variable', Georgia, serif;
-		font-size: 19px;
-		font-variant-numeric: lining-nums tabular-nums;
-		fill: var(--sl-color-white);
-	}
-	.mk-gross {
-		font-family: 'Fraunces Variable', Georgia, serif;
-		font-size: 56px;
-		font-variant-numeric: lining-nums;
-		fill: var(--sl-color-accent);
-	}
-	figcaption {
-		margin-top: 1rem;
-		max-width: 44rem;
-		font-size: var(--sl-text-sm);
-		color: var(--sl-color-gray-2);
-	}
+</style>
 
+<style>
 	/* Alle Kategorien: Wörterbuch-Ruhe, Linien statt Karten. Starlight setzt Abstände für Fließtext, darum !important. */
 	.mk-baum {
-		margin-top: 2.5rem;
+		margin: 3.5rem 0 2.5rem;
 	}
 	.mk-baumtitel {
-		margin: 0 0 0.5rem !important;
+		margin: 0 0 0.35rem !important;
 		font-family: 'Fraunces Variable', Georgia, serif;
 		font-size: var(--sl-text-xl);
+		font-weight: 400;
 		color: var(--sl-color-white);
+	}
+	.mk-baumtext {
+		margin: 0 0 1rem !important;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-2);
 	}
 	/* Starlight gibt details im Fließtext einen Rand links und Innenabstand; hier nicht. */
 	details {
@@ -368,14 +286,14 @@ const wurzelDesBeispiels = kette[0].name;
 	}
 	.mk-balken {
 		display: flex;
-		height: 0.7rem;
+		height: 0.9rem;
 		min-width: 0;
 	}
 	.mk-b-geerbt {
 		height: 100%;
 		border: 1px dashed var(--sl-color-gray-3);
 		border-right: 0;
-		background: repeating-linear-gradient(135deg, transparent 0 4px, var(--sl-color-gray-4) 4px 5px);
+		background: repeating-linear-gradient(135deg, transparent 0 6px, var(--sl-color-gray-4) 6px 7px);
 	}
 	.mk-b-eigen {
 		height: 100%;

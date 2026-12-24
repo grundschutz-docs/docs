@@ -1,61 +1,51 @@
 ---
-// Der Kreislauf der Methodik: fünf Schritte, vier Phasen (PDCA nach Abbildung 1 des Standards 300-1). Eigene
-// Zeichnung im Stil einer Bauzeichnung (arbeit/DESIGN-methodik.md): ein goldener Ring mit fünf Stationen, die Phasen
-// als kursive Beschriftung im Inneren, Pfeilspitzen in Laufrichtung. Die Stationen sind Links auf die Schrittseiten.
-// Zwei Zeichnungen: breit (Ring) und schmal (senkrechte Linie mit Rücksprung); eine skalierte Zeichnung würde auf dem
-// Handy zu klein. Namen, Phasen und Kapitel kommen aus src/lib/methodik-fakten.json.
+// Der Kreislauf der Methodik als Streifen: fünf Stationen auf einer Haarlinie, darüber die Phasen Plan, Do, Check, Act als
+// Klammern (Zuordnung nach Abbildung 1 des Standards 300-1), darunter der goldene Rücklauf von Schritt 5 zu Schritt 1.
+// Gold trägt nur der Rücklauf: er ist die Aussage "Kreislauf". Die Stationen sind Links auf die Schrittseiten.
+// Statt des üblichen Kreises (PDCA-Standardgrafik) dieselbe Zeichensprache wie das Lineal der Mindestkriterien.
+// Namen, Phasen und Kapitel kommen aus src/lib/methodik-fakten.json. Rahmen: MethodikAbb.astro.
 import fakten from '../lib/methodik-fakten.json';
+import MethodikAbb from './MethodikAbb.astro';
 
 const schritte = fakten.schritte;
 const basis = fakten.basis;
 const href = (s: (typeof schritte)[number]) => `${basis}${s.seite}/`;
-
-// ---- breit: Ring ----------------------------------------------------------------------------------------------
-const cx = 380;
-const cy = 238;
-const R = 150;
-const rad = (grad: number) => (grad * Math.PI) / 180;
-const punkt = (grad: number, r: number) => ({ x: cx + r * Math.cos(rad(grad)), y: cy + r * Math.sin(rad(grad)) });
-const winkel = schritte.map((_, i) => -90 + 72 * i); // oben beginnend, im Uhrzeigersinn
-const stationen = schritte.map((s, i) => ({ s, w: winkel[i], p: punkt(winkel[i], R) }));
-
-// Pfeilspitze auf dem Ring, mittig zwischen zwei Stationen, in Laufrichtung (im Uhrzeigersinn)
-const spitzen = winkel.map((w) => {
-	const m = w + 36;
-	const p = punkt(m, R);
-	const t = { x: -Math.sin(rad(m)), y: Math.cos(rad(m)) }; // Tangente
-	const n = { x: Math.cos(rad(m)), y: Math.sin(rad(m)) }; // Radius
-	const f = (a: number, b: number) => `${(p.x + t.x * a + n.x * b).toFixed(1)},${(p.y + t.y * a + n.y * b).toFixed(1)}`;
-	return `M${f(-4, 5)} L${f(5, 0)} L${f(-4, -5)}`;
-});
-
-// Phasen im Inneren: Plan liegt über den Stationen 1 und 2, die anderen je über einer Station
-const phasen = [
-	{ name: 'Plan', w: (winkel[0] + winkel[1]) / 2, r: 98 },
-	{ name: 'Do', w: winkel[2], r: 92 },
-	{ name: 'Check', w: winkel[3], r: 92 },
-	{ name: 'Act', w: winkel[4], r: 92 },
-].map((p) => ({ ...p, pos: punkt(p.w, p.r) }));
-
-// Beschriftung der Stationen außen
-const beschriftung = (w: number) => {
-	const aussen = punkt(w, R + 26);
-	const links = aussen.x < cx - 4;
-	const mitte = Math.abs(aussen.x - cx) <= 4;
-	return { x: aussen.x, y: aussen.y, anker: mitte ? 'middle' : links ? 'end' : 'start' };
+const umbrechen = (text: string, max: number) => {
+	const zeilen: string[] = [];
+	let zeile = '';
+	for (const wort of text.split(' ')) {
+		if (zeile && (zeile + ' ' + wort).trim().length > max) {
+			zeilen.push(zeile);
+			zeile = wort;
+		} else zeile = (zeile + ' ' + wort).trim();
+	}
+	return [...zeilen, zeile];
 };
 
-// ---- schmal: senkrechte Linie mit Rücksprung ----------------------------------------------------------------------
-const sx = 40;
-const abstand = 84;
-const sy0 = 44;
-const sStat = schritte.map((s, i) => ({ s, y: sy0 + i * abstand }));
+// ---- breit -------------------------------------------------------------------------------------------------------
+const xs = schritte.map((_, i) => 34 + i * 176);
+const yB = 126;
+const yRueck = 270;
+const bogen = 14;
+const phasen: { name: string; von: number; bis: number }[] = [];
+schritte.forEach((s, i) => {
+	const letzte = phasen[phasen.length - 1];
+	if (letzte && letzte.name === s.pdca) letzte.bis = i;
+	else phasen.push({ name: s.pdca, von: i, bis: i });
+});
+const xl = (p: { von: number }) => xs[p.von] - 22;
+const xr = (p: { bis: number }) => xs[p.bis] + 22;
+
+// ---- schmal ------------------------------------------------------------------------------------------------------
+const sx = 36;
+const sy0 = 40;
+const sd = 84;
+const sStat = schritte.map((s, i) => ({ s, y: sy0 + i * sd }));
 const sEnde = sStat[sStat.length - 1].y;
-// Rücksprung von Schritt 5 zu Schritt 1 als Kurve links neben der Linie; die Pfeilspitze folgt der Richtung am Ende.
-const rA = { x: sx - 9, y: sEnde };
-const rC1 = { x: 2, y: sEnde + 40 };
-const rC2 = { x: 2, y: sy0 - 40 };
-const rE = { x: sx - 10, y: sy0 };
+const rA = { x: sx - 10, y: sEnde };
+const rC1 = { x: 2, y: sEnde + 44 };
+const rC2 = { x: 2, y: sy0 - 44 };
+const rE = { x: sx - 11, y: sy0 };
 const rl = Math.hypot(rE.x - rC2.x, rE.y - rC2.y);
 const rd = { x: (rE.x - rC2.x) / rl, y: (rE.y - rC2.y) / rl };
 const rp = { x: -rd.y, y: rd.x };
@@ -63,165 +53,124 @@ const rueckPfad = `M${rA.x},${rA.y} C${rC1.x},${rC1.y} ${rC2.x},${rC2.y} ${rE.x}
 const rueckSpitze = `M${(rE.x - rd.x * 9 + rp.x * 5).toFixed(1)},${(rE.y - rd.y * 9 + rp.y * 5).toFixed(1)} L${rE.x},${rE.y} L${(rE.x - rd.x * 9 - rp.x * 5).toFixed(1)},${(rE.y - rd.y * 9 - rp.y * 5).toFixed(1)}`;
 ---
 
-<figure class="mk-kreis">
-	<svg class="mk-breit" viewBox="0 0 760 470" aria-labelledby="mkk-t mkk-d">
+<MethodikAbb id="kreislauf">
+	<Fragment slot="titel">Fünf Schritte in vier Phasen: Nach Schritt 5 geht es bei Schritt 1 weiter.</Fragment>
+
+	<svg class="mk-breit" viewBox="0 0 880 304" aria-labelledby="mkk-t mkk-d">
 		<title id="mkk-t">Der Kreislauf der Methodik Grundschutz++ in fünf Schritten</title>
 		<desc id="mkk-d">
-			Fünf Schritte im Kreis: {schritte.map((s) => `${s.nr} ${s.titel} (${s.pdca})`).join(', ')}. Nach dem letzten Schritt
-			geht es bei Schritt 1 weiter.
+			Fünf Schritte nacheinander: {schritte.map((s) => `${s.nr} ${s.titel} (${s.pdca})`).join(', ')}. Nach dem letzten Schritt geht es bei
+			Schritt 1 weiter.
 		</desc>
-
-		<circle cx={cx} cy={cy} r={R} class="mk-ring" />
-		{spitzen.map((d) => <path d={d} class="mk-spitze" />)}
 
 		{
 			phasen.map((p) => (
-				<text x={p.pos.x} y={p.pos.y} text-anchor="middle" dominant-baseline="central" class="mk-phase">
-					{p.name}
-				</text>
+				<g>
+					<g class="mk-mass">
+						<line x1={xl(p)} y1={yB - 64} x2={xr(p)} y2={yB - 64} />
+						<line x1={xl(p)} y1={yB - 64} x2={xl(p)} y2={yB - 54} />
+						<line x1={xr(p)} y1={yB - 64} x2={xr(p)} y2={yB - 54} />
+					</g>
+					<text x={(xl(p) + xr(p)) / 2} y={yB - 78} text-anchor="middle" class="mk-phase">{p.name}</text>
+				</g>
 			))
 		}
 
+		<line x1={xs[0]} y1={yB} x2={xs[xs.length - 1]} y2={yB} class="mk-haar" />
+
+		<path
+			d={`M${xs[xs.length - 1]},${yB + 10} V${yRueck - bogen} Q${xs[xs.length - 1]},${yRueck} ${xs[xs.length - 1] - bogen},${yRueck} H${xs[0] + bogen} Q${xs[0]},${yRueck} ${xs[0]},${yRueck - bogen} V${yB + 14}`}
+			class="mk-linie-gold"
+		/>
+		<path d={`M${xs[0] - 6},${yB + 24} L${xs[0]},${yB + 12} L${xs[0] + 6},${yB + 24}`} class="mk-linie-gold" />
+		<text x={(xs[0] + xs[xs.length - 1]) / 2} y={yRueck + 26} text-anchor="middle" class="mk-leise-text">danach geht es bei Schritt 1 weiter</text>
+
 		{
-			stationen.map(({ s, w, p }) => {
-				const b = beschriftung(w);
-				const dx = b.anker === 'start' ? 22 : b.anker === 'end' ? -22 : 0;
-				// Lange Namen brechen in zwei Zeilen um, sonst läuft die Beschriftung aus der Zeichnung.
-				const teile = s.titel.split(' ');
-				const zeilen = s.titel.length > 20 && teile.length > 1 ? [teile.slice(0, -1).join(' '), teile[teile.length - 1]] : [s.titel];
-				const y0 = b.y - 8 - (zeilen.length - 1) * 21;
+			schritte.map((s, i) => {
+				const zeilen = umbrechen(s.titel, 14);
 				return (
 					<a href={href(s)} class="mk-station">
-						<circle cx={p.x} cy={p.y} r="7" class="mk-punkt" />
-						<text x={b.x + dx} y={y0} text-anchor={b.anker} class="mk-name">
-							<tspan class="mk-nr">{s.nr}</tspan>
-							<tspan dx="9">{zeilen[0]}</tspan>
-							{zeilen[1] && <tspan x={b.x + dx} dy="21">{zeilen[1]}</tspan>}
+						<circle cx={xs[i]} cy={yB} r="6" class="mk-punkt-tinte" />
+						<text x={xs[i] + 18} y={yB + 36} class="mk-nr-gross">{s.nr}</text>
+						<text x={xs[i] + 18} y={yB + 62} class="mk-name">
+							{zeilen.map((z, k) => <tspan x={xs[i] + 18} dy={k === 0 ? 0 : 20}>{z}</tspan>)}
 						</text>
-						<text x={b.x + dx} y={b.y + 14} text-anchor={b.anker} class="mk-kap">
-							Kapitel {s.kapitel}
-						</text>
+						<text x={xs[i] + 18} y={yB + 62 + zeilen.length * 20 + 6} class="mk-leise-text">Kapitel {s.kapitel}</text>
 					</a>
 				);
 			})
 		}
 	</svg>
 
-	<svg class="mk-schmal" viewBox={`0 0 340 ${sEnde + 60}`} aria-labelledby="mkk-t2 mkk-d2">
+	<svg class="mk-schmal" viewBox={`0 0 340 ${sEnde + 64}`} aria-labelledby="mkk-t2 mkk-d2">
 		<title id="mkk-t2">Der Kreislauf der Methodik Grundschutz++ in fünf Schritten</title>
 		<desc id="mkk-d2">
-			Fünf Schritte untereinander: {schritte.map((s) => `${s.nr} ${s.titel} (${s.pdca})`).join(', ')}. Nach dem letzten
-			Schritt geht es bei Schritt 1 weiter.
+			Fünf Schritte untereinander: {schritte.map((s) => `${s.nr} ${s.titel} (${s.pdca})`).join(', ')}. Nach dem letzten Schritt geht es bei Schritt 1
+			weiter.
 		</desc>
-		<line x1={sx} y1={sy0} x2={sx} y2={sEnde} class="mk-ring" />
-		<path d={rueckPfad} class="mk-ring mk-rueck" />
-		<path d={rueckSpitze} class="mk-spitze" />
+		<line x1={sx} y1={sy0} x2={sx} y2={sEnde} class="mk-haar" />
+		<path d={rueckPfad} class="mk-linie-gold" />
+		<path d={rueckSpitze} class="mk-linie-gold" />
 		{
 			sStat.map(({ s, y }) => (
 				<a href={href(s)} class="mk-station">
-					<circle cx={sx} cy={y} r="7" class="mk-punkt" />
-					<text x={sx + 28} y={y - 4} class="mk-name">
+					<circle cx={sx} cy={y} r="6" class="mk-punkt-tinte" />
+					<text x={sx + 28} y={y - 2} class="mk-name">
 						<tspan class="mk-nr">{s.nr}</tspan>
 						<tspan dx="9">{s.titel}</tspan>
 					</text>
-					<text x={sx + 28} y={y + 20} class="mk-kap">
-						{s.pdca}, Kapitel {s.kapitel}
-					</text>
+					<text x={sx + 28} y={y + 22} class="mk-leise-text">{s.pdca}, Kapitel {s.kapitel}</text>
 				</a>
 			))
 		}
-		<text x={sx + 28} y={sEnde + 52} class="mk-kap">danach weiter bei Schritt 1</text>
+		<text x={sx + 28} y={sEnde + 54} class="mk-leise-text">danach weiter bei Schritt 1</text>
 	</svg>
 
-	<figcaption>
-		Die fünf Prozessschritte der Methodik als Kreislauf. Plan umfasst die Schritte 1 und 2, Do ist Schritt 3, Check
-		Schritt 4 und Act Schritt 5 (Standard 300-1, Kapitel 1; eigene Zeichnung).
-	</figcaption>
-</figure>
+	<Fragment slot="unterschrift">
+		Plan umfasst die Schritte 1 und 2, Do ist Schritt 3, Check Schritt 4 und Act Schritt 5 (Kapitel 1, Abbildung 1 des Standards). Die Stationen führen zu den
+		Seiten der Schritte.
+	</Fragment>
+</MethodikAbb>
 
-<style>
-	.mk-kreis {
-		margin: 2.5rem 0;
-	}
-	svg {
-		display: block;
-		width: 100%;
-		height: auto;
-		overflow: visible;
-	}
-	.mk-schmal {
-		display: none;
-		max-width: 22rem;
-	}
-	@media (max-width: 40rem) {
-		.mk-breit {
-			display: none;
-		}
-		.mk-schmal {
-			display: block;
-		}
-	}
-	.mk-ring {
-		fill: none;
-		stroke: var(--sl-color-accent);
-		stroke-width: 1;
-	}
-	.mk-rueck {
-		stroke-dasharray: 4 4;
-	}
-	.mk-spitze {
-		fill: none;
-		stroke: var(--sl-color-accent);
-		stroke-width: 1.4;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-	}
-	.mk-punkt {
-		fill: var(--sl-color-accent);
+<style is:global>
+	.mk-abb .mk-punkt-tinte {
+		fill: var(--sl-color-gray-1);
 		stroke: var(--sl-color-bg);
 		stroke-width: 3;
 	}
-	text {
-		font-family: var(--sl-font);
-	}
-	.mk-phase {
+	.mk-abb .mk-phase {
 		font-family: 'Fraunces Variable', Georgia, serif;
 		font-style: italic;
-		font-size: 24px;
-		fill: var(--sl-color-gray-3);
+		font-size: 22px;
+		fill: var(--sl-color-white);
 	}
-	.mk-nr {
+	.mk-abb .mk-nr-gross {
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-size: 28px;
+		font-variant-numeric: lining-nums;
+		fill: var(--sl-color-white);
+	}
+	.mk-abb .mk-nr {
 		font-family: 'Fraunces Variable', Georgia, serif;
 		font-size: 22px;
-		font-weight: 400;
 		font-variant-numeric: lining-nums;
-		fill: var(--sl-color-accent);
+		fill: var(--sl-color-white);
 	}
-	.mk-name {
-		font-size: 17px;
+	.mk-abb .mk-name {
+		font-size: 16px;
 		font-weight: 600;
 		fill: var(--sl-color-white);
 	}
-	.mk-kap {
-		font-size: 14px;
-		fill: var(--sl-color-gray-2);
-	}
-	.mk-station {
+	.mk-abb .mk-station {
 		cursor: pointer;
 	}
-	.mk-station:hover .mk-name,
-	.mk-station:focus-visible .mk-name {
+	.mk-abb .mk-station:hover .mk-name,
+	.mk-abb .mk-station:focus-visible .mk-name {
 		text-decoration: underline;
 		text-underline-offset: 3px;
 	}
-	.mk-station:focus-visible {
+	.mk-abb .mk-station:focus-visible {
 		outline: 2px solid var(--sl-color-accent);
 		outline-offset: 4px;
-	}
-	figcaption {
-		margin-top: 1rem;
-		max-width: 44rem;
-		font-size: var(--sl-text-sm);
-		color: var(--sl-color-gray-2);
 	}
 </style>
