@@ -439,6 +439,11 @@
 			"nr": 8,
 			"quelle": "Kapitel 2.10",
 			"katalog": false
+		},
+		"rueckkopplung": {
+			"nr": 9,
+			"quelle": "Kapitel 4, 6.3",
+			"katalog": false
 		}
 	},
 	"geschaeftsprozess": {
@@ -515,5 +520,43 @@
 				"kap": "2.7"
 			}
 		]
+	},
+	"umsetzung": {
+		"kapitel": "4",
+		"stationen": [
+			{
+				"kap": "4.1",
+				"name": "Status ermitteln",
+				"notiz": "je Anforderung"
+			},
+			{
+				"kap": "4.2",
+				"name": "Risiken betrachten",
+				"notiz": "wenn ausgelöst"
+			},
+			{
+				"kap": "4.3",
+				"name": "Umsetzung planen",
+				"notiz": "je Maßnahme: Anforderung, Datum, Person"
+			},
+			{
+				"kap": "4.4",
+				"name": "Zuständigkeiten und Fristen",
+				"notiz": "Leitung genehmigt"
+			},
+			{
+				"kap": "4.5",
+				"name": "Fortschritt verfolgen",
+				"notiz": "ohne Interessenkonflikt"
+			}
+		],
+		"pruefung": {
+			"kap": "4.2.3",
+			"text": "Risikobetrachtung jährlich überprüfen"
+		},
+		"rueck": {
+			"kap": "6.3",
+			"text": "Korrekturen und Verbesserungen aus Schritt 5 fließen in den Plan zurück"
+		}
 	}
 }
