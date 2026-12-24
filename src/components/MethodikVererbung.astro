@@ -151,7 +151,6 @@ const wurzelDesBeispiels = kette[0].name;
 								<span class="mk-b-eigen" style={`width:${bp(w.direkt)}`} />
 							</span>
 							<span class="mk-zahlen">{de(w.anwendbar)}</span>
-							<span class="mk-anz">{alle.length - 1 > 0 ? `${alle.length - 1} darunter` : 'keine darunter'}</span>
 						</summary>
 						<ul>
 							{alle.slice(1).map((k) => (
@@ -221,7 +220,7 @@ const wurzelDesBeispiels = kette[0].name;
 	}
 	summary {
 		position: relative;
-		padding: 0.7rem 0 0.7rem 1.4rem;
+		padding: 0.95rem 0 0.95rem 1.6rem;
 		cursor: pointer;
 		list-style: none;
 	}
@@ -237,11 +236,11 @@ const wurzelDesBeispiels = kette[0].name;
 		font-size: 1.6rem;
 		line-height: 1;
 		color: var(--sl-color-gray-2);
-		transform: translateY(-58%);
+		transform: translateY(-54%);
 		transition: transform 0.15s;
 	}
 	details[open] > summary::before {
-		transform: translateY(-58%) rotate(90deg);
+		transform: translateY(-54%) rotate(90deg);
 	}
 	summary:focus-visible {
 		outline: 2px solid var(--sl-color-accent);
@@ -251,11 +250,6 @@ const wurzelDesBeispiels = kette[0].name;
 		font-family: 'Fraunces Variable', Georgia, serif;
 		font-size: var(--sl-text-lg);
 		color: var(--sl-color-white);
-	}
-	.mk-anz {
-		grid-column: 2 / 4;
-		font-size: var(--sl-text-xs);
-		color: var(--sl-color-gray-2);
 	}
 	ul {
 		list-style: none;
@@ -335,10 +329,6 @@ const wurzelDesBeispiels = kette[0].name;
 		.mk-balken {
 			grid-column: 1 / 3;
 			grid-row: 2;
-		}
-		.mk-anz {
-			grid-column: 1 / 3;
-			grid-row: 3;
 		}
 	}
 </style>
