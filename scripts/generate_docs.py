@@ -242,9 +242,9 @@ TIMELINE = [
         # steht deshalb diese beschreibende Phase im Banner (kein Begriff des BSI).
         date(2027, 1, 1), date(2027, 3, 31),
         "Phase nach dem Beginn der Zertifizierbarkeit",
-        "Laut Meilensteinplan des BSI ist Grundschutz++ seit dem 01.01.2027 zertifizierbar. Die Early-Adopter-Phase soll im 1. Quartal 2027 beginnen.",
+        "Laut Meilensteinplan des BSI ist Grundschutz++ ab dem 01.01.2027 zertifizierbar. Die Early-Adopter-Phase soll im 1. Quartal 2027 beginnen.",
         "phase after certification opens",
-        "According to the BSI's milestone plan, Grundschutz++ has been certifiable since 1 January 2027. The early-adopter phase is due to start in the first quarter of 2027.",
+        "According to the BSI's milestone plan, Grundschutz++ is certifiable from 1 January 2027. The early-adopter phase is due to start in the first quarter of 2027.",
         None, True,
     ),
     (
