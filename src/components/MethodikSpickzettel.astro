@@ -238,12 +238,29 @@ const massnahme = umsetzung.stationen.find((s) => s.kap === '4.3')!;
 			margin: 0;
 			break-inside: avoid;
 		}
+		.mk-abb:has(.mk-blatt) .mk-abb-titel {
+			margin: 0 0 0.6rem;
+			font-size: 15pt;
+		}
+		.mk-abb:has(.mk-blatt) figcaption {
+			margin-top: 0.5rem;
+		}
+		.mk-abb:has(.mk-blatt) .mk-abb-text {
+			font-size: 8pt;
+			line-height: 1.35;
+		}
+		.mk-abb:has(.mk-blatt) .mk-schild {
+			font-size: 7pt;
+		}
+		.mk-abb:has(.mk-blatt) .mk-schild > div {
+			padding: 0.2rem 0.5rem 0.25rem;
+		}
 		.mk-abb .mk-blatt {
-			font-size: 10.5pt;
+			font-size: 9.5pt;
 			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 		}
 		.mk-abb .mk-teil {
-			padding: 0.6rem 0.8rem 0.7rem;
+			padding: 0.5rem 0.7rem 0.55rem;
 		}
 		.mk-abb .mk-ausloeser {
 			border-left: 1px solid var(--sl-color-gray-4);
