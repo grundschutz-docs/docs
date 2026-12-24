@@ -482,6 +482,13 @@
 			"katalog": false,
 			"kurz": "Was jeder Schritt dem nächsten liefert",
 			"seite": ""
+		},
+		"spickzettel": {
+			"nr": 12,
+			"quelle": "Kapitel 1, 2.11, 4.1.2",
+			"katalog": false,
+			"kurz": "Die Methodik auf einer Seite",
+			"seite": "spickzettel"
 		}
 	},
 	"geschaeftsprozess": {

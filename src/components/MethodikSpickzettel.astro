@@ -1,0 +1,199 @@
+---
+// Spickzettel: die Methodik auf einer Seite, als Blatt mit Haarlinien (druckfreundlich, ohne Farbe lesbar). Drei Blöcke:
+// die fünf Schritte, die drei Auslöser einer Risikobetrachtung, die vier Wege bei einer nicht erfüllten Anforderung nach Modalverb
+// (derselbe Inhalt wie die Zeichnung auf der Seite Nicht erfüllte Anforderungen, klein). Gold trägt nur der Weg, der eine
+// Risikobetrachtung auslöst. Alles kommt aus src/lib/methodik-fakten.json; hier steht kein Fachtext. Rahmen: MethodikAbb.astro.
+// Sicherheitsniveaus fehlen bewusst: Die Aussage dazu ist noch nicht gegen den Standard abgesichert.
+import fakten from '../lib/methodik-fakten.json';
+import MethodikAbb from './MethodikAbb.astro';
+
+const { schritte, nichterfuellung, risiko, umsetzung } = fakten;
+const ziffer = ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf'];
+const gross = (s: string) => s[0].toUpperCase() + s.slice(1);
+const wege = nichterfuellung.aeste;
+const massnahme = umsetzung.stationen.find((s) => s.kap === '4.3')!;
+---
+
+<MethodikAbb id="spickzettel">
+	<Fragment slot="titel">
+		{gross(ziffer[schritte.length])} Schritte, {ziffer[risiko.ausloeser.length]} Auslöser, {ziffer[wege.length]} Wege bei einer nicht erfüllten Anforderung: die Methodik auf einer Seite.
+	</Fragment>
+
+	<div class="mk-blatt">
+		<section class="mk-teil mk-schritte" aria-labelledby="sp-schritte">
+			<h3 id="sp-schritte" class="mk-kursiv-h">Die Schritte</h3>
+			<ol>
+				{
+					schritte.map((s) => (
+						<li>
+							<span class="mk-s-nr">{s.nr}</span>
+							<span><strong>{s.titel}</strong><br /><span class="mk-s-meta">{s.pdca}, Kapitel {s.kapitel}</span></span>
+						</li>
+					))
+				}
+			</ol>
+		</section>
+
+		<section class="mk-teil mk-ausloeser" aria-labelledby="sp-ausloeser">
+			<h3 id="sp-ausloeser" class="mk-kursiv-h">Eine eigene Risikobetrachtung folgt, wenn</h3>
+			<ul>
+				{
+					risiko.ausloeser.map((a) => (
+						<li>
+							<span class="mk-s-nr">{a.nr}</span>
+							<span>{a.text}<br /><span class="mk-s-meta">Kapitel {a.quelle}</span></span>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<section class="mk-teil mk-wege" aria-labelledby="sp-wege">
+			<h3 id="sp-wege" class="mk-kursiv-h">Nicht erfüllt, je nach Modalverb (Kapitel {nichterfuellung.kapitel})</h3>
+			<div class="mk-wege-raster">
+				{
+					wege.map((w) => (
+						<div class={`mk-weg${w.gold ? ' mk-weg-gold' : ''}`}>
+							<p class="mk-weg-verb">{w.verb}</p>
+							<p class="mk-s-meta mk-weg-bed">{w.name ?? w.bedingung ?? ''}</p>
+							<ul>{w.folgen.map((f) => <li>{f}</li>)}</ul>
+						</div>
+					))
+				}
+			</div>
+		</section>
+
+		<section class="mk-teil mk-plan" aria-labelledby="sp-plan">
+			<h3 id="sp-plan" class="mk-kursiv-h">Im Umsetzungsplan</h3>
+			<p>Je Maßnahme (Kapitel {massnahme.kap}): {massnahme.notiz.replace('je Maßnahme: ', '')}. {umsetzung.pruefung.text} (Kapitel {umsetzung.pruefung.kap}).</p>
+		</section>
+	</div>
+
+	<Fragment slot="unterschrift">
+		{nichterfuellung.hinweis} Zum Ausdrucken die Seite im Browser drucken.
+	</Fragment>
+</MethodikAbb>
+
+<style is:global>
+	.mk-abb .mk-blatt {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		border: 1px solid var(--sl-color-gray-4);
+		font-size: var(--sl-text-sm);
+	}
+	/* Starlight schiebt jedem Geschwister einen Abstand nach oben; im Blatt regeln wir die Abstände selbst */
+	.mk-abb .mk-blatt > *,
+	.mk-abb .mk-teil > *,
+	.mk-abb .mk-wege-raster > *,
+	.mk-abb .mk-weg > *,
+	.mk-abb .mk-teil li {
+		margin-top: 0 !important;
+	}
+	.mk-abb .mk-teil {
+		padding: 1.1rem 1.25rem 1.2rem;
+		border-top: 1px solid var(--sl-color-gray-4);
+		break-inside: avoid;
+	}
+	.mk-abb .mk-schritte,
+	.mk-abb .mk-ausloeser {
+		border-top: 0;
+	}
+	.mk-abb .mk-ausloeser {
+		border-left: 1px solid var(--sl-color-gray-4);
+	}
+	.mk-abb .mk-wege,
+	.mk-abb .mk-plan {
+		grid-column: 1 / -1;
+	}
+	.mk-abb .mk-kursiv-h {
+		margin: 0 0 0.8rem !important;
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-style: italic;
+		font-weight: 400;
+		font-size: var(--sl-text-lg);
+		line-height: 1.25;
+		color: var(--sl-color-white);
+	}
+	.mk-abb .mk-teil ol,
+	.mk-abb .mk-teil ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.mk-abb .mk-schritte li,
+	.mk-abb .mk-ausloeser li {
+		display: grid;
+		grid-template-columns: 2rem minmax(0, 1fr);
+		column-gap: 0.5rem;
+		margin: 0 0 0.6rem !important;
+		line-height: 1.35;
+	}
+	.mk-abb .mk-s-nr {
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-size: var(--sl-text-xl);
+		line-height: 1.1;
+		font-variant-numeric: lining-nums;
+		color: var(--sl-color-white);
+	}
+	.mk-abb .mk-s-meta {
+		color: var(--sl-color-gray-2);
+		font-size: var(--sl-text-xs);
+	}
+	.mk-abb .mk-wege-raster {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 0 1.25rem;
+	}
+	.mk-abb .mk-weg {
+		padding-top: 0.6rem;
+		border-top: 1px solid var(--sl-color-gray-4);
+	}
+	.mk-abb .mk-weg-gold {
+		border-top: 2px solid var(--sl-color-accent);
+	}
+	@media (min-width: 48.01rem) {
+		.mk-abb .mk-weg-bed {
+			min-height: 2.7em;
+		}
+	}
+	.mk-abb .mk-weg p {
+		margin: 0 !important;
+	}
+	.mk-abb .mk-weg-verb {
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-size: var(--sl-text-lg);
+		color: var(--sl-color-white);
+	}
+	.mk-abb .mk-weg ul {
+		padding-top: 0.5rem !important;
+	}
+	.mk-abb .mk-weg li {
+		margin: 0 0 0.35rem !important;
+		line-height: 1.35;
+	}
+	.mk-abb .mk-plan p {
+		margin: 0 !important;
+	}
+	@media (max-width: 48rem) {
+		.mk-abb .mk-wege-raster {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.mk-abb .mk-weg {
+			margin-bottom: 0.8rem;
+		}
+	}
+	@media (max-width: 40rem) {
+		.mk-abb .mk-blatt {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.mk-abb .mk-ausloeser {
+			border-left: 0;
+			border-top: 1px solid var(--sl-color-gray-4);
+		}
+	}
+	@media print {
+		.mk-abb .mk-blatt {
+			font-size: 9.5pt;
+		}
+	}
+</style>
