@@ -61,7 +61,7 @@ const aktuell = {
 	<span>
 		<span class="banner-prefix">{isEnglish ? 'Grundschutz++ is in its ' : 'Grundschutz++ ist in der '}</span><strong data-banner="phase">{stuecke(aktuell.phase).map((t) => (t.fest ? <span class="am-stueck">{t.text}</span> : t.text))}</strong><span data-banner="bis" data-wort={prefix}>{status.bis && ` (${prefix} ${status.bis})`}</span>.<span class="banner-detail" data-banner="detail"> {stuecke(aktuell.detail).map((t) => (t.fest ? <span class="am-stueck">{t.text}</span> : t.text))}</span>
 	</span>
-	<a href="/grundschutzpp/zeitplan/">{isEnglish ? 'Timeline (German)' : 'Zum Zeitplan'}</a>
+	<a href={isEnglish ? '/en/grundschutzpp/zeitplan/' : '/grundschutzpp/zeitplan/'}>{isEnglish ? 'Timeline' : 'Zum Zeitplan'}</a>
 </div>
 
 <script>

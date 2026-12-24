@@ -93,7 +93,7 @@ else
 fi
 
 # 1. Generator: erzeugt er dieselben Dateien, die eingecheckt sind?
-erzeugt=(src/content/docs/grundschutzpp src/content/docs/rollen src/content/docs/vergleich src/content/docs/zielobjekte
+erzeugt=(src/content/docs/grundschutzpp src/content/docs/en/grundschutzpp src/content/docs/rollen src/content/docs/vergleich src/content/docs/zielobjekte
 	src/content/docs/dokumente src/content/docs/gefaehrdungen src/data public/downloads)
 if [ "$generator" = 1 ]; then
 	if [ -n "$(git status --porcelain -- "${erzeugt[@]}")" ]; then

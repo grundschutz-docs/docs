@@ -53,7 +53,7 @@ const BSI_CATALOG = 'https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek';
 		<nav aria-labelledby="footer-understand">
 			<p class="col-title" id="footer-understand">{isEnglish ? 'Understand' : 'Verstehen'}</p>
 			<a href={`${legalPrefix}/methodik/`}>{isEnglish ? 'Methodology' : 'Methodik'}</a>
-			<a href="/grundschutzpp/zeitplan/">{isEnglish ? 'Status & timeline (German)' : 'Status & Zeitplan'}</a>
+			<a href={isEnglish ? '/en/grundschutzpp/zeitplan/' : '/grundschutzpp/zeitplan/'}>{isEnglish ? 'Status & timeline' : 'Status & Zeitplan'}</a>
 			<a href="/aenderungen/">{isEnglish ? 'Catalog changes (German)' : 'Änderungen am Katalog'}</a>
 			<a href={`${legalPrefix}/befunde/`}>{isEnglish ? 'Findings' : 'Befunde'}</a>
 			{isEnglish && <a href="/en/operating-in-germany/">If your company operates in Germany</a>}

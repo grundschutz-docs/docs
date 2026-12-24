@@ -7,7 +7,7 @@ Read `DEVELOPMENT.md` ("How the docs are generated") and `CONTRIBUTING.md` befor
 `scripts/generate_docs.py` writes these; the next run overwrites a hand edit, and `.github/workflows/generated.yml`
 fails the build when committed files differ from the generator output:
 
-- `src/content/docs/` `grundschutzpp/`, `rollen/`, `vergleich/`, `zielobjekte/`, `dokumente/`, `gefaehrdungen/`
+- `src/content/docs/` `grundschutzpp/`, `en/grundschutzpp/` (the English timeline), `rollen/`, `vergleich/`, `zielobjekte/`, `dokumente/`, `gefaehrdungen/`
 - `src/data/*.json`, `public/downloads/`
 
 Change the generator, then run it and commit both. Hand-written pages (`impressum.mdx`, `methodik.mdx`, `befunde/`, ...)
