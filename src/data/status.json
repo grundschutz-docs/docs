@@ -41,9 +41,9 @@
 			"ab": "2027-01-01",
 			"phase": "Phase nach dem Beginn der Zertifizierbarkeit",
 			"bis": "03/2027",
-			"detail": "Laut Meilensteinplan des BSI ist Grundschutz++ seit dem 01.01.2027 zertifizierbar.",
+			"detail": "Laut Meilensteinplan des BSI ist Grundschutz++ ab dem 01.01.2027 zertifizierbar.",
 			"phase_en": "phase after certification opens",
-			"detail_en": "According to the BSI's milestone plan, Grundschutz++ has been certifiable since 1 January 2027."
+			"detail_en": "According to the BSI's milestone plan, Grundschutz++ is certifiable from 1 January 2027."
 		},
 		{
 			"ab": "2027-04-01",
