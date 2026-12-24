@@ -17,7 +17,7 @@ const legalPrefix = isEnglish ? '/en' : '';
 // Auf der Methodik-Seite steht eine Zusammenfassung des Standards 300-1, der nicht unter
 // CC BY-SA steht, sondern unter den Nutzungsbedingungen des BSI. Dort gilt die zweite Zeile.
 const path = Astro.url.pathname.replace(/^\/en(?=\/)/, '');
-const isMethodik = path === '/methodik' || path === '/methodik/';
+const isMethodik = /^\/methodik(-neu)?(\/|$)/.test(path);
 const BSI_TERMS = 'https://www.bsi.bund.de/DE/Service/Nutzungsbedingungen/Nutzungsbedingungen_node.html';
 const CC_BY_SA = 'https://creativecommons.org/licenses/by-sa/4.0/';
 const BSI_CATALOG = 'https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek';

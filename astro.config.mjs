@@ -321,6 +321,27 @@ export default defineConfig({
 					translations: { en: 'Understand' },
 					items: [
 						{ label: 'Methodik (BSI-Standard 300-1)', translations: { en: 'Methodology (BSI Standard 300-1)' }, slug: 'methodik' },
+						{
+							// ENTWURF (Zweig feat/methodik-neu): der neue Methodik-Bereich, bis er die alte Seite ersetzt.
+							// Beim Austausch: Ordner methodik-neu -> methodik, diese Gruppe an die Stelle des Eintrags oben,
+							// "basis" in src/lib/methodik-fakten.json auf /methodik/, "entwurf" auf false.
+							label: 'Methodik neu (Entwurf)',
+							collapsed: true,
+							translations: { en: 'Methodology, new (draft)' },
+							items: [
+								{ label: 'Überblick', translations: { en: 'Overview' }, slug: 'methodik-neu' },
+								{ label: 'Schritt 1: Erhebung und Planung', translations: { en: 'Step 1' }, slug: 'methodik-neu/erhebung-und-planung' },
+								{ label: 'Schritt 2: Anforderungsanalyse', translations: { en: 'Step 2' }, slug: 'methodik-neu/anforderungsanalyse' },
+								{ label: 'Schritt 3: Realisierung', translations: { en: 'Step 3' }, slug: 'methodik-neu/realisierung' },
+								{ label: 'Schritt 4 und 5', translations: { en: 'Steps 4 and 5' }, slug: 'methodik-neu/ueberwachung-und-verbesserung' },
+								{ label: 'Risikobetrachtung', translations: { en: 'Risk assessment' }, slug: 'methodik-neu/risikobetrachtung' },
+								{ label: 'Nicht erfüllte Anforderungen', translations: { en: 'Unmet requirements' }, slug: 'methodik-neu/nichterfuellung' },
+								{ label: 'Geschäftsprozesse', translations: { en: 'Business processes' }, slug: 'methodik-neu/geschaeftsprozesse' },
+								{ label: 'Beispiel', translations: { en: 'Example' }, slug: 'methodik-neu/beispiel' },
+								{ label: 'Glossar', translations: { en: 'Glossary' }, slug: 'methodik-neu/glossar' },
+								{ label: 'Spickzettel', translations: { en: 'Cheat sheet' }, slug: 'methodik-neu/spickzettel' },
+							],
+						},
 						{ label: 'Status & Zeitplan', translations: { en: 'Status & timeline' }, slug: 'grundschutzpp/zeitplan' },
 						{ label: 'Änderungen am Katalog', translations: { en: 'Catalog changes' }, slug: 'aenderungen' },
 						{

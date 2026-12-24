@@ -1,0 +1,114 @@
+---
+// Kopf jeder Seite im Methodik-Bereich: Entwurfshinweis, Brotkrumen und Steckbrief (wo steht das im
+// Standard, in welcher Praktik des Katalogs, in welcher PDCA-Phase). Alles kommt aus
+// src/lib/methodik-fakten.json; hier steht kein Fachtext, damit eine Tatsache nur einmal gepflegt wird.
+import fakten from '../lib/methodik-fakten.json';
+
+interface Props {
+	seite: string; // slug aus fakten.seiten ('' = Überblick)
+}
+const { seite } = Astro.props;
+const eintrag = fakten.seiten.find((s) => s.slug === seite);
+if (!eintrag) throw new Error(`MethodikKopf: unbekannte Seite "${seite}"`);
+
+const basis = fakten.basis;
+const schritte = (eintrag.schritte ?? []).map((nr) => fakten.schritte.find((s) => s.nr === nr)!);
+const phasen = [...new Set(schritte.map((s) => s.pdca))];
+const praktiken = [...new Set(schritte.flatMap((s) => s.praktiken))];
+const kapitel = eintrag.kapitel ?? [];
+const istHub = eintrag.art === 'hub';
+---
+
+{
+	fakten.entwurf && (
+		<aside class="mk-entwurf" role="note">
+			<strong>Entwurf.</strong> Dieser Bereich ist nicht veröffentlicht und noch nicht gegengelesen.
+		</aside>
+	)
+}
+
+{
+	!istHub && (
+		<nav class="mk-krumen" aria-label="Brotkrumen">
+			<a href={basis}>Methodik</a>
+			<span aria-hidden="true"> › </span>
+			<span>{eintrag.titel}</span>
+		</nav>
+	)
+}
+
+{
+	(phasen.length > 0 || kapitel.length > 0) && (
+		<dl class="mk-steckbrief">
+			{phasen.length > 0 && (
+				<div>
+					<dt>Phase im Kreislauf</dt>
+					<dd>{phasen.join(' und ')} (PDCA)</dd>
+				</div>
+			)}
+			{kapitel.length > 0 && (
+				<div>
+					<dt>Im Standard 300-1</dt>
+					<dd>{kapitel.map((k) => (/^\d/.test(k) ? `Kapitel ${k}` : k)).join(', ')}</dd>
+				</div>
+			)}
+			{praktiken.length > 0 && (
+				<div>
+					<dt>Im Katalog</dt>
+					<dd>
+						{praktiken.map((p, i) => (
+							<>
+								{i > 0 && ', '}
+								<a href={`/grundschutzpp/${p.toLowerCase()}/`}>{p}</a>
+							</>
+						))}
+						<span class="mk-hinweis"> (Zuordnung von uns, keine Angabe des BSI)</span>
+					</dd>
+				</div>
+			)}
+		</dl>
+	)
+}
+
+<style>
+	.mk-entwurf {
+		margin: 0 0 1rem;
+		padding: 0.6rem 0.9rem;
+		border: 1px solid var(--sl-color-orange);
+		border-left-width: 0.35rem;
+		background: var(--sl-color-orange-low);
+		color: var(--sl-color-white);
+		border-radius: 0.25rem;
+		font-size: var(--sl-text-sm);
+	}
+	.mk-krumen {
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-2);
+		margin-bottom: 0.75rem;
+	}
+	.mk-steckbrief {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 2rem;
+		margin: 0 0 1.5rem;
+		padding: 0.75rem 1rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.25rem;
+		background: var(--sl-color-gray-6);
+		font-size: var(--sl-text-sm);
+	}
+	.mk-steckbrief dt {
+		color: var(--sl-color-gray-2);
+		font-size: var(--sl-text-xs);
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+	}
+	.mk-steckbrief dd {
+		margin: 0;
+		color: var(--sl-color-white);
+	}
+	.mk-hinweis {
+		color: var(--sl-color-gray-2);
+		font-size: var(--sl-text-xs);
+	}
+</style>

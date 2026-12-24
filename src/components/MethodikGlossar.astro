@@ -1,0 +1,68 @@
+---
+// Glossar der Methodik: ein Begriff, eine Erklärung, das Kapitel des Standards. Die Begriffe stehen in
+// src/lib/methodik-fakten.json (Feld "begriffe"), nicht hier und nicht im Text der Seiten.
+import fakten from '../lib/methodik-fakten.json';
+
+const begriffe = [...fakten.begriffe].sort((a, b) => a.begriff.localeCompare(b.begriff, 'de'));
+const nach = new Map(fakten.begriffe.map((b) => [b.id, b.begriff]));
+const kap = (k: string) => (/^\d/.test(k) ? `Kapitel ${k}` : k);
+---
+
+<dl class="mk-glossar">
+	{
+		begriffe.map((b) => (
+			<div class="mk-eintrag" id={b.id}>
+				<dt>
+					<a href={`#${b.id}`} class="mk-anker" aria-label={`Link auf ${b.begriff}`}>
+						{b.begriff}
+					</a>
+				</dt>
+				<dd>
+					<p>{b.text}</p>
+					<p class="mk-quelle">
+						Im Standard 300-1: {kap(b.kapitel)}
+						{b.siehe && b.siehe.length > 0 && (
+							<>
+								{' · '}Siehe auch:{' '}
+								{b.siehe.map((s, i) => (
+									<>
+										{i > 0 && ', '}
+										<a href={`#${s}`}>{nach.get(s)}</a>
+									</>
+								))}
+							</>
+						)}
+					</p>
+				</dd>
+			</div>
+		))
+	}
+</dl>
+
+<style>
+	.mk-glossar {
+		margin: 1.5rem 0;
+	}
+	.mk-eintrag {
+		padding: 1rem 0;
+		border-top: 1px solid var(--sl-color-gray-5);
+	}
+	.mk-eintrag dt {
+		font-weight: 600;
+		font-size: var(--sl-text-lg);
+	}
+	.mk-anker {
+		color: var(--sl-color-white);
+		text-decoration: none;
+	}
+	.mk-eintrag dd {
+		margin: 0.25rem 0 0;
+	}
+	.mk-eintrag p {
+		margin: 0.25rem 0;
+	}
+	.mk-quelle {
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-2);
+	}
+</style>

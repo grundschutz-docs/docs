@@ -7,7 +7,14 @@ import unittest
 from pathlib import Path
 
 DIST = Path(__file__).resolve().parent.parent.parent / "dist"
-METHODIK = {DIST / "methodik" / "index.html", DIST / "en" / "methodik" / "index.html"}
+
+
+def methodik_seiten():
+    """Der Hub und alle Unterseiten (methodik/, methodik-neu/ im Entwurf, jeweils auch unter en/)."""
+    return {p for ordner in ("methodik", "methodik-neu") for wurzel in (DIST, DIST / "en") for p in (wurzel / ordner).rglob("index.html")}
+
+
+METHODIK = methodik_seiten()
 # Weiterleitungen und 404-Seiten sind keine Inhaltsseiten.
 AUSNAHMEN = {DIST / "404.html"}
 

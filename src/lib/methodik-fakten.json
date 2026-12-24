@@ -1,0 +1,279 @@
+{
+	"_hinweis": "Von Hand gepflegt (nicht vom Generator). Jede Tatsache steht hier einmal; Seiten, Spickzettel und Grafiken zeigen sie nur an. test_methodik_bereich.py prueft, dass jedes Kapitel im Standard existiert.",
+	"entwurf": true,
+	"basis": "/methodik-neu/",
+	"standard": {
+		"titel": "BSI-Standard 300-1 „Methodik Grundschutz++“",
+		"version": "1.0",
+		"stand": "20.10.2026",
+		"url": "https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/BSI_Standards/standard_300-1.pdf?__blob=publicationFile",
+		"kapitel": [
+			"1",
+			"2",
+			"2.1",
+			"2.1.1",
+			"2.1.2",
+			"2.2",
+			"2.3",
+			"2.4",
+			"2.5",
+			"2.6",
+			"2.7",
+			"2.8",
+			"2.9",
+			"2.10",
+			"2.11",
+			"3",
+			"3.1",
+			"3.2",
+			"3.3",
+			"3.4",
+			"3.4.1",
+			"3.4.2",
+			"3.4.3",
+			"3.5",
+			"4",
+			"4.1",
+			"4.1.1",
+			"4.1.2",
+			"4.2",
+			"4.2.1",
+			"4.2.2",
+			"4.2.3",
+			"4.3",
+			"4.4",
+			"4.5",
+			"5",
+			"5.1",
+			"5.2",
+			"5.2.1",
+			"5.2.2",
+			"5.3",
+			"5.4",
+			"5.5",
+			"6",
+			"6.1",
+			"6.2",
+			"6.3",
+			"6.4",
+			"Anhang 1",
+			"Anhang 2",
+			"Anhang 3",
+			"Anhang 4"
+		]
+	},
+	"schritte": [
+		{
+			"nr": 1,
+			"titel": "Erhebung und Planung",
+			"pdca": "Plan",
+			"kapitel": "2",
+			"praktiken": [
+				"GC"
+			],
+			"seite": "erhebung-und-planung"
+		},
+		{
+			"nr": 2,
+			"titel": "Anforderungsanalyse",
+			"pdca": "Plan",
+			"kapitel": "3",
+			"praktiken": [
+				"STM"
+			],
+			"seite": "anforderungsanalyse"
+		},
+		{
+			"nr": 3,
+			"titel": "Realisierung",
+			"pdca": "Do",
+			"kapitel": "4",
+			"praktiken": [
+				"UMS",
+				"RRM",
+				"RBT"
+			],
+			"seite": "realisierung"
+		},
+		{
+			"nr": 4,
+			"titel": "Überwachung",
+			"pdca": "Check",
+			"kapitel": "5",
+			"praktiken": [
+				"PERF"
+			],
+			"seite": "ueberwachung-und-verbesserung"
+		},
+		{
+			"nr": 5,
+			"titel": "Kontinuierliche Verbesserung",
+			"pdca": "Act",
+			"kapitel": "6",
+			"praktiken": [
+				"VRB"
+			],
+			"seite": "ueberwachung-und-verbesserung"
+		}
+	],
+	"reihenfolge": [
+		"erhebung-und-planung",
+		"anforderungsanalyse",
+		"realisierung",
+		"ueberwachung-und-verbesserung"
+	],
+	"seiten": [
+		{
+			"slug": "",
+			"titel": "Überblick",
+			"art": "hub",
+			"kapitel": [
+				"1"
+			]
+		},
+		{
+			"slug": "erhebung-und-planung",
+			"titel": "Schritt 1: Erhebung und Planung",
+			"art": "schritt",
+			"schritte": [
+				1
+			],
+			"kapitel": [
+				"2"
+			]
+		},
+		{
+			"slug": "anforderungsanalyse",
+			"titel": "Schritt 2: Anforderungsanalyse",
+			"art": "schritt",
+			"schritte": [
+				2
+			],
+			"kapitel": [
+				"3"
+			]
+		},
+		{
+			"slug": "realisierung",
+			"titel": "Schritt 3: Realisierung",
+			"art": "schritt",
+			"schritte": [
+				3
+			],
+			"kapitel": [
+				"4"
+			]
+		},
+		{
+			"slug": "ueberwachung-und-verbesserung",
+			"titel": "Schritt 4 und 5: Überwachung und Verbesserung",
+			"art": "schritt",
+			"schritte": [
+				4,
+				5
+			],
+			"kapitel": [
+				"5",
+				"6"
+			]
+		},
+		{
+			"slug": "risikobetrachtung",
+			"titel": "Risikobetrachtung: wann und wie",
+			"art": "thema",
+			"kapitel": [
+				"2.11",
+				"4.2",
+				"Anhang 3",
+				"Anhang 4"
+			]
+		},
+		{
+			"slug": "nichterfuellung",
+			"titel": "Nicht erfüllte Anforderungen: MUSS, SOLLTE, KANN",
+			"art": "thema",
+			"kapitel": [
+				"4.1",
+				"4.1.1",
+				"4.1.2"
+			]
+		},
+		{
+			"slug": "geschaeftsprozesse",
+			"titel": "Geschäftsprozesse erfassen und dokumentieren",
+			"art": "thema",
+			"kapitel": [
+				"2.5",
+				"Anhang 2"
+			]
+		},
+		{
+			"slug": "beispiel",
+			"titel": "Ein durchgehendes Beispiel",
+			"art": "beispiel",
+			"kapitel": [
+				"2",
+				"3",
+				"4",
+				"5",
+				"6"
+			]
+		},
+		{
+			"slug": "glossar",
+			"titel": "Glossar",
+			"art": "werkzeug",
+			"kapitel": []
+		},
+		{
+			"slug": "spickzettel",
+			"titel": "Spickzettel zum Ausdrucken",
+			"art": "werkzeug",
+			"kapitel": []
+		}
+	],
+	"begriffe": [
+		{
+			"id": "geschaeftsprozess",
+			"begriff": "Geschäftsprozess",
+			"kapitel": "Anhang 2",
+			"text": "Ein wesentlicher, zielgerichteter und wiederkehrender Ablauf, der zum Auftrag der Institution beiträgt. Er führt zu einem nachvollziehbaren Ergebnis und besteht aus mehreren sachlich zusammenhängenden Tätigkeiten. Eine einzelne Tätigkeit ist für sich genommen kein Geschäftsprozess."
+		},
+		{
+			"id": "zielobjektkategorie",
+			"begriff": "Zielobjektkategorie",
+			"kapitel": "3.4.2",
+			"text": "Eine standardisierte Klasse für Assets, etwa „Webserver“ oder „Serverräume“. Jede Kategorie hat eine Definition (Anhang 1) und steht in einer Hierarchie. Über die Zuordnung der Assets zu den Kategorien ergeben sich die anzuwendenden Anforderungen.",
+			"siehe": [
+				"elternknoten"
+			]
+		},
+		{
+			"id": "elternknoten",
+			"begriff": "Elternknoten, Kindknoten",
+			"kapitel": "3.4.2",
+			"text": "Die in der Hierarchie höheren Zielobjektkategorien heißen Elternknoten, die ihnen untergeordneten Kindknoten. Ein Asset bekommt auch die Kategorien über der eigenen zugeordnet. Die Anforderungen der obersten Stufe haben laut Standard meist konzeptionellen Charakter.",
+			"siehe": [
+				"zielobjektkategorie"
+			]
+		},
+		{
+			"id": "anforderungspaket",
+			"begriff": "Anforderungspaket",
+			"kapitel": "3.4",
+			"text": "Alle Anforderungen des ISMS, die für den betrachteten Informationsverbund mit seinen Geschäftsprozessen und Assets relevant sind. Es ist die Ausgangslage für Schritt 3 (Realisierung) und kann um eigene Anforderungen ergänzt werden."
+		},
+		{
+			"id": "sicherheitsniveau",
+			"begriff": "Sicherheitsniveau",
+			"kapitel": "3.4.2",
+			"text": "Jede Anforderung trägt eines der Niveaus „normal-SdT“ oder „erhöht“. Welche man auswählt, richtet sich nach dem Schutzbedarf des betrachteten Geschäftsprozesses. Anforderungen des Niveaus „erhöht“ enthalten das Modalverb KANN und sind optional."
+		},
+		{
+			"id": "parameter",
+			"begriff": "Parameter",
+			"kapitel": "3.5",
+			"text": "Variabel gestaltbare Stellen in einer Anforderung, zum Beispiel „regelmäßig“. Sie zeigen Spielräume auf und lassen sich automatisiert prüfen. Die Institution konkretisiert sie bei oder nach der Erstellung des Anforderungspakets, sofern keine festen Parameter (etwa durch eine Blaupause) vorliegen."
+		}
+	]
+}
