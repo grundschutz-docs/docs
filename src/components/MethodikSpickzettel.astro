@@ -21,7 +21,7 @@ const massnahme = umsetzung.stationen.find((s) => s.kap === '4.3')!;
 
 	<div class="mk-blatt">
 		<section class="mk-teil mk-schritte" aria-labelledby="sp-schritte">
-			<h3 id="sp-schritte" class="mk-kursiv-h">Die Schritte</h3>
+			<h2 id="sp-schritte" class="mk-kursiv-h">Die Schritte</h2>
 			<ol>
 				{
 					schritte.map((s) => (
@@ -35,7 +35,7 @@ const massnahme = umsetzung.stationen.find((s) => s.kap === '4.3')!;
 		</section>
 
 		<section class="mk-teil mk-ausloeser" aria-labelledby="sp-ausloeser">
-			<h3 id="sp-ausloeser" class="mk-kursiv-h">Eine eigene Risikobetrachtung folgt, wenn</h3>
+			<h2 id="sp-ausloeser" class="mk-kursiv-h">Eine eigene Risikobetrachtung folgt, wenn</h2>
 			<ul>
 				{
 					risiko.ausloeser.map((a) => (
@@ -49,7 +49,7 @@ const massnahme = umsetzung.stationen.find((s) => s.kap === '4.3')!;
 		</section>
 
 		<section class="mk-teil mk-wege" aria-labelledby="sp-wege">
-			<h3 id="sp-wege" class="mk-kursiv-h">Nicht erfüllt, je nach Modalverb (Kapitel {nichterfuellung.kapitel})</h3>
+			<h2 id="sp-wege" class="mk-kursiv-h">Nicht erfüllt, je nach Modalverb (Kapitel {nichterfuellung.kapitel})</h2>
 			<div class="mk-wege-raster">
 				{
 					wege.map((w) => (
@@ -64,7 +64,7 @@ const massnahme = umsetzung.stationen.find((s) => s.kap === '4.3')!;
 		</section>
 
 		<section class="mk-teil mk-plan" aria-labelledby="sp-plan">
-			<h3 id="sp-plan" class="mk-kursiv-h">Im Umsetzungsplan</h3>
+			<h2 id="sp-plan" class="mk-kursiv-h">Im Umsetzungsplan</h2>
 			<p>Je Maßnahme (Kapitel {massnahme.kap}): {massnahme.notiz.replace('je Maßnahme: ', '')}. {umsetzung.pruefung.text} (Kapitel {umsetzung.pruefung.kap}).</p>
 		</section>
 	</div>
@@ -191,9 +191,32 @@ const massnahme = umsetzung.stationen.find((s) => s.kap === '4.3')!;
 			border-top: 1px solid var(--sl-color-gray-4);
 		}
 	}
+	/* Ausdruck: Das Blatt bleibt zusammen auf einer Seite und behält die breite Anordnung (die Druckbreite ist schmaler als 48rem) */
 	@media print {
+		.mk-abb:has(.mk-blatt) {
+			break-before: page;
+			break-inside: avoid;
+		}
 		.mk-abb .mk-blatt {
-			font-size: 9.5pt;
+			font-size: 9pt;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		}
+		.mk-abb .mk-teil {
+			padding: 0.6rem 0.8rem 0.7rem;
+		}
+		.mk-abb .mk-ausloeser {
+			border-left: 1px solid var(--sl-color-gray-4);
+			border-top: 0;
+		}
+		.mk-abb .mk-wege-raster {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			gap: 0 0.8rem;
+		}
+		.mk-abb .mk-weg {
+			margin-bottom: 0;
+		}
+		.mk-abb .mk-weg-bed {
+			min-height: 2.7em;
 		}
 	}
 </style>
