@@ -51,6 +51,7 @@ jobs:
           python3 -B scripts/tests/test_methodik_struktur.py
           python3 -B scripts/tests/test_isb_reihenfolge.py
           python3 -B scripts/tests/test_timeline.py
+          python3 -B scripts/tests/test_zeitplan_englisch.py
           python3 -B scripts/tests/test_feed.py
           python3 -B scripts/tests/test_id_check.py
           python3 -B scripts/tests/test_flacher_klon.py

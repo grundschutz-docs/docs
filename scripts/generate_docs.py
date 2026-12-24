@@ -106,6 +106,7 @@ BAUSTEINE_LINKS_FILE = (
 )
 OUT_DIR = Path(__file__).resolve().parent.parent / "src" / "content" / "docs" / "grundschutzpp"
 # Rollen-Seiten (ADR-0007) in einem eigenen Unterordner (eigene Sidebar-Gruppe).
+EN_OUT_DIR = Path(__file__).resolve().parent.parent / "src" / "content" / "docs" / "en" / "grundschutzpp"
 ROLLEN_OUT_DIR = Path(__file__).resolve().parent.parent / "src" / "content" / "docs" / "rollen"
 VERGLEICH_OUT_DIR = Path(__file__).resolve().parent.parent / "src" / "content" / "docs" / "vergleich"
 ZIELOBJEKTE_OUT_DIR = Path(__file__).resolve().parent.parent / "src" / "content" / "docs" / "zielobjekte"
@@ -148,12 +149,17 @@ def label_platzhalter(text, fmt="[{}]"):
 # start/end steuern dann nur "laeuft" und den Banner. banner=False: Meilensteine,
 # die nicht als "Grundschutz++ ist in ..." im Banner stehen sollen.
 #
-# English fields only back the sitewide Banner.astro status strip (shown on
-# /en/ pages too) -- the zeitplan page itself (render_timeline()) stays
-# German-only like the rest of the catalog. Keeping the translation right
-# next to the German text it belongs to is what stops it from drifting out
-# of sync the way the banner's old hand-written text once did (see
-# write_status_data()'s docstring).
+# The English fields back the sitewide Banner.astro status strip (shown on
+# /en/ pages too) and, since 2026-12-24, the English page /en/grundschutzpp/zeitplan/
+# (render_timeline("en")). The zeitplan page used to stay German-only like the
+# catalog; but its readers include people abroad, and the status strip on every
+# English page pointed to a German page. The BSI publishes no English milestone
+# plan, so the translation is ours and the page says so. The first sentence of
+# each detail_en is what the strip shows (first_sentence()): keep the most
+# important statement first, as in German. Keeping the translation right next
+# to the German text it belongs to is what stops it from drifting out of sync
+# the way the banner's old hand-written text once did (see write_status_data()'s
+# docstring). The English form of every range_text is in RANGE_TEXT_EN.
 #
 # Reihenfolge = Anzeigereihenfolge. Bei gleich langen laufenden Phasen gewinnt
 # im Banner der spaetere Eintrag, darum steht die Uebergangszeit (Auffang
@@ -219,14 +225,16 @@ TIMELINE = [
         "Das BSI bietet das Schulungskonzept und das Curriculum Grundschutz++ sowie die Prüfungsbedingungen für den GS++-Praktiker zum Download an, jeweils als Version 1.0 vom 09.12.2026. Die Download-Seiten tragen das Datum 14.12.2026. "
         f'Alle drei stehen auf der Seite <a href="{BSI_SCHULUNG_URL}" target="_blank" rel="noopener noreferrer">Schulungskonzept Grundschutz++</a> des BSI.',
         "training concepts",
-        "The BSI offers the Grundschutz++ training concept and curriculum and the exam conditions for the GS++ practitioner for download, each as version 1.0 of 9 December 2026. The download pages are dated 14 December 2026.",
+        "The BSI offers the Grundschutz++ training concept and curriculum and the exam conditions for the GS++ practitioner for download, each as version 1.0 of 9 December 2026. The download pages are dated 14 December 2026. "
+        f'All three are on the BSI page <a href="{BSI_SCHULUNG_URL}" target="_blank" rel="noopener noreferrer">Schulungskonzept Grundschutz++</a> (German).',
         "14.12.2026", False,
     ),
     (
         date(2027, 1, 1), None,
         "Zertifizierbar",
         "Zertifizierungsanträge nach ISO 27001 auf Basis von Grundschutz++ können gestellt werden, ebenso für die Zertifizierung zum GS++-Berater und -Auditteamleiter.",
-        "certifiable", "Certification applications under ISO 27001 based on Grundschutz++ can be submitted.",
+        "certifiable",
+        "Certification applications under ISO 27001 based on Grundschutz++ can be submitted, as can applications for certification as a GS++ consultant and audit team leader.",
         "ab 01.01.2027", False,
     ),
     (
@@ -245,21 +253,24 @@ TIMELINE = [
         date(2027, 1, 25), date(2027, 1, 31),
         "Anwendungsbeispiel",
         "Das BSI hat für Ende Januar 2027 ein Anwendungsbeispiel anhand der fiktiven Beispielbehörde „BDIT“ angekündigt. Im Meilensteinplan Stand Oktober 2026 stand dafür noch Dezember 2026.",
-        "worked example", "Announced by the BSI for the end of January 2027 (previously December 2026).",
+        "worked example",
+        "The BSI has announced a worked example for the end of January 2027, based on the fictitious example agency “BDIT”. The BSI milestone plan of October 2026 still gave December 2026 for it.",
         "Ende Januar 2027", False,
     ),
     (
         date(2027, 4, 1), date(2027, 12, 31),
         "Early-Adopter-Phase",
         "Anwender setzen die erste anwendbare Version der Methodik ein. Im 1. Quartal startet außerdem die Fortbildung zum GS++-Berater und -Auditteamleiter für bereits zertifizierte Personen.",
-        "early-adopter phase", "Early adopters apply the first usable version of the methodology.",
+        "early-adopter phase",
+        "Early adopters apply the first usable version of the methodology. In the first quarter, training as GS++ consultant and audit team leader also starts for persons who are already certified.",
         "1. Quartal – 12/2027", True,
     ),
     (
         date(2027, 2, 26), date(2027, 3, 31),
         "Leistungsmessung",
         "Ab 26.02.2027 ist das Konzept zur Leistungsmessung des ISMS in der Methodik, bis 31.03.2027 sollen alle Anforderungen der Methodik-Praktiken Leistungskennzahlen haben.",
-        "performance measurement", "Performance measurement concept and indicators are due.",
+        "performance measurement",
+        "From 26 February 2027 the concept for measuring the performance of the ISMS (information security management system) is part of the methodology, and by 31 March 2027 every requirement of the methodology practices is to have performance indicators.",
         "26.02. – 31.03.2027", False,
     ),
     (
@@ -277,7 +288,8 @@ TIMELINE = [
         date(2031, 11, 30), date(2031, 11, 30),
         "Ende der Zertifizierbarkeit nach bisherigem IT-Grundschutz",
         "Fünf Jahre nach Veröffentlichung von Grundschutz++. Ein Enddatum für die Übergangszeit selbst nennt das BSI nicht.",
-        "end of certification under the previous IT-Grundschutz", "Five years after the publication of Grundschutz++.",
+        "end of certifiability under the previous IT-Grundschutz",
+        "Five years after the publication of Grundschutz++. The BSI names no end date for the transition period itself.",
         "30.11.2031", False,
     ),
     (
@@ -1585,15 +1597,79 @@ def format_range(start, end):
     return f"{start.strftime('%m/%Y')} – {end.strftime('%m/%Y')}"
 
 
-def render_timeline():
+MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+# Die englische Form jedes range_text aus TIMELINE. test_zeitplan_englisch.py prueft, dass keiner fehlt.
+RANGE_TEXT_EN = {
+    "14.12.2026": "14 Dec 2026",
+    "ab 01.01.2027": "from 1 Jan 2027",
+    "Ende Januar 2027": "end of January 2027",
+    "1. Quartal – 12/2027": "Q1 – Dec 2027",
+    "26.02. – 31.03.2027": "26 Feb – 31 Mar 2027",
+    "2027 ff.": "2027 and following",
+    "30.11.2031": "30 Nov 2031",
+    "mehrjährig, Ende nicht festgelegt": "multi-year, no end date set",
+}
+
+
+# Unsere englischen Begriffe fuer deutsche BSI-Woerter (das BSI kennt nur die deutschen). Quelle fuer die Tabelle
+# "Terms used on this page" und fuer jede weitere englische Seite, die diese Woerter braucht (z. B. eine Seite zu
+# Schulung und Pruefung): dort dieselben Begriffe nehmen, nicht neu uebersetzen. test_zeitplan_englisch.py prueft,
+# dass jeder deutsche Begriff auf der deutschen und jeder englische auf der englischen Zeitplan-Seite vorkommt.
+GLOSSAR_EN = [
+    ("Praktiker (GS++-Praktiker)", "GS++ practitioner"),
+    ("Berater (GS++-Berater)", "GS++ consultant"),
+    ("Auditteamleiter", "audit team leader"),
+    ("Schulungskonzept", "training concept"),
+    ("Prüfungsbedingungen", "exam conditions"),
+    ("Anwendungsbeispiel", "worked example"),
+    ("Beispielbehörde", "example agency"),
+    ("Leistungsmessung", "performance measurement"),
+    ("Leistungskennzahlen", "performance indicators"),
+    ("zertifizierbar / Zertifizierbarkeit", "certifiable / certifiability"),
+    ("Übergangszeit", "transition period"),
+]
+
+
+def glossar_tabelle_en():
+    """Markdown-Tabelle der Begriffe; die Klammerzusaetze im deutschen Begriff stehen nur in der Tabelle."""
+    zeilen = ["| German (BSI) | English (our rendering) |", "|---|---|"]
+    zeilen += [f"| {de} | {en} |" for de, en in GLOSSAR_EN]
+    return "\n".join(zeilen)
+
+
+def format_range_en(start, end):
+    """Wie format_range(), englisch: 'Apr 2026 – Aug 2026', '27–29 Oct 2026', 'from Jan 2027'."""
+    if end is None:
+        return f"from {MONTHS_EN[start.month - 1]} {start.year}"
+    if start.year == end.year and start.month == end.month:
+        mon = f"{MONTHS_EN[start.month - 1]} {start.year}"
+        return f"{start.day} {mon}" if start.day == end.day else f"{start.day}–{end.day} {mon}"
+    return f"{MONTHS_EN[start.month - 1]} {start.year} – {MONTHS_EN[end.month - 1]} {end.year}"
+
+
+def datum_en(tt_mm_jjjj):
+    """'24.12.2026' -> '24 December 2026'."""
+    tag, monat, jahr = (int(x) for x in tt_mm_jjjj.split("."))
+    namen = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
+             "October", "November", "December"]
+    return f"{tag} {namen[monat - 1]} {jahr}"
+
+
+def render_timeline(lang="de"):
     today = date.today()
     lines = ['<ul class="status-timeline">']
-    for start, end, label, detail, _label_en, _detail_en, range_text, _banner in TIMELINE:
+    en = lang == "en"
+    for start, end, label_de, detail_de, label_en, detail_en, range_text, _banner in TIMELINE:
         is_current = start <= today and (end is None or today <= end)
         status = ' data-current="true"' if is_current else ""
-        badge = '<span class="status-badge">läuft</span>' if is_current else ""
+        badge = f'<span class="status-badge">{"ongoing" if en else "läuft"}</span>' if is_current else ""
+        if en:
+            label, detail = label_en[0].upper() + label_en[1:], detail_en
+            rng = RANGE_TEXT_EN[range_text] if range_text else format_range_en(start, end)
+        else:
+            label, detail, rng = label_de, detail_de, range_text or format_range(start, end)
         lines.append(
-            f'<li{status}><span class="status-range">{range_text or format_range(start, end)}</span>'
+            f'<li{status}><span class="status-range">{rng}</span>'
             f"<strong>{label}</strong>{badge}<p>{detail}</p></li>"
         )
     lines.append("</ul>\n")
@@ -5775,7 +5851,7 @@ def check_sync_paths():
             break
         if z.strip():
             eingetragen.append(z.strip())
-    ordner = [OUT_DIR, ROLLEN_OUT_DIR, VERGLEICH_OUT_DIR, ZIELOBJEKTE_OUT_DIR, DOKUMENTE_OUT_DIR, GEFAEHRDUNGEN_OUT_DIR, EXPORT_OUT_DIR]
+    ordner = [OUT_DIR, EN_OUT_DIR, ROLLEN_OUT_DIR, VERGLEICH_OUT_DIR, ZIELOBJEKTE_OUT_DIR, DOKUMENTE_OUT_DIR, GEFAEHRDUNGEN_OUT_DIR, EXPORT_OUT_DIR]
     fehlen = []
     for d in ordner:
         rel = d.relative_to(docs_root).as_posix()
@@ -6525,6 +6601,35 @@ def main():
         render_timeline(),
     ]
     (OUT_DIR / "zeitplan.mdx").write_text("\n".join(zeitplan_lines))
+
+    stand_en = datum_en(BSI_MEILENSTEINE_STAND)
+    zeitplan_en = [
+        "---\n"
+        f"title: {yaml_quote('Status & timeline')}\n"
+        f"description: {yaml_quote('The BSI milestone plan for Grundschutz++: pilot phase, publication at it-sa, certifiability from 2027 and transition period. Our translation of the German page.')}\n"
+        "---\n\n",
+        "Grundschutz++ does not replace the previous IT-Grundschutz Compendium overnight. The dates follow the "
+        f"[BSI milestone plan]({BSI_MEILENSTEINE_URL}) (state December 2026, retrieved by us on {stand_en}); "
+        "the BSI keeps adjusting it. According to the BSI, the previous IT-Grundschutz remains applicable "
+        "during a “multi-year transition period”. The BSI names neither an end date for it nor a date for the "
+        "full replacement of the Compendium. The only fixed date is the end of certifiability under the "
+        "previous IT-Grundschutz on 30 November 2031.\n\n"
+        "**This page is our translation.** We found no English version of the plan on the BSI's site. "
+        "The BSI's German plan is authoritative, as is our German page "
+        "[Status & Zeitplan](/grundschutzpp/zeitplan/). Terms such as “GS++ practitioner” and "
+        "“GS++ consultant” are our rendering of the BSI's “Praktiker” and “Berater”, not BSI wording.\n\n"
+        "**Changed date:** The BSI has postponed the worked example with the fictitious example agency “BDIT”. "
+        "When we retrieved the plan on 10 December 2026 it was scheduled for December 2026; since the state of "
+        "December 2026 it says the end of January 2027. The other dates are unchanged.\n\n"
+        "Between milestones the catalog changes continuously. The differences between published states are in the "
+        "[change log](/aenderungen/) (German).\n",
+        render_timeline("en"),
+        "## Terms used on this page\n\n"
+        "The BSI uses only the German terms. The English terms are ours, so that you can match this page to the "
+        "BSI's German documents.\n\n" + glossar_tabelle_en() + "\n",
+    ]
+    EN_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    (EN_OUT_DIR / "zeitplan.mdx").write_text("\n".join(zeitplan_en))
 
     themen_count, themen_tagged = render_themen_page(catalog, control_index, tags_by_id)
     zielobjekt_count = render_zielobjekt_pages(catalog, control_index)

@@ -213,6 +213,7 @@ jobs:
           # of the generator is not listed here.
           add-paths: |
             src/content/docs/grundschutzpp/**
+            src/content/docs/en/grundschutzpp/**
             src/content/docs/rollen/**
             src/content/docs/vergleich/**
             src/content/docs/zielobjekte/**
