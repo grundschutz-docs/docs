@@ -176,7 +176,8 @@ const sGold = wM + G + wO; // Breite des goldenen Teils
 	.mk-bildtitel {
 		margin: 0 0 1.25rem;
 		font-family: 'Fraunces Variable', Georgia, serif;
-		font-size: var(--sl-text-xl);
+		/* 24 px: ab dieser Größe gilt Text als "groß" (WCAG 1.4.3), das Gold des Hellmodus hat 3,6 : 1 */
+		font-size: var(--sl-text-2xl);
 		line-height: 1.3;
 		color: var(--sl-color-white);
 		max-width: 38rem;

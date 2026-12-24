@@ -41,28 +41,49 @@ const kap = (k: string) => (/^\d/.test(k) ? `Kapitel ${k}` : k);
 
 <style>
 	.mk-glossar {
-		margin: 1.5rem 0;
+		margin: 2rem 0;
 	}
+	/* Wörterbuch: der Begriff links in der Schrift der Überschriften, die Erklärung rechts. Starlight setzt Abstände
+	   für Fließtext, darum !important bei den Abständen. */
 	.mk-eintrag {
-		padding: 1rem 0;
+		display: grid;
+		grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+		column-gap: 2.5rem;
+		padding: 1.5rem 0;
 		border-top: 1px solid var(--sl-color-gray-5);
+		margin: 0 !important;
 	}
 	.mk-eintrag dt {
-		font-weight: 600;
-		font-size: var(--sl-text-lg);
+		margin: 0 !important;
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-size: var(--sl-text-xl);
+		line-height: 1.25;
+		font-weight: 400;
 	}
 	.mk-anker {
 		color: var(--sl-color-white);
 		text-decoration: none;
 	}
+	.mk-anker:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
 	.mk-eintrag dd {
-		margin: 0.25rem 0 0;
+		margin: 0 !important;
+		padding: 0;
+		max-width: 38rem;
 	}
 	.mk-eintrag p {
-		margin: 0.25rem 0;
+		margin: 0 0 0.5rem;
 	}
 	.mk-quelle {
 		font-size: var(--sl-text-sm);
 		color: var(--sl-color-gray-2);
+	}
+	@media (max-width: 48rem) {
+		.mk-eintrag {
+			grid-template-columns: 1fr;
+			row-gap: 0.4rem;
+		}
 	}
 </style>
