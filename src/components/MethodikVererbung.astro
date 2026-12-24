@@ -1,0 +1,426 @@
+---
+// Vererbung der Zielobjektkategorien (Standard 300-1, 3.4.2; Katalog STM.2.1.4.1): ein Asset bekommt auch die
+// Kategorien über seiner eigenen, und damit deren Anforderungen. Oben die Treppe für eine Kategorie (jede Stufe
+// ist eine Ebene, die letzte, goldene Stufe sind die eigenen Anforderungen), darunter alle 39 Kategorien zum
+// Aufklappen. Alle Zahlen kommen aus src/data/methodik-zahlen.json (Generator); das Beispiel ist die tiefste
+// Kategorie. Eigene Zeichnung im Stil einer Bauzeichnung (arbeit/DESIGN-methodik.md).
+import zahlen from '../data/methodik-zahlen.json';
+
+const kat = zahlen.kategorien;
+const nachName = new Map(kat.map((k) => [k.name, k]));
+const de = (n: number) => n.toLocaleString('de-DE');
+const beispiel = [...kat].sort((a, b) => b.ebene - a.ebene || b.anwendbar - a.anwendbar)[0];
+
+// Kette von der Wurzel bis zur Beispielkategorie; je Stufe der Beitrag, den sie neu dazubringt (Mengen, nicht Summen).
+const kette: (typeof kat)[number][] = [];
+for (let k: (typeof kat)[number] | undefined = beispiel; k; k = k.eltern ? nachName.get(k.eltern) : undefined) kette.unshift(k);
+const stufen = kette.map((k, i) => ({
+	name: k.name,
+	beitrag: k.anwendbar - (i > 0 ? kette[i - 1].anwendbar : 0),
+	von: i > 0 ? kette[i - 1].anwendbar : 0,
+	bis: k.anwendbar,
+	eigen: i === kette.length - 1,
+}));
+const summe = beispiel.anwendbar;
+
+// ---- breit ------------------------------------------------------------------------------------------------------
+const nameX = 232;
+const x0 = 252;
+const skala = 520 / summe;
+const zeile = 50;
+const top = 18;
+const balkenH = 18;
+const yStufe = (i: number) => top + i * zeile;
+const yMass = yStufe(stufen.length) + 6;
+const breitH = yMass + 96;
+
+// ---- schmal -----------------------------------------------------------------------------------------------------
+const sSkala = 320 / summe;
+const sZeile = 56;
+const sTop = 10;
+const sMass = sTop + stufen.length * sZeile + 8;
+const schmalH = sMass + 120;
+
+// ---- alle Kategorien als Baum -------------------------------------------------------------------------------------
+const kinder = new Map<string | null, typeof kat>();
+for (const k of kat) kinder.set(k.eltern, [...(kinder.get(k.eltern) ?? []), k]);
+for (const liste of kinder.values()) liste.sort((a, b) => a.name.localeCompare(b.name, 'de'));
+const nachfahren = (k: (typeof kat)[number]): typeof kat => (kinder.get(k.name) ?? []).flatMap((c) => [c, ...nachfahren(c)]);
+const wurzeln = kinder.get(null) ?? [];
+const maximum = Math.max(...kat.map((k) => k.anwendbar));
+const bp = (n: number) => `${((n / maximum) * 100).toFixed(2)}%`;
+const wurzelDesBeispiels = kette[0].name;
+---
+
+<figure class="mk-erbe">
+	<p class="mk-bildtitel">
+		{beispiel.name} haben <span class="mk-zahl">{de(beispiel.direkt)}</span> eigene Anforderungen und erben{' '}
+		<span class="mk-zahl mk-zahl-ruhig">{de(beispiel.geerbt)}</span>.
+	</p>
+
+	<svg class="mk-breit" viewBox={`0 0 880 ${breitH}`} aria-labelledby="mke-t mke-d">
+		<title id="mke-t">Wie {beispiel.name} ihre Anforderungen erben</title>
+		<desc id="mke-d">
+			Die Kategorie {beispiel.name} liegt {kette.length} Ebenen tief. {stufen
+				.map((s) => (s.eigen ? `${s.name} bringt selbst ${de(s.beitrag)} mit` : `${s.name} gibt ${de(s.beitrag)} weiter`))
+				.join(', ')}. Zusammen gelten {de(summe)} Anforderungen für ein Asset dieser Kategorie.
+		</desc>
+		<defs>
+			<pattern id="mke-schraffur-b" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+				<line x1="0" y1="0" x2="0" y2="7" class="mk-haar" />
+			</pattern>
+		</defs>
+		{
+			stufen.map((s, i) => (
+				<g>
+					<text x={nameX} y={yStufe(i) + balkenH / 2} text-anchor="end" dominant-baseline="central" class="mk-beschriftung">
+						{s.name}
+					</text>
+					<rect x={x0 + s.von * skala} y={yStufe(i)} width={s.beitrag * skala} height={balkenH} class={s.eigen ? 'mk-gold' : 'mk-leer mk-strich'} />
+					{!s.eigen && <rect x={x0 + s.von * skala} y={yStufe(i)} width={s.beitrag * skala} height={balkenH} fill="url(#mke-schraffur-b)" class="mk-leise" />}
+					<text x={x0 + s.bis * skala + 12} y={yStufe(i) + balkenH / 2} dominant-baseline="central" class="mk-ziffer">
+						{i === 0 ? de(s.beitrag) : `+${de(s.beitrag)}`}
+					</text>
+					{i < stufen.length - 1 && (
+						<line x1={x0 + s.bis * skala} y1={yStufe(i) + balkenH} x2={x0 + s.bis * skala} y2={yStufe(i + 1)} class="mk-punkt" />
+					)}
+				</g>
+			))
+		}
+		<g class="mk-mass">
+			<line x1={x0} y1={yMass} x2={x0 + summe * skala} y2={yMass} />
+			<line x1={x0} y1={yMass - 5} x2={x0} y2={yMass + 5} />
+			<line x1={x0 + summe * skala} y1={yMass - 5} x2={x0 + summe * skala} y2={yMass + 5} />
+		</g>
+		<text x={x0} y={yMass + 58} class="mk-gross">{de(summe)}</text>
+		<text x={x0 + 122} y={yMass + 36} class="mk-beschriftung mk-stark">gelten für ein Asset dieser Kategorie</text>
+		<text x={x0 + 122} y={yMass + 58} class="mk-beschriftung mk-leise-text">{de(beispiel.direkt)} eigene und {de(beispiel.geerbt)} von den drei Kategorien darüber.</text>
+	</svg>
+
+	<svg class="mk-schmal" viewBox={`0 0 340 ${schmalH}`} aria-labelledby="mke-t2 mke-d2">
+		<title id="mke-t2">Wie {beispiel.name} ihre Anforderungen erben</title>
+		<desc id="mke-d2">
+			{stufen.map((s) => `${s.name}: ${s.eigen ? 'eigene ' : ''}${de(s.beitrag)}`).join(', ')}. Zusammen {de(summe)}.
+		</desc>
+		<defs>
+			<pattern id="mke-schraffur-s" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+				<line x1="0" y1="0" x2="0" y2="7" class="mk-haar" />
+			</pattern>
+		</defs>
+		{
+			stufen.map((s, i) => {
+				const y = sTop + i * sZeile;
+				return (
+					<g>
+						<text x="0" y={y + 14} class="mk-beschriftung">{s.name}</text>
+						<text x="340" y={y + 14} text-anchor="end" class="mk-ziffer">{i === 0 ? de(s.beitrag) : `+${de(s.beitrag)}`}</text>
+						<rect x={s.von * sSkala} y={y + 24} width={s.beitrag * sSkala} height="14" class={s.eigen ? 'mk-gold' : 'mk-leer mk-strich'} />
+						{!s.eigen && <rect x={s.von * sSkala} y={y + 24} width={s.beitrag * sSkala} height="14" fill="url(#mke-schraffur-s)" class="mk-leise" />}
+					</g>
+				);
+			})
+		}
+		<g class="mk-mass">
+			<line x1="0" y1={sMass} x2={summe * sSkala} y2={sMass} />
+			<line x1="0" y1={sMass - 5} x2="0" y2={sMass + 5} />
+			<line x1={summe * sSkala} y1={sMass - 5} x2={summe * sSkala} y2={sMass + 5} />
+		</g>
+		<text x="0" y={sMass + 56} class="mk-gross">{de(summe)}</text>
+		<text x="0" y={sMass + 84} class="mk-beschriftung mk-stark">gelten für ein Asset dieser Kategorie</text>
+		<text x="0" y={sMass + 106} class="mk-beschriftung mk-leise-text">{de(beispiel.direkt)} eigene, {de(beispiel.geerbt)} geerbte.</text>
+	</svg>
+
+	<figcaption>
+		Katalog, Stand {zahlen.stand.split('-').reverse().join('.')}. Nach Kapitel 3.4.2 des Standards, eigene Zeichnung. Jede Stufe zeigt, was die
+		Kategorie neu dazubringt, ohne dass eine Anforderung doppelt zählt. Schraffiert ist geerbt, golden ist eigen.
+	</figcaption>
+
+	<div class="mk-baum">
+		<p class="mk-baumtitel">Alle {de(kat.length)} Kategorien</p>
+		{
+			wurzeln.map((w) => {
+				const alle = [w, ...nachfahren(w)];
+				return (
+					<details open={w.name === wurzelDesBeispiels}>
+						<summary>
+							<span class="mk-kname">{w.name}</span>
+							<span class="mk-balken" aria-hidden="true">
+								<span class="mk-b-geerbt" style={`width:${bp(w.geerbt)}`} />
+								<span class="mk-b-eigen" style={`width:${bp(w.direkt)}`} />
+							</span>
+							<span class="mk-zahlen">{de(w.anwendbar)}</span>
+							<span class="mk-anz">{alle.length - 1 > 0 ? `${alle.length - 1} darunter` : 'keine darunter'}</span>
+						</summary>
+						<ul>
+							{alle.slice(1).map((k) => (
+								<li style={`--e:${k.ebene - 1}`} class:list={[k.name === beispiel.name && 'mk-hervor']}>
+									<span class="mk-kname">{k.name}</span>
+									<span class="mk-balken" aria-hidden="true">
+										<span class="mk-b-geerbt" style={`width:${bp(k.geerbt)}`} />
+										<span class="mk-b-eigen" style={`width:${bp(k.direkt)}`} />
+									</span>
+									<span class="mk-zahlen">
+										{de(k.direkt)} + {de(k.geerbt)} = <strong>{de(k.anwendbar)}</strong>
+									</span>
+								</li>
+							))}
+						</ul>
+					</details>
+				);
+			})
+		}
+	</div>
+</figure>
+
+<style>
+	.mk-erbe {
+		margin: 2.5rem 0;
+	}
+	.mk-bildtitel {
+		margin: 0 0 1.25rem;
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-size: var(--sl-text-2xl);
+		line-height: 1.3;
+		color: var(--sl-color-white);
+		max-width: 38rem;
+	}
+	.mk-zahl {
+		color: var(--sl-color-accent);
+		font-variant-numeric: lining-nums;
+	}
+	.mk-zahl-ruhig {
+		color: var(--sl-color-gray-2);
+	}
+	svg {
+		display: block;
+		width: 100%;
+		height: auto;
+		overflow: visible;
+	}
+	.mk-schmal {
+		display: none;
+		max-width: 24rem;
+	}
+	@media (max-width: 40rem) {
+		.mk-breit {
+			display: none;
+		}
+		.mk-schmal {
+			display: block;
+		}
+	}
+	.mk-gold {
+		fill: var(--sl-color-accent);
+	}
+	.mk-leer {
+		fill: none;
+	}
+	.mk-strich {
+		stroke: var(--sl-color-gray-3);
+		stroke-width: 1;
+		stroke-dasharray: 4 4;
+	}
+	.mk-haar {
+		stroke: var(--sl-color-gray-4);
+		stroke-width: 1;
+	}
+	.mk-leise {
+		opacity: 0.8;
+	}
+	.mk-punkt {
+		stroke: var(--sl-color-gray-4);
+		stroke-width: 1;
+		stroke-dasharray: 1 4;
+		stroke-linecap: round;
+	}
+	.mk-mass line {
+		stroke: var(--sl-color-accent);
+		stroke-width: 1;
+	}
+	text {
+		font-family: var(--sl-font);
+	}
+	.mk-beschriftung {
+		font-size: 15px;
+		fill: var(--sl-color-gray-1);
+	}
+	.mk-stark {
+		fill: var(--sl-color-white);
+		font-weight: 600;
+	}
+	.mk-leise-text {
+		fill: var(--sl-color-gray-2);
+		font-size: 14px;
+	}
+	.mk-ziffer {
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-size: 19px;
+		font-variant-numeric: lining-nums tabular-nums;
+		fill: var(--sl-color-white);
+	}
+	.mk-gross {
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-size: 56px;
+		font-variant-numeric: lining-nums;
+		fill: var(--sl-color-accent);
+	}
+	figcaption {
+		margin-top: 1rem;
+		max-width: 44rem;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-2);
+	}
+
+	/* Alle Kategorien: Wörterbuch-Ruhe, Linien statt Karten. Starlight setzt Abstände für Fließtext, darum !important. */
+	.mk-baum {
+		margin-top: 2.5rem;
+	}
+	.mk-baumtitel {
+		margin: 0 0 0.5rem !important;
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-size: var(--sl-text-xl);
+		color: var(--sl-color-white);
+	}
+	/* Starlight gibt details im Fließtext einen Rand links und Innenabstand; hier nicht. */
+	details {
+		border: 0 !important;
+		border-top: 1px solid var(--sl-color-gray-5) !important;
+		border-radius: 0 !important;
+		padding: 0 !important;
+		background: none !important;
+		margin: 0 !important;
+	}
+	details:last-child {
+		border-bottom: 1px solid var(--sl-color-gray-5);
+	}
+	summary,
+	li {
+		display: grid;
+		grid-template-columns: minmax(0, 16rem) minmax(0, 1fr) 9.5rem;
+		align-items: center;
+		column-gap: 1.25rem;
+		margin: 0 !important;
+	}
+	summary {
+		position: relative;
+		padding: 0.7rem 0 0.7rem 1.4rem;
+		cursor: pointer;
+		list-style: none;
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	/* Textzeichen statt gezeichnetem Winkel: bleibt sichtbar, egal was Starlight an summary setzt */
+	summary::before {
+		content: '›';
+		position: absolute;
+		left: 0.1rem;
+		top: 50%;
+		font-size: 1.6rem;
+		line-height: 1;
+		color: var(--sl-color-gray-2);
+		transform: translateY(-58%);
+		transition: transform 0.15s;
+	}
+	details[open] > summary::before {
+		transform: translateY(-58%) rotate(90deg);
+	}
+	summary:focus-visible {
+		outline: 2px solid var(--sl-color-accent);
+		outline-offset: 2px;
+	}
+	summary .mk-kname {
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-size: var(--sl-text-lg);
+		color: var(--sl-color-white);
+	}
+	.mk-anz {
+		grid-column: 2 / 4;
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-2);
+	}
+	ul {
+		list-style: none;
+		margin: 0 0 0.75rem !important;
+		padding: 0;
+	}
+	li {
+		padding: 0.25rem 0 0.25rem 1.4rem;
+	}
+	li .mk-kname {
+		position: relative;
+		margin-left: calc(var(--e) * 1.25rem);
+		padding-left: 0.9rem;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-1);
+	}
+	li .mk-kname::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: 50%;
+		width: 0.6rem;
+		border-top: 1px solid var(--sl-color-gray-4);
+	}
+	.mk-hervor .mk-kname {
+		color: var(--sl-color-white);
+		font-weight: 600;
+	}
+	.mk-balken {
+		display: flex;
+		height: 0.7rem;
+		min-width: 0;
+	}
+	.mk-b-geerbt {
+		height: 100%;
+		border: 1px dashed var(--sl-color-gray-3);
+		border-right: 0;
+		background: repeating-linear-gradient(135deg, transparent 0 4px, var(--sl-color-gray-4) 4px 5px);
+	}
+	.mk-b-eigen {
+		height: 100%;
+		background: var(--sl-color-gray-3);
+	}
+	/* Gold gehört dem Beispiel der Treppe oben, damit man es in der Liste wiederfindet. */
+	.mk-hervor .mk-b-eigen {
+		background: var(--sl-color-accent);
+	}
+	.mk-zahlen {
+		text-align: right;
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-variant-numeric: lining-nums tabular-nums;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-1);
+	}
+	summary .mk-zahlen {
+		font-size: var(--sl-text-lg);
+		color: var(--sl-color-white);
+	}
+	.mk-zahlen strong {
+		color: var(--sl-color-white);
+		font-weight: 600;
+	}
+	@media (max-width: 40rem) {
+		summary,
+		li {
+			grid-template-columns: minmax(0, 1fr) auto;
+			row-gap: 0.25rem;
+		}
+		.mk-kname {
+			grid-column: 1;
+			grid-row: 1;
+		}
+		.mk-zahlen {
+			grid-column: 2;
+			grid-row: 1;
+		}
+		.mk-balken {
+			grid-column: 1 / 3;
+			grid-row: 2;
+		}
+		.mk-anz {
+			grid-column: 1 / 3;
+			grid-row: 3;
+		}
+	}
+</style>
