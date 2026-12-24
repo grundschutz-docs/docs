@@ -8,7 +8,8 @@ ohne Build:
 - jede Kapitelangabe nennt ein Kapitel, das der Standard 300-1 hat (Liste in der Datenquelle),
 - Begriffe haben eine Kennung, einen Text und ein Kapitel, und "siehe auch" zeigt auf vorhandene Begriffe,
 - die Schrittseiten haben die feste Gliederung in fester Reihenfolge,
-- innerhalb des Bereichs verlinken die Seiten relativ (sonst bricht der Austausch des Ordnernamens die Links),
+- Links in den Bereich sind absolut und tragen die aktuelle Basis (der Link-Prüfer des Projekts verbietet relative
+  Links); nach dem Austausch des Ordnernamens darf "methodik-neu" nirgends mehr im Quelltext stehen,
 - jede Seite steht in der Seitenleiste,
 - die Sperre: Ein Entwurf darf nicht in die veröffentlichte Fassung. Ohne METHODIK_ENTWURF_ERLAUBT=1 schlägt der
   Test fehl, solange der Bereich noch methodik-neu heißt oder "entwurf" in der Datenquelle an ist. Die CI setzt
@@ -96,12 +97,20 @@ class Bereich(unittest.TestCase):
                 ueberschriften = re.findall(r"(?m)^## (.+)$", text)
                 self.assertEqual(ueberschriften, GLIEDERUNG)
 
-    def test_nur_relative_links_im_bereich(self):
-        basis = self.f["basis"].strip("/")
+    def test_links_in_den_bereich_tragen_die_aktuelle_basis(self):
+        basis = self.f["basis"]
         for datei_ in self.dir.glob("*.mdx"):
             text = datei_.read_text(encoding="utf-8")
-            falsch = re.findall(r'(?:\]\(|href=")/(?:methodik|' + re.escape(basis) + r')(?:-neu)?/', text)
-            self.assertEqual(falsch, [], f"{datei_.name}: absoluter Link in den Bereich, nur relative erlaubt")
+            for ziel in re.findall(r'(?:\]\(|href=")(/methodik(?:-neu)?/)', text):
+                self.assertEqual(ziel, basis, f"{datei_.name}: Link auf {ziel}, die Basis ist {basis}")
+
+    def test_nach_dem_austausch_bleibt_kein_methodik_neu_im_quelltext(self):
+        if self.f["basis"] == "/methodik-neu/":
+            self.skipTest("noch Entwurf")
+        reste = [str(p.relative_to(ROOT)) for p in list((ROOT / "src").rglob("*")) + [KONFIG]
+                 if p.is_file() and p.suffix in {".mdx", ".md", ".astro", ".ts", ".json", ".mjs"}
+                 and "methodik-neu" in p.read_text(encoding="utf-8")]
+        self.assertEqual(reste, [], "Reste des Entwurfsnamens nach dem Austausch")
 
     def test_jede_seite_steht_in_der_seitenleiste(self):
         konfig = KONFIG.read_text(encoding="utf-8")
