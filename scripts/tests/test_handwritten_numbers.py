@@ -86,7 +86,7 @@ class HandgeschriebeneZahlen(unittest.TestCase):
         try:
             g.ROLLEN_OUT_DIR = Path(self.tmp.name) / "rollen"
             g.render_isb_page(management, gruppen)
-            g.render_devs_page(themen, gruppen)
+            g.render_devs_page(themen, gruppen, self.catalog)
             self.assertIn(f"Die {g.zahlwort(len(management))} Praktiken im Detail", (g.ROLLEN_OUT_DIR / "isb.mdx").read_text())
             self.assertIn(f"(BSI, {len(definitionen)} Stück)", (g.ROLLEN_OUT_DIR / "isb.mdx").read_text())
             devs = (g.ROLLEN_OUT_DIR / "devs.mdx").read_text()
@@ -94,11 +94,28 @@ class HandgeschriebeneZahlen(unittest.TestCase):
             self.assertEqual(devs.count('<span class="practice-id">'), len(themen))
             self.assertIn("Spalte „Schwerpunkt“", devs)
             self.assertNotIn("keine offizielle BSI-Kategorie", devs)
+            # Die Zahlen der Kategorie-Tabellen kommen aus dem Katalog: je Zeile Anforderungen gesamt (direkt und geerbt, jede
+            # einmal) und davon Standardstufe und erhoehte Stufe, wie auf den Seiten der Zielobjekte.
+            model, ohne, controls = g.zielobjekt_model(self.catalog)
+            for _, namen in g.DEV_ZIELGRUPPEN:
+                for name in namen:
+                    ids = set(model[name]["direkt"]) | {c for _, liste in model[name]["geerbt"] for c in liste}
+                    erhoeht = sum(1 for c in ids if g.prop_value(controls[c], "sec_level") == "erhöht")
+                    self.assertIn(f"| {len(ids)} | {len(ids) - erhoeht} | {erhoeht} |", devs, name)
+            self.assertIn(f"Dazu kommen {len(ohne)} Anforderungen ohne Zielobjektkategorie", devs)
+            # Gegenprobe: Eine Kategorie, die es nicht gibt, bricht den Lauf ab, statt eine falsche Zeile zu schreiben.
+            alt_gruppen = g.DEV_ZIELGRUPPEN
+            g.DEV_ZIELGRUPPEN = alt_gruppen + [("Test", ["Gibt es nicht"])]
+            try:
+                with self.assertRaises(SystemExit):
+                    g.render_devs_page(themen, gruppen, self.catalog)
+            finally:
+                g.DEV_ZIELGRUPPEN = alt_gruppen
             g.PDCA_SEQUENCE = alt[1] + ["XTRA"]
             g.DEV_ORG_GROUPS = alt[2] + ["XTRA"]
             g.load_basethreat_definitions = lambda: {**definitionen, "G 0.99": ("Neu", "Neue Gefaehrdung.")}
             g.render_isb_page(management + [extra], gruppen)
-            g.render_devs_page(themen + [extra], gruppen)
+            g.render_devs_page(themen + [extra], gruppen, self.catalog)
             isb = (g.ROLLEN_OUT_DIR / "isb.mdx").read_text()
             self.assertIn(f"Die {g.zahlwort(len(management) + 1)} Praktiken im Detail", isb)
             self.assertIn(f"Dieselben {g.zahlwort(len(management) + 1)} Praktiken als Liste", isb)
