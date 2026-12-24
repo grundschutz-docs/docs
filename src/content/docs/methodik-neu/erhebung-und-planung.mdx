@@ -10,26 +10,125 @@ import MethodikEntscheidungen from '../../../components/MethodikEntscheidungen.a
 
 ## Ziel
 
-> **Skizze:** Die Institutionsleitung legt fest, was das ISMS abdeckt, und schafft die Grundlagen: Kontext, Anwendungsbereich, Geschäftsprozesse mit Schutzbedarf, Leitlinie, Rollen, Freigabe (Kapitel 2). Die Verantwortung für das ISMS kann nicht delegiert werden (2.10).
+Am Ende dieses Schritts steht fest, was dein ISMS abdeckt und auf welcher Grundlage es arbeitet. Der Standard nennt das Ziel so: ein gemeinsames Verständnis für Zweck und Anwendungsbereich des ISMS. Die Institutionsleitung legt dafür fest, welche Bereiche das ISMS abdeckt und welche nicht (2). Erklärungen von Fachwörtern, die der Standard nicht selbst gibt, sind auf dieser Seite unsere und mit „allgemein“ in der Klammer markiert. So steht ISMS für Informationssicherheitsmanagementsystem (allgemein).
+
+In diesem Schritt werden die Aktivitäten aus den Kapiteln 4 und 5 der DIN EN ISO/IEC 27001 durchgeführt (2). Das ist die internationale Norm für Informationssicherheitsmanagementsysteme (allgemein).
+
+Zu den Themen des Schritts gehören in unserer Zusammenstellung der Kontext, der Anwendungsbereich, die Geschäftsprozesse mit ihrem Schutzbedarf, eine Informationssicherheitsleitlinie und eine Sicherheitsorganisation mit festgelegten Rollen. Die Leitung trägt die für das ISMS relevanten Entscheidungen und gibt sie frei. Die Verantwortung für die Umsetzung eines ISMS liegt bei ihr und kann nicht delegiert werden (2.10).
 
 ## Eingaben
 
-> **Skizze:** Der Auftrag der Institution (die strategischen Ziele werden in diesem Schritt festgelegt, 2.3). Vorhandene Quellen nutzen, statt neu zu erfinden: Organigramm, Geschäftsverteilungsplan, gesetzliche oder satzungsmäßige Aufgaben, Verzeichnis von Verarbeitungstätigkeiten, CMDB, Prozessverzeichnisse, Prozesslandkarte, BCMS (2.5, Anhang 2).
+Dieser Schritt ist der erste. Daraus folgt in unserer Lesart: Du brauchst keine Ergebnisse eines früheren Schritts. Die Grundlage bilden Informationen, die deine Institution schon hat, und Angaben, die du in diesem Schritt erst erhebst.
+
+Den Kontext und die gesetzlichen, regulatorischen und vertraglichen Anforderungen erhebst du in 2.1 und 2.2. Kapitel 2.3 verwendet sie als Ausgangspunkt für den Anwendungsbereich und bezeichnet den Kontext dort als im vorherigen Schritt ermittelt. In unserer Ordnung stehen sie deshalb unter Eingaben und unter Ergebnis.
+
+Auch die strategischen Ziele der Institution gehen in die Festlegung des Anwendungsbereichs ein. Der Standard nennt sie dort „weiterhin zu definierenden“ Ziele (2.3). Institutionsziele zählt 2.1.2 außerdem zu den inneren Kontextfaktoren. Konkrete und messbare Ziele nennt 2.7 als einen Aspekt der Leitlinie. Das sind Ziele für die Informationssicherheit und nicht dieselben wie die strategischen Ziele der Institution.
+
+Die Geschäftsprozesse musst du nicht neu erfinden. Abläufe gibt es in jeder Institution, auch wenn sie nicht dokumentiert sind; sie müssen nur erkannt und beschrieben werden (Anhang 2). Als Quellen nennt 2.5 Prozesslandkarten und bestehende Managementsysteme wie BCMS (Business-Continuity-Management-System, allgemein) oder DSMS (Datenschutzmanagementsystem, allgemein). Für Prozesslandkarten und Managementsysteme formuliert 2.5 „kann“. Behörden und Anstalten des öffentlichen Rechts greifen laut 2.5 auf ihre gesetzlichen Aufträge zurück.
+
+Stehen keine Prozesslandkarten oder Ähnliches zur Verfügung, kann auf die vereinfachte Geschäftsprozessanalyse aus Anhang 2 zurückgegriffen werden (2.5). Sie nennt als bestehende Quellen insbesondere Organigramme, Geschäftsverteilungspläne, gesetzliche oder satzungsmäßige Aufgaben, das Verzeichnis von Verarbeitungstätigkeiten, Anwendungs- und Systemübersichten (CMDB, Configuration Management Database: eine Datenbank der IT-Bestandteile und ihrer Beziehungen, allgemein), vorhandene Prozessverzeichnisse, ISMS-Werkzeuge sowie Vertrags- und Dienstleisterübersichten (Anhang 2).
 
 ## Was zu tun ist
 
-> **Skizze:** Die elf Teilschritte in vier Gruppen; der Standard nennt keine feste Reihenfolge, die Gruppen sind unsere Ordnung. (a) Kontext, Compliance, Anwendungsbereich, interessierte Parteien (2.1 bis 2.4). (b) Geschäftsprozesse und Schutzbedarf (2.5, 2.6), mit Verweis auf die Seite Geschäftsprozesse und die zwei Schutzbedarfskategorien. (c) Leitlinie, Rollen, Dokumentation und Kommunikation (2.7 bis 2.9), mit den Interessenkonflikten bei Rollen. (d) Freigabe der Vorgehensweise durch die Leitung (2.10) und Vorbereitung der Risikobetrachtung (2.11), mit Verweis auf die Seite Risikobetrachtung. Dazu eine Grafik: die elf Teilschritte als Ablauf mit den Ergebnissen.
+Der Standard behandelt diesen Schritt in elf Abschnitten (2.1 bis 2.11). Kapitel 2 schreibt keine Reihenfolge der Abschnitte ausdrücklich vor; einzelne bauen aber aufeinander auf (2.3, 2.5, 2.6). Die vier Gruppen unten sind unsere Ordnung. Wo ein Abschnitt auf einen anderen verweist, steht das dabei.
+
+### Kontext, Compliance, Anwendungsbereich und interessierte Parteien klären
+
+**Kontext.** Du erfasst die Faktoren, die von außen und von innen auf die Institution wirken. Danach prüfst und dokumentierst du, welche davon die Gestaltung und den Aufbau des ISMS beeinflussen. Als externe Gruppen nennt der Standard unter anderem geopolitische, rechtliche, technologische, wirtschaftliche, gesellschaftliche und ökologische Rahmenbedingungen (2.1.1). Intern nennt er unter anderem Strategien und Ziele, Struktur, etablierte Prozesse, die vorhandene IT-Infrastruktur (übergeordnet, ohne Detailinventarisierung), Kultur und Ressourcenmangel (2.1.2). In der Regel sind die Einflussfaktoren der Leitung bekannt. Wesentliche Aspekte zur Informationssicherheit sollten knapp festgehalten werden (2.1.2).
+
+**Compliance.** Zu einem erfolgreichen ISMS zählt die Einbindung des Compliance-Managements (2.2). Ein gut strukturiertes und integriertes Compliance-Management stellt laut 2.2 sicher, dass gesetzliche und vertragliche Vorgaben nicht nur bekannt sind, sondern bei der Implementierung und kontinuierlichen Verbesserung des ISMS berücksichtigt und umgesetzt werden. Bei der Implementierung sind beispielsweise Rechtskataster (Übersichten der geltenden Rechtsvorschriften, allgemein), Gesetze und Anforderungskataloge (Übersichten relevanter ISMS-Anforderungen) zu analysieren. Auch interne Regelwerke gehören zu diesen Aspekten. Zuständige Compliance-Stellen oder vergleichbare Ansprechpartner sollten angehört werden. Gesetzliche Verpflichtungen, die die Verarbeitung von Informationen betreffen, sollten dokumentiert werden, vertragliche Verpflichtungen sollten zusammengestellt werden. Was sich daraus für das ISMS ergibt, ist bei der Erstellung des Anforderungspakets zu berücksichtigen; der Standard verweist dafür auf 3.4.3 (2.2). Hier setzt [Schritt 2](/methodik-neu/anforderungsanalyse/) an.
+
+**Anwendungsbereich.** Aus dem Kontext, den Anforderungen und den strategischen Zielen legt die Institutionsleitung den Anwendungsbereich fest. Er grenzt ab, für welche Bereiche das ISMS gelten soll. Ergänzend können ausgeschlossene Bereiche benannt werden, und der Anwendungsbereich kann die gesamte Institution oder einen Teilbereich umfassen. Zu ihm gehören Geschäftsprozesse, alle relevanten Institutionseinheiten, Standorte, Anwendungen und IT-Systeme. Bei der Festlegung sind insbesondere formale, organisatorische und infrastrukturelle Fragen zu klären, zum Beispiel welche externen Partner oder Dienstleister das ISMS berücksichtigt und welche Bereiche nicht dazugehören (2.3).
+
+**Interessierte Parteien.** Interessierte Parteien sind interne und externe Stakeholder, also Gruppen, die Erwartungen an das ISMS haben. Der Standard empfiehlt dazu ein Vorgehen (2.4). Danach solltest du:
+
+- externe Parteien wie Kunden, Dienstleister, Aufsichtsbehörden und die Öffentlichkeit sowie interne wie Institutionsleitung, Mitarbeitende und Personalvertretungen identifizieren,
+- die Anforderungen und Erwartungen jeder Gruppe dokumentieren und Relevanz und Priorität dieser Anforderungen für das ISMS festlegen und
+- in Abstimmung mit der Institutionsleitung festlegen, welche verbindlichen Verpflichtungen als Anforderungen in das ISMS aufgenommen werden.
+
+### Geschäftsprozesse erfassen und ihren Schutzbedarf feststellen
+
+**Geschäftsprozesse.** Die Geschäftsprozesse innerhalb des Anwendungsbereichs sind zu identifizieren und zu dokumentieren. Unter Geschäftsprozessen können Abläufe, Verwaltungsverfahren und Fachverfahren verstanden werden. Sie bilden die Grundlage für die Schutzbedarfsfeststellung, die Identifizierung der Assets und die Risikobetrachtung (2.5). Assets sind alle materiellen und immateriellen Werte der Institution, die für die betrachteten Geschäftsprozesse benötigt werden (3.1). Bei der Dokumentation reicht es aus, dass der Zweck des Prozesses im Hinblick auf die Institutionsziele erkennbar ist (2.5). Die vereinfachte Analyse aus Anhang 2 nennt fünf Angaben, die je Geschäftsprozess zu dokumentieren sind. Bei der Identifizierung sollte eine sinnvolle Detailtiefe gewählt und eine zu feine Aufgliederung vermieden werden (Anhang 2). Welche Angaben das sind und wann ein Ablauf als Geschäftsprozess gilt, steht auf der Seite [Geschäftsprozesse erfassen und dokumentieren](/methodik-neu/geschaeftsprozesse/).
+
+**Schutzbedarf.** Der Schutzbedarf sagt, wie viel Schutz die Informationen eines Prozesses brauchen (allgemein). Er ist für jeden einzelnen Geschäftsprozess zu ermitteln und zu dokumentieren, und zwar bezüglich der Grundwerte Vertraulichkeit, Integrität und Verfügbarkeit. Dabei sind die im Prozess verarbeiteten Informationen heranzuziehen, und der Schutzbedarf orientiert sich an den möglichen Schäden (2.6). Der Standard gibt zwei Kategorien vor: normal (die Auswirkungen sind begrenzt und überschaubar) und hoch (die Auswirkungen können beträchtlich sein). Als Hilfestellung für einen hohen Schutzbedarf können fünf Schadensszenarien herangezogen werden, etwa ein Verstoß gegen Gesetze, der eine existenzbedrohende Konsequenz nach sich zieht, oder die Beeinträchtigung der persönlichen Unversehrtheit (2.6).
+
+Die Institution kann darüber hinaus weitere eigene Kategorien definieren. Sie sind den beiden Kategorien des Standards zuzuordnen. Für ein zertifizierbares ISMS muss in der niedrigsten Kategorie stets der Stand der Technik eingehalten werden (2.6).
+
+Zur Reihenfolge empfiehlt der Standard bei der erstmaligen Implementierung eines ISMS, mit dem wichtigsten Geschäftsprozess aus der höchsten Schutzbedarfskategorie zu beginnen. Gibt es in dieser Kategorie mehrere Prozesse, wählt die Institutionsleitung grundsätzlich den wichtigsten aus. Nach und nach sind jedoch alle Geschäftsprozesse des Anwendungsbereichs zu untersuchen (2.6). Bei hohem Schutzbedarf ist eine Risikobetrachtung erforderlich, bei normalem Schutzbedarf nicht (2.6, 2.11). Aus anderem Grund kann sie auch bei normalem Schutzbedarf nötig werden (2.11).
+
+### Leitlinie, Rollen, Kommunikation und Dokumentation festlegen
+
+**Leitlinie.** Die Informationssicherheitsleitlinie ist das zentrale Dokument des ISMS. Sie beschreibt die Informationssicherheitsziele und die Informationssicherheitsstrategie und legt insbesondere die Verpflichtung und Verantwortung der Institutionsleitung fest. Bei ihrer Entwicklung sind zum Beispiel diese Aspekte zu berücksichtigen: die Verpflichtung der Leitung, konkrete und messbare Ziele (als Beispiel nennt 2.7 SMART), eine Strategie zur Erreichung der Ziele und die strategische Ausrichtung der Sicherheitsorganisation. Die Leitung gibt die Leitlinie frei. Die Leitlinie muss allen Mitarbeitenden kommuniziert werden (2.7).
+
+**Rollen.** Eine Informationssicherheitsorganisation mit festgelegten Rollen und Zuständigkeiten ist für die Implementierung eines ISMS zwingend erforderlich (2.8). Bei ihrer Festlegung sind zu beachten:
+
+- die nötigen Qualifikationen und Kompetenzen der Rollen, zum Beispiel ISB (Informationssicherheitsbeauftragte, allgemein) und IT-Betrieb,
+- die Vermeidung von Interessenkonflikten und
+- die Schnittstellen innerhalb des Anwendungsbereichs (2.8).
+
+Als Beispiele für Interessenkonflikte nennt der Standard die Paare IT-Leitung und ISB sowie DSB (Datenschutzbeauftragte, allgemein) und ISB. Der Standard löst die Abkürzungen ISB und DSB selbst nicht auf. Der ISB oder eine andere Rolle der Sicherheitsorganisation muss in sicherheitsrelevanten Projekten eingebunden und über die wesentlichen Inhalte informiert werden. Das bedeutet nicht, dass der ISB in allen diesen Projekten eine aktive Rolle übernimmt. Es wird festgelegt, wann er sich beteiligt (2.8).
+
+**Kommunikation und Dokumentation.** Die relevanten Vorgaben und Verfahren zur internen und externen Kommunikation müssen verankert werden. Für die Kommunikation nennt 2.9 dort die Kommunikation bei sicherheitsrelevanten Projekten. Außerdem muss ein Verfahren zur Dokumentenlenkung eingerichtet und verankert werden, also zur Lenkung mindestens aller für das ISMS relevanten Dokumente. Dokumentenlenkung umfasst im Allgemeinen das Erstellen, Freigeben, Verteilen, Aktualisieren, Aufbewahren und Ablösen von Dokumenten (allgemein). Ziel dieses Verfahrens ist unter anderem, Nachvollziehbarkeit, Aktualität und Vollständigkeit über den gesamten Lebenszyklus eines Dokuments zu gewährleisten (2.9).
+
+### Die Leitung entscheiden lassen und die Risikobetrachtung vorbereiten
+
+**Festlegung und Freigabe.** Die Leitung trägt die für das ISMS relevanten Entscheidungen und gibt sie frei. Dafür werden ihr Entscheidungsvorlagen vorgelegt, und zwar „insbesondere“ zu fünf Themen. Die Liste ist also nicht abschließend (2.10). Die Zeichnung ordnet jedes Thema dem Kapitel zu, in dem der Standard es beschreibt.
 
 <MethodikEntscheidungen />
 
+Für drei der fünf Themen gibt es Vorarbeiten in den Abschnitten oben: für den Anwendungsbereich (2.3), den Schutzbedarf (2.6) und die Leitlinie (2.7).
+
+Zur Reihenfolge der Abarbeitung der Geschäftsprozesse enthält 2.6 die Empfehlung, mit dem wichtigsten Prozess zu beginnen (siehe oben). Als Entscheidungsthema nennt Kapitel 2 die Reihenfolge und die Ressourcen nur in 2.10. Zu den Ressourcen sagt 4.4: Das Vorgehen ist von der Institutionsleitung freizugeben, da sie die erforderlichen Ressourcen bereitstellen muss. In 4.4 geht es um Zuständigkeiten und Umsetzungsfristen im Umsetzungsplan. Daraus folgt in unserer Lesart: „Vorgehen“ meint dort den Umsetzungsplan und nicht die Vorgehensweise aus 2.10.
+
+Daraus folgt außerdem in unserer Lesart: Für Anwendungsbereich, Schutzbedarf und Leitlinie liefern die Abschnitte 2.3, 2.6 und 2.7 die Vorlagen, und die Entscheidung liegt bei der Leitung.
+
+**Risikobetrachtung vorbereiten.** Vor der Risikobetrachtung schafft die Institution die strategischen, methodischen und organisatorischen Voraussetzungen dafür (2.11). Auf drei Ebenen legt sie Folgendes fest (2.11):
+
+- Strategisch legt sie ihren Risikoappetit fest, also (allgemein) wie viel Risiko sie eingehen will, und darauf aufbauend die Risikoakzeptanzkriterien, also (allgemein) die Maßstäbe, ab wann ein Risiko hinnehmbar ist.
+- Methodisch legt sie das Verfahren für Risikoidentifikation, Risikobewertung und Risikobehandlung fest, dazu Kriterien und Behandlungsoptionen.
+- Organisatorisch legt sie die erforderlichen Rollen mit Zuständigkeiten und Befugnissen fest, insbesondere die des Risikoeigentümers. Das ist die Rolle der Person, der ein Risiko zugewiesen wird (4.2.1).
+
+Die Leitung autorisiert den so festgelegten Rahmen (2.11).
+
+Wann eine explizite Risikobetrachtung nötig ist, welche Mindestkriterien sie erfüllen muss und wie sie abläuft, behandelt die Seite [Risikobetrachtung](/methodik-neu/risikobetrachtung/). Hier genügt: Bei normalem Schutzbedarf müssen Anwender keine eigene Risikobetrachtung durchführen. In bestimmten Fällen ist jedoch eine explizite Risikobetrachtung erforderlich (2.11). Ob die Initiierung der Risikobetrachtung in jedem Fall erforderlich ist, sagt 2.11 nicht ausdrücklich.
+
 ## Ergebnis
 
-> **Skizze:** Anwendungsbereich, Liste der Geschäftsprozesse mit Schutzbedarf je Schutzziel, Informationssicherheitsleitlinie, Rollen und Zuständigkeiten. Die Leitung entscheidet laut 2.10 auf Entscheidungsvorlagen insbesondere über fünf Dinge (die Liste ist nicht abschließend): Anwendungsbereich, Schutzbedarf der Prozesse, Reihenfolge der Bearbeitung der Prozesse, Ressourcen und Leitlinie.
+Kapitel 2 legt kein Ergebnisdokument für diesen Schritt fest. Aus den Abschnitten ergibt sich, was am Ende vorliegen soll. Die Aufzählung ist unsere Zusammenstellung:
+
+- die Erfassung und Prüfung der Kontextfaktoren (2.1) und die Analyse der interessierten Parteien (2.4),
+- die Einbindung des Compliance-Managements (2.2),
+- der Anwendungsbereich, auch mit ausgeschlossenen Bereichen, wenn du sie benennst (2.3),
+- die dokumentierten Geschäftsprozesse des Anwendungsbereichs (2.5) mit ihrem Schutzbedarf je Grundwert (2.6),
+- die freigegebene Informationssicherheitsleitlinie (2.7),
+- die Informationssicherheitsorganisation mit Rollen und Zuständigkeiten (2.8),
+- die Verfahren zur Kommunikation und zur Dokumentenlenkung (2.9),
+- die Entscheidungen der Leitung zu den Themen aus 2.10 und
+- der von der Leitung autorisierte Rahmen für die Risikobetrachtung (2.11).
+
+Mit diesen Ergebnissen beginnt [Schritt 2, die Anforderungsanalyse](/methodik-neu/anforderungsanalyse/). Für Schritt 2 sind in unserer Lesart der Anwendungsbereich, die Geschäftsprozesse und ihr Schutzbedarf die Eingaben. Verpflichtungen aus diesem Schritt, zum Beispiel aus dem Compliance-Management oder der Stakeholder-Analyse, sollten nach 3.4.3 das Anforderungspaket ergänzen.
 
 ## Stolpersteine
 
-> **Skizze:** Zu feine Aufgliederung der Prozesse (Anhang 2). Interessenkonflikte bei Rollen, etwa IT-Leitung und Informationssicherheitsbeauftragte (2.8). Eigene Schutzbedarfskategorien müssen auf normal und hoch abgebildet werden, und für ein zertifizierbares ISMS muss in der niedrigsten Kategorie der Stand der Technik gelten (2.6). Ein einziges hohes Schutzziel (Vertraulichkeit, Integrität oder Verfügbarkeit) genügt für die Risikobetrachtung (2.11). Der Prozessverantwortliche ist standardmäßig auch Risikoeigentümer (4.2.1), die Wahl in diesem Schritt hat also Folgen.
+**Der Anwendungsbereich und die Geschäftsprozesse setzen einander voraus.** Der Anwendungsbereich umfasst Geschäftsprozesse, und bei seiner Festlegung ist es wichtig, dass die betrachteten Prozesse vollständig enthalten sind. Kapitel 2.3 sagt dazu selbst, die detaillierte Erfassung erfolge in 2.5. Die Geschäftsprozesse „innerhalb des Anwendungsbereichs“ identifiziert aber erst 2.5 (2.5, Anhang 2). In welcher Reihenfolge du beides bearbeitest, regelt der Standard damit nicht vollständig. Daraus folgt in unserer Lesart: Du kannst den Anwendungsbereich zunächst festlegen, die Prozesse in 2.5 erfassen und beides danach noch einmal gegeneinander prüfen.
+
+**Schon ein hoher Grundwert löst die Risikobetrachtung aus.** Die explizite Risikobetrachtung ist erforderlich, wenn ein Geschäftsprozess bei mindestens einem Schutzziel hohen Schutzbedarf hat (2.11). Der Standard nennt die Werte Vertraulichkeit, Integrität und Verfügbarkeit in 2.6 Grundwerte. In 2.11 spricht er von Schutzzielen, und Anhang 3 (Nr. 14) nennt als Schutzziele mindestens Vertraulichkeit, Integrität und Verfügbarkeit. In unserer Lesart ist beides dasselbe. Daraus folgt: Du prüfst jeden Grundwert einzeln.
+
+**Die Angabe zur fachlich verantwortlichen Person wirkt später weiter.** Die vereinfachte Geschäftsprozessanalyse verlangt, je Prozess eine fachlich verantwortliche Person, Rolle oder Organisationseinheit zu dokumentieren (Anhang 2). Ist nichts anderes festgelegt, ist der Geschäftsprozesseigentümer zugleich Risikoeigentümer (4.2.1). Ob mit dem Geschäftsprozesseigentümer (allgemein: die für einen Prozess fachlich verantwortliche Person) dieselbe Angabe gemeint ist, sagen Anhang 2 und 4.2.1 nicht. Unser Rat: Übernimm die dokumentierte Angabe nicht automatisch als Risikoeigentümer, sondern lege diese Rolle (2.11) bewusst fest.
 
 ## Im Standard und im Katalog
 
-> **Skizze:** Kapitel 2 des Standards. Im Katalog die Praktik GC mit: GC.2.1, GC.2.2 (Kontext), GC.3.1 (Compliance), GC.6.1 (Anwendungsbereich), GC.4.1 und GC.4.2 (interessierte Parteien), GC.7.1.1 (Geschäftsprozesse), GC.7.1.2 (Schutzbedarf), GC.5.1.3 und GC.5.1.4 (Leitlinie), GC.9.1 (Rollen), GC.10.1 und GC.11.1 (Kommunikation, Dokumentation), GC.1.2 und GC.8.1 (Freigabe), GC.12.1 (Risikobetrachtung vorbereiten).
+Im Standard behandelt Kapitel 2 diesen Schritt (2.1 bis 2.11). Die Mindestkriterien für die Risikobetrachtung stehen in Anhang 3, die vereinfachte Geschäftsprozessanalyse in Anhang 2. Die Abbildung 1 des Standards zeigt den PDCA-Zyklus (Plan, Do, Check, Act; auf Deutsch Planen, Umsetzen, Prüfen, Verbessern, allgemein) mit den Prozessschritten der Methodik. Die Zeichnung auf dieser Seite ist unsere eigene. Begriffe wie Geschäftsprozess oder Anforderungspaket erklärt das [Glossar](/methodik-neu/glossar/).
+
+Im Katalog gehört zu diesem Schritt die Praktik [GC](/grundschutzpp/gc/). Die Zuordnung ist unsere; Kapitel 2 nennt keine Katalog-IDs. Einstiege nach Themen:
+
+- Kontext: [GC.2.1](/grundschutzpp/gc/#GC.2.1), [GC.2.2](/grundschutzpp/gc/#GC.2.2)
+- Compliance: [GC.3.1](/grundschutzpp/gc/#GC.3.1)
+- Anwendungsbereich: [GC.6.1](/grundschutzpp/gc/#GC.6.1)
+- Interessierte Parteien: [GC.4.1](/grundschutzpp/gc/#GC.4.1), [GC.4.2](/grundschutzpp/gc/#GC.4.2)
+- Geschäftsprozesse und Schutzbedarf: [GC.7.1.1](/grundschutzpp/gc/#GC.7.1.1), [GC.7.1.2](/grundschutzpp/gc/#GC.7.1.2)
+- Leitlinie: [GC.5.1.3](/grundschutzpp/gc/#GC.5.1.3), [GC.5.1.4](/grundschutzpp/gc/#GC.5.1.4)
+- Rollen: [GC.9.1](/grundschutzpp/gc/#GC.9.1)
+- Kommunikation und Dokumentation: [GC.10.1](/grundschutzpp/gc/#GC.10.1), [GC.11.1](/grundschutzpp/gc/#GC.11.1)
+- Freigabe und Ressourcen: [GC.1.2](/grundschutzpp/gc/#GC.1.2), [GC.8.1](/grundschutzpp/gc/#GC.8.1)
+- Risikobetrachtung vorbereiten: [GC.12.1](/grundschutzpp/gc/#GC.12.1)

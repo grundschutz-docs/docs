@@ -1,6 +1,6 @@
 ---
 title: "Risikobetrachtung: wann und wie"
-description: "Wann nach Grundschutz++ eine eigene Risikobetrachtung nötig ist, welches Verfahren frei ist und welche Mindestkriterien verbindlich sind."
+description: "Wann Grundschutz++ eine eigene Risikobetrachtung verlangt, wie frei das Verfahren ist und welche Mindestkriterien aus Anhang 3 verbindlich bleiben."
 ---
 
 import MethodikKopf from '../../../components/MethodikKopf.astro';
@@ -8,24 +8,103 @@ import MethodikRisiko from '../../../components/MethodikRisiko.astro';
 
 <MethodikKopf seite="risikobetrachtung" />
 
-## Die Frage in einem Satz
+## Wann musst du selbst eine Risikobetrachtung durchführen?
 
-> **Skizze:** Wann muss ich über die allgemeine Risikobetrachtung des BSI hinaus selbst eine durchführen? Der Standard nennt drei Auslöser (2.11).
+Kapitel 2.11 nennt drei Fälle, in denen eine eigene Risikobetrachtung erforderlich ist, die über die allgemeine des BSI hinausgeht. Anhang 3 nennt diese Fälle in den Hinweisen zu den Kriterien 33 und 34 „Auslöser“; wir übernehmen das Wort.
 
-## Entscheidungsablauf
+Zur Einordnung: Dem Katalog liegt bereits eine allgemeine Risikobetrachtung des BSI zugrunde. Sie beruht auf einer angenommenen typischen Gefährdungslage und heißt im Standard auch „implizite Risikobetrachtung“. Deine eigene Risikobetrachtung, im Standard die „explizite“, ergänzt sie. Sie soll Risiken erfassen, die die Anforderungen des Katalogs nicht hinreichend abdecken (2.11).
+
+## In drei Fällen ist eine eigene Risikobetrachtung erforderlich
+
+Eine explizite Risikobetrachtung ist erforderlich (2.11):
+
+1. wenn ein Geschäftsprozess bei mindestens einem Schutzziel einen hohen Schutzbedarf hat.
+2. wenn ein für den Informationsverbund relevantes Asset, also ein Wert, den ein Geschäftsprozess braucht, durch die bestehenden Zielobjektkategorien und deren Anforderungen nicht hinreichend abgedeckt wird. Zielobjektkategorien sind die Klassen, nach denen der Katalog seine Anforderungen ordnet.
+3. wenn eine anwendbare SOLLTE-Anforderung auf absehbare Zeit oder endgültig nicht erfüllt werden wird. Der Standard nennt das in 2.11 „dauerhafte Nichterfüllung“.
+
+Anhang 3 führt dieselben drei Fälle als Mindestkriterien 32, 33 und 34 auf. Die Hinweise zu 33 und 34 nennen die Fälle ausdrücklich Auslöser. Der Hinweis zu Kriterium 34 spricht wie 2.11 von einer anwendbaren SOLLTE-Anforderung.
+
+Bei normalem Schutzbedarf musst du keine eigene Risikobetrachtung durchführen, weil die allgemeine des BSI schon zugrunde liegt (2.11). Die Auslöser 2 und 3 nennen keinen Schutzbedarf als Bedingung. Daraus folgt in unserer Lesart: Auch bei normalem Schutzbedarf kann eine eigene Risikobetrachtung erforderlich werden, etwa wenn die Kategorien ein Asset nicht hinreichend abdecken.
+
+Unsere Zeichnung zeigt die 35 Mindestkriterien aus Anhang 3 als Lineal mit einem Teilstrich je Kriterium. Sie sind nach den vier Phasen des Anhangs und der Gruppe der phasenübergreifenden Anforderungen geordnet. Die Teilstriche 32 bis 34, die drei Auslöser, sind hervorgehoben. Einen Ja-oder-Nein-Pfad zeigt die Zeichnung nicht: Anhang 3 nummeriert die Kriterien nur zur eindeutigen Referenzierung und stellt keinen zeitlichen oder zwingend sequenziellen Ablauf dar.
 
 <MethodikRisiko />
 
-> **Skizze:** Grafik: die drei Auslöser als Entscheidungsbaum, mit dem Hinweis, dass bei normalem Schutzbedarf allein keine eigene Risikobetrachtung nötig ist, die beiden anderen Auslöser aber auch dort gelten. Die Grafik sagt „so entscheidet der Standard“, nie „du musst“.
+Unser Rat: Ob ein Auslöser in deinem Informationsverbund zutrifft, prüfst du an deinen Geschäftsprozessen, Assets und Anforderungen.
 
-## Das Verfahren ist frei, die Mindestkriterien nicht
+## Das Verfahren wählst du selbst, die Mindestkriterien sind verbindlich
 
-> **Skizze:** Verfahren frei wählbar, etwa nach ISO/IEC 27005 oder ISO 31000 (2.11). Die 35 Mindestkriterien aus Anhang 3 sind verbindlich; wir bilden sie nicht nach, sondern nennen die wichtigsten und verlinken den Standard.
+Du wählst das Verfahren für Risikoidentifikation, Risikobewertung und Risikobehandlung selbst, sofern du die verbindlichen Mindestkriterien aus Anhang 3 erfüllst. Auf gängige Standards wie ISO/IEC 27005 oder ISO 31000 darfst du dafür zurückgreifen. Die Mindestkriterien stellen sicher, dass die gewählte Methodik zum Beispiel im Rahmen einer Zertifizierung vergleichbar und überprüfbar ist (2.11).
 
-## Ablauf
+Anhang 3 enthält 35 Mindestkriterien in vier Phasen und einer Gruppe phasenübergreifender Anforderungen. Die Titel und Formulierungen sind Text des BSI; wir bilden sie nicht nach und verweisen auf den Standard. In eigenen Worten und in der Reihenfolge der Nummern, jeweils als Auswahl der Inhalte, nicht abschließend:
 
-> **Skizze:** Initiierung (2.11), Identifikation, Bewertung und Behandlung (4.2.1 bis 4.2.3), Restrisiko und Freigabe durch die Leitung, jährliche Überprüfung (Anhang 3). Die elementaren Gefährdungen aus Anhang 4 als Ausgangspunkt (Verweis auf unsere Gefährdungsseiten).
+- Initiierung (1 bis 10): Verfahren, Rollen, Kriterien, Risikoappetit und Risikoakzeptanzkriterien.
+- Risikoidentifikation (11 bis 17): Untersuchungsobjekte, Risikoregister und die Zuweisung der Risikoeigentümer.
+- Risikobewertung (18 bis 22): Eintrittshäufigkeit, Schadensauswirkung, Risikoniveau, Priorisierung und der Abgleich mit den Akzeptanzkriterien.
+- Risikobehandlung (23 bis 31): Behandlungsoption, Maßnahmen, Restrisiken und Freigaben.
+- Phasenübergreifend (32 bis 35): die drei Auslöser und die Überprüfung.
 
-## Offene Punkte im Standard
+Einige Begriffe dieser Seite erklärt der Standard nicht: Risikoappetit, Risikoakzeptanzkriterien, Risikoregister, Untersuchungsobjekt, hybrid und mitigiert. Die Erklärungen dazu im Text sind unsere Lesart.
 
-> **Skizze:** Erst nach einer Meldung an das BSI (Befundverfahren): die zwei Definitionen von „dauerhaft“ (4.1.1 und 4.1.2) und die Restrisikobetrachtung in 2.11 neben der Aussage in 4.1.2, eine vorübergehende Nichterfüllung löse keine Risikobetrachtung aus. Bis dahin steht hier nichts.
+Die Kriterien 1 bis 4 betreffen das Verfahren selbst. Für Identifikation und Bewertung ist ein einheitliches Verfahren zu verankern (Kriterium 1), ebenso eines für die Behandlung (Kriterium 2). Beide Verfahren sind zu dokumentieren (Kriterien 3 und 4). Du wählst das Verfahren also selbst, musst es aber verankern und dokumentieren (Anhang 3).
+
+Fast alle Kriterien sind als Pflicht formuliert. Nach unserer Zählung gilt das für 34 der 35 Kriterien, etwa „ist zu verankern“, „ist festzulegen“ oder „ist auszuführen“. Eine Ausnahme gibt es: Kriterium 13 sagt, Risiken sollten auf der Ebene der Geschäftsprozesse und, soweit im Einzelfall erforderlich, ergänzend auf der Ebene der für die Risikosituation kritischen Assets identifiziert werden (Anhang 3). Unser Rat: Wenn du die Kriterien als Prüfliste benutzt, lies Kriterium 13 getrennt von den übrigen.
+
+Die 47 elementaren Gefährdungen aus Anhang 4 beschreiben grundlegende Ereignisse, Umstände oder Handlungen, die die Informationssicherheit beeinträchtigen können. Der Standard nennt sie einen Ausgangspunkt für eigene Risikobetrachtungen (Anhang 4). Sie können den Metadaten des Katalogs entnommen und für die eigene Risikobetrachtung verwendet werden (2.11).
+
+Verbindlich werden sie nach Anhang 3 nur in einem Fall: Nur Kriterium 17 nennt sie, und zwar für dauerhaft nicht erfüllte SOLLTE-Anforderungen. Dort sind die zugeordneten elementaren Gefährdungen bei der Risikobetrachtung zu berücksichtigen.
+
+Zu jeder elementaren Gefährdung gibt es bei uns eine Seite mit den Anforderungen, die der Katalog ihr zuordnet: [Gefährdungen im Katalog](/gefaehrdungen/). Eine Bewertung von Risiken enthalten diese Seiten nicht; auch der Standard sagt in Anhang 4, dass eine elementare Gefährdung noch keine Aussage über das Risiko im konkreten Fall trifft.
+
+## Wie die Risikobetrachtung abläuft
+
+Die folgenden fünf Teile folgen in unserer Ordnung den Kapiteln 2.11 und 4.2. Die Nummern des Anhangs 3 stehen für die Referenzierung und bedeuten keinen zeitlichen Ablauf.
+
+### Initiieren: den Rahmen schaffen
+
+Die Initiierung schafft die strategischen, methodischen und organisatorischen Voraussetzungen der Risikobetrachtung. Das geschieht auf drei Ebenen (2.11):
+
+- Strategisch legst du den Risikoappetit fest, also wie viel Risiko die Institution eingehen will. Darauf aufbauend legst du die Risikoakzeptanzkriterien fest, die Maßstäbe dafür, welche Risiken die Institution akzeptiert.
+- Methodisch legst du das Verfahren für Identifikation, Bewertung und Behandlung fest. Dazu bestimmst du die Kriterien für Identifikation und Bewertung und die methodische Grundlage der Identifikation und legst geeignete Behandlungsoptionen fest.
+- Organisatorisch legst du die erforderlichen Rollen mit ihren Zuständigkeiten und Befugnissen fest, insbesondere die des Risikoeigentümers, der für ein identifiziertes Risiko zuständig ist.
+
+Die Institutionsleitung autorisiert diesen Rahmen: Verfahren, Rollendefinitionen, die Kriterien für Identifikation, Bewertung und Akzeptanz sowie den Risikoappetit (2.11; Kriterium 9).
+
+Der Katalog gliedert seine Anforderungen thematisch in Praktiken (3). Zu diesem Teil passt die Praktik [RRM](/grundschutzpp/rrm/), das Rahmenwerk des Risikomanagements. Der Standard nennt sie nicht; die Zuordnung ist unsere.
+
+### Identifizieren: Risiken finden und zuweisen
+
+Du legst die Geschäftsprozesse und Assets fest und identifizierst die relevanten Risiken. Bei einem Geschäftsprozess mit hohem Schutzbedarf geschieht das vorrangig auf der Ebene des Prozesses. Kritische Assets und ihre besondere Gefährdungslage berücksichtigst du, soweit erforderlich. Jedes Risiko erhält einen Risikoeigentümer und wird im Risikoregister dokumentiert, dem Verzeichnis der identifizierten Risiken. Wenn nichts anderes festgelegt ist, ist der Geschäftsprozesseigentümer zugleich Risikoeigentümer. Betrifft ein Risiko mehrere Geschäftsprozesse, wählst du aus dem Kreis der betroffenen Geschäftsprozesseigentümer einen federführenden Risikoeigentümer aus (4.2.1).
+
+Was im Risikoregister je Risiko mindestens stehen muss, regelt Kriterium 15: eine eindeutige ID, das betroffene Untersuchungsobjekt (das, worauf sich das Risiko bezieht, zum Beispiel ein Geschäftsprozess oder ein Asset), eine Risikobeschreibung, die betroffenen Schutzziele, das Risikoniveau und der Risikoeigentümer. Bei Risiken, die du behandelst, kommen Priorität, Behandlungsoption und ein Verweis auf die zugeordneten Maßnahmen hinzu (Anhang 3). Die Schutzziele umfassen mindestens Vertraulichkeit, Integrität und Verfügbarkeit (Kriterium 14).
+
+### Bewerten: das Risikoniveau bestimmen
+
+Du bewertest die identifizierten Risiken anhand der festgelegten Kriterien. Du schätzt Eintrittshäufigkeit und Schadensauswirkung ein, ermittelst daraus das Risikoniveau und gleichst es mit den Risikoakzeptanzkriterien ab. Je nach gewähltem Ansatz kann die Bewertung qualitativ, quantitativ oder hybrid erfolgen, hybrid heißt dabei: mit beiden Arten. Die zu behandelnden Risiken priorisierst du nach ihrer Höhe (4.2.2).
+
+### Behandeln: Option festlegen, Restrisiko freigeben
+
+Für jedes identifizierte und bewertete Risiko legst du eine geeignete Behandlungsoption fest. Soll ein Risiko reduziert werden, legst du die dafür erforderlichen Sicherheitsmaßnahmen fest (4.2.3). Kriterium 23 nennt vier Optionen: Risikoreduktion, Risikovermeidung, Risikotransfer und Risikoakzeptanz (Anhang 3). Zu diesem Teil passt die Praktik [RBT](/grundschutzpp/rbt/), die Risikobehandlung. Der Standard nennt sie nicht; auch diese Zuordnung ist unsere.
+
+Die Restrisiken, also die Risiken, die nach der Behandlung verbleiben, legst du der Institutionsleitung zur Freigabe vor. Die Umsetzungsplanung für die beschlossenen Maßnahmen autorisieren die zuständigen Risikoeigentümer (4.2.3; Kriterien 30 und 31).
+
+Für Risiken, die die Akzeptanzkriterien nicht erfüllen, und für akzeptierte Risiken nennt Anhang 3 vier weitere Regeln:
+
+- Erfüllt ein Risiko die festgelegten Akzeptanzkriterien nicht, sind Risikobewertung und Risikobehandlung erneut auszuführen (Kriterium 26).
+- Ein solches Risiko, das nicht weiter behandelt werden soll, ist durch die Institutionsleitung zu autorisieren (Kriterium 27).
+- Für ein temporär akzeptiertes Risiko ist eine Befristung festzulegen (Kriterium 28).
+- Akzeptierte Risiken sind zu dokumentieren (Kriterium 29).
+
+Laut Hinweis im Anhang überschneiden sich die Kriterien 27 und 30 bewusst; Kriterium 27 hebt den Ausnahmefall hervor.
+
+Zu MUSS-Anforderungen sagt 4.1.2: Für nicht erfüllte MUSS-Anforderungen sind Maßnahmen zu deren Erfüllung festzulegen. Eine Risikobetrachtung kann die Erfüllung nicht ersetzen, und eine Ausnahmegenehmigung oder Risikoakzeptanz ist nicht möglich. Dieser Absatz gibt nur 4.1.2 wieder. Die Kriterien 26 bis 29 nennen kein Modalverb der Anforderung; wir ziehen daraus keinen Schluss darauf, wie beide Aussagen zusammenhängen.
+
+### Überprüfen: mindestens jährlich
+
+Die Risikobetrachtung wird mindestens jährlich sowie bei wesentlichen Änderungen überprüft und bei Bedarf aktualisiert (4.2.3). Nach Kriterium 35 zählen dazu geplante wie eingetretene wesentliche Änderungen (Anhang 3).
+
+## Im Standard und im Katalog
+
+Im Standard behandelt 2.11 die Initiierung und die Fälle, in denen eine eigene Risikobetrachtung erforderlich ist, 4.2 mit 4.2.1 bis 4.2.3 die Durchführung. 4.1.1 und 4.1.2 behandeln den Umgang mit nicht erfüllten Anforderungen. Anhang 3 enthält die Mindestkriterien, Anhang 4 die elementaren Gefährdungen. Die Zeichnung auf dieser Seite ist unsere eigene. Die Begriffe Geschäftsprozess und Zielobjektkategorie erklärt das [Glossar](/methodik-neu/glossar/). Wie du den Umsetzungsstatus der Anforderungen ermittelst, aus dem sich der dritte Auslöser ergibt, steht auf der Seite zu [Schritt 3, der Realisierung](/methodik-neu/realisierung/).
+
+Im Katalog stehen die Praktiken [RRM](/grundschutzpp/rrm/) und [RBT](/grundschutzpp/rbt/). Die elementaren Gefährdungen und ihre zugeordneten Anforderungen findest du unter [Gefährdungen im Katalog](/gefaehrdungen/).
