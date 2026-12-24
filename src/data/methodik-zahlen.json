@@ -1,6 +1,11 @@
 {
 	"stand": "2026-12-18",
 	"gesamt": 1014,
+	"modalverben": {
+		"MUSS": 150,
+		"SOLLTE": 637,
+		"KANN": 227
+	},
 	"paket": {
 		"methodik": 95,
 		"risiko": 4,

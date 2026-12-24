@@ -30,6 +30,12 @@ class MethodikZahlen(unittest.TestCase):
         self.assertEqual(self.z["gesamt"], len(self.a))
         self.assertEqual(sum(self.z["paket"].values()), len(self.a))
 
+    def test_modalverben(self):
+        """Verteilung MUSS, SOLLTE, KANN aus der exportierten Datei nachgezählt (Feld "pflichtgrad")."""
+        gezaehlt = {v: sum(1 for x in self.a if x["pflichtgrad"] == v) for v in ("MUSS", "SOLLTE", "KANN")}
+        self.assertEqual(self.z["modalverben"], gezaehlt)
+        self.assertEqual(sum(self.z["modalverben"].values()), len(self.a))
+
     def test_mit_und_ohne_kategorie(self):
         mit = [x for x in self.a if x["zielobjekte"] != OHNE]
         self.assertEqual(self.z["paket"]["mit_kategorie"], len(mit))

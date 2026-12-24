@@ -58,7 +58,7 @@ class Bereich(unittest.TestCase):
         genannt = [(s["slug"] or "Überblick", k) for s in self.f["seiten"] for k in s.get("kapitel", [])]
         genannt += [(f"Schritt {s['nr']}", s["kapitel"]) for s in self.f["schritte"]]
         genannt += [(b["id"], b["kapitel"]) for b in self.f["begriffe"]]
-        genannt += [("ketten", self.f["ketten"]["kapitel"]), ("risiko", self.f["risiko"]["kapitel"])]
+        genannt += [("ketten", self.f["ketten"]["kapitel"]), ("risiko", self.f["risiko"]["kapitel"]), ("nichterfuellung", self.f["nichterfuellung"]["kapitel"])]
         genannt += [("auslöser " + str(a["nr"]), k.strip()) for a in self.f["risiko"]["ausloeser"] for k in a["quelle"].split(",")]
         self.assertEqual([w for w in genannt if w[1] not in gueltig], [])
 
@@ -107,6 +107,19 @@ class Bereich(unittest.TestCase):
             self.assertTrue(letzte["von"] <= a["nr"] <= letzte["bis"])
         # Neutralität (Aufträge je Seite): in den Auslösern kein "dauerhaft" als eigene Kategorie
         self.assertTrue(all("dauerhaft" not in a["text"].lower() for a in r["ausloeser"]))
+
+    def test_ablauf_nach_4_1_2_bleibt_neutral(self):
+        """Regeln aus arbeit/methodik-seitenauftraege.md: das Kapitel steht im Titel, "dauerhaft" nie allein, genau ein
+        goldener Zweig, und die Zeichnung sagt, dass 4.1.1 und 2.11 weitere Aussagen enthalten."""
+        n = self.f["nichterfuellung"]
+        self.assertEqual(n["kapitel"], "4.1.2")
+        self.assertEqual([a["verb"] for a in n["aeste"]], ["KANN", "SOLLTE", "SOLLTE", "MUSS"])
+        self.assertEqual(sum(1 for a in n["aeste"] if a.get("gold")), 1)
+        texte = " ".join([n["vorweg"], n["hinweis"]] + [a.get("bedingung") or "" for a in n["aeste"]] + [f for a in n["aeste"] for f in a["folgen"]])
+        self.assertNotIn("dauerhaft", texte.lower(), "bare 'dauerhaft' ist ein eigener Begriff je Kapitel")
+        self.assertNotRegex(texte.lower(), r"widersprüch|unklar|\bsomit\b|\balso\b")
+        for k in ("4.1.1", "2.11"):
+            self.assertIn(k, n["hinweis"])
 
     def test_begriffe(self):
         ids = [b["id"] for b in self.f["begriffe"]]

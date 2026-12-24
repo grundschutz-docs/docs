@@ -4,6 +4,7 @@ description: "Was bei einer nicht erfüllten Anforderung gilt: nicht anwendbar, 
 ---
 
 import MethodikKopf from '../../../components/MethodikKopf.astro';
+import MethodikNichterfuellung from '../../../components/MethodikNichterfuellung.astro';
 
 <MethodikKopf seite="nichterfuellung" />
 
@@ -12,6 +13,8 @@ import MethodikKopf from '../../../components/MethodikKopf.astro';
 > **Skizze:** Drei Werte: erfüllt, nicht erfüllt, nicht anwendbar (4.1.1). Eine Anforderung kann als nicht anwendbar gelten, wenn sie funktional nicht erfüllt werden kann oder die Komponente im Informationsverbund nicht existiert; dann ist eine Begründung zu dokumentieren.
 
 ## Ablauf nach dem Modalverb
+
+<MethodikNichterfuellung />
 
 > **Skizze:** Grafik: der Weg von „nicht erfüllt“ über das Modalverb zur Entscheidung (4.1.2). Zuerst werden die Anforderungen des Niveaus normal-SdT geprüft.
 

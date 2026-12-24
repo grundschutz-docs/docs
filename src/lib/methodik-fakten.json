@@ -355,5 +355,48 @@
 				"quelle": "2.11"
 			}
 		]
+	},
+	"nichterfuellung": {
+		"kapitel": "4.1.2",
+		"vorweg": "Zuerst werden die Anforderungen mit dem Niveau normal-SdT geprüft.",
+		"aeste": [
+			{
+				"verb": "KANN",
+				"bedingung": null,
+				"folgen": [
+					"Die Umsetzung ist optional.",
+					"Die Anforderung muss nicht unbedingt berücksichtigt werden."
+				]
+			},
+			{
+				"verb": "SOLLTE",
+				"bedingung": "Erfüllung ist vorgesehen, zu einem absehbaren späteren Zeitpunkt",
+				"folgen": [
+					"Stichhaltige Begründung dokumentieren.",
+					"Das löst keine Risikobetrachtung aus."
+				],
+				"name": "vorübergehend nicht erfüllt"
+			},
+			{
+				"verb": "SOLLTE",
+				"bedingung": "Auf absehbare Zeit oder endgültig nicht erfüllt",
+				"folgen": [
+					"Risikobetrachtung durchführen (Kriterium 34).",
+					"Restrisiken der Leitung zur Freigabe vorlegen (Kriterium 30)."
+				],
+				"name": "Nichterfüllung ohne Aussicht",
+				"gold": true
+			},
+			{
+				"verb": "MUSS",
+				"bedingung": null,
+				"folgen": [
+					"Maßnahmen zur Erfüllung festlegen.",
+					"Eine Risikobetrachtung ersetzt die Erfüllung nicht.",
+					"Keine Ausnahmegenehmigung, keine Risikoakzeptanz."
+				]
+			}
+		],
+		"hinweis": "Kapitel 4.1.1 und 2.11 enthalten weitere Aussagen zu noch nicht erfüllten Anforderungen in der Umsetzungsplanung. Sie sind hier nicht eingezeichnet."
 	}
 }

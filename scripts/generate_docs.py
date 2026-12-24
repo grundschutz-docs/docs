@@ -6178,9 +6178,13 @@ def write_methodik_zahlen(catalog):
             "geerbt": anwendbar - direkt[name],
             "anwendbar": anwendbar,
         })
+    verben = Counter(part_prop_value(c, "statement", "modal_verb") for c in controls)
+    if set(verben) != {"MUSS", "SOLLTE", "KANN"} or sum(verben.values()) != len(controls):
+        raise SystemExit(f"methodik-zahlen: Modalverben unerwartet: {dict(verben)}")
     daten = {
         "stand": catalog["metadata"]["last-modified"][:10],
         "gesamt": len(controls),
+        "modalverben": {"MUSS": verben["MUSS"], "SOLLTE": verben["SOLLTE"], "KANN": verben["KANN"]},
         "paket": gruppen,
         "kategorien": kategorien,
     }
