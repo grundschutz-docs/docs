@@ -1,7 +1,7 @@
 {
 	"_hinweis": "Von Hand gepflegt (nicht vom Generator). Jede Tatsache steht hier einmal; Seiten, Spickzettel und Grafiken zeigen sie nur an. test_methodik_bereich.py prueft, dass jedes Kapitel im Standard existiert.",
-	"entwurf": true,
-	"basis": "/methodik-neu/",
+	"entwurf": false,
+	"basis": "/methodik/",
 	"standard": {
 		"titel": "BSI-Standard 300-1 „Methodik Grundschutz++“",
 		"version": "1.0",

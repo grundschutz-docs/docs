@@ -10,8 +10,8 @@ DIST = Path(__file__).resolve().parent.parent.parent / "dist"
 
 
 def methodik_seiten():
-    """Der Hub und alle Unterseiten (methodik/, methodik-neu/ im Entwurf, jeweils auch unter en/)."""
-    return {p for ordner in ("methodik", "methodik-neu") for wurzel in (DIST, DIST / "en") for p in (wurzel / ordner).rglob("index.html")}
+    """Der Hub und alle Unterseiten (methodik/, auch unter en/)."""
+    return {p for ordner in ("methodik",) for wurzel in (DIST, DIST / "en") for p in (wurzel / ordner).rglob("index.html")}
 
 
 METHODIK = methodik_seiten()

@@ -6287,12 +6287,6 @@ def handwritten_claims(f):
     we = lambda n: _ZAHLWORT["en"][n]
     s = str
     return [
-        # methodik.mdx
-        ("methodik.mdx", r"Anhang 1 des Standards definiert (\d+) davon", [s(f["kategorien"])]),
-        ("methodik.mdx", r"Hierarchie aus (\w+) Wurzelknoten und (\w+) Ebenen", [wd(f["wurzelknoten"]), wd(f["ebenen"])]),
-        ("methodik.mdx", r"Im Katalog sind das \*\*(\d+)\*\* Anforderungen", [s(f["methodik"])]),
-        ("methodik.mdx", r"Im Katalog sind das \*\*(\d+)\*\*\.", [s(f["ohne_kategorie_praktiken"])]),
-        ("methodik.mdx", r"Sie stehen in den Methodik-Praktiken \(([A-Z, ]+)\)", [f["methodik_liste"]]),
         # Bis 2026-12-18 ohne Eintrag, deshalb stand dort noch "962 von 1.001" (Fund beim Update auf den 18.12.).
         ("befunde/dokumenttypen-katalog-und-csv.mdx", r"bei (\d+) von ([\d.]+) auch, in welchem Dokument",
          [s(f["mit_dokument"]), de(f["gesamt"])]),
@@ -6300,36 +6294,6 @@ def handwritten_claims(f):
         ("befunde/dokumenttypen-katalog-und-csv.mdx", r"description: Der Anwenderkatalog nennt bei ([\d.]+) Anforderungen ein Dokument\. Bei (\d+) davon",
          [de(f["mit_dokument"]), s(f["dokument_unbekannt"])]),
         # Die Aussage gilt nur, wenn wirklich alle Anforderungen des Risikomanagements keine Kategorie tragen.
-        ("methodik.mdx", r"Alle \*\*(\d+)\*\* haben keine Zielobjektkategorie",
-         [s(f["risiko"]) if f["risiko"] == f["risiko_ohne_kategorie"] else "nicht alle"]),
-        ("methodik.mdx", r"tragen \*\*(\d+)\*\* Anforderungen die Kategorie", [s(f["mit_kategorie"])]),
-        ("methodik.mdx", r"ergibt das die ([\d.]+) Anforderungen", [de(f["gesamt"])]),
-        ("methodik.mdx", r"\(Stand (\d\d\.\d\d\.\d{4}), ([\d.]+) Anforderungen\)", [_DatumBis(f["stand_iso"], _iso_aus_de), de(f["gesamt"])]),
-        ("methodik.mdx", r"\| MUSS \| (\d+) \| normal-SdT \|", [s(f["muss_normal"])]),
-        ("methodik.mdx", r"\| SOLLTE \| (\d+) \| normal-SdT \|", [s(f["sollte_normal"])]),
-        ("methodik.mdx", r"\| SOLLTE \| (\d+) \| erhöht \|", [s(f["sollte_erhoeht"])]),
-        ("methodik.mdx", r"\| KANN \| (\d+) \| erhöht \|", [s(f["kann_erhoeht"])]),
-        ("methodik.mdx", r"tragen (\d+) von ([\d.]+) Anforderungen solche Angaben, insgesamt (\d+) verschiedene",
-         [s(f["mit_gefaehrdungen"]), de(f["gesamt"]), s(f["gefaehrdungen_verschieden"])]),
-        ("methodik.mdx", r"alle (\d+) Kategorien kommen vor", [f["kategorien_alle_genutzt"]]),
-        # en/methodik.mdx
-        ("en/methodik.mdx", r"Annex 1 of the standard defines (\d+) of them", [s(f["kategorien"])]),
-        ("en/methodik.mdx", r"hierarchy of (\w+) root nodes and (\w+) levels", [we(f["wurzelknoten"]), we(f["ebenen"])]),
-        ("en/methodik.mdx", r"In the catalog that is \*\*(\d+)\*\* requirements", [s(f["methodik"])]),
-        ("en/methodik.mdx", r"In the catalog that is \*\*(\d+)\*\*\.", [s(f["ohne_kategorie_praktiken"])]),
-        ("en/methodik.mdx", r"They sit in the methodology practices \(([A-Z, ]+)\)", [f["methodik_liste"]]),
-        ("en/methodik.mdx", r"All \*\*(\d+)\*\* have no target object category",
-         [s(f["risiko"]) if f["risiko"] == f["risiko_ohne_kategorie"] else "not all"]),
-        ("en/methodik.mdx", r"In the catalog, \*\*(\d+)\*\* requirements carry", [s(f["mit_kategorie"])]),
-        ("en/methodik.mdx", r"that makes the ([\d,]+) requirements", [en(f["gesamt"])]),
-        ("en/methodik.mdx", r"\(version (\d+ \w+ \d{4}), ([\d,]+) requirements\)", [_DatumBis(f["stand_iso"], _iso_aus_en), en(f["gesamt"])]),
-        ("en/methodik.mdx", r"\| MUSS \(must\) \| (\d+) \| normal-SdT \|", [s(f["muss_normal"])]),
-        ("en/methodik.mdx", r"\| SOLLTE \(should\) \| (\d+) \| normal-SdT \|", [s(f["sollte_normal"])]),
-        ("en/methodik.mdx", r"\| SOLLTE \(should\) \| (\d+) \| erhöht", [s(f["sollte_erhoeht"])]),
-        ("en/methodik.mdx", r"\| KANN \(may\) \| (\d+) \| erhöht", [s(f["kann_erhoeht"])]),
-        ("en/methodik.mdx", r"In the catalog, (\d+) of ([\d,]+) requirements carry such data, covering (\d+) distinct",
-         [s(f["mit_gefaehrdungen"]), en(f["gesamt"]), s(f["gefaehrdungen_verschieden"])]),
-        ("en/methodik.mdx", r"all (\d+) categories occur", [f["kategorien_alle_genutzt"]]),
         # daten/rag.mdx
         ("daten/rag.mdx", r"mit allen (\d+) Anforderungen", [s(f["gesamt"])]),
         ("daten/rag.mdx", r"Bei (\d+) Anforderungen in (\d+) Praktiken", [s(f["gesamt"]), s(f["praktiken"])]),

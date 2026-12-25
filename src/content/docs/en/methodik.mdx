@@ -1,174 +1,207 @@
 ---
 title: "Methodology: how to apply Grundschutz++"
-description: "BSI Standard 300-1 in five steps: protection needs, the requirements package, MUSS, SOLLTE and KANN, and when a risk assessment is mandatory. With links to the requirements in the catalog."
+description: "BSI Standard 300-1 in five steps: the cycle, the three triggers for an explicit risk assessment, MUSS, SOLLTE and KANN, blueprints and the requirements package."
 ---
 
 import MethodikKreislauf from '../../../components/MethodikKreislauf.astro';
 
-> This is a reading aid, not advice and not legal advice. The authority is [BSI Standard 300-1](https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/BSI_Standards/standard_300-1.pdf?__blob=publicationFile) itself, which is in German. Translations and paraphrases are ours and the German text governs. This project is independent and not affiliated with the BSI. Chapter references such as "(3.4)" point to the standard. The catalog pages linked here are in German.
+> This is a reading aid, not advice and not legal advice. The authority is [BSI Standard 300-1](https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/BSI_Standards/standard_300-1.pdf?__blob=publicationFile) itself, which is in German. Translations and paraphrases are ours and the German text governs. This project is independent and not affiliated with the BSI. Chapter references such as "(3.4)" point to the standard. The detail pages linked here are in German, and so are the catalog pages.
 
 The source is BSI Standard 300-1, © Bundesamt für Sicherheit in der Informationstechnik 2026. Summaries are paraphrased and give the chapter; verbatim quotes are in quotation marks. The PDF is linked here, not offered for download. The BSI's [terms of use](https://www.bsi.bund.de/DE/Service/Nutzungsbedingungen/Nutzungsbedingungen_node.html) apply (in German).
 
-The catalog says **what** an organization should implement. The methodology says **how** to get there: in what order, with which decisions, and when to look closer. The BSI has published it as **BSI Standard 300-1 "Methodik Grundschutz++"** ([press release of 26 October 2026](https://www.bsi.bund.de/DE/Service-Navi/Presse/Alle-Meldungen-News/Meldungen/2026/BSI-Standard_300-1_261026.html), in German). The PDF is version 1.0, and its change history gives 20 October 2026 as the date.
+## The methodology says how, the catalog says what
 
-According to the standard, version 1.0 is aimed first of all at **early adopters**: experienced organizations that want to start early. Their experience is meant to feed into further development (1). An information security management system (ISMS) built on Grundschutz++ is planned to be [certifiable from 2027](/en/grundschutzpp/zeitplan/).
+In our reading, the catalog says **what** an organization should implement, and the methodology says **how** it gets there. The methodology is BSI Standard 300-1 "Methodik Grundschutz++". With it you build an information security management system (ISMS) and develop it further (1). The standard does not spell out the abbreviation ISMS; the expansion is ours.
 
-## The five steps
+Version 1.0 is aimed mainly at "early adopters": experienced organizations that want to implement Grundschutz++ at an early stage. Their experience will feed into the further development of Grundschutz++ (1). It follows, in our reading, that the standard can change. Our advice: if you are new to it, plan for that.
 
-The methodology describes a PDCA cycle (Plan, Do, Check, Act) with five process steps. Each step is itself run iteratively (1). Figure 1 of the standard assigns them like this: **Plan** is steps 1 and 2, **Do** is step 3, **Check** is step 4 and **Act** is step 5.
+According to the BSI milestone plan, an ISMS built on Grundschutz++ is certifiable from 1 January 2027. The dates are on the [timeline](/en/grundschutzpp/zeitplan/).
+
+## The five steps run as a cycle
+
+The standard describes five steps. They follow the PDCA cycle with the phases Plan, Do, Check and Act, and all five steps pass through a cycle of iterative improvement (1). Repeating the cycle is a prerequisite for building and developing the ISMS (1).
+
+The diagram shows each step with one phase: Plan, Plan, Do, Check, Act. This assignment follows figure 1 of the standard. The running text says only that all five steps pass through the cycle (1).
 
 <MethodikKreislauf lang="en" />
 
-- **1 Survey and planning** (chapter 2 of the standard, ISO/IEC 27001 clauses 4 and 5): [GC](/grundschutzpp/gc/) Governance and compliance
-- **2 Requirements analysis** (chapter 3, ISO/IEC 27001 clauses 6 and 10): [STM](/grundschutzpp/stm/) Structure modeling
-- **3 Realization** (chapter 4): [UMS](/grundschutzpp/ums/) Implementation, risk management in [RRM](/grundschutzpp/rrm/) and [RBT](/grundschutzpp/rbt/) (until the version of 17 December 2026 the practice RISK)
-- **4 Monitoring** (chapter 5): [PERF](/grundschutzpp/perf/) Monitoring and evaluation
-- **5 Continual improvement** (chapter 6): [VRB](/grundschutzpp/vrb/) Improvement
+The five steps, each with the chapter that covers it and the German page that goes into detail:
 
-The standard names ISO clauses explicitly only for steps 1 and 2. The practice after the colon is **my own mapping** by topic and title, not a statement by the BSI. Only the grouping of the practices into three groups comes from the standard (figure 2): **methodology** (GC, STM, UMS, VRB, PERF, RISK), **technical** (ARCH, BER, DET, REA, KONF, DEV) and **organizational** (ASST, PERS, BES, DLS, TEST, GEB, SENS, NOT).
+- **Step 1, survey and planning** (*Erhebung und Planung*, chapter 2): top management (*Institutionsleitung*) sets which parts of the organization the ISMS covers. [Details (German)](/methodik/erhebung-und-planung/)
+- **Step 2, requirements analysis** (*Anforderungsanalyse*, chapter 3): you delimit the information domain (*Informationsverbund*) and build an individual requirements package from the catalog. [Details (German)](/methodik/anforderungsanalyse/)
+- **Step 3, realization** (*Realisierung*, chapter 4): the requirements are turned into an implementation plan. [Details (German)](/methodik/realisierung/)
+- **Step 4, monitoring** (*Überwachung*, chapter 5) and **step 5, continual improvement** (*kontinuierliche Verbesserung*, chapter 6). [Details (German)](/methodik/ueberwachung-und-verbesserung/)
 
-## Step 1: survey and planning
+Step 1 carries out the activities of clauses 4 and 5 of ISO/IEC 27001 (2), step 2 those of clauses 6 and 10 (3). For the other steps the standard names no clauses in this way.
 
-Top management decides what the ISMS covers and what it does not (2). That decision is theirs: responsibility for the ISMS lies with top management and cannot be delegated (2.10). The standard names these sub-steps, each followed by the catalog requirements that fit it:
+Chapter 6 says that step 5 identifies weaknesses and changed threat situations. They are taken into account in the risk assessment (*Risikobetrachtung*) and trigger a cycle of risk assessment (6).
 
-- Context of the organization (2.1): [GC.2.1](/grundschutzpp/gc/#GC.2.1), [GC.2.2](/grundschutzpp/gc/#GC.2.2)
-- Involve compliance management (2.2): [GC.3.1](/grundschutzpp/gc/#GC.3.1)
-- Scope (2.3): [GC.6.1](/grundschutzpp/gc/#GC.6.1)
-- Interested parties (2.4): [GC.4.1](/grundschutzpp/gc/#GC.4.1), [GC.4.2](/grundschutzpp/gc/#GC.4.2)
-- Business processes (2.5): [GC.7.1.1](/grundschutzpp/gc/#GC.7.1.1)
-- Protection needs (2.6): [GC.7.1.2](/grundschutzpp/gc/#GC.7.1.2)
-- Information security policy (2.7): [GC.5.1.3](/grundschutzpp/gc/#GC.5.1.3), [GC.5.1.4](/grundschutzpp/gc/#GC.5.1.4)
-- Roles and responsibilities (2.8): [GC.9.1](/grundschutzpp/gc/#GC.9.1)
-- Communication and documentation (2.9): [GC.10.1](/grundschutzpp/gc/#GC.10.1), [GC.11.1](/grundschutzpp/gc/#GC.11.1)
-- Approval by top management (2.10): [GC.1.2](/grundschutzpp/gc/#GC.1.2), [GC.8.1](/grundschutzpp/gc/#GC.8.1)
-- Prepare the risk assessment (2.11): [GC.12.1](/grundschutzpp/gc/#GC.12.1)
+## Practices group the catalog by topic, and the assignment to steps is ours
 
-### Protection needs: only two levels
+The catalog groups its requirements by topic into **practices** (*Praktiken*). According to the standard, practices serve better understanding. It divides them into three groups, which it calls *Kategorien*: methodology, technical and organizational (3).
 
-Each business process gets a protection need for confidentiality, integrity and availability. There are **two categories** (2.6):
+The running text of chapters 2 to 6 does not say which practices belong to which step. In our own assignment, these catalog practices fit the steps:
 
-- **normal** (*normal*): the impact is limited and manageable.
-- **high** (*hoch*): the impact can be considerable.
+| Step | Practice (catalog pages are in German) |
+|---|---|
+| 1 Survey and planning | [GC](/grundschutzpp/gc/), governance and compliance |
+| 2 Requirements analysis | [STM](/grundschutzpp/stm/), structure modeling |
+| 3 Realization | [UMS](/grundschutzpp/ums/), implementation; [RRM](/grundschutzpp/rrm/) and [RBT](/grundschutzpp/rbt/), risk |
+| 4 Monitoring | [PERF](/grundschutzpp/perf/), monitoring and evaluation |
+| 5 Continual improvement | [VRB](/grundschutzpp/vrb/), improvement |
 
-You may define additional categories of your own, but they have to be mapped onto these two. For a certifiable ISMS, the lowest category must always meet the state of the art.
+## Step 1: top management is responsible for implementing the ISMS and cannot delegate that responsibility {#step-1-survey-and-planning}
 
-If you are setting up an ISMS for the first time, the standard recommends starting with the most important business process in the highest category and then working through the rest in turn.
+In step 1 top management sets which areas of the organization the ISMS covers and which it does not (2). It defines the scope (*Anwendungsbereich*) (2.3). Responsibility for implementing an ISMS lies with top management and cannot be delegated. Top management takes the decisions that matter for the ISMS and approves them (2.10).
 
-**Protection needs are the main trigger for a risk assessment, but not the only one.** With normal protection needs you do not have to carry out one of your own, because the catalog is already based on a general BSI risk assessment (2.11). That is the rule of thumb: two further triggers (an asset that is not adequately covered, an applicable SOLLTE requirement that is permanently not met) apply at normal protection needs as well. With high protection needs, one is always required. More on that below.
+Top management receives decision papers (*Entscheidungsvorlagen*), in particular on these topics (2.10):
 
-## Step 2: requirements analysis
+- the scope of the ISMS,
+- approval of the protection needs of the business processes,
+- the order in which the business processes are worked through,
+- approval of the resources, and
+- approval of the information security policy.
 
-This step turns the catalog into an **individual requirements package** (*Anforderungspaket*) for your information domain (3.4). The way there:
+### Business processes are the basis for protection needs, assets and risk assessment
 
-1. **Delimit the information domain** (3.1), [STM.1.1](/grundschutzpp/stm/#STM.1.1) and [STM.1.2](/grundschutzpp/stm/#STM.1.2). The scope sets the formal extent of the ISMS; the information domain maps it in terms of content and technology.
-2. **Record the assets** (3.2), [STM.2.1.2](/grundschutzpp/stm/#STM.2.1.2). For high protection needs you must document which assets belong to the business process and how they depend on each other. For normal protection needs, document at least the dependencies between applications, IT systems and rooms. Figures 3 and 4 show the chains: for high protection needs business process, application, IT system, network or network component, room. For normal protection needs it is application to IT system and IT system to room. According to the standard, the chains serve as guidance. What matters is that the essential dependencies are documented in a traceable way, in any form you like, for example a table, a CMDB or a network plan.
-3. **Map assets to target object categories** (3.4.2), [STM.2.1.3](/grundschutzpp/stm/#STM.2.1.3). These are standardized classes such as "web servers", "cloud services" or "server rooms". Annex 1 of the standard defines 39 of them, and the BSI also provides them as a [CSV file](https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/blob/main/documentation/namespaces/target_object_categories.csv). They form a hierarchy of seven root nodes and four levels (figure 6): an asset also receives the categories above its own ([STM.2.1.4.1](/grundschutzpp/stm/#STM.2.1.4.1)).
-4. **Consider blueprints** (3.3). A blueprint is a ready-made catalog of requirements for a particular scenario, with predefined parameters. For some organizations there may be mandatory blueprints.
-5. **Add requirements** (3.4.3) if an asset is not covered by the catalog or if duties arise from compliance or the stakeholder analysis: [STM.2.1.6](/grundschutzpp/stm/#STM.2.1.6) and [STM.2.1.7](/grundschutzpp/stm/#STM.2.1.7).
-6. **Set parameters** (3.5), [STM.5.1](/grundschutzpp/stm/#STM.5.1). Parameters are the variable parts of a requirement, such as "regularly". The organization makes them concrete.
+Business processes (*Geschäftsprozesse*) are the basis for the protection needs assessment, for identifying the organization's assets and for the risk assessment (2.5). Chapter 2.5 says that the business processes within the scope have to be identified and documented. Workflows (*Abläufe*), administrative procedures (*Verwaltungsverfahren*) and specialist procedures (*Fachverfahren*) can be understood as business processes (2.5).
 
-The standard distinguishes three kinds of requirements (3.4):
+If no process maps or similar sources are available, you can use a simplified method of business process analysis (2.5, Annex 2). Annex 2 says a workflow counts as a business process if all of the following apply:
 
-- **Methodology requirements** apply to every information domain and are mandatory. They sit in the methodology practices (GC, STM, UMS, VRB, PERF) and reflect ISO 27001 clauses 4 to 10. "An individual approach is not intended" (3.4.1). In the catalog that is **95** requirements.
-- **Requirements without a target object category** from the technical and organizational practices are likewise mandatory ([STM.2.1.5](/grundschutzpp/stm/#STM.2.1.5)). In the catalog that is **269**.
-- **Requirements with a target object category** apply as far as you have assets in that category ([STM.2.1.4](/grundschutzpp/stm/#STM.2.1.4)). In the catalog, **646** requirements carry the category in a field called `target_object_categories`.
+- it recurs, regularly or on specific occasions,
+- it is essential for fulfilling the mandate or providing the services of the organization,
+- it leads to a traceable result, and
+- it consists of several tasks that belong together.
 
-**A feature of the catalog, not of the standard:** According to figure 2 of the standard, the practice RISK belongs to the methodology practices, so its requirements would be kind 1. Since the version of 18 December 2026, the BSI no longer keeps risk management as the methodology practice RISK but in practices of their own with the focus "Risiko" (risk) ([RRM](/grundschutzpp/rrm/), [RBT](/grundschutzpp/rbt/)). Standard 300-1 in version 1.0 does not know this split yet. It concerns few requirements. All **4** have no target object category and are therefore mandatory in any case (3.4.1).
+Single tasks or work steps are, taken alone, not business processes but part of a larger one (Annex 2). Annex 2 has you document, for each process, an ID, a name, the person, role or unit responsible for the subject matter (*fachlich verantwortlich*), a short description and the essential applications. The short description has to show the purpose, the main result and the contribution to the organization's goals. The form of the documentation is up to you. Annex 2 names a table, a process register, a wiki or an ISMS tool as examples. [Business processes in detail (German)](/methodik/geschaeftsprozesse/) has our reading, a template and notes on how finely to divide processes.
 
-Together with the three kinds above, that makes the 1,014 requirements.
+### Protection needs come in two categories
 
-A requirement that affects several assets of the same category enters the package only once ([STM.2.1.4.2](/grundschutzpp/stm/#STM.2.1.4.2)).
+For each business process you decide the protection needs (*Schutzbedarf*) for confidentiality, integrity and availability. The standard calls these three the basic values (*Grundwerte*) in 2.6 and the protection goals (*Schutzziele*) in 2.11. We treat both words as the same three. The protection needs are determined for every single business process and documented (2.6).
 
-The target object categories are stored per requirement in the catalog (field `target_object_categories`; all 39 categories occur and match the BSI's [CSV file](https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/blob/main/documentation/namespaces/target_object_categories.csv)). This page shows it next to every requirement as “Gilt für” (applies to), and the search can filter by it.
+Grundschutz++ gives two categories (2.6):
 
-### MUSS, SOLLTE, KANN and the two security levels
+- **normal**: the impact is limited and manageable.
+- **high**: the impact can be considerable.
 
-Every requirement carries a modal verb and a security level. In the catalog (version 18 December 2026, 1,014 requirements) the split is:
+Chapter 2.6 says that you may optionally define further categories of your own, but they have to be mapped onto these two. For a certifiable ISMS, the state of the art (*Stand der Technik*) always has to be met in the lowest category (2.6).
 
-| Modal verb | Count | Level |
-|---|---|---|
-| MUSS (must) | 150 | normal-SdT |
-| SOLLTE (should) | 634 | normal-SdT |
-| SOLLTE (should) | 3 | erhöht (elevated) |
-| KANN (may) | 227 | erhöht (elevated) |
+If you are setting up an ISMS for the first time, the standard recommends starting with the most important business process in the highest protection needs category. If there are several, top management as a rule picks the most important one. One after another, all business processes in the scope are to be examined (2.6). For a business process with high protection needs, in contrast to one with normal protection needs, a risk assessment is required (2.6, see 4.2).
 
-On the levels, the standard says (3.4.2): which requirements you select for a business process depends on its protection needs. Requirements at the **elevated** level contain the modal verb KANN and are optional. You can use them in a risk assessment to find further measures where the risk is elevated. The standard does not expressly equate the protection need "high" with the level "elevated".
+## Step 2: the catalog becomes your requirements package {#step-2-requirements-analysis}
 
-The three SOLLTE requirements at the elevated level are [BES.1.4](/grundschutzpp/bes/#BES.1.4), [DET.4.13.1](/grundschutzpp/det/#DET.4.13.1) and [REA.2.5](/grundschutzpp/rea/#REA.2.5). That does not quite match the standard's sentence. If you filter by level, keep them in mind.
+Step 2 produces an **individual requirements package** (*Anforderungspaket*). It contains all requirements of the ISMS that are relevant to the information domain, including the business processes and assets represented in it. It is the starting point for step 3 (3.4). The package can be extended with further requirements that can result from the risk assessment or from compliance management (3.4).
 
-## Step 3: realization
+The information domain (*Informationsverbund*) is delimited first (3.1). The scope sets the formal and organizational extent in which the ISMS applies; the information domain is its content-technical representation, and a scope can contain one or more information domains (3.1). An asset is a material or immaterial value of the organization that the business processes under consideration need, for example an application, an IT system or a room (3.1). You then assign the assets to **target object categories** (*Zielobjektkategorien*), the standardized classes of the catalog, such as applications or IT systems (3). You can also draw on blueprints (3.3). If an asset cannot be represented adequately by the existing requirements, the organization should develop supplementary requirements. The same applies to obligations from step 1, for example from compliance management (3.4.3). [Step 2 in detail (German)](/methodik/anforderungsanalyse/).
 
-### Determine the implementation status
+### The package has three kinds of requirements
 
-The status of **every** requirement in the package has to be checked ([UMS.1.1](/grundschutzpp/ums/#UMS.1.1)). The standard knows three values (4.1.1): "fulfilled", "not fulfilled" and "not applicable". A requirement may count as "not applicable" if it cannot be met functionally or if the underlying component does not exist in the information domain. Every "not applicable" requirement needs a documented reason.
+The standard distinguishes three kinds (3.4):
 
-The catalog puts it more briefly: the status is basically "implemented (yes)" or "not implemented (no)", and a requirement counts as implemented only if all requirements it depends on are implemented too. "Not applicable" is not mentioned there. In practice it helps to read both texts together.
+- **Requirements from the methodology practices.** They are not tied to a target object category and apply to the whole information domain. They reflect clauses 4 to 10 of ISO/IEC 27001. They apply to all organizations and have to be applied to every information domain; tailoring them is not provided for (3.4.1).
+- **Requirements from the technical and organizational practices without a target object category.** They have to be included in the package (3.4.1).
+- **Requirements from the technical and organizational practices with a target object category.** They apply as far as your assets have been assigned to these categories (3.4).
 
-To keep track of the status, this site offers a spreadsheet to fill in: [Excel export](/export/) (a German page, and the column names in the file are German). It is a tool of this site and not part of the standard.
+A requirement that is assigned to several assets with the same target object categories is to be taken into account only once in the package (3.4).
 
-### What happens when a requirement is not met
+Every target object category stands in a hierarchical relation to others. The higher nodes are called parent nodes (*Elternknoten*), the categories below them child nodes (*Kindknoten*) (3.4.2). If you assign an asset to a category, the categories above it are to be assigned to it as well. All assigned categories, the direct and the higher ones, carry requirements. The top level of a branch of the category hierarchy mostly holds requirements of a conceptual kind, such as establishing a procedure (*Verfahren verankern*) (3.4.2).
 
-If a requirement is not yet met but already in the implementation plan, the risk that is not yet covered must be identified and reported to top management, which has to bear it (4.1.1). After that, the requirements at the level normal-SdT are checked first. Everything else depends on the modal verb (4.1.2):
+### Blueprints are ready-made catalogs for a scenario
 
-- **KANN:** optional, need not be considered.
-- **SOLLTE, temporarily not met:** fulfilment is planned for later. A sound justification is enough. This does not trigger a risk assessment.
-- **SOLLTE, permanently not met:** meaning "for the foreseeable future or for good". Then a **risk assessment** is mandatory, and the residual risk goes to top management for approval.
-- **MUSS:** mandatory. For a MUSS requirement that is not met, measures to meet it must be defined. A risk assessment **cannot replace** fulfilment. According to the standard, an exemption or risk acceptance is **not possible**.
+A **blueprint** (*Blaupause*) is a ready-made catalog of requirements. Unlike the user catalog, it is tailored to a particular application scenario. It allows a *Vorauswahl* (pre-selection) of requirements for that scenario, and the parameters of its requirements are already set (3.3).
 
-According to the standard, permanent non-fulfilment is the exception. It warns that if permanent non-fulfilments of SOLLTE requirements pile up, the state of the art as a whole may count as not reached, so a certification could find a significant deviation.
+You can assign suitable blueprints to groups of assets or to single assets. You document the selection with its version, the assignment and any adjustments (3.3). If a blueprint does not cover the matter in question completely, you add further blueprints or additional requirements. If the information domain or the available blueprints change, you review the selection and adjust it where needed (3.3). There may be mandatory blueprints for certain organizations; in other cases an individual selection is to be examined (3.3). An organization can draw the requirement catalogs from several blueprints and builds its own package from them (3.3).
 
-In the catalog, [UMS.5.1](/grundschutzpp/ums/#UMS.5.1) is titled "Authorization of exceptions". It refers to exemptions where obligations conflict. Both statements apply side by side.
+### Parameters are filled in when you build the package
 
-### Plan the implementation
+Some requirements contain parameters, which are variable elements such as *regelmäßig* ("regularly"). They show auditors and users where there is room to decide, and they can be used for automated checks (3.5). Chapter 3.4 says the organization sets them when building the package, unless fixed parameters exist, for example from a blueprint. Chapter 3.5 says they are made concrete at or after the creation of the package.
 
-The requirements package becomes an implementation plan ([UMS.2.1](/grundschutzpp/ums/#UMS.2.1), [UMS.2.2](/grundschutzpp/ums/#UMS.2.2)) (4.3). For each measure, record at least the related requirement, the date of implementation or review, and the person who documents or checks it. If checks are automated, record the tool, the time and the result.
+## Two security levels and three modal verbs decide which requirements apply
 
-Add owners and deadlines ([UMS.3.1](/grundschutzpp/ums/#UMS.3.1), [UMS.4.1](/grundschutzpp/ums/#UMS.4.1)) (4.4) and progress tracking ([UMS.6.1](/grundschutzpp/ums/#UMS.6.1), [UMS.6.2](/grundschutzpp/ums/#UMS.6.2)) (4.5). The standard recommends giving priority to the requirements of parent nodes in the category hierarchy when implementing (4.3). According to the standard they are mostly conceptual, for example "establish a procedure" (3.4.2).
+In the catalog, each requirement carries a modal verb: MUSS (must), SOLLTE (should) or KANN (may). We write them in capitals because they are defined terms of the catalog.
 
-## When a risk assessment is mandatory
+The standard also talks about security levels (*Sicherheitsniveaus*): normal-SdT and elevated (*erhöht*). SdT stands for *Stand der Technik*, the state of the art. The standard does not spell out the abbreviation; the expansion is ours. When you select the requirements for a business process, you have to take its protection needs into account to pick the level (3.4.2).
 
-The catalog already contains a **general risk assessment** based on an assumed typical threat situation. The underlying threats are stored as metadata on the requirements. In the catalog, 915 of 1,014 requirements carry such data, covering 47 distinct elementary threats (Annex 4). With normal protection needs it is the basis, as long as neither of the other two triggers below applies.
+Requirements at the level elevated contain the modal verb KANN and are optional. You can use them in a risk assessment to find further measures, for example where the risk is elevated (3.4.2). The standard does not state clearly whether the level elevated applies in addition to normal-SdT or instead of it (3.4.2). We leave it open. Our advice: write down the assumption you make.
 
-An **explicit risk assessment** is required in these cases, according to the standard (2.11):
+## Step 3: you determine the implementation status and plan the implementation {#step-3-realization}
 
-1. A business process has **high protection needs** for at least one protection goal ([GC.7.2](/grundschutzpp/gc/#GC.7.2)).
-2. A relevant asset is **not adequately covered** by the target object categories and their requirements.
-3. An applicable SOLLTE requirement is **permanently not met**.
+In step 3 the requirements to be met are turned into an implementation plan. The plan contains a prioritized order of the requirements and the measures to be implemented for them (4).
 
-In [STM.4.1](/grundschutzpp/stm/#STM.4.1) the catalog names a further trigger, the **downgrading of the security level** from elevated to normal-SdT. The standard's list does not include this case.
+### Chapter 4.1.1 covers the implementation status
 
-For **residual risks** of SOLLTE requirements that are in the implementation plan but not yet met, a residual risk assessment is required and top management must approve the risk ([UMS.1.2](/grundschutzpp/ums/#UMS.1.2)).
+Chapter 4.1.1 covers determining the implementation status. For each requirement the current status has to be checked fully. It can be "erfüllt" (fulfilled), "nicht erfüllt" (not fulfilled) or "nicht anwendbar" (not applicable). A reason has to be documented for each requirement that is not applicable (4.1.1).
 
-### The method is free, the minimum criteria are not
+For requirements that are not fulfilled yet but already in the implementation planning, 4.1.1 says the risk that is not yet reduced has to be identified and communicated to top management. Top management has to bear the risk that exists because of the unmet requirement (4.1.1).
 
-You choose how to identify, assess and treat risks, for example following ISO/IEC 27005 or ISO 31000 (2.11). The **35 minimum criteria** in Annex 3 are binding, so that the result stays comparable and verifiable, for instance in a certification. Some of them:
+For requirements that are *dauerhaft* (permanently) not fulfilled, 4.1.1 adds in brackets: not considered in the implementation planning. For these, a risk assessment has to be carried out (4.1.1, see 4.2).
 
-- a uniform, documented procedure for identification, assessment and treatment (criteria 1 to 4)
-- a defined **risk appetite** and risk acceptance criteria (7, 8)
-- a **risk owner** for every risk, by default the business process owner ([RISK.1.3](/grundschutzpp/rrm/#RISK.1.3)) (5, 16)
-- a risk register with fixed minimum fields (15)
-- authorization of procedures, criteria and residual risks by top management ([RISK.1.5](/grundschutzpp/rrm/#RISK.1.5)) (9, 30)
-- review at least **annually** and on significant changes (35)
+### Chapter 4.1.2 sets what happens to an unmet requirement by its modal verb
 
-## Steps 4 and 5: monitor and improve
+After the implementation status is determined, the requirements at the level normal-SdT are to be checked first, and the status of each requirement considered is documented (4.1.2). For a requirement that is not met, the next step depends on its modal verb (4.1.2):
 
-The standard describes (5):
+- **KANN:** a KANN requirement need not necessarily be considered, because implementing it is optional.
+- **SOLLTE:** you classify each unmet SOLLTE requirement as temporarily or permanently unmet. It is temporarily unmet if it is currently not met, but fulfilment is intended and is to happen at a foreseeable later time. You document that with a sound justification, and it triggers no risk assessment. It is permanently unmet if it will not be met for the foreseeable future or at all. Then a risk assessment has to be carried out. It identifies and evaluates the risks that result from not meeting the requirement. The risks that remain after risk treatment (residual risks) are presented to top management for approval.
+- **MUSS:** MUSS requirements are mandatory. For an unmet MUSS requirement, measures to meet it have to be set. A risk assessment cannot replace meeting a MUSS requirement. An exception permit or risk acceptance is not possible.
 
-- a **performance evaluation** of the ISMS (5.1). According to the standard, uniform rules for it are still to come, and until then organizations are free. In the [timeline](/en/grundschutzpp/zeitplan/) the BSI gives 26 February 2027 for the performance measurement concept.
-- an **internal audit programme** (5.2), meant above all to show room for improvement
-- **management reviews** by top management (5.3)
-- **monitoring** with procedures for security incidents, vulnerabilities and new threats (5.4)
-- **validation of the requirements**, for example after changes to the information domain or the catalog (5.5)
+Chapter 4.1.2 says that permanent non-fulfilment is the exception. If permanent non-fulfilments of SOLLTE requirements accumulate, the state of the art may not be reached overall, and a certification could find a significant deviation (4.1.2). [Unmet requirements in detail (German)](/methodik/nichterfuellung/) goes through the chapters.
 
-Continual improvement (6) closes the loop: analyse non-conformities, assess improvement potential, add a correction and improvement plan to the implementation plan, check effectiveness.
+### Chapter 2.11 names three triggers for an explicit risk assessment
 
-## What I have not checked
+The catalog is based on a general risk assessment by the BSI, built on an assumed typical threat situation. The standard calls it the implicit risk assessment (*implizite Risikobetrachtung*). Because of it, users with normal protection needs do not have to run a risk assessment of their own (2.11).
 
-- What **blueprints** are in practice, the standard says only in general terms. Besides the user catalog, the BSI repository contains, among others, two catalogs on WLAN (37 and 47 requirements), one on supply chain security (146) and one on web servers (45), as of 8 December 2026. On 5 November 2026 the BSI confirmed to us by email that the two catalogs existing then, on WLAN and on supply chain security, are (examples of) blueprints and that more are to follow. The WLAN catalog has since been replaced by the two named above. This is information given by email, not a published statement.
-- This page is the wrong source for duties under the law. For that, see [If your company operates in Germany](/en/operating-in-germany/).
+In certain cases, 2.11 says, an **explicit risk assessment** is required. It names three triggers (*Auslöser*):
+
+- A business process has high protection needs for at least one protection goal.
+- An asset that is relevant for the information domain is not adequately covered by the existing target object categories and their requirements.
+- An applicable SOLLTE requirement will not be met for the foreseeable future or at all (2.11 calls this *dauerhafte Nichterfüllung*, permanent non-fulfilment).
+
+For SOLLTE requirements that are in the implementation plan but not yet met, a residual risk assessment (*Restrisikobetrachtung*, an assessment of the risk that remains) has to be carried out, and top management has to approve the identified risk (2.11).
+
+You choose the procedure for identifying, assessing and treating risks yourself, as long as the binding minimum criteria in Annex 3 are met. You can draw on common standards such as ISO/IEC 27005 or ISO 31000. The minimum criteria make sure the chosen procedure is comparable and verifiable, for example in a certification (2.11).
+
+The initiation of the risk assessment sets the framework for carrying it out (2.11). The organization sets its risk appetite (*Risikoappetit*), which is how much risk it is willing to take, and, building on it, its criteria for accepting risks. It sets the procedure and the roles, including that of the risk owner (*Risikoeigentümer*), the person who answers for a given risk. Top management authorizes this framework. The risk assessment itself identifies, evaluates and treats risks (4.2). [Risk assessment in detail (German)](/methodik/risikobetrachtung/).
+
+### Chapters 4.3 to 4.5 cover the implementation plan
+
+Chapter 4.3 says the implementation plan is created from the requirements in the requirements package. It contains concrete measures for each requirement and a prioritization of these measures, for example by effort, by synergies between measures, by the level of the risks, by strategic importance or by quick wins with high effectiveness. As a general rule, the standard recommends giving the requirements of the parent nodes priority in the implementation (4.3). For each requirement it has to be clearly visible which measures are assigned to it. For each measure, at least the requirement, the date of implementation or review, and the person who documents or reviews it have to be recorded (4.3).
+
+Chapter 4.4 says the implementation plan sets responsibilities and deadlines. They should be documented in a suitable form, for example in a project management or ticket system. Top management has to approve this procedure, because it has to provide the required resources (4.4).
+
+Chapter 4.5 says the progress of the implementation plan has to be tracked continuously. Progress tracking should take place at regular intervals. The implementation plan should be treated as a living document that is reviewed and adjusted regularly (4.5). A possible conflict of interest between the person who implements and the person who tracks progress is to be prevented by a suitable division of roles (4.5).
+
+## Steps 4 and 5: monitoring and continual improvement follow the implementation {#steps-4-and-5-monitor-and-improve}
+
+Step 4 covers (chapter 5):
+
+- the performance evaluation (*Leistungsbewertung*) of the ISMS (5.1). Since uniform specifications for it in Grundschutz++ are still outstanding, organizations are free in how they design it (5.1). The [timeline](/en/grundschutzpp/zeitplan/) gives dates for the performance measurement concept (*Leistungsmessung*). Whether these are the uniform specifications mentioned in 5.1, chapter 5.1 does not say.
+- the internal audit program (5.2),
+- management reviews by top management (5.3),
+- monitoring methods and tools (5.4), and
+- the regular validation of the requirements (5.5).
+
+In our count, chapter 5 mostly uses *sollte* (should). The procedures listed in 5.4 have to be anchored as part of monitoring (5.4).
+
+Step 5 deals with non-conformities (*Nicht-Konformitäten*, deviations from requirements) (6.1), assesses potential for improvement (6.2), puts corrections and improvements into a plan (6.3) and checks whether the measures work (6.4). [Steps 4 and 5 in detail (German)](/methodik/ueberwachung-und-verbesserung/).
+
+## Further German pages explain the details
+
+All of these are in German, with the chapter of the standard on each page:
+
+- [Glossary of the methodology](/methodik/glossar/)
+- [A worked example](/methodik/beispiel/): an example organization through all five steps
+- [Cheat sheet to print](/methodik/spickzettel/)
+- [All diagrams](/methodik/zeichnungen/)
+
+## What we have not checked
+
+- **The figures of the standard.** We have read figures 1, 2 and 6; figures 3 to 5 we know only from their captions. Statements about sequences and hierarchies rest on the running text; where we rely on a figure, we say so.
+- **What blueprints are in practice.** Chapter 3.3 describes them only in general terms. Whether the further catalogs in the BSI library are blueprints in the sense of 3.3, the standard does not say.
+- **Legal duties.** This page is the wrong source for them. See [If your company operates in Germany](/en/operating-in-germany/).
+- **Later versions of the standard.** We read version 1.0, whose change history gives 20 October 2026.
 
 ## Sources
 
 - [BSI Standard 300-1 "Methodik Grundschutz++", version 1.0](https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/BSI_Standards/standard_300-1.pdf?__blob=publicationFile) (PDF, 42 pages, German)
 - [BSI press release of 26 October 2026](https://www.bsi.bund.de/DE/Service-Navi/Presse/Alle-Meldungen-News/Meldungen/2026/BSI-Standard_300-1_261026.html) (German)
-- [BSI Stand-der-Technik-Bibliothek](https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek), Anwenderkatalog Grundschutz++, version 2026-12-04: figures on modal verbs, security levels and threats
+- [BSI Stand-der-Technik-Bibliothek](https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek), source of the Grundschutz++ user catalog that our catalog links point to
