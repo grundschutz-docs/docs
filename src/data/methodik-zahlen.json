@@ -6,6 +6,28 @@
 		"SOLLTE": 637,
 		"KANN": 227
 	},
+	"niveaus": {
+		"KANN": {
+			"erhöht": 227
+		},
+		"MUSS": {
+			"normal-SdT": 150
+		},
+		"SOLLTE": {
+			"erhöht": 3,
+			"normal-SdT": 634
+		}
+	},
+	"sollte_erhoeht": [
+		"BES.1.4",
+		"DET.4.13.1",
+		"REA.2.5"
+	],
+	"zielobjektkategorien": {
+		"anzahl": 39,
+		"wurzelknoten": 7,
+		"ebenen": 4
+	},
 	"paket": {
 		"methodik": 95,
 		"risiko": 4,

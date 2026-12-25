@@ -7,6 +7,7 @@ import MethodikKopf from '../../../components/MethodikKopf.astro';
 import MethodikKetten from '../../../components/MethodikKetten.astro';
 import MethodikPaketfluss from '../../../components/MethodikPaketfluss.astro';
 import MethodikVererbung from '../../../components/MethodikVererbung.astro';
+import zahlen from '../../../data/methodik-zahlen.json';
 
 <MethodikKopf seite="anforderungsanalyse" />
 
@@ -67,9 +68,11 @@ Die erste Art stammt aus den Methodik-Praktiken. Diese Anforderungen beziehen si
 
 Die dritte Art hängt an Zielobjektkategorien und gilt, soweit deine Assets diesen Kategorien zugeordnet sind (3.4). Sie entsteht erst durch deine Zuordnung.
 
+Eine Besonderheit des Katalogs: Abbildung 2 des Standards ordnet die Praktik RISK den Methodik-Praktiken zu; im Fließtext des Standards kommt RISK nicht vor. Im Katalog (Stand 18.12.2026) stehen diese Anforderungen nicht mehr in der Methodik-Praktik RISK, sondern in den Praktiken [RRM](/grundschutzpp/rrm/) und [RBT](/grundschutzpp/rbt/) mit dem Schwerpunkt Risiko. Ihre Kennungen beginnen weiter mit RISK. Die Praktiken RRM und RBT nennt der Standard 300-1 in Version 1.0 weder im Text noch in Abbildung 2. Das sind {zahlen.paket.risiko} Anforderungen. Im Katalog haben sie keine Zielobjektkategorie. Daraus folgt in unserer Lesart: Du nimmst sie in jedem Fall ins Anforderungspaket auf (3.4.1).
+
 #### Assets Zielobjektkategorien zuordnen
 
-Die Zuordnung ergibt die Anforderungen für deine Assets. Die Kategorien stehen in einer Hierarchie aus Elternknoten und Kindknoten, und jede hat eine Definition, die dir beim Zuordnen hilft (Anhang 1). Der Standard geht davon aus, dass sich alle Assets der Institution mindestens einer Kategorie zuordnen lassen (3.4.2, Anhang 1).
+Die Zuordnung ergibt die Anforderungen für deine Assets. Die Kategorien stehen in einer Hierarchie aus Elternknoten und Kindknoten, und jede hat eine Definition, die dir beim Zuordnen hilft (Anhang 1). Der Standard geht davon aus, dass sich alle Assets der Institution mindestens einer Kategorie zuordnen lassen (3.4.2, Anhang 1). Das BSI stellt die {zahlen.zielobjektkategorien.anzahl} Kategorien auch als [CSV-Datei](https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/blob/main/documentation/namespaces/target_object_categories.csv) bereit. Die Kategorien stehen in einer Hierarchie aus {zahlen.zielobjektkategorien.wurzelknoten} Wurzelknoten (Kategorien ohne Elternknoten) und {zahlen.zielobjektkategorien.ebenen} Ebenen. Abbildung 6 des Standards nennt dieselben Zahlen für Anzahl, Wurzelknoten und Ebenen.
 
 Die Hierarchie vererbt: Ordnest du ein Asset einer Kategorie zu, gehören auch alle übergeordneten Kategorien dazu, und mit ihnen deren Anforderungen. Die höchste Stufe eines Kategoriestrangs enthält zumeist Anforderungen mit konzeptionellem Charakter, etwa ein Verfahren zu verankern (3.4.2).
 
@@ -78,6 +81,17 @@ Die Hierarchie vererbt: Ordnest du ein Asset einer Kategorie zu, gehören auch a
 Anforderungen, die mehreren Assets mit denselben Zielobjektkategorien zugeordnet sind, kommen nur einmal ins Paket (3.4).
 
 Sind alle Assets eines Geschäftsprozesses zugeordnet, ergeben sich daraus die Anforderungen für diesen Prozess. Dabei beachtest du seinen Schutzbedarf, um das Sicherheitsniveau auszuwählen: „normal-SdT“ oder „erhöht“. (SdT steht für Stand der Technik; der Standard führt die Abkürzung nicht ausdrücklich ein, spricht aber in Anhang 3 vom Sicherheitsniveau „Stand der Technik“.) Anforderungen mit dem Niveau „erhöht“ tragen das Modalverb KANN und sind optional. Du kannst sie in der Risikobetrachtung heranziehen, um weitere Maßnahmen zu finden, etwa bei einem erhöhten Risiko. Ob „erhöht“ bei hohem Schutzbedarf zusätzlich zu „normal-SdT“ gilt oder an dessen Stelle tritt, sagt der Standard nicht eindeutig (3.4.2).
+
+Im Katalog (Stand {zahlen.stand.split('-').reverse().join('.')}, {zahlen.gesamt.toLocaleString('de-DE')} Anforderungen) verteilen sich Modalverb und Sicherheitsniveau so:
+
+| Modalverb | Anzahl | Niveau |
+|---|---|---|
+| MUSS | {zahlen.niveaus.MUSS['normal-SdT']} | normal-SdT |
+| SOLLTE | {zahlen.niveaus.SOLLTE['normal-SdT']} | normal-SdT |
+| SOLLTE | {zahlen.niveaus.SOLLTE['erhöht']} | erhöht |
+| KANN | {zahlen.niveaus.KANN['erhöht']} | erhöht |
+
+Die {zahlen.niveaus.SOLLTE['erhöht']} SOLLTE-Anforderungen mit dem Niveau „erhöht“ sind {zahlen.sollte_erhoeht.map((id, i) => <>{i > 0 && (i === zahlen.sollte_erhoeht.length - 1 ? ' und ' : ', ')}<a href={`/grundschutzpp/${id.split('.')[0].toLowerCase()}/#${id}`}>{id}</a></>)}. Das ist eine Beobachtung am Katalog. Kapitel 3.4.2 sagt, Anforderungen mit dem Niveau „erhöht“ beinhalteten das Modalverb KANN. Diese drei tragen SOLLTE. Unser Rat: Behandle sie nicht automatisch als optional, wenn du nach dem Niveau filterst. Mehr dazu im [Befund](/befunde/drei-sollte-mit-stufe-erhoeht/).
 
 #### Eigene Anforderungen ergänzen
 

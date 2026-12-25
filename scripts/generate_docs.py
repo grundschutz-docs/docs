@@ -6215,10 +6215,34 @@ def write_methodik_zahlen(catalog):
     verben = Counter(part_prop_value(c, "statement", "modal_verb") for c in controls)
     if set(verben) != {"MUSS", "SOLLTE", "KANN"} or sum(verben.values()) != len(controls):
         raise SystemExit(f"methodik-zahlen: Modalverben unerwartet: {dict(verben)}")
+    # Modalverb je Sicherheitsniveau (300-1, 3.4.2: "erhoeht" traegt KANN). Zweiter Weg: die Summe ueber alle Paare
+    # muss die Gesamtzahl ergeben, und je Modalverb muss sie zur obigen Zaehlung passen.
+    niveau = Counter((part_prop_value(c, "statement", "modal_verb"), prop_value(c, "sec_level")) for c in controls)
+    if sum(niveau.values()) != len(controls) or any(
+        sum(n for (v, _), n in niveau.items() if v == verb) != verben[verb] for verb in verben
+    ):
+        raise SystemExit(f"methodik-zahlen: Modalverb und Sicherheitsniveau ergeben nicht die Gesamtzahl: {dict(niveau)}")
+    niveaus = {}
+    for (verb, stufe), n in sorted(niveau.items()):
+        niveaus.setdefault(verb, {})[stufe] = n
+    sollte_erhoeht = sorted(
+        c["id"] for c in controls
+        if part_prop_value(c, "statement", "modal_verb") == "SOLLTE" and prop_value(c, "sec_level") == "erhöht"
+    )
+    if len(sollte_erhoeht) != niveau[("SOLLTE", "erhöht")]:
+        raise SystemExit("methodik-zahlen: Liste der SOLLTE mit Niveau erhoeht passt nicht zur Zaehlung")
+    wurzeln = [n for n, info in TARGETS.items() if not info["parent"]]
     daten = {
         "stand": catalog["metadata"]["last-modified"][:10],
         "gesamt": len(controls),
         "modalverben": {"MUSS": verben["MUSS"], "SOLLTE": verben["SOLLTE"], "KANN": verben["KANN"]},
+        "niveaus": niveaus,
+        "sollte_erhoeht": sollte_erhoeht,
+        "zielobjektkategorien": {
+            "anzahl": len(TARGETS),
+            "wurzelknoten": len(wurzeln),
+            "ebenen": max(len(vorfahren(n)) + 1 for n in TARGETS),
+        },
         "paket": gruppen,
         "kategorien": kategorien,
         "beispiel": beispiel,
