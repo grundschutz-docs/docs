@@ -18,6 +18,9 @@ const legalPrefix = isEnglish ? '/en' : '';
 // CC BY-SA steht, sondern unter den Nutzungsbedingungen des BSI. Dort gilt die zweite Zeile.
 const path = Astro.url.pathname.replace(/^\/en(?=\/)/, '');
 const isMethodik = /^\/methodik(\/|$)/.test(path);
+// Die Seite zu Schulung und Prüfung fasst Dokumente des BSI zusammen (Schulungskonzept, Curriculum, Prüfungsbedingungen):
+// gleiche Rechtslage wie bei der Methodik, anderer Wortlaut.
+const isSchulung = /^\/schulung-und-pruefung(\/|$)/.test(path);
 const BSI_TERMS = 'https://www.bsi.bund.de/DE/Service/Nutzungsbedingungen/Nutzungsbedingungen_node.html';
 const CC_BY_SA = 'https://creativecommons.org/licenses/by-sa/4.0/';
 const BSI_CATALOG = 'https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek';
@@ -84,7 +87,13 @@ const BSI_CATALOG = 'https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek';
 	{/* Lizenzzeile auf jeder Seite (CC BY-SA 4.0 verlangt Urheber, Lizenz, Quelle und den Hinweis
 	    auf Bearbeitung). Ein Test (test_lizenzzeile.py) prüft, dass sie im Build überall steht. */}
 	<p class="license-line" data-license-line>
-		{isMethodik ? (
+		{isSchulung ? (
+			isEnglish ? (
+				<>Summary of BSI documents, © BSI, <a href={BSI_TERMS}>BSI terms of use</a> apply · <a href="/en/ueber/#licenses">Licenses</a></>
+			) : (
+				<>Zusammenfassung von Dokumenten des BSI, © BSI, es gelten die <a href={BSI_TERMS}>Nutzungsbedingungen des BSI</a> · <a href="/ueber/#lizenzen">Lizenzen</a></>
+			)
+		) : isMethodik ? (
 			isEnglish ? (
 				<>Summary of BSI Standard 300-1, © BSI, <a href={BSI_TERMS}>BSI terms of use</a> apply · <a href="/en/ueber/#licenses">Licenses</a></>
 			) : (

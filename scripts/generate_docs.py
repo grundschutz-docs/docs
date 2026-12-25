@@ -223,10 +223,10 @@ TIMELINE = [
         date(2026, 12, 14), date(2026, 12, 14),
         "Schulungskonzepte",
         "Das BSI bietet das Schulungskonzept und das Curriculum Grundschutz++ sowie die Prüfungsbedingungen für den GS++-Praktiker zum Download an, jeweils als Version 1.0 vom 09.12.2026. Die Download-Seiten tragen das Datum 14.12.2026. "
-        f'Alle drei stehen auf der Seite <a href="{BSI_SCHULUNG_URL}" target="_blank" rel="noopener noreferrer">Schulungskonzept Grundschutz++</a> des BSI.',
+        f'Alle drei stehen auf der Seite <a href="{BSI_SCHULUNG_URL}" target="_blank" rel="noopener noreferrer">Schulungskonzept Grundschutz++</a> des BSI. Unsere Zusammenfassung: <a href="/schulung-und-pruefung/">Schulung &amp; Prüfung</a>.',
         "training concepts",
         "The BSI offers the Grundschutz++ training concept and curriculum and the exam conditions for the GS++ practitioner for download, each as version 1.0 of 9 December 2026. The download pages are dated 14 December 2026. "
-        f'All three are on the BSI page <a href="{BSI_SCHULUNG_URL}" target="_blank" rel="noopener noreferrer">Schulungskonzept Grundschutz++</a> (German).',
+        f'All three are on the BSI page <a href="{BSI_SCHULUNG_URL}" target="_blank" rel="noopener noreferrer">Schulungskonzept Grundschutz++</a> (German). Our summary: <a href="/en/schulung-und-pruefung/">Training &amp; exam</a>.',
         "14.12.2026", False,
     ),
     (
@@ -3358,7 +3358,8 @@ def render_isb_page(management, groups_by_id):
         "des BSI, Übergangszeit, Zertifizierung.\n"
         f"- **[Schulungskonzept des BSI]({BSI_SCHULUNG_URL})** — Schulungskonzept, "
         "Curriculum und Prüfungsbedingungen für den GS++-Praktiker und den "
-        "GS++-Berater, beim BSI (nicht auf dieser Seite).\n"
+        "GS++-Berater, beim BSI (nicht auf dieser Seite). Unsere Zusammenfassung: "
+        "[Schulung & Prüfung](/schulung-und-pruefung/).\n"
         "- **[Änderungen am Katalog](/aenderungen/)** — was das BSI zwischen "
         "zwei veröffentlichten Ständen an den Anforderungen geändert hat, mit "
         "altem und neuem Wortlaut.\n\n"
