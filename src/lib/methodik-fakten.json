@@ -274,6 +274,48 @@
 			"begriff": "Parameter",
 			"kapitel": "3.5",
 			"text": "Variabel gestaltbare Stellen in einer Anforderung, zum Beispiel „regelmäßig“. Sie zeigen Spielräume auf und lassen sich automatisiert prüfen. Die Institution konkretisiert sie bei oder nach der Erstellung des Anforderungspakets, sofern keine festen Parameter vorliegen, etwa durch eine Blaupause."
+		},
+		{
+			"id": "praktik",
+			"begriff": "Praktik",
+			"kapitel": "3",
+			"text": "Eine Gruppe, in der der Standard die Anforderungen thematisch zusammenfasst. Praktiken dienen dem besseren Verständnis und sind in die Kategorien Methodik, Technisch und Organisatorisch unterteilt."
+		},
+		{
+			"id": "blaupause",
+			"begriff": "Blaupause",
+			"kapitel": "3.3",
+			"text": "Ein vorgefertigter Katalog von Anforderungen, der auf ein bestimmtes Anwendungsszenario zugeschnitten ist. Die Parameter der Anforderungen sind in ihm vorgegeben (Parameter siehe 3.5). Für bestimmte Institutionen kann es verpflichtende Blaupausen geben."
+		},
+		{
+			"id": "risikoeigentuemer",
+			"begriff": "Risikoeigentümer",
+			"kapitel": "4.2.1",
+			"text": "Der Standard erklärt den Begriff nicht. In unserer Lesart ist es die Rolle der Person, der ein Risiko zugewiesen wird (4.2.1). Sofern nichts anderes festgelegt ist, ist der Geschäftsprozesseigentümer zugleich Risikoeigentümer. Betrifft ein Risiko mehrere Geschäftsprozesse, wird aus deren Eigentümern ein federführender Risikoeigentümer ausgewählt."
+		},
+		{
+			"id": "geschaeftsprozesseigentuemer",
+			"begriff": "Geschäftsprozesseigentümer",
+			"kapitel": "4.2.1",
+			"text": "Der Standard erklärt den Begriff nicht. Er kommt nur in Kapitel 4.2.1 und in Anhang 3 (Kriterium 16) vor, jeweils im Zusammenhang mit dem Risikoeigentümer. In unserer Lesart ist es die für einen Geschäftsprozess verantwortliche Person. Anhang 2 nennt je Geschäftsprozess eine „fachlich verantwortliche Person, Rolle oder Organisationseinheit“ und setzt sie nicht mit dem Geschäftsprozesseigentümer gleich."
+		},
+		{
+			"id": "behandlungsoption",
+			"begriff": "Risikobehandlungsoption, Behandlungsoption",
+			"kapitel": "4.2.3",
+			"text": "Der Standard erklärt den Begriff nicht. In unserer Lesart ist es die Art, wie mit einem Risiko umgegangen wird. Nach 4.2.3 legt die Institution für jedes Risiko eine geeignete Risikobehandlungsoption fest. Anhang 3 (Kriterium 23) verlangt das für jedes zu behandelnde Risiko und nennt Risikoreduktion, Risikovermeidung, Risikotransfer und Risikoakzeptanz."
+		},
+		{
+			"id": "quick-wins",
+			"begriff": "Quick-Wins",
+			"kapitel": "4.3",
+			"text": "Der Begriff kommt im Standard nur in den Kapiteln 4.3 und 6.3 vor und wird dort nicht erklärt. Nach 4.3 kann die Priorisierung der Maßnahmen zum Beispiel nach „Quick-Wins mit hoher Wirksamkeit“ erfolgen. Nach 6.3 sollte die Priorisierung im Korrektur- und Verbesserungsplan unter anderem anhand von Quick-Wins erfolgen. Unsere Lesart: Maßnahmen, die mit geringem Aufwand schnell wirken."
+		},
+		{
+			"id": "root-cause-analysis",
+			"begriff": "Root-Cause-Analysis",
+			"kapitel": "6.1",
+			"text": "Die Ursachenanalyse bei einer Nicht-Konformität. Sie gehört nach 6.1 zur Überprüfung und identifiziert nicht nur die unmittelbaren, sondern auch die zugrundeliegenden Ursachen."
 		}
 	],
 	"ketten": {
