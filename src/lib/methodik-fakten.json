@@ -322,6 +322,18 @@
 			"begriff": "Root-Cause-Analysis",
 			"kapitel": "6.1",
 			"text": "Die Ursachenanalyse bei einer Nicht-Konformität. Sie gehört nach 6.1 zur Überprüfung und identifiziert nicht nur die unmittelbaren, sondern auch die zugrundeliegenden Ursachen."
+		},
+		{
+			"id": "cmdb",
+			"begriff": "CMDB",
+			"kapitel": "Anhang 2",
+			"text": "Der Standard nennt „CMDB“ als Quelle für Anwendungs- und Systemübersichten (Anhang 2) und als Form, in der sich Abhängigkeiten darstellen lassen (3.2), ohne die Abkürzung aufzulösen. In unserer Lesart ist es die Configuration Management Database, eine Datenbank der IT-Bestandteile und ihrer Beziehungen."
+		},
+		{
+			"id": "bcms-dsms",
+			"begriff": "BCMS, DSMS",
+			"kapitel": "2.5",
+			"text": "Der Standard nennt „BCMS“ und „DSMS“ als Beispiele für bestehende Managementsysteme, auf die bei der Identifizierung der Geschäftsprozesse zurückgegriffen werden kann, und löst die Abkürzungen nicht auf. In unserer Lesart steht BCMS für Business-Continuity-Management-System und DSMS für Datenschutzmanagementsystem."
 		}
 	],
 	"ketten": {
