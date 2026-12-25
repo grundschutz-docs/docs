@@ -319,5 +319,26 @@ class Bereich(unittest.TestCase):
             )
 
 
+
+class Seitenleiste(unittest.TestCase):
+    """SeitenleisteListe.astro ist von Starlights SidebarSublist abgeleitet (Kommentar: "0.43.3"). Nach einem Update
+    der Bibliothek driftet die Kopie still ab: Dieser Test faellt auf, damit jemand SidebarSublist.astro der neuen
+    Version gegen die Kopie liest."""
+
+    def test_abgeleitet_von_der_installierten_starlight_version(self):
+        paket = ROOT / "node_modules" / "@astrojs" / "starlight" / "package.json"
+        if not paket.exists():
+            self.skipTest("node_modules fehlt (pnpm install)")
+        installiert = json.loads(paket.read_text(encoding="utf-8"))["version"]
+        quelle = (ROOT / "src" / "components" / "SeitenleisteListe.astro").read_text(encoding="utf-8")
+        genannt = re.search(r"SidebarSublist \(([\d.]+)\)", quelle)
+        self.assertIsNotNone(genannt, "Version im Kopfkommentar von SeitenleisteListe.astro nicht gefunden")
+        self.assertEqual(
+            genannt.group(1), installiert,
+            "Starlight wurde aktualisiert: SidebarSublist.astro der neuen Version mit SeitenleisteListe.astro "
+            "vergleichen, Änderungen übernehmen und die Version im Kopfkommentar nachziehen.",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

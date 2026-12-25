@@ -3582,7 +3582,7 @@ def render_devs_page(themenfelder, groups_by_id, catalog):
         "Such die Kategorie, die zu deinem System passt. Eine Kategorie bringt auch die Anforderungen der Kategorien über ihr mit, "
         "die Zahlen unten enthalten sie schon. Jede Anforderung zählt dabei einmal. "
         f"Dazu kommen {ohne_anzahl} Anforderungen ohne Zielobjektkategorie, die in jedes Anforderungspaket gehören, vor allem "
-        "Organisation und Management. Alle 39 Kategorien stehen unter [Zielobjekte](/zielobjekte/).\n\n"
+        f"Organisation und Management. Alle {len(TARGETS)} Kategorien stehen unter [Zielobjekte](/zielobjekte/).\n\n"
         "Die Stufe steht an jeder Anforderung. Welche Stufe für ein System gilt, hängt vom Schutzbedarf des Geschäftsprozesses ab, "
         "dem es dient; das erklärt die [Methodik](/methodik/).\n\n",
         tabellen,
@@ -6222,6 +6222,10 @@ def write_methodik_zahlen(catalog):
         sum(n for (v, _), n in niveau.items() if v == verb) != verben[verb] for verb in verben
     ):
         raise SystemExit(f"methodik-zahlen: Modalverb und Sicherheitsniveau ergeben nicht die Gesamtzahl: {dict(niveau)}")
+    # Die Seite zeigt genau diese vier Zeilen (Anforderungsanalyse). Kaeme ein weiteres Paar dazu, fehlte es dort still.
+    erwartet = {("MUSS", "normal-SdT"), ("SOLLTE", "normal-SdT"), ("SOLLTE", "erhöht"), ("KANN", "erhöht")}
+    if set(niveau) != erwartet:
+        raise SystemExit(f"methodik-zahlen: andere Paare aus Modalverb und Sicherheitsniveau als die vier der Seite: {dict(niveau)}")
     niveaus = {}
     for (verb, stufe), n in sorted(niveau.items()):
         niveaus.setdefault(verb, {})[stufe] = n

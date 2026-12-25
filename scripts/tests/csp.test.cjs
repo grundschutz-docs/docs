@@ -40,6 +40,7 @@ const SEITEN = [
 	'/neu/',
 	'/was-fehlt-dir/',
 	'/suche/',
+	'/methodik/spickzettel/',
 	'/en/was-fehlt-dir/',
 	'/gibt-es-nicht/',
 ];

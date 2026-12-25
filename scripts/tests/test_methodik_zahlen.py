@@ -39,7 +39,9 @@ class MethodikZahlen(unittest.TestCase):
     def test_mit_und_ohne_kategorie(self):
         mit = [x for x in self.a if x["zielobjekte"] != OHNE]
         self.assertEqual(self.z["paket"]["mit_kategorie"], len(mit))
-        self.assertEqual(self.z["gesamt"] - self.z["paket"]["mit_kategorie"], len(self.a) - len(mit))
+        ohne = [x for x in self.a if x["zielobjekte"] == OHNE]
+        p = self.z["paket"]
+        self.assertEqual(p["methodik"] + p["risiko"] + p["ohne_kategorie"], len(ohne))
 
     def test_je_kategorie_direkt_und_anwendbar(self):
         for kat in self.z["kategorien"]:
@@ -70,7 +72,62 @@ class MethodikZahlen(unittest.TestCase):
         self.assertLess(sum(b["vereinigung"].values()), sum(b["summe"].values()), "ohne Doppelzählung wäre es kein Beispiel")
         ohne = [x for x in self.a if x["zielobjekte"] == OHNE]
         self.assertEqual(b["ohne_kategorie"], {"standard": sum(1 for x in ohne if x["stufe"] == standard), "erhoeht": sum(1 for x in ohne if x["stufe"] != standard)})
-        self.assertEqual(sum(b["ohne_kategorie"].values()), self.z["gesamt"] - self.z["paket"]["mit_kategorie"] - 0)
+        self.assertEqual(sum(b["ohne_kategorie"].values()), len(ohne))
+
+    METHODIK_PRAKTIKEN = {"GC", "STM", "UMS", "VRB", "PERF"}  # 300-1, Abbildung 2: Sektor Methodik ohne RISK
+    RISIKO_PRAKTIKEN = {"RRM", "RBT"}  # im Katalog seit 2026-12-18 statt RISK
+
+    def abweichungen(self, z):
+        """Zweiter Weg fuer die Felder niveaus, sollte_erhoeht, paket und zielobjektkategorien: aus der exportierten
+        Datei nachgezaehlt (Felder pflichtgrad, stufe, praktik_id, zielobjekte). Gibt die Abweichungen zurueck."""
+        stufe = lambda x: "normal-SdT" if x["stufe"] == "Standard-Sicherheitsstufe" else "erhöht"
+        niveaus = {}
+        for x in self.a:
+            niveaus.setdefault(x["pflichtgrad"], {}).setdefault(stufe(x), 0)
+            niveaus[x["pflichtgrad"]][stufe(x)] += 1
+        ohne = [x for x in self.a if x["zielobjekte"] == OHNE]
+        paket = {
+            "methodik": sum(1 for x in ohne if x["praktik_id"] in self.METHODIK_PRAKTIKEN),
+            "risiko": sum(1 for x in ohne if x["praktik_id"] in self.RISIKO_PRAKTIKEN),
+        }
+        paket["ohne_kategorie"] = len(ohne) - paket["methodik"] - paket["risiko"]
+        kat = z["kategorien"]
+        gezaehlt = {
+            "niveaus": niveaus,
+            "sollte_erhoeht": sorted(x["id"] for x in self.a if x["pflichtgrad"] == "SOLLTE" and stufe(x) == "erhöht"),
+            "paket": {**paket, "mit_kategorie": len(self.a) - len(ohne)},
+            "zielobjektkategorien": {
+                "anzahl": len(kat),
+                "wurzelknoten": sum(1 for k in kat if k["eltern"] is None),
+                "ebenen": max(k["ebene"] for k in kat),
+            },
+        }
+        return {k: (z[k], v) for k, v in gezaehlt.items() if z[k] != v}
+
+    def test_niveaus_paket_und_kategoriezahlen_stimmen(self):
+        self.assertEqual(self.abweichungen(self.z), {})
+
+    def test_gegenprobe_verfaelschte_werte_fallen_auf(self):
+        # Ohne diesen Test bliebe ein Pruefer, der nie anschlaegt, unbemerkt.
+        import copy
+        for pfad, wert in (("niveaus", {"MUSS": {"normal-SdT": 1}}), ("sollte_erhoeht", ["X.1"]),
+                           ("paket", {**self.z["paket"], "methodik": self.z["paket"]["risiko"],
+                                      "risiko": self.z["paket"]["methodik"]}),
+                           ("zielobjektkategorien", {"anzahl": 1, "wurzelknoten": 1, "ebenen": 1})):
+            with self.subTest(pfad):
+                falsch = copy.deepcopy(self.z)
+                falsch[pfad] = wert
+                self.assertIn(pfad, self.abweichungen(falsch))
+
+    def test_abbildung_6_nennt_dieselben_zahlen(self):
+        """Die Seite Anforderungsanalyse sagt, Abbildung 6 des Standards nenne dieselben Zahlen. Die Werte der
+        Abbildung stehen in methodik-fakten.json; aendert sich der Katalog, faellt der Satz hier auf."""
+        fakten = json.loads((ROOT / "src" / "lib" / "methodik-fakten.json").read_text(encoding="utf-8"))
+        a6 = fakten["abbildung6"]
+        self.assertEqual(
+            {k: a6[k] for k in ("anzahl", "wurzelknoten", "ebenen")}, self.z["zielobjektkategorien"],
+            "Der Katalog hat andere Zahlen als Abbildung 6: Satz auf der Seite Anforderungsanalyse ändern",
+        )
 
     def test_baum_ist_ein_baum(self):
         namen = {k["name"] for k in self.z["kategorien"]}

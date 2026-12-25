@@ -234,7 +234,7 @@ hidden because it carries an end date. See the header of the script for the call
 │   ├── tests/                 # Python, Node and browser tests (see Tests)
 │   └── xlsx/                  # checks for the Excel files (run by hand)
 ├── src/
-│   ├── components/            # ControlMeta, CatalogPreview, TocFolgt, ScrollBereiche, PdcaCycle, ExportTabelle, IdCheck, Kurzlink, ZuletztGeaendert, Aenderungsprotokoll, Befund*, filters, header/hero overrides
+│   ├── components/            # ControlMeta, CatalogPreview, TocFolgt, ScrollBereiche, PdcaCycle, ExportTabelle, IdCheck, Kurzlink, ZuletztGeaendert, Aenderungsprotokoll, Befund*, Methodik* (drawings, frame `MethodikAbb`), filters, header/hero/sidebar overrides (`Sidebar`, `SeitenleisteListe`: derived from Starlight's `SidebarSublist`, `test_methodik_bereich.py` checks the version)
 │   ├── data/                  # generated — landing, status, bausteine, changelog (JSON)
 │   ├── lib/                   # id-check.ts (the ID check's rules), anforderung-dom.ts, feed.ts, export helpers
 │   ├── lib/xlsx/              # the Excel writer used by the export page
@@ -248,7 +248,7 @@ hidden because it carries an end date. See the header of the script for the call
 │   │   ├── befunde/           # the findings register (see adr/0009)
 │   │   ├── en/                # hand-written English pages (not a catalog translation)
 │   │   ├── index.mdx          # homepage
-│   │   ├── methodik.mdx       # summary of BSI Standard 300-1
+│   │   ├── methodik/          # the methodology: BSI Standard 300-1 in nine pages, drawings, glossary, cheat sheet
 │   │   ├── export.mdx         # the export page
 │   │   ├── aenderungen.mdx    # the changelog page
 │   │   ├── rag.mdx            # the catalog as data for language models

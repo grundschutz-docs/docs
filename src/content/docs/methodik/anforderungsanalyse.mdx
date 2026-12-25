@@ -58,7 +58,7 @@ Blaupausen sind auf Anwendungsszenarien zugeschnitten und geben die Parameter vo
 
 Der Standard nennt dabei drei Punkte. Du dokumentierst Auswahl samt Version, Zuordnung und etwaige Anpassungen nachvollziehbar. Deckt eine Blaupause den Sachverhalt nicht vollständig ab, ergänzt du sie um weitere Blaupausen oder zusätzliche Anforderungen. Und ändern sich Informationsverbund oder Blaupausen, überprüfst du die Auswahl und passt sie an, wo nötig (alles 3.3). Blaupausen sind eine Vorauswahl; wie ihre Anforderungen mit den Bestandteilen des Pakets aus 3.4.3 zusammenspielen, regelt der Standard nicht ausdrücklich.
 
-Welche Blaupausen es gibt, sagt der Standard nicht; Kapitel 3.3 beschreibt sie nur allgemein. Im Verzeichnis `control_layer` der BSI-Bibliothek liegen neben dem Anwenderkatalog Grundschutz++ weitere Kataloge, darunter zu Lieferkettensicherheit, WLAN und Webservern (am 25. Dezember 2026 geprüft). Ob das die Blaupausen aus Kapitel 3.3 sind, sagt der Standard nicht. Wir haben das BSI per E-Mail danach gefragt.
+Welche Blaupausen es gibt, sagt der Standard nicht; Kapitel 3.3 beschreibt sie nur allgemein. Im Verzeichnis `control_layer` der BSI-Bibliothek liegen neben dem Anwenderkatalog Grundschutz++ weitere Kataloge, darunter zu Lieferkettensicherheit, WLAN und Webservern (Stand {zahlen.stand.split('-').reverse().join('.')}). Ob das die Blaupausen aus Kapitel 3.3 sind, sagt der Standard nicht. Wir haben das BSI per E-Mail danach gefragt.
 
 ### Das Anforderungspaket zusammenstellen
 
@@ -70,7 +70,7 @@ Die erste Art stammt aus den Methodik-Praktiken. Diese Anforderungen beziehen si
 
 Die dritte Art hängt an Zielobjektkategorien und gilt, soweit deine Assets diesen Kategorien zugeordnet sind (3.4). Sie entsteht erst durch deine Zuordnung.
 
-Eine Besonderheit des Katalogs: Abbildung 2 des Standards ordnet die Praktik RISK den Methodik-Praktiken zu; im Fließtext des Standards kommt RISK nicht vor. Im Katalog (Stand 18.12.2026) stehen diese Anforderungen nicht mehr in der Methodik-Praktik RISK, sondern in den Praktiken [RRM](/grundschutzpp/rrm/) und [RBT](/grundschutzpp/rbt/) mit dem Schwerpunkt Risiko. Ihre Kennungen beginnen weiter mit RISK. Die Praktiken RRM und RBT nennt der Standard 300-1 in Version 1.0 weder im Text noch in Abbildung 2. Das sind {zahlen.paket.risiko} Anforderungen. Im Katalog haben sie keine Zielobjektkategorie. Daraus folgt in unserer Lesart: Du nimmst sie in jedem Fall ins Anforderungspaket auf (3.4.1).
+Eine Besonderheit des Katalogs: Abbildung 2 des Standards ordnet die Praktik RISK den Methodik-Praktiken zu; im Fließtext des Standards kommt RISK nicht vor. Im Katalog (Stand {zahlen.stand.split('-').reverse().join('.')}) stehen diese Anforderungen nicht mehr in der Methodik-Praktik RISK, sondern in den Praktiken [RRM](/grundschutzpp/rrm/) und [RBT](/grundschutzpp/rbt/) mit dem Schwerpunkt Risiko. Ihre Kennungen beginnen weiter mit RISK. Die Praktiken RRM und RBT nennt der Standard 300-1 in Version 1.0 weder im Text noch in Abbildung 2. Das sind {zahlen.paket.risiko} Anforderungen. Im Katalog haben sie keine Zielobjektkategorie. Daraus folgt in unserer Lesart: Du nimmst sie in jedem Fall ins Anforderungspaket auf (3.4.1).
 
 #### Assets Zielobjektkategorien zuordnen
 
@@ -93,7 +93,7 @@ Im Katalog (Stand {zahlen.stand.split('-').reverse().join('.')}, {zahlen.gesamt.
 | SOLLTE | {zahlen.niveaus.SOLLTE['erhöht']} | erhöht |
 | KANN | {zahlen.niveaus.KANN['erhöht']} | erhöht |
 
-Die {zahlen.niveaus.SOLLTE['erhöht']} SOLLTE-Anforderungen mit dem Niveau „erhöht“ sind {zahlen.sollte_erhoeht.map((id, i) => <>{i > 0 && (i === zahlen.sollte_erhoeht.length - 1 ? ' und ' : ', ')}<a href={`/grundschutzpp/${id.split('.')[0].toLowerCase()}/#${id}`}>{id}</a></>)}. Das ist eine Beobachtung am Katalog. Kapitel 3.4.2 sagt, Anforderungen mit dem Niveau „erhöht“ beinhalteten das Modalverb KANN. Diese drei tragen SOLLTE. Unser Rat: Behandle sie nicht automatisch als optional, wenn du nach dem Niveau filterst. Mehr dazu im [Befund](/befunde/drei-sollte-mit-stufe-erhoeht/).
+Die SOLLTE-Anforderungen mit dem Niveau „erhöht“ sind {zahlen.sollte_erhoeht.map((id, i) => <>{i > 0 && (i === zahlen.sollte_erhoeht.length - 1 ? ' und ' : ', ')}<a href={`/grundschutzpp/${id.split('.')[0].toLowerCase()}/#${id}`}>{id}</a></>)}. Das ist eine Beobachtung am Katalog. Kapitel 3.4.2 sagt, Anforderungen mit dem Niveau „erhöht“ beinhalteten das Modalverb KANN. Diese tragen SOLLTE. Unser Rat: Behandle sie nicht automatisch als optional, wenn du nach dem Niveau filterst. Mehr dazu im [Befund](/befunde/drei-sollte-mit-stufe-erhoeht/).
 
 #### Eigene Anforderungen ergänzen
 

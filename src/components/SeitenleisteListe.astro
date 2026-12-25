@@ -20,6 +20,10 @@ interface Props {
 
 const { sublist, nested } = Astro.props;
 
+// Der Name des Schalters kommt nicht aus Starlights Übersetzungen (dort gibt es keinen passenden Text); die zwei Sprachen
+// der Website stehen hier. Auf englischen Seiten steht also kein deutscher Zusatz mehr.
+const schalterText = Astro.currentLocale === 'en' ? 'expand or collapse submenu' : 'Untermenü ein- oder ausklappen';
+
 const hatAktuelle = (eintrag: any): boolean =>
 	eintrag.type === 'group' ? eintrag.entries.some(hatAktuelle) : Boolean(eintrag.isCurrent);
 
@@ -67,7 +71,7 @@ const gruppenkopf = (gruppe: any) => {
 									</a>
 								)}
 								<details open={hatAktuelle(entry) || !entry.collapsed}>
-									<summary aria-label={kopf ? `${entry.label}: Untermenü ein- oder ausklappen` : undefined}>
+									<summary aria-label={kopf ? `${entry.label}: ${schalterText}` : undefined}>
 										<span class="group-label" style={kopf ? 'visibility:hidden' : undefined}>
 											<span class="large">
 												{kopf ? teile(entry.label).map((t) => (t.klammer ? <span class="klammer">{t.text}</span> : t.text)) : entry.label}

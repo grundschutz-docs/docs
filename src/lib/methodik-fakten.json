@@ -2,6 +2,12 @@
 	"_hinweis": "Von Hand gepflegt (nicht vom Generator). Jede Tatsache steht hier einmal; Seiten, Spickzettel und Grafiken zeigen sie nur an. test_methodik_bereich.py prueft, dass jedes Kapitel im Standard existiert.",
 	"entwurf": false,
 	"basis": "/methodik/",
+	"abbildung6": {
+		"quelle": "300-1, Abbildung 6 (Seite 16): Legende „Alle: 39 | Wurzelknoten: 7 | Ebenen der Hierarchie: 4“, am PDF gelesen am 25.12.2026",
+		"anzahl": 39,
+		"wurzelknoten": 7,
+		"ebenen": 4
+	},
 	"standard": {
 		"titel": "BSI-Standard 300-1 „Methodik Grundschutz++“",
 		"version": "1.0",
