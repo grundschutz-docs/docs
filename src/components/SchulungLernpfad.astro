@@ -33,13 +33,13 @@ const zahl = (n: number) => (en ? String(n) : String(n).replace('.', ','));
 const seiten: Record<string, { de: string; en: string }> = {
 	'/methodik/': { de: 'Methodik: Überblick', en: 'Methodology: overview' },
 	'/methodik/erhebung-und-planung/': { de: 'Schritt 1: Erhebung und Planung', en: 'Step 1: survey and planning' },
-	'/methodik/geschaeftsprozesse/': { de: 'Geschäftsprozesse', en: 'Business processes' },
+	'/methodik/geschaeftsprozesse/': { de: 'Geschäftsprozesse erfassen und dokumentieren', en: 'Business processes' },
 	'/methodik/anforderungsanalyse/': { de: 'Schritt 2: Anforderungsanalyse', en: 'Step 2: requirements analysis' },
 	'/methodik/realisierung/': { de: 'Schritt 3: Realisierung', en: 'Step 3: realization' },
-	'/methodik/nichterfuellung/': { de: 'Nicht erfüllte Anforderungen', en: 'Unmet requirements' },
-	'/methodik/risikobetrachtung/': { de: 'Risikobetrachtung', en: 'Risk assessment' },
-	'/methodik/ueberwachung-und-verbesserung/': { de: 'Schritt 4 und 5', en: 'Steps 4 and 5' },
-	'/methodik/beispiel/': { de: 'Beispiel', en: 'Worked example' },
+	'/methodik/nichterfuellung/': { de: 'Nicht erfüllte Anforderungen: MUSS, SOLLTE, KANN', en: 'Unmet requirements' },
+	'/methodik/risikobetrachtung/': { de: 'Risikobetrachtung: wann und wie', en: 'Risk assessment' },
+	'/methodik/ueberwachung-und-verbesserung/': { de: 'Schritt 4 und 5: Überwachung und Verbesserung', en: 'Steps 4 and 5' },
+	'/methodik/beispiel/': { de: 'Ein durchgehendes Beispiel', en: 'Our example (Tannenhof)' },
 	'/zielobjekte/': { de: 'Zielobjekte', en: 'Target objects' },
 	'/gefaehrdungen/': { de: 'Gefährdungen', en: 'Threats' },
 };
@@ -73,7 +73,7 @@ const summeFragen = fakten.themenfelder.reduce((s, t) => s + t.fragen, 0);
 							: t.seiten.map((s, i) => (
 									<>
 										{i > 0 && <br />}
-										<a href={ziel(s)}>{seiten[s][lang]}</a>
+										<a href={ziel(s)}>{seiten[s][lang]}</a>{en && s !== '/methodik/' && ' (German)'}
 									</>
 								))}
 					</td>

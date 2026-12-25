@@ -21,14 +21,16 @@
 		"tage": "3 bis 4",
 		"theorie": 50,
 		"praxis": 50,
-		"quelle": "Schulungskonzept 6.1, 6.2; Curriculum 2"
+		"quelle": "Schulungskonzept 6.1, 6.2; Curriculum 1, 2",
+		"tage_en": "3 to 4"
 	},
 	"berater": {
 		"stunden": 16,
 		"tage": "2 bis 3",
 		"theorie": 40,
 		"praxis": 60,
-		"quelle": "Schulungskonzept 6.1, 6.2; Curriculum 3"
+		"quelle": "Schulungskonzept 6.1, 6.2; Curriculum 1, 3",
+		"tage_en": "2 to 3"
 	},
 	"pruefung": {
 		"fragen": 50,
