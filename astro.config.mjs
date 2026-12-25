@@ -340,6 +340,7 @@ export default defineConfig({
 								{ label: 'Spickzettel', translations: { en: 'Cheat sheet' }, slug: 'methodik/spickzettel' },
 							],
 						},
+						{ label: 'Schulung & Prüfung', translations: { en: 'Training & exam' }, slug: 'schulung-und-pruefung' },
 						{ label: 'Status & Zeitplan', translations: { en: 'Status & timeline' }, slug: 'grundschutzpp/zeitplan' },
 						{ label: 'Änderungen am Katalog', translations: { en: 'Catalog changes' }, slug: 'aenderungen' },
 						{

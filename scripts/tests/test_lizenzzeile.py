@@ -11,7 +11,9 @@ DIST = Path(__file__).resolve().parent.parent.parent / "dist"
 
 def methodik_seiten():
     """Der Hub und alle Unterseiten (methodik/, auch unter en/)."""
-    return {p for ordner in ("methodik",) for wurzel in (DIST, DIST / "en") for p in (wurzel / ordner).rglob("index.html")}
+    seiten = {p for ordner in ("methodik",) for wurzel in (DIST, DIST / "en") for p in (wurzel / ordner).rglob("index.html")}
+    # Die Seite zu Schulung und Prüfung fasst BSI-Dokumente zusammen: dieselbe Zeile wie bei der Methodik.
+    return seiten | {DIST / "schulung-und-pruefung" / "index.html", DIST / "en" / "schulung-und-pruefung" / "index.html"}
 
 
 METHODIK = methodik_seiten()

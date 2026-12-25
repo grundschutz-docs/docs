@@ -1,0 +1,74 @@
+---
+title: "Training and exam for the Grundschutz++ practitioner and consultant"
+description: "What the BSI sets for the training of the GS++ practitioner and GS++ consultant: scope, the exam with 50 questions, the route to certification, and which topic areas this site explains."
+---
+
+import SchulungLernpfad from '../../../components/SchulungLernpfad.astro';
+import f from '../../../lib/schulung-fakten.json';
+
+<span data-pagefind-meta="section:Understand"></span>
+
+> This is a reading aid. We are not a training provider and not the BSI. The authority is the BSI's training concept, curriculum and exam conditions, version {f.version} of 9 December 2026 (all in German). Translations are ours and the German text governs. Dates for certification are on the [timeline](/en/grundschutzpp/zeitplan/).
+
+In December 2026 the BSI published three documents on training. This page summarizes what they set and shows where this site explains the topics of the practitioner training. The summary is ours; the sources are at the end. The BSI documents and most pages linked here are in German.
+
+## The BSI sets minimum requirements for the training
+
+The training concept (*Schulungskonzept*) is addressed to training providers (*Schulungsanbieter*). It sets minimum requirements for the training of the GS++ practitioner (*Grundschutz++ Praktiker*) and the GS++ consultant (*Grundschutz++ Berater*). They are meant to ensure a uniform level of the trainings and comparable skills (training concept 1).
+
+The practitioner is meant to be able to apply Grundschutz++ in their own organization and to help build, run and improve an ISMS under BSI Standard 300-1. The consultant is meant to be able to implement Grundschutz++ in other organizations, advise them and prepare them for a certification under ISO/IEC 27001 on the basis of Grundschutz++ (training concept 3.1 and 3.2).
+
+| Aspect | Practitioner | Consultant |
+|---|---|---|
+| Prerequisite | participants should bring rudimentary experience in information security; formal proof is not required | passed practitioner exam |
+| Scope of the training | at least {f.praktiker.stunden} hours plus breaks, {f.praktiker.tage} training days | at least {f.berater.stunden} hours plus breaks, {f.berater.tage} training days |
+| Practical share | at least {f.praktiker.praxis} % | at least {f.berater.praxis} % |
+| Exam | with the training provider, after the training | with the BSI, as part of the personal certification |
+
+The scope and the prerequisites are in the training concept (3.1, 3.2, 6.1), the minimum practical shares in the curriculum (1). The training concept gives theory and practice as {f.praktiker.theorie} to {f.praktiker.praxis} for the practitioner and {f.berater.theorie} to {f.berater.praxis} for the consultant (6.2). The curriculum adds that the practitioner training should last at least three days, and that the providers decide over how many days it runs.
+
+## The practitioner exam is a multiple-choice exam with the training provider
+
+The exam takes place after the training, with the training provider. The providers write the questions themselves and grade the exam (training concept 7). The BSI sets the framework (exam conditions, chapters 2 and 3):
+
+- The exam has {f.pruefung.fragen} multiple-choice questions with {f.pruefung.antworten} answers each. None, one, several or all statements can be correct.
+- A question counts as correct only if all answers are ticked correctly. There are no deductions.
+- The exam lasts {f.pruefung.minuten} minutes. To pass, {f.pruefung.prozent} % of the questions must be answered correctly, that is {f.pruefung.richtig} questions.
+- No aids or reference works are allowed.
+- If the exam is repeated, other questions must be asked.
+
+The questions come from a question pool that the provider builds. It should consist of {f.pruefung.basis} % basic questions and {f.pruefung.experten} % expert questions. From the pool, a set number of questions per topic area is drawn at random, as the table below shows (exam conditions 2.2 and 2.3). Anyone who already has extensive experience with Grundschutz++ may take the exam without the training; the training is generally advised (exam conditions 1).
+
+The provider issues the proof of the passed exam. It is generally not limited in time. If a certificate of the provider is limited in time, the provider must say so when you register for the training (training concept 8).
+
+## The consultant also has to pass an exam with the BSI
+
+After the consultant training there is no exam with the training provider. For the personal certification as a Grundschutz++ consultant, an exam with the BSI has to be passed; after the training an application for certification can be made (training concept 1 and 7). The conditions of that exam are not in the three documents. According to the [timeline](/en/grundschutzpp/zeitplan/), a further training for GS++ consultants and audit team leaders (*Auditteamleiter*) who are already certified starts in the first quarter of 2027.
+
+## The learning path shows where this site explains the practitioner's topic areas
+
+For the practitioner, the curriculum names 17 topic areas (*Themenfelder*) and a practical case, {f.praktiker.stunden} hours in total. The table gives each topic area with its hours, its reference to the standard according to the curriculum, the number of exam questions and the page of this site that explains the topic. The names of the topic areas are the BSI's, in our translation. The column "Our page" is our assignment, and the pages behind it are in German.
+
+<SchulungLernpfad lang="en" />
+
+We have no page of our own on GitHub, the OSCAL viewer or the BCM (BSI Standard 200-4). Our pages explain the methodology of the standard and the catalog; they do not replace the exercises and the practical case of a training. Our advice: for the exam preparation read the BSI's curriculum itself and use the table as a signpost.
+
+## Terms used on this page
+
+| German (BSI) | English (our rendering) |
+|---|---|
+| Grundschutz++ Praktiker | GS++ practitioner |
+| Grundschutz++ Berater | GS++ consultant |
+| Auditteamleiter | audit team leader |
+| Schulungskonzept | training concept |
+| Prüfungsbedingungen | exam conditions |
+| Schulungsanbieter | training provider |
+| Themenfeld | topic area |
+| Fragenpool | question pool |
+| Praxisfall | practical case |
+| Personenzertifizierung | personal certification |
+
+## Sources
+
+- [Training concept, curriculum and exam conditions Grundschutz++ at the BSI](https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/Grundschutz-in-der-Informationssicherheit/Grundschutz-Plus-Plus/Schulungskonzept_GS-PlusPlus/schulungskonzept_gs-plusplus_node.html) (German): training concept ({f.dokumente.schulungskonzept.seiten} pages), curriculum ({f.dokumente.curriculum.seiten} pages) and exam conditions for the Grundschutz++ practitioner ({f.dokumente.pruefungsbedingungen.seiten} pages), each version {f.version} of 9 December 2026, © BSI 2026. The BSI's [terms of use](https://www.bsi.bund.de/DE/Service/Nutzungsbedingungen/Nutzungsbedingungen_node.html) apply (in German). We do not link the PDFs individually and do not offer them.
+- [Methodology (BSI Standard 300-1)](/en/methodik/): the pages the learning path points to.

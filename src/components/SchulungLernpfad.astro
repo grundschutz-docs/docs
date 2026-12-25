@@ -1,0 +1,93 @@
+---
+/**
+ * Lernpfad: die Themenfelder des Praktiker-Curriculums des BSI (Version 1.0 vom 09.12.2026), je mit Stunden, Kapitel
+ * des Standards, Fragen in der Prüfung und der Seite dieser Website, die das Thema erklärt. Alle Zahlen stehen in
+ * src/lib/schulung-fakten.json (von Hand aus den BSI-Dokumenten, je mit Seite), nicht hier; die Spalte "Unsere Seite"
+ * ist unsere Zuordnung. scripts/tests/test_schulung_fakten.py prüft, dass die Zahlen zusammenpassen und jede Seite
+ * existiert.
+ */
+import fakten from '../lib/schulung-fakten.json';
+
+interface Props {
+	lang?: 'de' | 'en';
+}
+const { lang = 'de' } = Astro.props;
+const en = lang === 'en';
+
+// Der Bezug steht in den BSI-Dokumenten auf Deutsch; die englische Seite setzt nur die Wörter um.
+const bezug = (text: string) =>
+	en
+		? text
+				.replace(/Kapitel/g, 'chapter')
+				.replace(/Anhang/g, 'annex')
+				.replace(/ bis /g, ' to ')
+				.replace(/ Nr\. /g, ' no. ')
+				.replace(/mittelbar/g, 'indirectly')
+				.replace(/BSI-Standard/g, 'BSI Standard')
+		: text;
+
+const zahl = (n: number) => (en ? String(n) : String(n).replace('.', ','));
+
+// Beschriftung der Zielseiten. Die Methodik-Unterseiten gibt es nur auf Deutsch; die englische Seite verlinkt sie
+// und kennzeichnet das.
+const seiten: Record<string, { de: string; en: string }> = {
+	'/methodik/': { de: 'Methodik: Überblick', en: 'Methodology: overview' },
+	'/methodik/erhebung-und-planung/': { de: 'Schritt 1: Erhebung und Planung', en: 'Step 1: survey and planning' },
+	'/methodik/geschaeftsprozesse/': { de: 'Geschäftsprozesse', en: 'Business processes' },
+	'/methodik/anforderungsanalyse/': { de: 'Schritt 2: Anforderungsanalyse', en: 'Step 2: requirements analysis' },
+	'/methodik/realisierung/': { de: 'Schritt 3: Realisierung', en: 'Step 3: realization' },
+	'/methodik/nichterfuellung/': { de: 'Nicht erfüllte Anforderungen', en: 'Unmet requirements' },
+	'/methodik/risikobetrachtung/': { de: 'Risikobetrachtung', en: 'Risk assessment' },
+	'/methodik/ueberwachung-und-verbesserung/': { de: 'Schritt 4 und 5', en: 'Steps 4 and 5' },
+	'/methodik/beispiel/': { de: 'Beispiel', en: 'Worked example' },
+	'/zielobjekte/': { de: 'Zielobjekte', en: 'Target objects' },
+	'/gefaehrdungen/': { de: 'Gefährdungen', en: 'Threats' },
+};
+const ziel = (pfad: string) => (en && pfad === '/methodik/' ? '/en/methodik/' : pfad);
+
+const kopf = en
+	? ['No.', 'Topic area (BSI curriculum, our translation)', 'Hours', 'Reference in the standard', 'Exam questions', 'Our page']
+	: ['Nr.', 'Themenfeld (Curriculum des BSI)', 'Stunden', 'Bezug im Standard', 'Fragen in der Prüfung', 'Unsere Seite'];
+const keine = en ? 'none' : 'keine eigene Seite';
+const summeStunden = fakten.themenfelder.reduce((s, t) => s + t.stunden, 0);
+const summeFragen = fakten.themenfelder.reduce((s, t) => s + t.fragen, 0);
+---
+
+<table class="lernpfad">
+	<caption class="sr-only">{en ? 'Topic areas of the practitioner curriculum' : 'Themenfelder des Praktiker-Curriculums'}</caption>
+	<thead>
+		<tr>{kopf.map((k) => <th scope="col">{k}</th>)}</tr>
+	</thead>
+	<tbody>
+		{
+			fakten.themenfelder.map((t) => (
+				<tr>
+					<td>{t.nr}</td>
+					<td>{en ? t.name_en : t.name}</td>
+					<td>{zahl(t.stunden)}</td>
+					<td>{bezug(t.bezug)}</td>
+					<td>{t.fragen || '–'}</td>
+					<td>
+						{t.seiten.length === 0
+							? keine
+							: t.seiten.map((s, i) => (
+									<>
+										{i > 0 && <br />}
+										<a href={ziel(s)}>{seiten[s][lang]}</a>
+									</>
+								))}
+					</td>
+				</tr>
+			))
+		}
+	</tbody>
+	<tfoot>
+		<tr>
+			<td colspan="2">{en ? 'Total' : 'Summe'}</td>
+			<td>{zahl(summeStunden)}</td>
+			<td></td>
+			<td>{summeFragen}</td>
+			<td></td>
+		</tr>
+	</tfoot>
+</table>
