@@ -268,9 +268,9 @@ TIMELINE = [
     (
         date(2027, 2, 26), date(2027, 3, 31),
         "Leistungsmessung",
-        "Ab 26.02.2027 ist das Konzept zur Leistungsmessung des ISMS in der Methodik, bis 31.03.2027 sollen alle Anforderungen der Methodik-Praktiken Leistungskennzahlen haben.",
+        "Zum 26.02.2027 ist das Konzept zur Leistungsmessung des ISMS in die Methodik integriert und kann angewendet werden, zum 31.03.2027 hat jede Anforderung aus den Methodik-Praktiken Leistungskennzahlen zur Leistungsmessung.",
         "performance measurement",
-        "From 26 February 2027 the concept for measuring the performance of the ISMS (information security management system) is part of the methodology, and by 31 March 2027 every requirement of the methodology practices is to have performance indicators.",
+        "On 26 February 2027 the concept for measuring the performance of the ISMS (information security management system) is integrated into the methodology and can be applied; on 31 March 2027 every requirement of the methodology practices has performance indicators for measuring performance.",
         "26.02. – 31.03.2027", False,
     ),
     (
