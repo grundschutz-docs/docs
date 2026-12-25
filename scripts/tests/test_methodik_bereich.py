@@ -120,7 +120,7 @@ class Bereich(unittest.TestCase):
 
     def test_ablauf_nach_4_1_2_bleibt_neutral(self):
         """Regeln aus arbeit/methodik-seitenauftraege.md: das Kapitel steht im Titel, "dauerhaft" nie allein, genau ein
-        goldener Zweig, und die Zeichnung sagt, dass 4.1.1 und 2.11 weitere Aussagen enthalten."""
+        goldener Zweig, und der Hinweis der Zeichnung nennt 4.1.1 und 2.11."""
         n = self.f["nichterfuellung"]
         self.assertEqual(n["kapitel"], "4.1.2")
         self.assertEqual([a["verb"] for a in n["aeste"]], ["KANN", "SOLLTE", "SOLLTE", "MUSS"])
