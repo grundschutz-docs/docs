@@ -14,7 +14,7 @@ Gepruft wird gegen einen fertigen Build (dist/, oder Pfad in DIST), ueber alle S
 5. Jede ID unter "Betrifft" auf einer Befund-Seite ist ein Link (Anforderung, Vergleichsseite oder
    "Bausteine ohne Zuordnung"), nicht nur Code.
 7. Seitenleiste: kein Link im <summary> (verschachtelte Interaktion, axe nested-interactive), und der Kopf der
-   Methodik-Gruppe ist ein Link auf die Uebersicht, auf ihr mit aria-current="page" (Sidebar.astro).
+   Gruppen Methodik und Befunde sind ein Link auf die Uebersicht, auf ihr mit aria-current="page" (Sidebar.astro).
 4. Die englische Seite zu NIS2 (/en/operating-in-germany/) ist von jeder englischen Seite aus ueber
    den Footer erreichbar, von deutschen Seiten aus nicht (dort gibt es sie nicht).
 """
@@ -120,12 +120,19 @@ class GebautesHtml(unittest.TestCase):
         falsch = {s: p.links_im_summary for s, p in self.seiten.items() if p.links_im_summary}
         self.assertEqual(falsch, {})
 
-    def test_methodik_gruppe_ist_ein_link_auf_die_uebersicht(self):
-        for seite, ziel, aktuell in (("methodik/index.html", "/methodik/", "page"),
-                                     ("methodik/glossar/index.html", "/methodik/", None),
-                                     ("en/methodik/index.html", "/en/methodik/", "page")):
+    def test_gruppenkopf_ist_ein_link_auf_die_uebersicht(self):
+        # Die Seitenleiste steht auf jeder Seite: beide Gruppen (Methodik, Befunde) tragen einen Link als Kopf, und nur
+        # auf der eigenen Übersichtsseite hat er aria-current="page".
+        faelle = (
+            ("methodik/index.html", [("/methodik/", "page"), ("/befunde/", None)]),
+            ("methodik/glossar/index.html", [("/methodik/", None), ("/befunde/", None)]),
+            ("en/methodik/index.html", [("/en/methodik/", "page"), ("/en/befunde/", None)]),
+            ("befunde/index.html", [("/methodik/", None), ("/befunde/", "page")]),
+            ("befunde/anker-rollenseiten/index.html", [("/methodik/", None), ("/befunde/", None)]),
+        )
+        for seite, erwartet in faelle:
             with self.subTest(seite=seite):
-                self.assertEqual(self.seiten[seite].gruppenlinks, [(ziel, aktuell)])
+                self.assertEqual(self.seiten[seite].gruppenlinks, erwartet)
 
     def test_gegenprobe_link_im_summary(self):
         # Ohne diesen Test fiele ein kaputter Zaehler nie auf.
