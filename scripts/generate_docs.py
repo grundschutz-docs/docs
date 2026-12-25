@@ -6286,7 +6286,6 @@ def changelog_facts():
 def handwritten_claims(f):
     """(Datei, Muster, erwartete Gruppen): was die Seiten ueber den Katalog behaupten."""
     de = lambda n: _tausender(n, ".")
-    en = lambda n: _tausender(n, ",")
     wd = lambda n: _ZAHLWORT["de"][n]
     we = lambda n: _ZAHLWORT["en"][n]
     s = str
