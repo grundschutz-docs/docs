@@ -237,13 +237,13 @@
 			"id": "geschaeftsprozess",
 			"begriff": "Geschäftsprozess",
 			"kapitel": "Anhang 2",
-			"text": "Ein wesentlicher, zielgerichteter und wiederkehrender Ablauf, der zum Auftrag der Institution beiträgt. Er führt zu einem nachvollziehbaren Ergebnis und besteht aus mehreren sachlich zusammenhängenden Tätigkeiten. Eine einzelne Tätigkeit ist für sich genommen kein Geschäftsprozess."
+			"text": "Ein Ablauf, der wesentlich, zielgerichtet und wiederkehrend ist und zum Auftrag der Institution beiträgt. Er führt zu einem nachvollziehbaren Ergebnis und besteht aus mehreren sachlich zusammenhängenden Tätigkeiten. Eine einzelne Tätigkeit ist für sich genommen kein Geschäftsprozess."
 		},
 		{
 			"id": "zielobjektkategorie",
 			"begriff": "Zielobjektkategorie",
 			"kapitel": "3.4.2",
-			"text": "Eine standardisierte Klasse für Assets, etwa „Webserver“ oder „Serverräume“. Jede Kategorie hat eine Definition (Anhang 1) und steht in einer Hierarchie. Über die Zuordnung der Assets zu den Kategorien ergeben sich die anzuwendenden Anforderungen.",
+			"text": "Eine standardisierte Klasse für Assets, etwa „Webserver“ oder „Serverräume“. Jede Kategorie hat eine Definition (Anhang 1) und steht in einer Hierarchie. Aus der Zuordnung der Assets zu den Kategorien ergeben sich die anzuwendenden Anforderungen.",
 			"siehe": [
 				"elternknoten"
 			]
@@ -261,19 +261,19 @@
 			"id": "anforderungspaket",
 			"begriff": "Anforderungspaket",
 			"kapitel": "3.4",
-			"text": "Alle Anforderungen des ISMS, die für den betrachteten Informationsverbund mit seinen Geschäftsprozessen und Assets relevant sind. Es ist die Ausgangslage für Schritt 3 (Realisierung) und kann um eigene Anforderungen ergänzt werden."
+			"text": "Die Anforderungen des ISMS, die für den betrachteten Informationsverbund mit seinen Geschäftsprozessen und Assets relevant sind. Es ist die Ausgangslage für Schritt 3 (Realisierung) und kann um weitere Anforderungen ergänzt werden."
 		},
 		{
 			"id": "sicherheitsniveau",
 			"begriff": "Sicherheitsniveau",
 			"kapitel": "3.4.2",
-			"text": "Jede Anforderung trägt eines der Niveaus „normal-SdT“ oder „erhöht“. Welche man auswählt, richtet sich nach dem Schutzbedarf des betrachteten Geschäftsprozesses. Anforderungen des Niveaus „erhöht“ enthalten das Modalverb KANN und sind optional. „Erhöht“ ist nicht dasselbe wie hoher Schutzbedarf: Ein hoher Schutzbedarf verlangt eine eigene Risikobetrachtung, die Stufe „erhöht“ ist optional."
+			"text": "Der Standard nennt zwei Sicherheitsniveaus: „normal-SdT“ (SdT steht für Stand der Technik) und „erhöht“. Jede Anforderung trägt eines davon. Anforderungen des Niveaus „erhöht“ enthalten das Modalverb KANN und sind optional. Bei hohem Schutzbedarf eines Geschäftsprozesses ist eine Risikobetrachtung erforderlich (Kapitel 2.6 und 2.11, Anhang 3 Kriterium 32). Ob „erhöht“ zusätzlich oder stattdessen zu „normal-SdT“ gilt, lässt Kapitel 3.4.2 offen."
 		},
 		{
 			"id": "parameter",
 			"begriff": "Parameter",
 			"kapitel": "3.5",
-			"text": "Variabel gestaltbare Stellen in einer Anforderung, zum Beispiel „regelmäßig“. Sie zeigen Spielräume auf und lassen sich automatisiert prüfen. Die Institution konkretisiert sie bei oder nach der Erstellung des Anforderungspakets, sofern keine festen Parameter (etwa durch eine Blaupause) vorliegen."
+			"text": "Variabel gestaltbare Stellen in einer Anforderung, zum Beispiel „regelmäßig“. Sie zeigen Spielräume auf und lassen sich automatisiert prüfen. Die Institution konkretisiert sie bei oder nach der Erstellung des Anforderungspakets, sofern keine festen Parameter vorliegen, etwa durch eine Blaupause."
 		}
 	],
 	"ketten": {
