@@ -3518,7 +3518,38 @@ def check_sidebar(catalog):
         raise SystemExit("Sidebar in astro.config.mjs passt nicht zum Katalog:\n  - " + "\n  - ".join(probleme))
 
 
-def render_devs_page(themenfelder, groups_by_id):
+# Kategorien, die Entwickelnde in Institutionen am haeufigsten betreiben, in vier Gruppen. Die Auswahl ist
+# redaktionell; alle 39 Kategorien stehen auf /zielobjekte/. Die Namen muessen im Katalog vorkommen (Pruefung unten).
+DEV_ZIELGRUPPEN = [
+    ("Anwendungen und Dienste", ["Webanwendungen", "Webserver", "Anwendungen", "Dateiserver", "Verzeichnisdienste", "E-Mail", "Cloud-Dienste"]),
+    ("Systeme und Geräte", ["IT-Systeme", "Hostsysteme", "Virtualisierungslösungen", "Mobile Endgeräte"]),
+    ("Netze", ["Netze", "Interne Netzsegmente", "WLANs", "Externe Netzanschlüsse"]),
+    ("Räume", ["Serverräume"]),
+]
+
+
+def devs_zieltabellen(catalog):
+    """Je Gruppe eine Markdown-Tabelle: Kategorie mit ihrer Bedeutung darunter, Zahl der Anforderungen (direkt und geerbt, jede einmal),
+    davon Standardstufe und erhoehte Stufe. Alle Zahlen aus dem Katalog; "ohne Kategorie" steht im Text darueber."""
+    model, ohne, controls = zielobjekt_model(catalog)
+    fehlend = [n for _, namen in DEV_ZIELGRUPPEN for n in namen if n not in model]
+    if fehlend:
+        raise SystemExit(f"Devs-Seite: Zielobjektkategorien nicht im Katalog: {fehlend}")
+    teile = []
+    for gruppe, namen in DEV_ZIELGRUPPEN:
+        zeilen = [f"### {gruppe}\n\n", "| Kategorie | Anforderungen | Standardstufe | Erhöhte Stufe |\n|---|---:|---:|---:|\n"]
+        for name in namen:
+            ids = set(model[name]["direkt"]) | {cid for _, liste in model[name]["geerbt"] for cid in liste}
+            erhoeht = sum(1 for cid in ids if prop_value(controls[cid], "sec_level") == "erhöht")
+            gemeint = mdx_safe(first_sentence(TARGETS[name]["definition"])).replace("|", "\\|")
+            zeilen.append(
+                f'| [{name}](/zielobjekte/{tag_slug(name)}/)<br /><span class="zeile-zusatz">{gemeint}</span> | {len(ids)} | {len(ids) - erhoeht} | {erhoeht} |\n'
+            )
+        teile.append("".join(zeilen) + "\n")
+    return "".join(teile), len(ohne)
+
+
+def render_devs_page(themenfelder, groups_by_id, catalog):
     by_id = {gid: (title, slug, summary) for gid, title, slug, summary in themenfelder}
 
     def entries_for(group_ids):
@@ -3529,6 +3560,7 @@ def render_devs_page(themenfelder, groups_by_id):
             out.append((gid, title, slug, f"{summary} ({count} Anforderungen)"))
         return out
 
+    tabellen, ohne_anzahl = devs_zieltabellen(catalog)
     lines = [
         "---\n"
         + "title: "
@@ -3536,36 +3568,63 @@ def render_devs_page(themenfelder, groups_by_id):
         + "\n"
         + "description: "
         + yaml_quote(
-            "Alle operativen Themenfelder von Grundschutz++ für Entwicklung und Betrieb, mit Pflichtgrad, Sicherheitsstufe, Aufwand und Basisgefährdungen direkt am Anforderungstext."
+            "Für Entwickelnde in Institutionen, die Grundschutz++ erfüllen müssen: welche Anforderungen für dein System gelten, die Themenfelder und Werkzeuge zum Festhalten."
         )
         + "\n---\n\n",
         pagefind_section("Rolle"),
-        "Jede Anforderung zeigt Pflichtgrad, Sicherheitsstufe, "
-        "Aufwandsschätzung und zugeordnete Basisgefährdungen direkt am "
-        "Text, als Badges mit Hover-Erklärung — keine ISMS-Prozess-"
-        "Erklärung davor, kein Umweg über das Managementsystem.\n\n"
-        "Für eigene Programme gibt es den Katalog auch [als Daten](/daten/): "
-        "als [geprüfte Fakten zu jedem Stand](/daten/catalog/), als "
-        "[Daten für Sprachmodelle (RAG)](/daten/rag/) und als "
-        "[Tabelle (CSV oder Excel)](/export/), auch je Praktik.\n\n"
-        "Du betreibst ein bestimmtes System, zum Beispiel einen Webserver oder Cloud-Dienste? "
-        "Dann sortiere nach [Zielobjektkategorie](/zielobjekte/): je Kategorie die "
-        "Anforderungen, direkt und geerbt, dazu die [Dokumente](/dokumente/) "
-        "(zum Beispiel Betriebskonzept oder Konfigurationshistorie), in denen der Katalog "
-        "die Ergebnisse festhalten lässt.\n\n",
+        "Diese Seite ist für dich, wenn du Systeme entwickelst oder betreibst und deine Institution Grundschutz++ erfüllen muss. "
+        "Sie zeigt, welche Anforderungen dein System betreffen, welche Themenfelder du kennen solltest und wie du festhältst, "
+        "was du umgesetzt hast. Wie das Anforderungspaket einer Institution entsteht, erklärt die [Methodik](/methodik/).\n\n"
+        "Jede Anforderung zeigt Pflichtgrad, Sicherheitsstufe, Aufwandsschätzung und zugeordnete Basisgefährdungen direkt am Text, "
+        "als Kennzeichen mit Erklärung beim Darüberfahren.\n\n"
+        "## Welche Anforderungen gelten für mein System?\n\n"
+        "Der Katalog ordnet die meisten Anforderungen einer Zielobjektkategorie zu, etwa Webanwendungen oder Serverräume. "
+        "Such die Kategorie, die zu deinem System passt. Eine Kategorie bringt auch die Anforderungen der Kategorien über ihr mit, "
+        "die Zahlen unten enthalten sie schon. Jede Anforderung zählt dabei einmal. "
+        f"Dazu kommen {ohne_anzahl} Anforderungen ohne Zielobjektkategorie, die in jedes Anforderungspaket gehören, vor allem "
+        "Organisation und Management. Alle 39 Kategorien stehen unter [Zielobjekte](/zielobjekte/).\n\n"
+        "Die Stufe steht an jeder Anforderung. Welche Stufe für ein System gilt, hängt vom Schutzbedarf des Geschäftsprozesses ab, "
+        "dem es dient; das erklärt die [Methodik](/methodik/).\n\n",
+        tabellen,
         render_index_section(
-            "Technische Umsetzung",
-            "Das betrifft dich direkt — Architektur, Konfiguration, Code, Zugriffe, Betrieb.",
+            "Technische Themenfelder",
+            "Das betrifft dich direkt: Architektur, Konfiguration, Code, Zugriffe, Betrieb.",
             entries_for(DEV_TECHNICAL_GROUPS),
         ),
         render_index_section(
-            "Organisatorisch",
+            "Organisatorische Themenfelder",
             "Abläufe und Zuständigkeiten. Manches davon betrifft dich direkt, anderes eher indirekt "
             "(z. B. wenn ein Dienstleister Zugriff auf dein System bekommt).",
             entries_for(DEV_ORG_GROUPS),
         ),
         "Die Einteilung in technisch und organisatorisch ist die des BSI: die Spalte „Schwerpunkt“ in der "
-        f"[Tabelle der Praktiken]({praktiken_quelle_url()}). Die Reihenfolge ist die des BSI.\n",
+        f"[Tabelle der Praktiken]({praktiken_quelle_url()}). Die Reihenfolge ist die des BSI.\n\n"
+        "## Festhalten, was du umgesetzt hast\n\n"
+        "Der Katalog nennt zu vielen Anforderungen [Dokumente](/dokumente/), in denen die Ergebnisse stehen sollen, zum Beispiel ein Betriebskonzept "
+        "oder eine Konfigurationshistorie. Für den Umsetzungsstand selbst legt der Standard 300-1 in Kapitel 4.3 fest, was je Maßnahme mindestens festzuhalten ist: "
+        "die Anforderung, das Datum der Umsetzung oder Überprüfung und die dokumentierende oder prüfende Person. "
+        "Erfolgt die Überprüfung automatisiert, sind das eingesetzte Werkzeug, der Zeitpunkt und das Ergebnis zu dokumentieren.\n\n"
+        "Eine Vorlage dafür ist der [Export](/export/): Du wählst die Anforderungen, die für dich gelten, und lädst sie als Excel-Tabelle oder CSV, "
+        "mit Spalten für Umsetzungsstatus, Verantwortliche und Frist.\n\n"
+        "## Werkzeuge\n\n"
+        "Alles, was dir hilft, die Anforderungen zu finden, zu verfolgen und in eigene Programme zu holen:\n\n"
+        "- **[Suche im Katalog](/suche/):** jede Anforderung einzeln, mit Filtern nach Pflichtgrad, Praktik, Zielobjekt und Dokument.\n"
+        "- **[Export](/export/):** Anforderungen als Excel, CSV oder Checkliste für Tickets und Wikis.\n"
+        "- **Kurzlinks:** `grundschutz-docs.de/` plus ID führt direkt zur Anforderung, gedacht für Tickets und Wikis. Schreib Titel und Katalogstand dazu: "
+        "Das BSI hat IDs schon neu vergeben.\n"
+        "- **[Änderungsprotokoll](/aenderungen/) und [ID-Check](/id-check/):** was das BSI zwischen zwei Ständen geändert hat, auch als Feed. Im ID-Check fügst du die IDs ein, "
+        "die du verfolgst, und siehst, welche sich seit einem Datum geändert haben.\n"
+        "- **[Geprüfte Daten (catalog)](/daten/catalog/) und [Daten für Sprachmodelle](/daten/rag/):** der Katalog für eigene Programme. "
+        "Verknüpfe Anforderungen über die UUID, nicht über die ID: IDs hat das BSI schon neu vergeben "
+        "([Befund](/befunde/vergleich-falsche-ziele-nach-neuvergabe/)).\n\n"
+        "Ein Beispiel mit der Tabellen-Datei zum aktuellen Stand und `jq`: alle Anforderungen der Standardstufe für Webanwendungen, "
+        "direkt zugeordnet oder geerbt.\n\n"
+        "```sh\n"
+        "jq -r '.anforderungen[]\n"
+        "  | select(.stufe == \"Standard-Sicherheitsstufe\" and ((.zielobjekte + .unterkategorien) | index(\"Webanwendungen\")))\n"
+        "  | \"\\(.id)\\t\\(.pflichtgrad)\\t\\(.titel)\"' grundschutzpp-katalog.json\n"
+        "```\n\n"
+        "Die Datei und ihre Felder beschreibt die Seite [Daten](/daten/).\n",
     ]
     ROLLEN_OUT_DIR.mkdir(parents=True, exist_ok=True)
     (ROLLEN_OUT_DIR / "devs.mdx").write_text("".join(lines))
@@ -6678,7 +6737,7 @@ def main():
     # Listen wie oben, keine eigene Zielgruppen-Einstufung im Katalog nötig.
     render_geschaeftsfuehrung_page(management + risiko, themenfelder, groups_by_id)
     render_isb_page(management + risiko, groups_by_id)
-    render_devs_page(themenfelder, groups_by_id)
+    render_devs_page(themenfelder, groups_by_id, catalog)
 
     # Ganz zum Schluss: die Pruefungen lesen die *fertig geschriebenen* Dateien
     # zurueck, also muessen alle Seiten vorher auf der Platte liegen.

@@ -460,6 +460,12 @@ if (image) {
 				padding-block: clamp(1.5rem, 4vmin, 3rem);
 			}
 
+			/* Die Karte rechts bleibt oben stehen, wenn links Suchtreffer die Spalte verlängern. Mit der Voreinstellung
+			   (center) rutschte sie dabei nach unten. */
+			.hero > :global(.catalog-preview) {
+				align-self: start;
+			}
+
 			.hero > img,
 			.hero > .hero-html {
 				order: 2;

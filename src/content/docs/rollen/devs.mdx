@@ -1,19 +1,59 @@
 ---
 title: "Für Devs"
-description: "Alle operativen Themenfelder von Grundschutz++ für Entwicklung und Betrieb, mit Pflichtgrad, Sicherheitsstufe, Aufwand und Basisgefährdungen direkt am Anforderungstext."
+description: "Für Entwickelnde in Institutionen, die Grundschutz++ erfüllen müssen: welche Anforderungen für dein System gelten, die Themenfelder und Werkzeuge zum Festhalten."
 ---
 
 <span data-pagefind-meta="section:Rolle"></span>
 
-Jede Anforderung zeigt Pflichtgrad, Sicherheitsstufe, Aufwandsschätzung und zugeordnete Basisgefährdungen direkt am Text, als Badges mit Hover-Erklärung — keine ISMS-Prozess-Erklärung davor, kein Umweg über das Managementsystem.
+Diese Seite ist für dich, wenn du Systeme entwickelst oder betreibst und deine Institution Grundschutz++ erfüllen muss. Sie zeigt, welche Anforderungen dein System betreffen, welche Themenfelder du kennen solltest und wie du festhältst, was du umgesetzt hast. Wie das Anforderungspaket einer Institution entsteht, erklärt die [Methodik](/methodik/).
 
-Für eigene Programme gibt es den Katalog auch [als Daten](/daten/): als [geprüfte Fakten zu jedem Stand](/daten/catalog/), als [Daten für Sprachmodelle (RAG)](/daten/rag/) und als [Tabelle (CSV oder Excel)](/export/), auch je Praktik.
+Jede Anforderung zeigt Pflichtgrad, Sicherheitsstufe, Aufwandsschätzung und zugeordnete Basisgefährdungen direkt am Text, als Kennzeichen mit Erklärung beim Darüberfahren.
 
-Du betreibst ein bestimmtes System, zum Beispiel einen Webserver oder Cloud-Dienste? Dann sortiere nach [Zielobjektkategorie](/zielobjekte/): je Kategorie die Anforderungen, direkt und geerbt, dazu die [Dokumente](/dokumente/) (zum Beispiel Betriebskonzept oder Konfigurationshistorie), in denen der Katalog die Ergebnisse festhalten lässt.
+## Welche Anforderungen gelten für mein System?
 
-## Technische Umsetzung
+Der Katalog ordnet die meisten Anforderungen einer Zielobjektkategorie zu, etwa Webanwendungen oder Serverräume. Such die Kategorie, die zu deinem System passt. Eine Kategorie bringt auch die Anforderungen der Kategorien über ihr mit, die Zahlen unten enthalten sie schon. Jede Anforderung zählt dabei einmal. Dazu kommen 368 Anforderungen ohne Zielobjektkategorie, die in jedes Anforderungspaket gehören, vor allem Organisation und Management. Alle 39 Kategorien stehen unter [Zielobjekte](/zielobjekte/).
 
-Das betrifft dich direkt — Architektur, Konfiguration, Code, Zugriffe, Betrieb.
+Die Stufe steht an jeder Anforderung. Welche Stufe für ein System gilt, hängt vom Schutzbedarf des Geschäftsprozesses ab, dem es dient; das erklärt die [Methodik](/methodik/).
+
+### Anwendungen und Dienste
+
+| Kategorie | Anforderungen | Standardstufe | Erhöhte Stufe |
+|---|---:|---:|---:|
+| [Webanwendungen](/zielobjekte/webanwendungen/)<br /><span class="zeile-zusatz">Webserveranwendungen, die über einen Webserver bereitgestellt und mittels eines Webbrowsers genutzt werden.</span> | 91 | 67 | 24 |
+| [Webserver](/zielobjekte/webserver/)<br /><span class="zeile-zusatz">(Server-)Anwendungen, die Daten über die Internetprotokolle HTTP oder HTTPS bereitstellen.</span> | 87 | 63 | 24 |
+| [Anwendungen](/zielobjekte/anwendungen/)<br /><span class="zeile-zusatz">Eine Software, ein Computerprogramm oder ein Softwaredienst, der definierte fachliche oder technische Funktionen zur Verarbeitung, Bereitstellung oder Verwaltung von Informationen zur Verfügung stellt.</span> | 81 | 59 | 22 |
+| [Dateiserver](/zielobjekte/dateiserver/)<br /><span class="zeile-zusatz">Anwendungen, die Dateien und Verzeichnisdienste zentral bereitstellen, speichern, verwalten und den kontrollierten Zugriff darauf über ein Netzwerk ermöglichen.</span> | 84 | 62 | 22 |
+| [Verzeichnisdienste](/zielobjekte/verzeichnisdienste/)<br /><span class="zeile-zusatz">(Server-)Anwendungen, zur zentralen Verwaltung und Bereitstellung von Informationen.</span> | 84 | 61 | 23 |
+| [E-Mail](/zielobjekte/e-mail/)<br /><span class="zeile-zusatz">Interpersonelle Kommunikationsanwendungen, die den elektronischen Versand, Empfang, die Speicherung und die Verwaltung von E-Mail-Nachrichten ermöglichen.</span> | 105 | 79 | 26 |
+| [Cloud-Dienste](/zielobjekte/cloud-dienste/)<br /><span class="zeile-zusatz">Outsourcing bei dem der fortlaufende Betrieb (eines Teils) der IT-Infrastruktur, Plattformen oder Software an einen externen Dienstleister ausgelagert wird.</span> | 108 | 78 | 30 |
+
+### Systeme und Geräte
+
+| Kategorie | Anforderungen | Standardstufe | Erhöhte Stufe |
+|---|---:|---:|---:|
+| [IT-Systeme](/zielobjekte/it-systeme/)<br /><span class="zeile-zusatz">Informationstechnische Systeme zur elektronischen Datenverarbeitung.</span> | 97 | 67 | 30 |
+| [Hostsysteme](/zielobjekte/hostsysteme/)<br /><span class="zeile-zusatz">IT-Systeme die anderen IT-Systemen Dienste bereitstellen.</span> | 106 | 71 | 35 |
+| [Virtualisierungslösungen](/zielobjekte/virtualisierungsloesungen/)<br /><span class="zeile-zusatz">Anwendungen, welche die Ausführung und Verwaltung virtueller Ressourcen ermöglichen.</span> | 85 | 61 | 24 |
+| [Mobile Endgeräte](/zielobjekte/mobile-endgeraete/)<br /><span class="zeile-zusatz">Mobile IT-Systeme, welche mit verschiedenen Daten- oder Telekommunikationsnetzes verbunden werden können.</span> | 112 | 72 | 40 |
+
+### Netze
+
+| Kategorie | Anforderungen | Standardstufe | Erhöhte Stufe |
+|---|---:|---:|---:|
+| [Netze](/zielobjekte/netze/)<br /><span class="zeile-zusatz">Verbindungen eines oder mehrerer IT-Systeme, über die ein Datenaustausch stattfinden kann, z.B. Ethernet LAN, SAN, Wireless LAN, Mobilfunkanschluss.</span> | 34 | 27 | 7 |
+| [Interne Netzsegmente](/zielobjekte/interne-netzsegmente/)<br /><span class="zeile-zusatz">Netze, die innerhalb des Informationsverbundes betrieben werden.</span> | 37 | 29 | 8 |
+| [WLANs](/zielobjekte/wlans/)<br /><span class="zeile-zusatz">Netze, die es IT-Systemen ermöglichen drahtlos an andere Netzte angebunden zu werden.</span> | 41 | 32 | 9 |
+| [Externe Netzanschlüsse](/zielobjekte/externe-netzanschluesse/)<br /><span class="zeile-zusatz">Externe Netzanschlüsse sind die Übergänge in Netze außerhalb des Informationsverbundes.</span> | 50 | 39 | 11 |
+
+### Räume
+
+| Kategorie | Anforderungen | Standardstufe | Erhöhte Stufe |
+|---|---:|---:|---:|
+| [Serverräume](/zielobjekte/serverraeume/)<br /><span class="zeile-zusatz">Räume für technische Infrastruktur, die vorwiegend für Server und serverartige IT-Systeme verwendet werden.</span> | 73 | 39 | 34 |
+
+## Technische Themenfelder
+
+Das betrifft dich direkt: Architektur, Konfiguration, Code, Zugriffe, Betrieb.
 
 <ul class="practice-index">
 <li><a href="/grundschutzpp/arch/"><span class="practice-id">ARCH</span> Architektur</a><p>Die Praktik Architektur definiert die grundlegende Struktur sowie die Sicherheitsprinzipien der IT-Infrastruktur und leitet daraus Anforderungen für einzelne IT-Komponenten ab – etwa für Anwendungen oder IT-Systeme. (63 Anforderungen)</p></li>
@@ -23,7 +63,7 @@ Das betrifft dich direkt — Architektur, Konfiguration, Code, Zugriffe, Betrieb
 <li><a href="/grundschutzpp/konf/"><span class="practice-id">KONF</span> Konfiguration</a><p>Die Praktik Konfiguration stellt sicher, dass IT-Komponenten – wie Anwendungen und IT-Systeme – gemäß den festgelegten Informationssicherheitsrichtlinien eingerichtet und kontinuierlich gepflegt werden, um Sicherheitslücken durch fehlerhafte oder unsichere Einstellungen zu vermeiden. (158 Anforderungen)</p></li>
 <li><a href="/grundschutzpp/dev/"><span class="practice-id">DEV</span> Entwicklung</a><p>Die Praktik Entwicklung stellt sicher, dass Sicherheitsanforderungen bereits von Beginn an in die Planungs- und Entwicklungsphase von IT-Systemen und Anwendungen integriert werden. (34 Anforderungen)</p></li>
 </ul>
-## Organisatorisch
+## Organisatorische Themenfelder
 
 Abläufe und Zuständigkeiten. Manches davon betrifft dich direkt, anderes eher indirekt (z. B. wenn ein Dienstleister Zugriff auf dein System bekommt).
 
@@ -38,3 +78,29 @@ Abläufe und Zuständigkeiten. Manches davon betrifft dich direkt, anderes eher 
 <li><a href="/grundschutzpp/not/"><span class="practice-id">NOT</span> Notfallplanung</a><p>Die Notfallplanung stellt sicher, dass bei schwerwiegenden Störungen oder Krisen schnell und koordiniert reagiert wird, um den Fortbestand kritischer Geschäftsprozesse und die Wiederherstellung der betroffenen Systeme zu gewährleisten. (40 Anforderungen)</p></li>
 </ul>
 Die Einteilung in technisch und organisatorisch ist die des BSI: die Spalte „Schwerpunkt“ in der [Tabelle der Praktiken](https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/blob/6f7bfa3b7ff1a1be406611f80140b5821605c6f9/documentation/namespaces/practices.csv). Die Reihenfolge ist die des BSI.
+
+## Festhalten, was du umgesetzt hast
+
+Der Katalog nennt zu vielen Anforderungen [Dokumente](/dokumente/), in denen die Ergebnisse stehen sollen, zum Beispiel ein Betriebskonzept oder eine Konfigurationshistorie. Für den Umsetzungsstand selbst legt der Standard 300-1 in Kapitel 4.3 fest, was je Maßnahme mindestens festzuhalten ist: die Anforderung, das Datum der Umsetzung oder Überprüfung und die dokumentierende oder prüfende Person. Erfolgt die Überprüfung automatisiert, sind das eingesetzte Werkzeug, der Zeitpunkt und das Ergebnis zu dokumentieren.
+
+Eine Vorlage dafür ist der [Export](/export/): Du wählst die Anforderungen, die für dich gelten, und lädst sie als Excel-Tabelle oder CSV, mit Spalten für Umsetzungsstatus, Verantwortliche und Frist.
+
+## Werkzeuge
+
+Alles, was dir hilft, die Anforderungen zu finden, zu verfolgen und in eigene Programme zu holen:
+
+- **[Suche im Katalog](/suche/):** jede Anforderung einzeln, mit Filtern nach Pflichtgrad, Praktik, Zielobjekt und Dokument.
+- **[Export](/export/):** Anforderungen als Excel, CSV oder Checkliste für Tickets und Wikis.
+- **Kurzlinks:** `grundschutz-docs.de/` plus ID führt direkt zur Anforderung, gedacht für Tickets und Wikis. Schreib Titel und Katalogstand dazu: Das BSI hat IDs schon neu vergeben.
+- **[Änderungsprotokoll](/aenderungen/) und [ID-Check](/id-check/):** was das BSI zwischen zwei Ständen geändert hat, auch als Feed. Im ID-Check fügst du die IDs ein, die du verfolgst, und siehst, welche sich seit einem Datum geändert haben.
+- **[Geprüfte Daten (catalog)](/daten/catalog/) und [Daten für Sprachmodelle](/daten/rag/):** der Katalog für eigene Programme. Verknüpfe Anforderungen über die UUID, nicht über die ID: IDs hat das BSI schon neu vergeben ([Befund](/befunde/vergleich-falsche-ziele-nach-neuvergabe/)).
+
+Ein Beispiel mit der Tabellen-Datei zum aktuellen Stand und `jq`: alle Anforderungen der Standardstufe für Webanwendungen, direkt zugeordnet oder geerbt.
+
+```sh
+jq -r '.anforderungen[]
+  | select(.stufe == "Standard-Sicherheitsstufe" and ((.zielobjekte + .unterkategorien) | index("Webanwendungen")))
+  | "\(.id)\t\(.pflichtgrad)\t\(.titel)"' grundschutzpp-katalog.json
+```
+
+Die Datei und ihre Felder beschreibt die Seite [Daten](/daten/).

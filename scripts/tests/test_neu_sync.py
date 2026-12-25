@@ -25,8 +25,8 @@ MONATE = {
     "September": 9, "Oktober": 10, "November": 11, "Dezember": 12,
     "January": 1, "February": 2, "March": 3, "May": 5, "June": 6, "July": 7, "October": 10, "December": 12,
 }
-# "**6. Dezember 2026**\" (deutsch) und "**6 December 2026**\" (englisch) stehen allein am Zeilenanfang.
-EINTRAG = re.compile(r"^\*\*(\d{1,2})\.? ([A-Za-zä]+) (\d{4})\*\*\\$", re.MULTILINE)
+# "**6. Dezember 2026**" (deutsch) und "**6 December 2026**" (englisch) stehen allein am Zeilenanfang; darunter je Meldung ein Aufzählungspunkt.
+EINTRAG = re.compile(r"^\*\*(\d{1,2})\.? ([A-Za-zä]+) (\d{4})\*\*\\?$", re.MULTILINE)
 UEBERSCHRIFT = re.compile(r"^(#{2,3}) ", re.MULTILINE)
 LINK = re.compile(r"\]\((/[^)#\s]*)")
 
@@ -124,8 +124,8 @@ class NeuImGleichschritt(unittest.TestCase):
         en = lies(EN)
         # eine Meldung ohne Link streichen
         zeilen = en.splitlines()
-        i = next(k for k, z in enumerate(zeilen) if EINTRAG.match(z) and k + 2 < len(zeilen) and zeilen[k + 2].strip())
-        ohne_meldung = "\n".join(zeilen[: i + 1] + zeilen[i + 2 :])
+        i = next(k for k, z in enumerate(zeilen) if EINTRAG.match(z) and k + 2 < len(zeilen) and zeilen[k + 2].startswith("- "))
+        ohne_meldung = "\n".join(zeilen[: i + 2] + zeilen[i + 3 :])
         self.assertNotEqual(eintraege(lies(DE)), eintraege(ohne_meldung))
         # einen Link in einen anderen Eintrag verschieben: Ziel bleibt auf der Seite, steht aber am falschen Datum
         de = lies(DE)
