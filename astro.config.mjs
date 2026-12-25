@@ -235,6 +235,7 @@ export default defineConfig({
 				Search: './src/components/Search.astro',
 				Head: './src/components/Head.astro',
 				LanguageSelect: './src/components/LanguageSelect.astro',
+				Sidebar: './src/components/Sidebar.astro',
 			},
 			social: [
 				{
@@ -325,7 +326,7 @@ export default defineConfig({
 							collapsed: true,
 							translations: { en: 'Methodology (BSI Standard 300-1)' },
 							items: [
-								{ label: 'Überblick', translations: { en: 'Overview' }, slug: 'methodik' },
+								{ label: 'Überblick', translations: { en: 'Overview' }, slug: 'methodik', attrs: { 'data-gruppenkopf': '' } },
 								{ label: 'Schritt 1: Erhebung und Planung', translations: { en: 'Step 1' }, slug: 'methodik/erhebung-und-planung' },
 								{ label: 'Schritt 2: Anforderungsanalyse', translations: { en: 'Step 2' }, slug: 'methodik/anforderungsanalyse' },
 								{ label: 'Schritt 3: Realisierung', translations: { en: 'Step 3' }, slug: 'methodik/realisierung' },

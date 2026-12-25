@@ -1,0 +1,227 @@
+---
+/**
+ * Liste der Seitenleiste, abgeleitet von Starlights SidebarSublist (0.43.3). Einziger Unterschied: eine Gruppe, deren
+ * erster Eintrag `data-gruppenkopf` trägt, zeigt diesen Link als ihre Beschriftung (siehe Sidebar.astro).
+ *
+ * Bedienung: Der Link und der Schalter sind getrennte Bedienelemente. Ein <a> in einem <summary> wäre verschachtelte
+ * Interaktion (axe: nested-interactive, für Screenreader ein Fehler). Deshalb liegt der Link neben dem <details> und
+ * wird per CSS über die Beschriftung gelegt; das <summary> trägt dieselbe Beschriftung unsichtbar (nur für die Höhe
+ * und den Zeilenumbruch) und einen eigenen Namen für Hilfstechnik. Ein Klick auf den Text führt zur Seite, ein Klick
+ * auf den Pfeil klappt auf und zu. Per Tastatur sind es zwei Haltepunkte: der Link, dann der Schalter (Enter oder
+ * Leertaste). Ist die Seite die aktuelle, trägt der Link aria-current="page".
+ */
+import { Icon, Badge } from '@astrojs/starlight/components';
+import SidebarRestorePoint from '@astrojs/starlight/components/SidebarRestorePoint.astro';
+
+interface Props {
+	sublist: any[];
+	nested?: boolean;
+}
+
+const { sublist, nested } = Astro.props;
+
+const hatAktuelle = (eintrag: any): boolean =>
+	eintrag.type === 'group' ? eintrag.entries.some(hatAktuelle) : Boolean(eintrag.isCurrent);
+
+/** Zerlegt "Methodik (BSI-Standard 300-1)" so, dass der Zusatz in Klammern nicht mitten im Wort umbricht. */
+const teile = (label: string) =>
+	label
+		.split(/(\([^)]*\))/)
+		.filter(Boolean)
+		.map((text) => ({ text, klammer: text.startsWith('(') }));
+
+/** Der Link, der die Gruppe selbst ist, oder undefined. */
+const gruppenkopf = (gruppe: any) => {
+	const erster = gruppe.entries[0];
+	return erster?.type === 'link' && erster.attrs && 'data-gruppenkopf' in erster.attrs ? erster : undefined;
+};
+---
+
+<ul class:list={{ 'top-level': !nested }}>
+	{
+		sublist.map((entry) => (
+			<li>
+				{entry.type === 'link' ? (
+					<a
+						href={entry.href}
+						aria-current={entry.isCurrent ? 'page' : undefined}
+						class:list={[{ large: !nested }, entry.attrs.class]}
+						{...entry.attrs}
+					>
+						<span>{entry.label}</span>
+						{entry.badge && <Badge variant={entry.badge.variant} class={entry.badge.class} text={entry.badge.text} />}
+					</a>
+				) : (
+					(() => {
+						const kopf = gruppenkopf(entry);
+						return (
+							<div class:list={{ gruppe: kopf, aktuell: kopf?.isCurrent }}>
+								{kopf && (
+									<a
+										href={kopf.href}
+										class="large gruppenlink"
+										aria-current={kopf.isCurrent ? 'page' : undefined}
+										data-pagefind-ignore
+									>
+										{teile(entry.label).map((t) => (t.klammer ? <span class="klammer">{t.text}</span> : t.text))}
+									</a>
+								)}
+								<details open={hatAktuelle(entry) || !entry.collapsed}>
+									<summary aria-label={kopf ? `${entry.label}: Untermenü ein- oder ausklappen` : undefined}>
+										<span class="group-label" style={kopf ? 'visibility:hidden' : undefined}>
+											<span class="large">
+												{kopf ? teile(entry.label).map((t) => (t.klammer ? <span class="klammer">{t.text}</span> : t.text)) : entry.label}
+											</span>
+											{entry.badge && (
+												<Badge variant={entry.badge.variant} class={entry.badge.class} text={entry.badge.text} />
+											)}
+										</span>
+										<Icon name="right-caret" class="caret" size="1.25rem" />
+									</summary>
+									<SidebarRestorePoint />
+									<Astro.self sublist={kopf ? entry.entries.slice(1) : entry.entries} nested />
+								</details>
+							</div>
+						);
+					})()
+				)}
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	@layer starlight.core {
+		ul {
+			--sl-sidebar-item-padding-inline: 0.5rem;
+			list-style: none;
+			padding: 0;
+		}
+
+		li {
+			overflow-wrap: anywhere;
+		}
+
+		ul ul li {
+			margin-inline-start: var(--sl-sidebar-item-padding-inline);
+			border-inline-start: 1px solid var(--sl-color-hairline-light);
+			padding-inline-start: var(--sl-sidebar-item-padding-inline);
+		}
+
+		.large {
+			font-size: var(--sl-text-lg);
+			font-weight: 600;
+			color: var(--sl-color-white);
+		}
+
+		.top-level > li + li {
+			margin-top: 0.75rem;
+		}
+
+		summary {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			padding: 0.2em var(--sl-sidebar-item-padding-inline);
+			line-height: 1.4;
+			cursor: pointer;
+			user-select: none;
+		}
+		summary::marker,
+		summary::-webkit-details-marker {
+			display: none;
+		}
+
+		.caret {
+			transition: transform 0.2s ease-in-out;
+			flex-shrink: 0;
+		}
+		:global([dir='rtl']) .caret {
+			transform: rotateZ(180deg);
+		}
+		[open] > summary .caret {
+			transform: rotateZ(90deg);
+		}
+
+		a {
+			display: block;
+			border-radius: 0.25rem;
+			text-decoration: none;
+			color: var(--sl-color-gray-2);
+			padding: 0.3em var(--sl-sidebar-item-padding-inline);
+			line-height: 1.4;
+		}
+
+		/* Der Link über der Gruppenbeschriftung. Er deckt die Beschriftung ab (links bis an den Pfeil) und bricht gleich
+		   um, weil das unsichtbare <summary> darunter denselben Text im selben Platz trägt. Rechts bleibt Raum für den
+		   Pfeil (1.25rem) und Innenabstand, zusammen 28 px, damit der Schalter mindestens 24 px breit bleibt. Auf der aktuellen Seite ist der Link fett; dann muss die unsichtbare Beschriftung es auch
+		   sein, sonst bricht sie anders um und die Zeile ist niedriger als der Link. */
+		.gruppe {
+			position: relative;
+		}
+		.gruppenlink {
+			position: absolute;
+			inset-block-start: 0;
+			inset-inline: 0 calc(1.25rem + var(--sl-sidebar-item-padding-inline));
+			z-index: 1;
+			padding: 0.2em var(--sl-sidebar-item-padding-inline);
+			line-height: 1.4;
+			color: var(--sl-color-white);
+			text-wrap: balance;
+		}
+		.klammer {
+			white-space: nowrap;
+		}
+		.group-label {
+			display: inline-flex;
+			align-items: center;
+			min-width: 0;
+		}
+
+		a:hover,
+		a:focus {
+			color: var(--sl-color-white);
+		}
+		.gruppenlink:hover {
+			text-decoration: underline;
+			text-underline-offset: 0.2em;
+		}
+		.gruppe > details > summary .group-label {
+			text-wrap: balance;
+			/* Platz für die Zielgröße des Schalters (WCAG 2.5.8, mindestens 24 px): Pfeil plus Innenabstand bleiben
+			   frei vom Link. Der Link endet entsprechend früher, damit beide gleich umbrechen. */
+			margin-inline-end: var(--sl-sidebar-item-padding-inline);
+		}
+
+		[aria-current='page'],
+		[aria-current='page']:hover,
+		[aria-current='page']:focus {
+			font-weight: 600;
+			color: var(--sl-color-text-invert);
+			background-color: var(--sl-color-text-accent);
+		}
+
+		a > *:not(:last-child),
+		.group-label > *:not(:last-child) {
+			margin-inline-end: 0.25em;
+		}
+
+		@media (min-width: 50rem) {
+			.top-level > li + li {
+				margin-top: 0.5rem;
+			}
+			.large {
+				font-size: var(--sl-text-base);
+			}
+			a {
+				font-size: var(--sl-text-sm);
+			}
+		}
+	}
+
+	/* Außerhalb der Ebene: custom.css (ohne Ebene) setzt .large auf Normalgewicht und würde eine Regel in der Ebene
+	   überstimmen. */
+	.gruppe.aktuell > details > summary .large {
+		font-weight: 600;
+	}
+</style>
