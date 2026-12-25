@@ -3582,7 +3582,7 @@ def render_devs_page(themenfelder, groups_by_id, catalog):
         "Such die Kategorie, die zu deinem System passt. Eine Kategorie bringt auch die Anforderungen der Kategorien über ihr mit, "
         "die Zahlen unten enthalten sie schon. Jede Anforderung zählt dabei einmal. "
         f"Dazu kommen {ohne_anzahl} Anforderungen ohne Zielobjektkategorie, die in jedes Anforderungspaket gehören, vor allem "
-        "Organisation und Management. Alle 39 Kategorien stehen unter [Zielobjekte](/zielobjekte/).\n\n"
+        f"Organisation und Management. Alle {len(TARGETS)} Kategorien stehen unter [Zielobjekte](/zielobjekte/).\n\n"
         "Die Stufe steht an jeder Anforderung. Welche Stufe für ein System gilt, hängt vom Schutzbedarf des Geschäftsprozesses ab, "
         "dem es dient; das erklärt die [Methodik](/methodik/).\n\n",
         tabellen,
@@ -6126,6 +6126,135 @@ def handwritten_catalog_facts(catalog, mapping_data, stats):
     }
 
 
+def methodik_beispiel_zahlen(mit, ohne, kategorien_je_anforderung, vorfahren):
+    """Zahlen zum erfundenen Beispiel "Tannenhof" (Seite Beispiel): je Asset die Anforderungen seiner Kategorie, getrennt
+    nach Sicherheitsstufe, dazu die Vereinigung ueber alle Assets (jede Anforderung nur einmal) und die Anforderungen
+    ohne Kategorie. Welche Assets es gibt, steht von Hand in src/lib/methodik-fakten.json (Feld "beispiel"); der Generator
+    zaehlt nur. Er sagt nicht, welche Stufe fuer welches Asset gilt (300-1, 3.4.2): beide Stufen stehen getrennt.
+    """
+    fakten = json.loads((Path(__file__).resolve().parent.parent / "src" / "lib" / "methodik-fakten.json").read_text(encoding="utf-8"))
+    stufe = lambda c: "erhoeht" if prop_value(c, "sec_level") == "erhöht" else "standard"  # noqa: E731
+    stufen_mit = [stufe(c) for c in mit]
+    zeilen, vereinigung = [], set()
+    for asset in fakten["beispiel"]["assets"]:
+        name = asset["kategorie"]
+        if name not in TARGETS:
+            raise SystemExit(f"methodik-zahlen: Beispiel nennt unbekannte Kategorie {name!r}")
+        ahnen = {name, *vorfahren(name)}
+        treffer = {i for i, ks in enumerate(kategorien_je_anforderung) if ks & ahnen}
+        vereinigung |= treffer
+        zeilen.append({"kategorie": name,
+                       "standard": sum(1 for i in treffer if stufen_mit[i] == "standard"),
+                       "erhoeht": sum(1 for i in treffer if stufen_mit[i] == "erhoeht")})
+    ohne_stufen = [stufe(c) for c in ohne]
+    ergebnis = {
+        "assets": zeilen,
+        "summe": {"standard": sum(z["standard"] for z in zeilen), "erhoeht": sum(z["erhoeht"] for z in zeilen)},
+        "vereinigung": {"standard": sum(1 for i in vereinigung if stufen_mit[i] == "standard"),
+                        "erhoeht": sum(1 for i in vereinigung if stufen_mit[i] == "erhoeht")},
+        "ohne_kategorie": {"standard": ohne_stufen.count("standard"), "erhoeht": ohne_stufen.count("erhoeht")},
+    }
+    if sum(ergebnis["vereinigung"].values()) != len(vereinigung):
+        raise SystemExit("methodik-zahlen: Beispiel, Vereinigung nicht nachvollziehbar")
+    return ergebnis
+
+
+def write_methodik_zahlen(catalog):
+    """Zahlen und Struktur fuer die Grafiken des Methodik-Bereichs: src/data/methodik-zahlen.json.
+
+    "paket": die Anforderungen in vier Gruppen (300-1, 3.4): Methodik-Anforderungen und Anforderungen ohne
+    Zielobjektkategorie gelten fuer jeden Informationsverbund, die mit Kategorie haengen an den Assets. Die
+    Gruppen muessen sich zur Gesamtzahl addieren, sonst bricht der Lauf ab (eine Zahl, die der Generator nicht
+    nachrechnen kann, wird nicht geschrieben).
+    "kategorien": je Zielobjektkategorie die direkt zugeordneten Anforderungen und die von den uebergeordneten
+    Kategorien geerbten (STM.2.1.4.1: ein Asset bekommt auch die Kategorien ueber seiner eigenen). "anwendbar" ist
+    die Summe, also was fuer ein Asset dieser Kategorie gilt.
+    """
+    controls = list(collect_controls(catalog))
+    praktik_von_id = praktik_je_anforderung(catalog)
+    mit = [c for c in controls if control_targets(c)]
+    ohne = [c for c in controls if not control_targets(c)]
+    gruppen = {
+        "methodik": sum(1 for c in ohne if praktik_von_id[c["id"]] in MANAGEMENT_CYCLE_IDS),
+        "risiko": sum(1 for c in ohne if praktik_von_id[c["id"]] in RISIKO_GROUPS),
+    }
+    gruppen["ohne_kategorie"] = len(ohne) - gruppen["methodik"] - gruppen["risiko"]
+    gruppen["mit_kategorie"] = len(mit)
+    if sum(gruppen.values()) != len(controls):
+        raise SystemExit(f"methodik-zahlen: die Gruppen ergeben {sum(gruppen.values())}, der Katalog hat {len(controls)}")
+
+    direkt = Counter(t for c in mit for t in set(control_targets(c)))
+    unbekannt = set(direkt) - set(TARGETS)
+    if unbekannt:
+        raise SystemExit(f"methodik-zahlen: Kategorien ohne Eintrag in der CSV des BSI: {sorted(unbekannt)}")
+
+    def vorfahren(name):
+        kette = []
+        while TARGETS[name]["parent"]:
+            name = TARGETS[name]["parent"]
+            kette.append(name)
+        return kette
+
+    # Je Anforderung die Menge ihrer Kategorien. Eine Anforderung gilt fuer eine Kategorie, wenn eine davon auf der
+    # Kategorie oder darueber liegt; mit Mengen statt Summen zaehlt sie nur einmal, auch wenn sie einer Kategorie
+    # und ihrer Elternkategorie zugleich zugeordnet ist (300-1, 3.4: jede Anforderung nur einmal im Paket).
+    kategorien_je_anforderung = [set(control_targets(c)) for c in mit]
+    kategorien = []
+    for name, info in TARGETS.items():
+        ahnen = {name, *vorfahren(name)}
+        anwendbar = sum(1 for ks in kategorien_je_anforderung if ks & ahnen)
+        kategorien.append({
+            "name": name,
+            "eltern": info["parent"],
+            "ebene": len(vorfahren(name)) + 1,
+            "direkt": direkt[name],
+            "geerbt": anwendbar - direkt[name],
+            "anwendbar": anwendbar,
+        })
+    beispiel = methodik_beispiel_zahlen(mit, ohne, kategorien_je_anforderung, vorfahren)
+    verben = Counter(part_prop_value(c, "statement", "modal_verb") for c in controls)
+    if set(verben) != {"MUSS", "SOLLTE", "KANN"} or sum(verben.values()) != len(controls):
+        raise SystemExit(f"methodik-zahlen: Modalverben unerwartet: {dict(verben)}")
+    # Modalverb je Sicherheitsniveau (300-1, 3.4.2: "erhoeht" traegt KANN). Zweiter Weg: die Summe ueber alle Paare
+    # muss die Gesamtzahl ergeben, und je Modalverb muss sie zur obigen Zaehlung passen.
+    niveau = Counter((part_prop_value(c, "statement", "modal_verb"), prop_value(c, "sec_level")) for c in controls)
+    if sum(niveau.values()) != len(controls) or any(
+        sum(n for (v, _), n in niveau.items() if v == verb) != verben[verb] for verb in verben
+    ):
+        raise SystemExit(f"methodik-zahlen: Modalverb und Sicherheitsniveau ergeben nicht die Gesamtzahl: {dict(niveau)}")
+    # Die Seite zeigt genau diese vier Zeilen (Anforderungsanalyse). Kaeme ein weiteres Paar dazu, fehlte es dort still.
+    erwartet = {("MUSS", "normal-SdT"), ("SOLLTE", "normal-SdT"), ("SOLLTE", "erhöht"), ("KANN", "erhöht")}
+    if set(niveau) != erwartet:
+        raise SystemExit(f"methodik-zahlen: andere Paare aus Modalverb und Sicherheitsniveau als die vier der Seite: {dict(niveau)}")
+    niveaus = {}
+    for (verb, stufe), n in sorted(niveau.items()):
+        niveaus.setdefault(verb, {})[stufe] = n
+    sollte_erhoeht = sorted(
+        c["id"] for c in controls
+        if part_prop_value(c, "statement", "modal_verb") == "SOLLTE" and prop_value(c, "sec_level") == "erhöht"
+    )
+    if len(sollte_erhoeht) != niveau[("SOLLTE", "erhöht")]:
+        raise SystemExit("methodik-zahlen: Liste der SOLLTE mit Niveau erhoeht passt nicht zur Zaehlung")
+    wurzeln = [n for n, info in TARGETS.items() if not info["parent"]]
+    daten = {
+        "stand": catalog["metadata"]["last-modified"][:10],
+        "gesamt": len(controls),
+        "modalverben": {"MUSS": verben["MUSS"], "SOLLTE": verben["SOLLTE"], "KANN": verben["KANN"]},
+        "niveaus": niveaus,
+        "sollte_erhoeht": sollte_erhoeht,
+        "zielobjektkategorien": {
+            "anzahl": len(TARGETS),
+            "wurzelknoten": len(wurzeln),
+            "ebenen": max(len(vorfahren(n)) + 1 for n in TARGETS),
+        },
+        "paket": gruppen,
+        "kategorien": kategorien,
+        "beispiel": beispiel,
+    }
+    (DATA_OUT_DIR / "methodik-zahlen.json").write_text(json.dumps(daten, indent="\t", ensure_ascii=False) + "\n")
+    return daten
+
+
 def changelog_facts():
     """Zahlen zum Stand vom 2026-11-23 (93fbe83) aus changelog.json, fuer den Befund zum Aenderungsprotokoll. Der
     Eintrag aendert sich nicht mehr; die Pruefung haelt den Befund an der Datei fest, falls sie neu berechnet wird.
@@ -6157,17 +6286,10 @@ def changelog_facts():
 def handwritten_claims(f):
     """(Datei, Muster, erwartete Gruppen): was die Seiten ueber den Katalog behaupten."""
     de = lambda n: _tausender(n, ".")
-    en = lambda n: _tausender(n, ",")
     wd = lambda n: _ZAHLWORT["de"][n]
     we = lambda n: _ZAHLWORT["en"][n]
     s = str
     return [
-        # methodik.mdx
-        ("methodik.mdx", r"Anhang 1 des Standards definiert (\d+) davon", [s(f["kategorien"])]),
-        ("methodik.mdx", r"Hierarchie aus (\w+) Wurzelknoten und (\w+) Ebenen", [wd(f["wurzelknoten"]), wd(f["ebenen"])]),
-        ("methodik.mdx", r"Im Katalog sind das \*\*(\d+)\*\* Anforderungen", [s(f["methodik"])]),
-        ("methodik.mdx", r"Im Katalog sind das \*\*(\d+)\*\*\.", [s(f["ohne_kategorie_praktiken"])]),
-        ("methodik.mdx", r"Sie stehen in den Methodik-Praktiken \(([A-Z, ]+)\)", [f["methodik_liste"]]),
         # Bis 2026-12-18 ohne Eintrag, deshalb stand dort noch "962 von 1.001" (Fund beim Update auf den 18.12.).
         ("befunde/dokumenttypen-katalog-und-csv.mdx", r"bei (\d+) von ([\d.]+) auch, in welchem Dokument",
          [s(f["mit_dokument"]), de(f["gesamt"])]),
@@ -6175,36 +6297,6 @@ def handwritten_claims(f):
         ("befunde/dokumenttypen-katalog-und-csv.mdx", r"description: Der Anwenderkatalog nennt bei ([\d.]+) Anforderungen ein Dokument\. Bei (\d+) davon",
          [de(f["mit_dokument"]), s(f["dokument_unbekannt"])]),
         # Die Aussage gilt nur, wenn wirklich alle Anforderungen des Risikomanagements keine Kategorie tragen.
-        ("methodik.mdx", r"Alle \*\*(\d+)\*\* haben keine Zielobjektkategorie",
-         [s(f["risiko"]) if f["risiko"] == f["risiko_ohne_kategorie"] else "nicht alle"]),
-        ("methodik.mdx", r"tragen \*\*(\d+)\*\* Anforderungen die Kategorie", [s(f["mit_kategorie"])]),
-        ("methodik.mdx", r"ergibt das die ([\d.]+) Anforderungen", [de(f["gesamt"])]),
-        ("methodik.mdx", r"\(Stand (\d\d\.\d\d\.\d{4}), ([\d.]+) Anforderungen\)", [_DatumBis(f["stand_iso"], _iso_aus_de), de(f["gesamt"])]),
-        ("methodik.mdx", r"\| MUSS \| (\d+) \| normal-SdT \|", [s(f["muss_normal"])]),
-        ("methodik.mdx", r"\| SOLLTE \| (\d+) \| normal-SdT \|", [s(f["sollte_normal"])]),
-        ("methodik.mdx", r"\| SOLLTE \| (\d+) \| erhöht \|", [s(f["sollte_erhoeht"])]),
-        ("methodik.mdx", r"\| KANN \| (\d+) \| erhöht \|", [s(f["kann_erhoeht"])]),
-        ("methodik.mdx", r"tragen (\d+) von ([\d.]+) Anforderungen solche Angaben, insgesamt (\d+) verschiedene",
-         [s(f["mit_gefaehrdungen"]), de(f["gesamt"]), s(f["gefaehrdungen_verschieden"])]),
-        ("methodik.mdx", r"alle (\d+) Kategorien kommen vor", [f["kategorien_alle_genutzt"]]),
-        # en/methodik.mdx
-        ("en/methodik.mdx", r"Annex 1 of the standard defines (\d+) of them", [s(f["kategorien"])]),
-        ("en/methodik.mdx", r"hierarchy of (\w+) root nodes and (\w+) levels", [we(f["wurzelknoten"]), we(f["ebenen"])]),
-        ("en/methodik.mdx", r"In the catalog that is \*\*(\d+)\*\* requirements", [s(f["methodik"])]),
-        ("en/methodik.mdx", r"In the catalog that is \*\*(\d+)\*\*\.", [s(f["ohne_kategorie_praktiken"])]),
-        ("en/methodik.mdx", r"They sit in the methodology practices \(([A-Z, ]+)\)", [f["methodik_liste"]]),
-        ("en/methodik.mdx", r"All \*\*(\d+)\*\* have no target object category",
-         [s(f["risiko"]) if f["risiko"] == f["risiko_ohne_kategorie"] else "not all"]),
-        ("en/methodik.mdx", r"In the catalog, \*\*(\d+)\*\* requirements carry", [s(f["mit_kategorie"])]),
-        ("en/methodik.mdx", r"that makes the ([\d,]+) requirements", [en(f["gesamt"])]),
-        ("en/methodik.mdx", r"\(version (\d+ \w+ \d{4}), ([\d,]+) requirements\)", [_DatumBis(f["stand_iso"], _iso_aus_en), en(f["gesamt"])]),
-        ("en/methodik.mdx", r"\| MUSS \(must\) \| (\d+) \| normal-SdT \|", [s(f["muss_normal"])]),
-        ("en/methodik.mdx", r"\| SOLLTE \(should\) \| (\d+) \| normal-SdT \|", [s(f["sollte_normal"])]),
-        ("en/methodik.mdx", r"\| SOLLTE \(should\) \| (\d+) \| erhöht", [s(f["sollte_erhoeht"])]),
-        ("en/methodik.mdx", r"\| KANN \(may\) \| (\d+) \| erhöht", [s(f["kann_erhoeht"])]),
-        ("en/methodik.mdx", r"In the catalog, (\d+) of ([\d,]+) requirements carry such data, covering (\d+) distinct",
-         [s(f["mit_gefaehrdungen"]), en(f["gesamt"]), s(f["gefaehrdungen_verschieden"])]),
-        ("en/methodik.mdx", r"all (\d+) categories occur", [f["kategorien_alle_genutzt"]]),
         # daten/rag.mdx
         ("daten/rag.mdx", r"mit allen (\d+) Anforderungen", [s(f["gesamt"])]),
         ("daten/rag.mdx", r"Bei (\d+) Anforderungen in (\d+) Praktiken", [s(f["gesamt"]), s(f["praktiken"])]),
@@ -6725,6 +6817,7 @@ def main():
         catalog, control_index, by_baustein, all_mappings, params_by_id, baustein_links
     )
     write_status_data()
+    write_methodik_zahlen(catalog)
     write_bausteine_data(by_baustein, baustein_links)
     write_alte_anforderungen(all_mappings)
     changelog_stats = update_changelog(CATALOG_FILE, basethreats_by_id)

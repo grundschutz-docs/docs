@@ -1,0 +1,73 @@
+---
+title: "Nicht erfüllte Anforderungen: MUSS, SOLLTE, KANN"
+description: "Was Kapitel 4.1 des Standards zu nicht erfüllten Anforderungen sagt: Status, nicht anwendbar, Vorgehen nach KANN, SOLLTE und MUSS."
+---
+
+import MethodikKopf from '../../../components/MethodikKopf.astro';
+import MethodikNichterfuellung from '../../../components/MethodikNichterfuellung.astro';
+
+<MethodikKopf seite="nichterfuellung" />
+
+Diese Seite gehört zu [Schritt 3, der Realisierung](/methodik/realisierung/). Sie behandelt die Kapitel 4.1.1 und 4.1.2 des Standards: Was gilt, wenn eine Anforderung deines Pakets nicht erfüllt ist? Nach Kapitel 4.1.2 richtet sich das Vorgehen nach dem Modalverb. Modalverb nennen wir das Wort, das die Verbindlichkeit angibt: MUSS, SOLLTE oder KANN. Fachwörter erklären wir im Text. Diese Erklärungen sind unsere, soweit der Standard sie nicht selbst gibt. Wie der Standard die übrigen Begriffe verwendet, erklärt das [Glossar](/methodik/glossar/).
+
+## Zuerst ermittelst du den Status: erfüllt, nicht erfüllt oder nicht anwendbar
+
+Für jede Anforderung des Pakets musst du den aktuellen Umsetzungsstatus vollständig überprüfen. Er kann „erfüllt“, „nicht erfüllt“ oder „nicht anwendbar“ lauten (4.1.1). Kapitel 4.1 nennt dazu ein Verfahren: Die Ermittlung sollte strukturiert erfolgen, damit alle Anforderungen konsistent bewertet werden. Mögliche Prüfverfahren reichen von Interviews und Dokumentenprüfungen bis zu automatisierten Konfigurationsprüfungen und technischen Scans (4.1).
+
+„Nicht anwendbar“ kann eine Anforderung sein, wenn sie funktional nicht erfüllt werden kann oder wenn die Komponente, auf die sie sich bezieht, im Informationsverbund nicht existiert. Für jede nicht anwendbare Anforderung musst du eine Begründung dokumentieren (4.1.1).
+
+Kapitel 4.1.1 ordnet „nicht anwendbar“ keinem Modalverb zu und lässt damit offen, ob das nur für SOLLTE- und KANN-Anforderungen gilt oder auch für MUSS-Anforderungen. Wir entscheiden das hier nicht. Unser Rat: Halte die Begründung so fest, dass ein Dritter sie nachvollziehen kann, und kläre die Frage zu MUSS-Anforderungen, bevor du eine als nicht anwendbar einstufst.
+
+## Nach Kapitel 4.1.2 richtet sich das Vorgehen bei Nichterfüllung nach dem Modalverb
+
+Nach der Ermittlung prüfst du zunächst die Anforderungen mit dem Sicherheitsniveau normal-SdT. Für jede betrachtete Anforderung dokumentierst du den Umsetzungsstatus. Ist eine Anforderung nicht erfüllt, richtet sich das weitere Vorgehen nach ihrem Modalverb (4.1.2). SdT steht für Stand der Technik. Der Standard löst die Abkürzung nicht auf; Anhang 4 spricht vom Sicherheitsniveau Stand der Technik. Das Sicherheitsniveau erklärt das [Glossar](/methodik/glossar/).
+
+Die Zeichnung zeigt den Weg von der nicht erfüllten Anforderung zu dem, was Kapitel 4.1.2 je Modalverb vorsieht.
+
+<MethodikNichterfuellung />
+
+Kapitel 4.1.2 nennt eine Reihenfolge: Du prüfst zunächst die Anforderungen mit dem Niveau normal-SdT. Welche Anforderungen danach folgen, sagt das Kapitel nicht, und zum Niveau „erhöht“ äußert es sich nicht.
+
+Nach Kapitel 3.4.2 tragen die Anforderungen des Niveaus „erhöht“ das Modalverb KANN und sind optional. Sie können für die Risikobetrachtung herangezogen werden, um weitere Maßnahmen zu finden, beispielsweise bei einem erhöhten Risiko. Ob sie zusätzlich zu normal-SdT gelten oder an dessen Stelle treten, sagt Kapitel 3.4.2 nicht eindeutig.
+
+## Bei KANN ist die Berücksichtigung nicht zwingend, bei SOLLTE folgt eine Einordnung, bei MUSS folgen Maßnahmen
+
+### Eine KANN-Anforderung musst du nicht unbedingt berücksichtigen
+
+KANN-Anforderungen müssen nach 4.1.2 nicht unbedingt berücksichtigt werden; ihre Umsetzung ist optional. Daraus folgt in unserer Lesart, dass du eine KANN-Anforderung dennoch berücksichtigen darfst.
+
+### Jede nicht erfüllte SOLLTE-Anforderung ordnest du als temporär oder dauerhaft ein
+
+Du musst die Nichterfüllung einer SOLLTE-Anforderung als temporär oder dauerhaft einordnen (4.1.2). Die Risikobetrachtung umfasst Risikoidentifikation, Risikobewertung und Risikobehandlung (4.2).
+
+Temporär ist die Nichterfüllung, wenn die Anforderung derzeit noch nicht erfüllt ist, ihre Erfüllung aber vorgesehen ist und zu einem absehbaren späteren Zeitpunkt erfolgen soll. Du musst sie mit einer stichhaltigen Begründung dokumentieren. Sie löst keine Risikobetrachtung aus (4.1.2). Eine Frist, bis zu der der spätere Zeitpunkt eintreten muss, nennt Kapitel 4.1.2 nicht.
+
+Dauerhaft ist die Nichterfüllung nach Kapitel 4.1.2, wenn die Anforderung auf absehbare Zeit oder endgültig nicht erfüllt wird. Dann musst du eine Risikobetrachtung durchführen. Dabei identifizierst und bewertest du die Risiken, die sich aus der Nichterfüllung ergeben. Die Risiken, die nach der Risikobehandlung verbleiben, heißen Restrisiken. Du legst sie der Institutionsleitung zur Freigabe vor (4.1.2).
+
+Für die Risikobetrachtung verweist Kapitel 4.1.2 auf Anhang 3, Mindestkriterium 34. Mindestkriterien sind die verbindlichen Vorgaben, die das gewählte Verfahren der Risikobetrachtung erfüllen muss (2.11). Kriterium 34 beschreibt die dauerhafte Nichterfüllung bei einer anwendbaren SOLLTE-Anforderung. Für die Freigabe der Restrisiken verweist Kapitel 4.1.2 auf Mindestkriterium 30. Wie die Risikobetrachtung abläuft, steht auf der Seite [Risikobetrachtung](/methodik/risikobetrachtung/).
+
+### MUSS-Anforderungen sind verpflichtend
+
+Für nicht erfüllte MUSS-Anforderungen musst du Maßnahmen zu ihrer Erfüllung festlegen. Eine Risikobetrachtung kann die Erfüllung nicht ersetzen. Eine Ausnahmegenehmigung oder Risikoakzeptanz ist nicht möglich (4.1.2).
+
+### Anhang 3 nennt Risikoakzeptanz (Kriterium 23) und Ausnahmegenehmigung (Kriterium 27)
+
+Anhang 3 enthält die Mindestkriterien für die Risikobetrachtung. Kriterium 23 verlangt, für jedes zu behandelnde Risiko eine Behandlungsoption festzulegen. Risikoakzeptanz ist eine der vier Optionen, neben Risikoreduktion, Risikovermeidung und Risikotransfer. Der Standard definiert den Begriff nicht.
+
+Kriterium 27 betrifft ein Risiko, das die Risikoakzeptanzkriterien nicht erfüllt und das nicht weiter behandelt werden soll. Nach den Kriterien 8 und 22 sind Risikoakzeptanzkriterien die festgelegten Kriterien, mit denen jedes Risiko abgeglichen wird. Ein solches Risiko muss die Institutionsleitung autorisieren. Die Überschrift des Kriteriums nennt das Ausnahmegenehmigung. Kriterium 28 spricht von temporärer Risikoakzeptanz, Kriterium 29 von akzeptierten Risiken.
+
+Kapitel 4.1.2 sagt für nicht erfüllte MUSS-Anforderungen, eine Ausnahmegenehmigung oder Risikoakzeptanz sei nicht möglich. Kapitel 4.1.2 verweist nicht auf die Kriterien 23 und 27, und diese verweisen nicht auf 4.1.2. Der Hinweis zu Kriterium 27 nennt Kriterium 30, auf das Kapitel 4.1.2 verweist. Wir ordnen sie einander nicht zu.
+
+## Häufen sich dauerhafte Nichterfüllungen von SOLLTE-Anforderungen, kann nach Kapitel 4.1.2 der Stand der Technik insgesamt verfehlt werden
+
+Nach Kapitel 4.1.2 ist die dauerhafte Nichterfüllung die Ausnahme. Häufen sich dauerhafte Nichterfüllungen von SOLLTE-Anforderungen, kann dies dazu führen, dass der Stand der Technik insgesamt nicht erreicht wird. Im Rahmen einer Zertifizierung könnte eine erhebliche Abweichung festgestellt werden (4.1.2). Kapitel 4.1.2 nennt keine Zahl und keinen Anteil, ab dem eine Häufung vorliegt. Unser Rat: Halte fest, wie viele SOLLTE-Anforderungen du als dauerhaft nicht erfüllt eingeordnet hast. Lege fest, wann du diese Summe neu bewertest.
+
+## Stolpersteine
+
+**UMS.1.1 nennt den Status „nicht anwendbar“ nicht.** UMS.1.1 sagt, der Umsetzungsstatus könne „grundsätzlich nur“ „umgesetzt“ oder „nicht umgesetzt“ sein. Kapitel 4.1.1 des Standards nennt drei Werte. Den Stand dazu und die Antwort auf unsere Anfrage findest du im [Befund](/befunde/umsetzungsstatus-und-herabstufung-katalog-und-standard/) und im Stolperstein auf der Seite [Realisierung](/methodik/realisierung/).
+
+## Im Standard und im Katalog
+
+Im Standard behandeln die Kapitel 4.1 (Verfahren zur Ermittlung), 4.1.1 (Ermittlung des Umsetzungsstatus) und 4.1.2 (Bewertung fehlender Umsetzungen) diese Seite. Hinzu kommen 2.11 (Initiierung der Risikobetrachtung), 4.2 (Durchführung der Risikobetrachtung), 3.4.2 (Sicherheitsniveau „erhöht“) und Anhang 3 mit den Mindestkriterien 8, 22, 23, 27 bis 30 und 34 und Anhang 4 mit dem Sicherheitsniveau Stand der Technik. Die Zeichnung auf dieser Seite ist unsere eigene.
+
+Der Katalog gliedert seine Anforderungen thematisch in Praktiken (Kapitel 3, Einleitung). Zu diesem Schritt gehört die Praktik [UMS](/grundschutzpp/ums/): [UMS.1.1](/grundschutzpp/ums/#UMS.1.1) zur Ermittlung des Umsetzungsstatus, [UMS.1.2](/grundschutzpp/ums/#UMS.1.2) zur Bewertung des Restrisikos sowie [UMS.5.1](/grundschutzpp/ums/#UMS.5.1) und [UMS.5.2](/grundschutzpp/ums/#UMS.5.2) zur Autorisierung und Dokumentation von Ausnahmen. UMS.5.1 spricht dabei von Ausnahmegenehmigungen für Verpflichtungen bei Zielkonflikten. Die Zuordnung zu dieser Seite ist unsere; Kapitel 4.1 nennt sie nicht.

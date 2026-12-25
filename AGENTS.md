@@ -10,7 +10,7 @@ fails the build when committed files differ from the generator output:
 - `src/content/docs/` `grundschutzpp/`, `en/grundschutzpp/` (the English timeline), `rollen/`, `vergleich/`, `zielobjekte/`, `dokumente/`, `gefaehrdungen/`
 - `src/data/*.json`, `public/downloads/`
 
-Change the generator, then run it and commit both. Hand-written pages (`impressum.mdx`, `methodik.mdx`, `befunde/`, ...)
+Change the generator, then run it and commit both. Hand-written pages (`impressum.mdx`, `methodik/`, `befunde/`, ...)
 are edited directly. Shortened meta descriptions live in `DESCRIPTION_OVERRIDES` in the generator.
 
 The BSI's data comes only from a state released by `grundschutz-docs/catalog` (its ADR 0005 and 0006; here ADR 0022):
@@ -25,6 +25,9 @@ run pass.
 
 Figures about the catalog come from the generator. A figure typed into a hand-written page needs an entry in
 `handwritten_claims()` in the generator; without one nothing checks it. `test_handwritten_numbers.py` tests that check.
+The methodology pages (`methodik/`) take the other way: they type no catalog figure but read it from
+`src/data/methodik-zahlen.json` (generator, with a second-path count in `test_methodik_zahlen.py`) or from a component.
+Do not type a catalog figure into those pages; extend the JSON and its test instead.
 Legal and BSI statements need a primary source (BSIG, BSI FAQ, EU text); the BSI standard 300-1 is under the BSI terms
 of use, not under CC BY-SA (see the licence line in `Footer.astro`).
 

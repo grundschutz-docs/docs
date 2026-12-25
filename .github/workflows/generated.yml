@@ -86,6 +86,7 @@ jobs:
           python3 -B scripts/tests/test_umnummerierung.py
           python3 -B scripts/tests/test_katalog_json.py
           python3 -B scripts/tests/test_katalog_schema.py
+          python3 -B scripts/tests/test_methodik_zahlen.py
 
       # git status, not only git diff: a file the generator creates but nobody
       # committed is an untracked file, which diff does not see. The checkout of

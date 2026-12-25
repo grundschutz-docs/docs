@@ -1,0 +1,872 @@
+{
+	"_hinweis": "Von Hand gepflegt (nicht vom Generator). Jede Tatsache steht hier einmal; Seiten, Spickzettel und Grafiken zeigen sie nur an. test_methodik_bereich.py prueft, dass jedes Kapitel im Standard existiert.",
+	"entwurf": false,
+	"basis": "/methodik/",
+	"abbildung6": {
+		"quelle": "300-1, Abbildung 6 (Seite 16): Legende „Alle: 39 | Wurzelknoten: 7 | Ebenen der Hierarchie: 4“, am PDF gelesen am 25.12.2026",
+		"anzahl": 39,
+		"wurzelknoten": 7,
+		"ebenen": 4
+	},
+	"standard": {
+		"titel": "BSI-Standard 300-1 „Methodik Grundschutz++“",
+		"version": "1.0",
+		"stand": "20.10.2026",
+		"url": "https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/BSI_Standards/standard_300-1.pdf?__blob=publicationFile",
+		"kapitel": [
+			"1",
+			"2",
+			"2.1",
+			"2.1.1",
+			"2.1.2",
+			"2.2",
+			"2.3",
+			"2.4",
+			"2.5",
+			"2.6",
+			"2.7",
+			"2.8",
+			"2.9",
+			"2.10",
+			"2.11",
+			"3",
+			"3.1",
+			"3.2",
+			"3.3",
+			"3.4",
+			"3.4.1",
+			"3.4.2",
+			"3.4.3",
+			"3.5",
+			"4",
+			"4.1",
+			"4.1.1",
+			"4.1.2",
+			"4.2",
+			"4.2.1",
+			"4.2.2",
+			"4.2.3",
+			"4.3",
+			"4.4",
+			"4.5",
+			"5",
+			"5.1",
+			"5.2",
+			"5.2.1",
+			"5.2.2",
+			"5.3",
+			"5.4",
+			"5.5",
+			"6",
+			"6.1",
+			"6.2",
+			"6.3",
+			"6.4",
+			"Anhang 1",
+			"Anhang 2",
+			"Anhang 3",
+			"Anhang 4"
+		]
+	},
+	"schritte": [
+		{
+			"nr": 1,
+			"titel": "Erhebung und Planung",
+			"pdca": "Plan",
+			"kapitel": "2",
+			"praktiken": [
+				"GC"
+			],
+			"seite": "erhebung-und-planung"
+		},
+		{
+			"nr": 2,
+			"titel": "Anforderungsanalyse",
+			"pdca": "Plan",
+			"kapitel": "3",
+			"praktiken": [
+				"STM"
+			],
+			"seite": "anforderungsanalyse"
+		},
+		{
+			"nr": 3,
+			"titel": "Realisierung",
+			"pdca": "Do",
+			"kapitel": "4",
+			"praktiken": [
+				"UMS",
+				"RRM",
+				"RBT"
+			],
+			"seite": "realisierung"
+		},
+		{
+			"nr": 4,
+			"titel": "Überwachung",
+			"pdca": "Check",
+			"kapitel": "5",
+			"praktiken": [
+				"PERF"
+			],
+			"seite": "ueberwachung-und-verbesserung"
+		},
+		{
+			"nr": 5,
+			"titel": "Kontinuierliche Verbesserung",
+			"pdca": "Act",
+			"kapitel": "6",
+			"praktiken": [
+				"VRB"
+			],
+			"seite": "ueberwachung-und-verbesserung"
+		}
+	],
+	"seiten": [
+		{
+			"slug": "",
+			"titel": "Überblick",
+			"art": "hub",
+			"kapitel": [
+				"1"
+			]
+		},
+		{
+			"slug": "erhebung-und-planung",
+			"titel": "Schritt 1: Erhebung und Planung",
+			"art": "schritt",
+			"schritte": [
+				1
+			],
+			"kapitel": [
+				"2"
+			]
+		},
+		{
+			"slug": "anforderungsanalyse",
+			"titel": "Schritt 2: Anforderungsanalyse",
+			"art": "schritt",
+			"schritte": [
+				2
+			],
+			"kapitel": [
+				"3"
+			]
+		},
+		{
+			"slug": "realisierung",
+			"titel": "Schritt 3: Realisierung",
+			"art": "schritt",
+			"schritte": [
+				3
+			],
+			"kapitel": [
+				"4"
+			]
+		},
+		{
+			"slug": "ueberwachung-und-verbesserung",
+			"titel": "Schritt 4 und 5: Überwachung und Verbesserung",
+			"art": "schritt",
+			"schritte": [
+				4,
+				5
+			],
+			"kapitel": [
+				"5",
+				"6"
+			]
+		},
+		{
+			"slug": "risikobetrachtung",
+			"titel": "Risikobetrachtung: wann und wie",
+			"art": "thema",
+			"kapitel": [
+				"2.11",
+				"4.2",
+				"Anhang 3",
+				"Anhang 4"
+			]
+		},
+		{
+			"slug": "nichterfuellung",
+			"titel": "Nicht erfüllte Anforderungen: MUSS, SOLLTE, KANN",
+			"art": "thema",
+			"kapitel": [
+				"4.1",
+				"4.1.1",
+				"4.1.2"
+			]
+		},
+		{
+			"slug": "geschaeftsprozesse",
+			"titel": "Geschäftsprozesse erfassen und dokumentieren",
+			"art": "thema",
+			"kapitel": [
+				"2.5",
+				"Anhang 2"
+			]
+		},
+		{
+			"slug": "beispiel",
+			"titel": "Ein durchgehendes Beispiel",
+			"art": "beispiel",
+			"kapitel": [
+				"2",
+				"3",
+				"4",
+				"5",
+				"6"
+			]
+		},
+		{
+			"slug": "glossar",
+			"titel": "Glossar",
+			"art": "werkzeug",
+			"kapitel": []
+		},
+		{
+			"slug": "zeichnungen",
+			"titel": "Alle Zeichnungen",
+			"art": "werkzeug",
+			"kapitel": []
+		},
+		{
+			"slug": "spickzettel",
+			"titel": "Spickzettel zum Ausdrucken",
+			"art": "werkzeug",
+			"kapitel": []
+		}
+	],
+	"begriffe": [
+		{
+			"id": "geschaeftsprozess",
+			"begriff": "Geschäftsprozess",
+			"kapitel": "Anhang 2",
+			"text": "Ein Ablauf, der wesentlich, zielgerichtet und wiederkehrend ist und zum Auftrag der Institution beiträgt. Er führt zu einem nachvollziehbaren Ergebnis und besteht aus mehreren sachlich zusammenhängenden Tätigkeiten. Eine einzelne Tätigkeit ist für sich genommen kein Geschäftsprozess."
+		},
+		{
+			"id": "zielobjektkategorie",
+			"begriff": "Zielobjektkategorie",
+			"kapitel": "3.4.2",
+			"text": "Eine standardisierte Klasse für Assets, etwa „Webserver“ oder „Serverräume“. Jede Kategorie hat eine Definition (Anhang 1) und steht in einer Hierarchie. Aus der Zuordnung der Assets zu den Kategorien ergeben sich die anzuwendenden Anforderungen.",
+			"siehe": [
+				"elternknoten"
+			]
+		},
+		{
+			"id": "elternknoten",
+			"begriff": "Elternknoten, Kindknoten",
+			"kapitel": "3.4.2",
+			"text": "Die in der Hierarchie höheren Zielobjektkategorien heißen Elternknoten, die ihnen untergeordneten Kindknoten. Ein Asset bekommt auch die Kategorien über der eigenen zugeordnet. Die Anforderungen der obersten Stufe haben laut Standard meist konzeptionellen Charakter.",
+			"siehe": [
+				"zielobjektkategorie"
+			]
+		},
+		{
+			"id": "anforderungspaket",
+			"begriff": "Anforderungspaket",
+			"kapitel": "3.4",
+			"text": "Die Anforderungen des ISMS, die für den betrachteten Informationsverbund mit seinen Geschäftsprozessen und Assets relevant sind. Es ist die Ausgangslage für Schritt 3 (Realisierung) und kann um weitere Anforderungen ergänzt werden."
+		},
+		{
+			"id": "sicherheitsniveau",
+			"begriff": "Sicherheitsniveau",
+			"kapitel": "3.4.2",
+			"text": "Der Standard nennt zwei Sicherheitsniveaus: „normal-SdT“ (SdT steht für Stand der Technik) und „erhöht“. Jede Anforderung trägt eines davon. Anforderungen des Niveaus „erhöht“ enthalten das Modalverb KANN und sind optional. Bei hohem Schutzbedarf eines Geschäftsprozesses ist eine Risikobetrachtung erforderlich (Kapitel 2.6 und 2.11, Anhang 3 Kriterium 32). Ob „erhöht“ zusätzlich oder stattdessen zu „normal-SdT“ gilt, lässt Kapitel 3.4.2 offen."
+		},
+		{
+			"id": "parameter",
+			"begriff": "Parameter",
+			"kapitel": "3.5",
+			"text": "Variabel gestaltbare Stellen in einer Anforderung, zum Beispiel „regelmäßig“. Sie zeigen Spielräume auf und lassen sich automatisiert prüfen. Die Institution konkretisiert sie bei oder nach der Erstellung des Anforderungspakets, sofern keine festen Parameter vorliegen, etwa durch eine Blaupause."
+		},
+		{
+			"id": "praktik",
+			"begriff": "Praktik",
+			"kapitel": "3",
+			"text": "Eine Gruppe, in der der Standard die Anforderungen thematisch zusammenfasst. Praktiken dienen dem besseren Verständnis und sind in die Kategorien Methodik, Technisch und Organisatorisch unterteilt."
+		},
+		{
+			"id": "blaupause",
+			"begriff": "Blaupause",
+			"kapitel": "3.3",
+			"text": "Ein vorgefertigter Katalog von Anforderungen, der auf ein bestimmtes Anwendungsszenario zugeschnitten ist. Die Parameter der Anforderungen sind in ihm vorgegeben (Parameter siehe 3.5). Für bestimmte Institutionen kann es verpflichtende Blaupausen geben."
+		},
+		{
+			"id": "risikoeigentuemer",
+			"begriff": "Risikoeigentümer",
+			"kapitel": "4.2.1",
+			"text": "Der Standard erklärt den Begriff nicht. In unserer Lesart ist es die Rolle der Person, der ein Risiko zugewiesen wird (4.2.1). Sofern nichts anderes festgelegt ist, ist der Geschäftsprozesseigentümer zugleich Risikoeigentümer. Betrifft ein Risiko mehrere Geschäftsprozesse, wird aus deren Eigentümern ein federführender Risikoeigentümer ausgewählt."
+		},
+		{
+			"id": "geschaeftsprozesseigentuemer",
+			"begriff": "Geschäftsprozesseigentümer",
+			"kapitel": "4.2.1",
+			"text": "Der Standard erklärt den Begriff nicht. Er kommt nur in Kapitel 4.2.1 und in Anhang 3 (Kriterium 16) vor, jeweils im Zusammenhang mit dem Risikoeigentümer. In unserer Lesart ist es die für einen Geschäftsprozess verantwortliche Person. Anhang 2 nennt je Geschäftsprozess eine „fachlich verantwortliche Person, Rolle oder Organisationseinheit“ und setzt sie nicht mit dem Geschäftsprozesseigentümer gleich."
+		},
+		{
+			"id": "behandlungsoption",
+			"begriff": "Risikobehandlungsoption, Behandlungsoption",
+			"kapitel": "4.2.3",
+			"text": "Der Standard erklärt den Begriff nicht. In unserer Lesart ist es die Art, wie mit einem Risiko umgegangen wird. Nach 4.2.3 legt die Institution für jedes Risiko eine geeignete Risikobehandlungsoption fest. Anhang 3 (Kriterium 23) verlangt das für jedes zu behandelnde Risiko und nennt Risikoreduktion, Risikovermeidung, Risikotransfer und Risikoakzeptanz."
+		},
+		{
+			"id": "quick-wins",
+			"begriff": "Quick-Wins",
+			"kapitel": "4.3",
+			"text": "Der Begriff kommt im Standard nur in den Kapiteln 4.3 und 6.3 vor und wird dort nicht erklärt. Nach 4.3 kann die Priorisierung der Maßnahmen zum Beispiel nach „Quick-Wins mit hoher Wirksamkeit“ erfolgen. Nach 6.3 sollte die Priorisierung im Korrektur- und Verbesserungsplan unter anderem anhand von Quick-Wins erfolgen. Unsere Lesart: Maßnahmen, die mit geringem Aufwand schnell wirken."
+		},
+		{
+			"id": "root-cause-analysis",
+			"begriff": "Root-Cause-Analysis",
+			"kapitel": "6.1",
+			"text": "Die Ursachenanalyse bei einer Nicht-Konformität. Sie gehört nach 6.1 zur Überprüfung und identifiziert nicht nur die unmittelbaren, sondern auch die zugrundeliegenden Ursachen."
+		}
+	],
+	"ketten": {
+		"kapitel": "3.2",
+		"glieder": [
+			"Geschäftsprozess",
+			"Anwendung",
+			"IT-System",
+			"Netz oder Netzkomponente",
+			"Räume"
+		],
+		"hoch": [
+			[
+				0,
+				1
+			],
+			[
+				1,
+				2
+			],
+			[
+				2,
+				3
+			],
+			[
+				3,
+				4
+			]
+		],
+		"normal": [
+			[
+				1,
+				2
+			],
+			[
+				2,
+				4
+			]
+		]
+	},
+	"risiko": {
+		"kapitel": "Anhang 3",
+		"anzahl": 35,
+		"phasen": [
+			{
+				"name": "Initiierung",
+				"von": 1,
+				"bis": 10
+			},
+			{
+				"name": "Identifikation",
+				"von": 11,
+				"bis": 17
+			},
+			{
+				"name": "Bewertung",
+				"von": 18,
+				"bis": 22
+			},
+			{
+				"name": "Behandlung",
+				"von": 23,
+				"bis": 31
+			},
+			{
+				"name": "Phasenübergreifend",
+				"von": 32,
+				"bis": 35
+			}
+		],
+		"ausloeser": [
+			{
+				"nr": 32,
+				"text": "Ein Geschäftsprozess hat bei mindestens einem Schutzziel hohen Schutzbedarf",
+				"quelle": "2.6, 2.11"
+			},
+			{
+				"nr": 33,
+				"text": "Ein relevantes Asset ist durch die Kategorien nicht hinreichend abgedeckt",
+				"quelle": "2.11"
+			},
+			{
+				"nr": 34,
+				"text": "Eine anwendbare SOLLTE-Anforderung wird auf absehbare Zeit oder endgültig nicht erfüllt",
+				"quelle": "2.11"
+			}
+		]
+	},
+	"nichterfuellung": {
+		"kapitel": "4.1.2",
+		"vorweg": "Zuerst werden die Anforderungen mit dem Niveau normal-SdT geprüft.",
+		"aeste": [
+			{
+				"verb": "KANN",
+				"bedingung": null,
+				"folgen": [
+					"Die Umsetzung ist optional.",
+					"Die Anforderung muss nicht unbedingt berücksichtigt werden."
+				]
+			},
+			{
+				"verb": "SOLLTE",
+				"bedingung": "Erfüllung ist vorgesehen, zu einem absehbaren späteren Zeitpunkt",
+				"folgen": [
+					"Stichhaltige Begründung dokumentieren.",
+					"Das löst keine Risikobetrachtung aus."
+				],
+				"name": "vorübergehend nicht erfüllt"
+			},
+			{
+				"verb": "SOLLTE",
+				"bedingung": "Auf absehbare Zeit oder endgültig nicht erfüllt",
+				"folgen": [
+					"Risikobetrachtung durchführen (Kriterium 34).",
+					"Restrisiken der Leitung zur Freigabe vorlegen (Kriterium 30)."
+				],
+				"name": "Nichterfüllung ohne Aussicht",
+				"gold": true
+			},
+			{
+				"verb": "MUSS",
+				"bedingung": null,
+				"folgen": [
+					"Maßnahmen zur Erfüllung festlegen.",
+					"Eine Risikobetrachtung ersetzt die Erfüllung nicht.",
+					"Keine Ausnahmegenehmigung, keine Risikoakzeptanz."
+				]
+			}
+		],
+		"hinweis": "Zu nicht erfüllten Anforderungen äußern sich auch 4.1.1 und 2.11; die Zeichnung zeigt das nicht."
+	},
+	"zeichnungen": {
+		"kreislauf": {
+			"nr": 1,
+			"quelle": "Kapitel 1",
+			"katalog": false,
+			"kurz": "Der Kreislauf: fünf Schritte in vier Phasen",
+			"seite": ""
+		},
+		"ketten": {
+			"nr": 2,
+			"quelle": "Kapitel 3.2",
+			"katalog": false,
+			"kurz": "Abhängigkeitsketten bei hohem und normalem Schutzbedarf",
+			"seite": "anforderungsanalyse"
+		},
+		"vererbung": {
+			"nr": 3,
+			"quelle": "Kapitel 3.4.2",
+			"katalog": true,
+			"kurz": "Vererbung der Anforderungen über die Zielobjektkategorien",
+			"seite": "anforderungsanalyse"
+		},
+		"paketfluss": {
+			"nr": 4,
+			"quelle": "Kapitel 3.4",
+			"katalog": true,
+			"kurz": "Wie sich das Anforderungspaket zusammensetzt",
+			"seite": "anforderungsanalyse"
+		},
+		"lineal": {
+			"nr": 5,
+			"quelle": "Anhang 3, Kapitel 2.11",
+			"katalog": false,
+			"kurz": "Die Mindestkriterien der Risikobetrachtung",
+			"seite": "risikobetrachtung"
+		},
+		"ablauf": {
+			"nr": 6,
+			"quelle": "Kapitel 4.1.2",
+			"katalog": true,
+			"kurz": "Nicht erfüllte Anforderungen: der Ablauf nach Kapitel 4.1.2",
+			"seite": "nichterfuellung"
+		},
+		"geschaeftsprozess": {
+			"nr": 7,
+			"quelle": "Anhang 2",
+			"katalog": false,
+			"kurz": "Wann ein Ablauf ein Geschäftsprozess ist",
+			"seite": "geschaeftsprozesse"
+		},
+		"entscheidungen": {
+			"nr": 8,
+			"quelle": "Kapitel 2.10",
+			"katalog": false,
+			"kurz": "Die Entscheidungen der Institutionsleitung",
+			"seite": "erhebung-und-planung"
+		},
+		"rueckkopplung": {
+			"nr": 9,
+			"quelle": "Kapitel 4, 6.3",
+			"katalog": false,
+			"kurz": "Schritt 3 mit seinen Rückkopplungen",
+			"seite": "realisierung"
+		},
+		"ueberwachung": {
+			"nr": 10,
+			"quelle": "Kapitel 5, 6",
+			"katalog": false,
+			"kurz": "Überwachung und Verbesserung im Zusammenhang",
+			"seite": "ueberwachung-und-verbesserung"
+		},
+		"wirkungskette": {
+			"nr": 11,
+			"quelle": "Kapitel 2, 3, 4, 5, 6.3",
+			"katalog": false,
+			"kurz": "Was jeder Schritt dem nächsten liefert",
+			"seite": ""
+		},
+		"spickzettel": {
+			"nr": 12,
+			"quelle": "Kapitel 1, 2.11, 4.1.2",
+			"katalog": false,
+			"kurz": "Die Methodik auf einer Seite",
+			"seite": "spickzettel"
+		},
+		"beispiel": {
+			"nr": 13,
+			"quelle": "Kapitel 3.4, 3.4.2",
+			"katalog": true,
+			"kurz": "Tannenhof: zehn Assets, ein Paket",
+			"seite": "beispiel"
+		}
+	},
+	"geschaeftsprozess": {
+		"kapitel": "Anhang 2",
+		"kriterien": [
+			{
+				"kurz": "Wiederkehrend",
+				"text": "regelmäßig oder anlassbezogen"
+			},
+			{
+				"kurz": "Wesentlich",
+				"text": "für den Auftrag oder die Leistungen der Institution"
+			},
+			{
+				"kurz": "Nachvollziehbares Ergebnis",
+				"text": "der Ablauf führt zu einem"
+			},
+			{
+				"kurz": "Mehrere Tätigkeiten",
+				"text": "die sachlich zusammenhängen"
+			}
+		],
+		"felder": [
+			{
+				"name": "Kennung",
+				"text": "eine ID"
+			},
+			{
+				"name": "Name",
+				"text": "des Prozesses"
+			},
+			{
+				"name": "Fachlich verantwortlich",
+				"text": "Person, Rolle oder Organisationseinheit"
+			},
+			{
+				"name": "Kurzbeschreibung",
+				"text": "Zweck, Ergebnis, Beitrag zu den Zielen"
+			},
+			{
+				"name": "Wesentliche Anwendungen",
+				"text": "die den Prozess tragen"
+			}
+		],
+		"hinweis": "Eine einzelne Tätigkeit ist für sich genommen kein Geschäftsprozess, sondern Teil eines größeren."
+	},
+	"entscheidungen": {
+		"kapitel": "2.10",
+		"leitung": "Institutionsleitung: trägt die für das ISMS relevanten Entscheidungen und gibt sie frei; die Verantwortung ist nicht delegierbar",
+		"punkte": [
+			{
+				"verb": "festlegen",
+				"was": "den Anwendungsbereich",
+				"kap": "2.3"
+			},
+			{
+				"verb": "freigeben",
+				"was": "den Schutzbedarf der Prozesse",
+				"kap": "2.6"
+			},
+			{
+				"verb": "festlegen",
+				"was": "die Reihenfolge der Prozesse",
+				"kap": "2.10"
+			},
+			{
+				"verb": "freigeben",
+				"was": "die Ressourcen",
+				"kap": "2.10"
+			},
+			{
+				"verb": "freigeben",
+				"was": "die Leitlinie",
+				"kap": "2.7"
+			}
+		]
+	},
+	"umsetzung": {
+		"kapitel": "4",
+		"stationen": [
+			{
+				"kap": "4.1",
+				"name": "Status ermitteln",
+				"notiz": "je Anforderung"
+			},
+			{
+				"kap": "4.2",
+				"name": "Risiken betrachten",
+				"notiz": "wenn ausgelöst"
+			},
+			{
+				"kap": "4.3",
+				"name": "Umsetzung planen",
+				"notiz": "je Maßnahme: Anforderung, Datum, prüfende Person"
+			},
+			{
+				"kap": "4.4",
+				"name": "Zuständigkeiten und Fristen",
+				"notiz": "Leitung gibt das Vorgehen frei"
+			},
+			{
+				"kap": "4.5",
+				"name": "Fortschritt verfolgen",
+				"notiz": "ohne Interessenkonflikt"
+			}
+		],
+		"pruefung": {
+			"kap": "4.2.3",
+			"text": "Risikobetrachtung jährlich überprüfen"
+		},
+		"rueck": {
+			"kap": "6.3",
+			"text": "Der Korrektur- und Verbesserungsplan aus Schritt 5 wird in den Umsetzungsplan aufgenommen"
+		}
+	},
+	"ueberwachung": {
+		"kapitel": "5",
+		"pruefen": [
+			{
+				"kap": "5.1",
+				"name": "Leistungsbewertung",
+				"modal": "erforderlich, teils sollte"
+			},
+			{
+				"kap": "5.2",
+				"name": "Internes Audit",
+				"modal": "teils muss, überwiegend sollte"
+			},
+			{
+				"kap": "5.3",
+				"name": "Managementbewertung",
+				"modal": "sind zu berücksichtigen"
+			},
+			{
+				"kap": "5.4",
+				"name": "Monitoring",
+				"modal": "drei Verfahren: muss"
+			},
+			{
+				"kap": "5.5",
+				"name": "Validierung",
+				"modal": "sollte"
+			}
+		],
+		"verbessern": [
+			{
+				"kap": "6.1",
+				"name": "Nicht-Konformitäten",
+				"modal": ""
+			},
+			{
+				"kap": "6.2",
+				"name": "Verbesserungspotenziale",
+				"modal": "kann und sollte"
+			},
+			{
+				"kap": "6.3",
+				"name": "Korrektur- und Verbesserungsplan",
+				"modal": "müssen eingebettet werden"
+			},
+			{
+				"kap": "6.4",
+				"name": "Evaluation",
+				"modal": "sollte"
+			}
+		],
+		"plan": {
+			"kap": "4.3",
+			"name": "Umsetzungsplan"
+		},
+		"risiko": {
+			"kap": "4.2",
+			"name": "Risikobetrachtung",
+			"text": "Schwachstellen und geänderte Bedrohungslagen lösen einen Zyklus der Risikobetrachtung aus",
+			"quelle": "6"
+		}
+	},
+	"wirkung": {
+		"kapitel": "2",
+		"ergebnisse": [
+			{
+				"name": "Prozesse mit Schutzbedarf",
+				"kap": "2.5, 2.6",
+				"schritt": 1,
+				"ausloeser": 32,
+				"kurz": "hoher Schutzbedarf"
+			},
+			{
+				"name": "Assets und Kategorien",
+				"kap": "3.2, 3.4",
+				"schritt": 2,
+				"ausloeser": 33,
+				"kurz": "Asset nicht abgedeckt"
+			},
+			{
+				"name": "Anforderungspaket",
+				"kap": "3.4",
+				"schritt": 2,
+				"ausloeser": null,
+				"kurz": ""
+			},
+			{
+				"name": "Umsetzungsstatus",
+				"kap": "4.1.1",
+				"schritt": 3,
+				"ausloeser": 34,
+				"kurz": "SOLLTE nicht erfüllt"
+			},
+			{
+				"name": "Umsetzungsplan",
+				"kap": "4.3",
+				"schritt": 3,
+				"ausloeser": null,
+				"kurz": ""
+			},
+			{
+				"name": "Auditberichte",
+				"kap": "5.2.2",
+				"schritt": 4,
+				"ausloeser": null,
+				"kurz": ""
+			}
+		],
+		"rueck": {
+			"text": "Schritt 5: Der Korrektur- und Verbesserungsplan wird in den Umsetzungsplan aufgenommen",
+			"kap": "6.3",
+			"von": 5,
+			"nach": 4
+		},
+		"ziel": {
+			"name": "Risikobetrachtung",
+			"kap": "4.2"
+		}
+	},
+	"beispiel": {
+		"name": "Tannenhof Pflegedienste gGmbH",
+		"kurz": "erfundener ambulanter Pflegedienst, 60 Beschäftigte, ein Standort",
+		"prozesse": [
+			{
+				"id": "pflege",
+				"name": "Pflegedokumentation",
+				"schutz": "Vertraulichkeit hoch, Integrität und Verfügbarkeit normal"
+			},
+			{
+				"id": "dienst",
+				"name": "Dienstplanung",
+				"schutz": "alles normal"
+			}
+		],
+		"assets": [
+			{
+				"name": "Serverraum der Zentrale",
+				"kategorie": "Serverräume",
+				"prozesse": [
+					"pflege",
+					"dienst"
+				]
+			},
+			{
+				"name": "Pflege-Software (Webanwendung)",
+				"kategorie": "Webanwendungen",
+				"prozesse": [
+					"pflege"
+				]
+			},
+			{
+				"name": "Tablets der Pflegekräfte",
+				"kategorie": "Mobile Endgeräte",
+				"prozesse": [
+					"pflege"
+				]
+			},
+			{
+				"name": "Dienstplan im Cloud-Dienst",
+				"kategorie": "Cloud-Dienste",
+				"prozesse": [
+					"dienst"
+				]
+			},
+			{
+				"name": "Internetanschluss",
+				"kategorie": "Externe Netzanschlüsse",
+				"prozesse": [
+					"pflege",
+					"dienst"
+				]
+			},
+			{
+				"name": "Dateiserver der Verwaltung",
+				"kategorie": "Dateiserver",
+				"prozesse": [
+					"dienst"
+				]
+			},
+			{
+				"name": "Verwaltungsgebäude",
+				"kategorie": "Gebäude",
+				"prozesse": [
+					"pflege",
+					"dienst"
+				]
+			},
+			{
+				"name": "Pflegekräfte",
+				"kategorie": "Mitarbeitende",
+				"prozesse": [
+					"pflege"
+				]
+			},
+			{
+				"name": "E-Mail",
+				"kategorie": "E-Mail",
+				"prozesse": [
+					"dienst"
+				]
+			},
+			{
+				"name": "Altgerät: Dokumentenscanner",
+				"kategorie": "IT-Systeme",
+				"prozesse": [
+					"pflege"
+				]
+			}
+		]
+	}
+}

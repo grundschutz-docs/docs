@@ -1,0 +1,138 @@
+---
+// Der Kreislauf der Methodik als Streifen: fünf Stationen auf einer Haarlinie, darüber die Phasen Plan, Do, Check, Act als
+// Klammern (Zuordnung nach Abbildung 1 des Standards 300-1), darunter der goldene Rücklauf von Schritt 5 zu Schritt 1.
+// Gold trägt nur der Rücklauf: er ist die Aussage "Kreislauf". Die Stationen sind Links auf die Schrittseiten.
+// Statt des üblichen Kreises (PDCA-Standardgrafik) dieselbe Zeichensprache wie das Lineal der Mindestkriterien.
+// Namen, Phasen und Kapitel kommen aus src/lib/methodik-fakten.json. Rahmen: MethodikAbb.astro.
+import fakten from '../lib/methodik-fakten.json';
+import { umbrechen } from '../lib/zeichnen';
+import MethodikAbb from './MethodikAbb.astro';
+
+const schritte = fakten.schritte;
+const basis = fakten.basis;
+const href = (s: (typeof schritte)[number]) => `${basis}${s.seite}/`;
+
+// ---- breit -------------------------------------------------------------------------------------------------------
+const xs = schritte.map((_, i) => 34 + i * 176);
+const yB = 126;
+const yRueck = 270;
+const bogen = 14;
+const phasen: { name: string; von: number; bis: number }[] = [];
+schritte.forEach((s, i) => {
+	const letzte = phasen[phasen.length - 1];
+	if (letzte && letzte.name === s.pdca) letzte.bis = i;
+	else phasen.push({ name: s.pdca, von: i, bis: i });
+});
+const xl = (p: { von: number }) => xs[p.von] - 22;
+const xr = (p: { bis: number }) => xs[p.bis] + 22;
+
+// ---- schmal ------------------------------------------------------------------------------------------------------
+const sx = 36;
+const sy0 = 40;
+const sd = 84;
+const sStat = schritte.map((s, i) => ({ s, y: sy0 + i * sd }));
+const sEnde = sStat[sStat.length - 1].y;
+const rA = { x: sx - 10, y: sEnde - 8 };
+const rC1 = { x: 2, y: sEnde + 36 };
+const rC2 = { x: 2, y: sy0 - 52 };
+const rE = { x: sx - 11, y: sy0 - 8 };
+const rl = Math.hypot(rE.x - rC2.x, rE.y - rC2.y);
+const rd = { x: (rE.x - rC2.x) / rl, y: (rE.y - rC2.y) / rl };
+const rp = { x: -rd.y, y: rd.x };
+const rueckPfad = `M${rA.x},${rA.y} C${rC1.x},${rC1.y} ${rC2.x},${rC2.y} ${rE.x},${rE.y}`;
+const rueckSpitze = `M${(rE.x - rd.x * 9 + rp.x * 5).toFixed(1)},${(rE.y - rd.y * 9 + rp.y * 5).toFixed(1)} L${rE.x},${rE.y} L${(rE.x - rd.x * 9 - rp.x * 5).toFixed(1)},${(rE.y - rd.y * 9 - rp.y * 5).toFixed(1)}`;
+---
+
+<MethodikAbb id="kreislauf">
+	<Fragment slot="titel">Fünf Schritte in vier Phasen: Nach Schritt 5 geht es bei Schritt 1 weiter.</Fragment>
+
+	<svg class="mk-breit" viewBox="0 0 880 304" aria-labelledby="mkk-t mkk-d">
+		<title id="mkk-t">Der Kreislauf der Methodik Grundschutz++ in fünf Schritten</title>
+		<desc id="mkk-d">
+			Fünf Schritte nacheinander: {schritte.map((s) => `${s.nr} ${s.titel} (${s.pdca})`).join(', ')}. Nach dem letzten Schritt geht es bei
+			Schritt 1 weiter.
+		</desc>
+
+		{
+			phasen.map((p) => (
+				<g>
+					<g class="mk-mass">
+						<line x1={xl(p)} y1={yB - 64} x2={xr(p)} y2={yB - 64} />
+						<line x1={xl(p)} y1={yB - 64} x2={xl(p)} y2={yB - 54} />
+						<line x1={xr(p)} y1={yB - 64} x2={xr(p)} y2={yB - 54} />
+					</g>
+					<text x={(xl(p) + xr(p)) / 2} y={yB - 78} text-anchor="middle" class="mk-kursiv">{p.name}</text>
+				</g>
+			))
+		}
+
+		<line x1={xs[0]} y1={yB} x2={xs[xs.length - 1]} y2={yB} class="mk-haar" />
+
+		<path
+			d={`M${xs[xs.length - 1]},${yB + 10} V${yRueck - bogen} Q${xs[xs.length - 1]},${yRueck} ${xs[xs.length - 1] - bogen},${yRueck} H${xs[0] + bogen} Q${xs[0]},${yRueck} ${xs[0]},${yRueck - bogen} V${yB + 14}`}
+			class="mk-linie-gold"
+		/>
+		<path d={`M${xs[0] - 6},${yB + 24} L${xs[0]},${yB + 12} L${xs[0] + 6},${yB + 24}`} class="mk-linie-gold" />
+		<text x={(xs[0] + xs[xs.length - 1]) / 2} y={yRueck + 26} text-anchor="middle" class="mk-leise-text">danach geht es bei Schritt 1 weiter</text>
+
+		{
+			schritte.map((s, i) => {
+				const zeilen = umbrechen(s.titel, 14);
+				return (
+					<a href={href(s)} class="mk-station">
+						<circle cx={xs[i]} cy={yB} r="6" class="mk-punkt-tinte" />
+						<text x={xs[i] + 18} y={yB + 36} class="mk-nr-gross">{s.nr}</text>
+						<text x={xs[i] + 18} y={yB + 62} class="mk-name">
+							{zeilen.map((z, k) => <tspan x={xs[i] + 18} dy={k === 0 ? 0 : 20}>{z}</tspan>)}
+						</text>
+						<text x={xs[i] + 18} y={yB + 62 + zeilen.length * 20 + 6} class="mk-leise-text">Kapitel {s.kapitel}</text>
+					</a>
+				);
+			})
+		}
+	</svg>
+
+	<svg class="mk-schmal" viewBox={`0 0 340 ${sEnde + 64}`} aria-labelledby="mkk-t2 mkk-d2">
+		<title id="mkk-t2">Der Kreislauf der Methodik Grundschutz++ in fünf Schritten</title>
+		<desc id="mkk-d2">
+			Fünf Schritte untereinander: {schritte.map((s) => `${s.nr} ${s.titel} (${s.pdca})`).join(', ')}. Nach dem letzten Schritt geht es bei Schritt 1
+			weiter.
+		</desc>
+		<line x1={sx} y1={sy0 - 8} x2={sx} y2={sEnde - 8} class="mk-haar" />
+		<path d={rueckPfad} class="mk-linie-gold" />
+		<path d={rueckSpitze} class="mk-linie-gold" />
+		{
+			sStat.map(({ s, y }) => (
+				<a href={href(s)} class="mk-station">
+					<circle cx={sx} cy={y - 8} r="6" class="mk-punkt-tinte" />
+					<text x={sx + 28} y={y - 2} class="mk-name">
+						<tspan class="mk-nr">{s.nr}</tspan>
+						<tspan dx="9">{s.titel}</tspan>
+					</text>
+					<text x={sx + 28} y={y + 22} class="mk-leise-text">{s.pdca}, Kapitel {s.kapitel}</text>
+				</a>
+			))
+		}
+		<text x={sx + 28} y={sEnde + 54} class="mk-leise-text">danach weiter bei Schritt 1</text>
+	</svg>
+
+	<Fragment slot="unterschrift">
+		Plan umfasst die Schritte 1 und 2, Do ist Schritt 3, Check Schritt 4 und Act Schritt 5 (Kapitel 1, Abbildung 1 des Standards). Die Stationen führen zu den
+		Seiten der Schritte.
+	</Fragment>
+</MethodikAbb>
+
+<style is:global>
+	.mk-abb .mk-station {
+		cursor: pointer;
+	}
+	.mk-abb .mk-station:hover .mk-name,
+	.mk-abb .mk-station:focus-visible .mk-name {
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+	.mk-abb .mk-station:focus-visible {
+		outline: 2px solid var(--sl-color-accent);
+		outline-offset: 4px;
+	}
+</style>

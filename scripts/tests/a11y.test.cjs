@@ -17,7 +17,7 @@ const axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'
 
 // Je ein Vertreter jedes Seitentyps, dazu alle Seiten mit eigenem Bauteil.
 const PAGES = [
-	'/', '/en/', '/export/', '/methodik/', '/en/methodik/', '/daten/rag/', '/en/daten/rag/', '/daten/', '/en/daten/', '/en/daten/catalog/', '/ueber/', '/aenderungen/', '/neu/', '/en/neu/',
+	'/', '/en/', '/export/', '/methodik/', '/methodik/erhebung-und-planung/', '/methodik/anforderungsanalyse/', '/methodik/realisierung/', '/methodik/risikobetrachtung/', '/methodik/geschaeftsprozesse/', '/methodik/beispiel/', '/methodik/glossar/', '/methodik/spickzettel/', '/methodik/zeichnungen/', '/en/methodik/', '/daten/rag/', '/en/daten/rag/', '/daten/', '/en/daten/', '/en/daten/catalog/', '/ueber/', '/aenderungen/', '/neu/', '/en/neu/',
 	'/rollen/geschaeftsfuehrung/', '/rollen/isb/', '/rollen/devs/',
 	'/grundschutzpp/zeitplan/', '/grundschutzpp/stm/', '/grundschutzpp/gc/', '/grundschutzpp/konf/', '/grundschutzpp/themen/',
 	'/zielobjekte/', '/zielobjekte/webserver/', '/dokumente/', '/dokumente/detektionskonzept/',

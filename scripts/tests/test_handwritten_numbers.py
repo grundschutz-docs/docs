@@ -60,12 +60,12 @@ class HandgeschriebeneZahlen(unittest.TestCase):
         self.assertEqual(self.problems(), [])
 
     def test_falsche_zahl_im_text_wird_gefunden(self):
-        self.edit("methodik.mdx", "Im Katalog sind das **269**.", "Im Katalog sind das **264**.")
+        self.edit("daten/rag.mdx", "mit allen 1014 Anforderungen", "mit allen 1004 Anforderungen")
         meldungen = self.problems()
         self.assertEqual(len(meldungen), 1, meldungen)
-        self.assertIn("methodik.mdx", meldungen[0])
-        self.assertIn("264", meldungen[0])
-        self.assertIn("269", meldungen[0])
+        self.assertIn("daten/rag.mdx", meldungen[0])
+        self.assertIn("1004", meldungen[0])
+        self.assertIn("1014", meldungen[0])
 
     def test_zahlen_der_rollenseiten_kommen_aus_den_daten(self):
         # "sechs Praktiken" (ISB, seit 2026-12-18 sieben: Methodik und Risiko), "14 Themenfelder" (Devs) und "47 Stück" (ISB, Gefaehrdungen) standen bis
@@ -138,11 +138,9 @@ class HandgeschriebeneZahlen(unittest.TestCase):
 
     def test_datum_nach_dem_katalog_wird_gemeldet(self):
         # Ein Datum, das nach dem Katalogstand liegt, kann nicht stimmen (Tippfehler, falscher Stand).
-        self.edit("methodik.mdx", "(Stand 18.12.2026,", "(Stand 31.12.2026,")
-        self.edit("en/methodik.mdx", "(version 18 December 2026,", "(version 31 December 2026,")
         self.edit("befunde/drei-sollte-mit-stufe-erhoeht.mdx", "(Version 2026-12-18,", "(Version 2026-12-31,")
         dateien = sorted(m.split(":")[0] for m in self.problems())
-        self.assertEqual(dateien, ["befunde/drei-sollte-mit-stufe-erhoeht.mdx", "en/methodik.mdx", "methodik.mdx"])
+        self.assertEqual(dateien, ["befunde/drei-sollte-mit-stufe-erhoeht.mdx"])
 
     def test_umformulierte_aussage_faellt_auf(self):
         # Ohne das wuerde ein umgeschriebener Satz still aus der Pruefung fallen.
@@ -151,7 +149,7 @@ class HandgeschriebeneZahlen(unittest.TestCase):
         self.assertTrue(any("en/daten/rag.mdx" in m and "nicht mehr gefunden" in m for m in meldungen), meldungen)
 
     def test_aenderung_im_katalog_wird_gefunden(self):
-        # Ein MUSS wird SOLLTE: dann stimmen die Zahlen in methodik, rag und im Befund nicht mehr.
+        # Ein MUSS wird SOLLTE: dann stimmen die Zahlen in rag und im Befund nicht mehr.
         geaendert = copy.deepcopy(self.catalog)
         for control in self.g.collect_controls(geaendert):
             if self.g.is_muss(control):
@@ -162,7 +160,7 @@ class HandgeschriebeneZahlen(unittest.TestCase):
                                 p["value"] = "SOLLTE"
                 break
         dateien = {m.split(":")[0] for m in self.problems(geaendert)}
-        self.assertTrue({"methodik.mdx", "daten/rag.mdx", "en/methodik.mdx", "en/daten/rag.mdx"} <= dateien, dateien)
+        self.assertTrue({"daten/rag.mdx", "en/daten/rag.mdx", "befunde/drei-sollte-mit-stufe-erhoeht.mdx"} <= dateien, dateien)
 
 
 if __name__ == "__main__":

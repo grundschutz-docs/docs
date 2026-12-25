@@ -1,0 +1,118 @@
+---
+// Schritt 3 (Standard 300-1, Kapitel 4) als Ablauf mit seinen Rückkopplungen: fünf Stationen 4.1 bis 4.5 auf einer Haarlinie,
+// die Risikobetrachtung wird jährlich überprüft (4.2.3, Schleife an der Station), und aus Schritt 5 fließt über 6.3 alles in den
+// Umsetzungsplan zurück. Gold trägt nur dieser Rückfluss: Der Plan ist ein lebendes Dokument.
+// Inhalte in src/lib/methodik-fakten.json (Feld "umsetzung"). Rahmen: MethodikAbb.astro.
+import fakten from '../lib/methodik-fakten.json';
+import { umbrechen } from '../lib/zeichnen';
+import MethodikAbb from './MethodikAbb.astro';
+
+const { stationen, pruefung, rueck } = fakten.umsetzung;
+const planIndex = stationen.findIndex((s) => s.kap === '4.3');
+const risikoIndex = stationen.findIndex((s) => s.kap === '4.2');
+
+// ---- breit -------------------------------------------------------------------------------------------------------
+const xs = stationen.map((_, i) => 24 + i * 180);
+const yB = 120;
+const yRueck = 290;
+const bogen = 14;
+const rueckZeilen = umbrechen(rueck.text, 52);
+const pruefZeilen = umbrechen(pruefung.text, 20);
+
+// ---- schmal ------------------------------------------------------------------------------------------------------
+const sx = 36;
+const sy0 = 40;
+const sd = 78;
+const ys = stationen.map((_, i) => sy0 + i * sd);
+const sEnde = ys[ys.length - 1];
+const rueckSchmal = umbrechen(rueck.text, 40);
+const schmalH = sEnde + 60 + rueckSchmal.length * 19;
+---
+
+<MethodikAbb id="rueckkopplung">
+	<Fragment slot="titel">Der Umsetzungsplan bekommt Nachschub aus Schritt 5: Der Korrektur- und Verbesserungsplan wird in ihn aufgenommen.</Fragment>
+
+	<svg class="mk-breit" viewBox={`0 0 880 ${yRueck + 62}`} aria-labelledby="mkr-t mkr-d">
+		<title id="mkr-t">Schritt 3 mit seinen Rückkopplungen</title>
+		<desc id="mkr-d">
+			Fünf Stationen nacheinander: {stationen.map((s) => `${s.kap} ${s.name} (${s.notiz})`).join(', ')}. Die Risikobetrachtung wird jährlich überprüft
+			(Kapitel {pruefung.kap}). {rueck.text} (Kapitel {rueck.kap}).
+		</desc>
+
+		<line x1={xs[0]} y1={yB} x2={xs[xs.length - 1]} y2={yB} class="mk-haar" />
+
+		<path
+			d={`M${xs[risikoIndex] - 18},${yB - 8} C${xs[risikoIndex] - 18},${yB - 56} ${xs[risikoIndex] + 18},${yB - 56} ${xs[risikoIndex] + 18},${yB - 8}`}
+			class="mk-leit"
+		/>
+		<path d={`M${xs[risikoIndex] + 13},${yB - 18} L${xs[risikoIndex] + 18},${yB - 7} L${xs[risikoIndex] + 24},${yB - 17}`} class="mk-leit" />
+		<text x={xs[risikoIndex] + 32} y={yB - 40} class="mk-leise-text">
+			{pruefZeilen.map((z, j) => <tspan x={xs[risikoIndex] + 32} dy={j === 0 ? 0 : 17}>{z}</tspan>)}
+		</text>
+
+		<path
+			d={`M${xs[xs.length - 1] + 70},${yRueck} H${xs[planIndex] + bogen} Q${xs[planIndex]},${yRueck} ${xs[planIndex]},${yRueck - bogen} V${yB + 14}`}
+			class="mk-linie-gold"
+		/>
+		<path d={`M${xs[planIndex] - 6},${yB + 26} L${xs[planIndex]},${yB + 14} L${xs[planIndex] + 6},${yB + 26}`} class="mk-linie-gold" />
+		<text x={xs[planIndex] + 24} y={yRueck + 26} class="mk-beschriftung mk-stark">
+			{rueckZeilen.map((z, j) => <tspan x={xs[planIndex] + 24} dy={j === 0 ? 0 : 19}>{z}</tspan>)}
+		</text>
+		<text x={xs[planIndex] + 24} y={yRueck - 12} class="mk-leise-text">aus Kapitel {rueck.kap}</text>
+
+		{
+			stationen.map((s, i) => {
+				const name = umbrechen(s.name, 16);
+				const notiz = umbrechen(s.notiz, 22);
+				return (
+					<g>
+						<circle cx={xs[i]} cy={yB} r="6" class="mk-punkt-tinte" />
+						<text x={xs[i] + 18} y={yB + 36} class="mk-nr-gross">{s.kap}</text>
+						<text x={xs[i] + 18} y={yB + 62} class="mk-name">
+							{name.map((z, k) => <tspan x={xs[i] + 18} dy={k === 0 ? 0 : 19}>{z}</tspan>)}
+						</text>
+						<text x={xs[i] + 18} y={yB + 62 + name.length * 19 + 4} class="mk-leise-text">
+							{notiz.map((z, k) => <tspan x={xs[i] + 18} dy={k === 0 ? 0 : 17}>{z}</tspan>)}
+						</text>
+					</g>
+				);
+			})
+		}
+	</svg>
+
+	<svg class="mk-schmal" viewBox={`0 0 340 ${schmalH}`} aria-labelledby="mkr-t2 mkr-d2">
+		<title id="mkr-t2">Schritt 3 mit seinen Rückkopplungen</title>
+		<desc id="mkr-d2">
+			Fünf Stationen untereinander: {stationen.map((s) => `${s.kap} ${s.name} (${s.notiz})`).join(', ')}. Die Risikobetrachtung wird jährlich überprüft.
+			{rueck.text} (Kapitel {rueck.kap}).
+		</desc>
+		<line x1={sx} y1={sy0 - 8} x2={sx} y2={sEnde - 8} class="mk-haar" />
+		{
+			stationen.map((s, i) => (
+				<g>
+					<circle cx={sx} cy={ys[i] - 8} r="6" class="mk-punkt-tinte" />
+					<text x={sx + 28} y={ys[i] - 2} class="mk-name">
+						<tspan class="mk-nr">{s.kap}</tspan>
+						<tspan dx="9">{s.name}</tspan>
+					</text>
+					<text x={sx + 28} y={ys[i] + 20} class="mk-leise-text">
+						{s.notiz}{s.kap === '4.2' ? `, ${pruefung.text.toLowerCase().replace('risikobetrachtung ', '')} (${pruefung.kap})` : ''}
+					</text>
+				</g>
+			))
+		}
+		<path d={`M${sx + 180},${sEnde + 44} H${sx - 22} V${ys[planIndex] - 8} H${sx - 12}`} class="mk-linie-gold" />
+		<path d={`M${sx - 18},${ys[planIndex] - 14} L${sx - 10},${ys[planIndex] - 8} L${sx - 18},${ys[planIndex] - 2}`} class="mk-linie-gold" />
+		<text x="0" y={sEnde + 72} class="mk-beschriftung mk-stark">
+			{rueckSchmal.map((z, j) => <tspan x="0" dy={j === 0 ? 0 : 19}>{z}</tspan>)}
+		</text>
+	</svg>
+
+	<Fragment slot="unterschrift">
+		Die Stationen folgen Kapitel 4 des Standards. Die Risikobetrachtung wird nur durchgeführt, wenn sie ausgelöst wurde; sie wird jährlich überprüft
+		(Kapitel {pruefung.kap}). Korrektur- und Verbesserungsvorschläge aus Schritt 5 werden nach Kapitel {rueck.kap} in einen Korrektur- und Verbesserungsplan eingebettet, und dieser wird in den Umsetzungsplan aufgenommen.
+	</Fragment>
+</MethodikAbb>
+
+<style is:global>
+</style>

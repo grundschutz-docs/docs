@@ -1,0 +1,100 @@
+---
+// Abhängigkeitsketten der Assets (Standard 300-1, 3.2, Abbildungen 3 und 4 des Standards, hier eigene Zeichnung):
+// Bei hohem Schutzbedarf eine Kette vom Geschäftsprozess bis zu den Räumen, bei normalem nur zwei Abhängigkeiten.
+// Beide liegen auf demselben Raster untereinander, damit man sieht, dass die zweite ein Teil der ersten ist; ein Bogen
+// über das Netz zeigt die Abkürzung zwischen IT-System und Räumen. Gold heißt: wird dokumentiert. Die Glieder und
+// Verbindungen stehen in src/lib/methodik-fakten.json (Feld "ketten").
+import fakten from '../lib/methodik-fakten.json';
+import MethodikAbb from './MethodikAbb.astro';
+
+const { glieder, hoch, normal } = fakten.ketten;
+const n = glieder.length;
+const inNormal = new Set(normal.flat());
+
+// ---- breit ---------------------------------------------------------------------------------------------------
+const xs = glieder.map((_, i) => 110 + i * 165);
+const yH = 98;
+const yN = 268;
+const breitH = 336;
+const bogen = (a: number, b: number, y: number) => `M${xs[a]},${y} C${xs[a] + 90},${y - 62} ${xs[b] - 90},${y - 62} ${xs[b]},${y}`;
+
+// ---- schmal: zwei Spalten, die Beschriftung in der Mitte ----------------------------------------------------------
+const sy0 = 74;
+const sd = 64;
+const ys = glieder.map((_, i) => sy0 + i * sd);
+const xA = 22;
+const xB = 318;
+const schmalH = ys[n - 1] + 44;
+const sBogen = (a: number, b: number) => `M${xB},${ys[a]} C${xB + 26},${ys[a] + 22} ${xB + 26},${ys[b] - 22} ${xB},${ys[b]}`;
+const ziffer = ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf'];
+---
+
+<MethodikAbb id="ketten">
+	<Fragment slot="titel">
+		Bei hohem Schutzbedarf sieht der Standard eine Kette von {ziffer[n]} Gliedern vor, bei normalem mindestens {ziffer[normal.length]} Abhängigkeiten.
+	</Fragment>
+
+	<svg class="mk-breit" viewBox={`0 0 880 ${breitH}`} aria-labelledby="mkk2-t mkk2-d">
+		<title id="mkk2-t">Abhängigkeiten der Assets bei hohem und bei normalem Schutzbedarf</title>
+		<desc id="mkk2-d">
+			Bei hohem Schutzbedarf wird die Kette {glieder.join(', dann ')} dokumentiert. Bei normalem Schutzbedarf müssen mindestens zwei
+			Abhängigkeiten dokumentiert werden: {normal.map(([a, b]) => `${glieder[a]} zu ${glieder[b]}`).join(' und ')}. Die Zugehörigkeit zum
+			Geschäftsprozess ist dann nicht zu dokumentieren.
+		</desc>
+
+		<text x="0" y={yH - 52} class="mk-titel">Hoher Schutzbedarf</text>
+		{hoch.map(([a, b]) => <line x1={xs[a]} y1={yH} x2={xs[b]} y2={yH} class="mk-linie-gold" />)}
+		{xs.map((x) => <circle cx={x} cy={yH} r="7" class="mk-knoten" />)}
+		{glieder.map((g, i) => <text x={xs[i]} y={yH + 34} text-anchor="middle" class="mk-beschriftung">{g}</text>)}
+
+		<text x="0" y={yN - 74} class="mk-titel">Normaler Schutzbedarf</text>
+		{normal.map(([a, b]) => (b - a === 1 ? <line x1={xs[a]} y1={yN} x2={xs[b]} y2={yN} class="mk-linie-gold" /> : <path d={bogen(a, b, yN)} class="mk-linie-gold" />))}
+		{xs.map((x, i) => <circle cx={x} cy={yN} r="7" class={inNormal.has(i) ? 'mk-knoten' : 'mk-knoten-leer'} />)}
+		{glieder.map((g, i) => <text x={xs[i]} y={yN + 34} text-anchor="middle" class={inNormal.has(i) ? 'mk-beschriftung' : 'mk-beschriftung mk-leise-text'}>{g}</text>)}
+	</svg>
+
+	<svg class="mk-schmal" viewBox={`0 0 340 ${schmalH}`} aria-labelledby="mkk2-t2 mkk2-d2">
+		<title id="mkk2-t2">Abhängigkeiten der Assets bei hohem und bei normalem Schutzbedarf</title>
+		<desc id="mkk2-d2">
+			Links die Kette bei hohem Schutzbedarf: {glieder.join(', dann ')}. Rechts bei normalem Schutzbedarf mindestens
+			{normal.map(([a, b]) => `${glieder[a]} zu ${glieder[b]}`).join(' und ')}.
+		</desc>
+		<text x="0" y="22" class="mk-titel mk-titel-klein">Hoch</text>
+		<text x="340" y="22" text-anchor="end" class="mk-titel mk-titel-klein">Normal</text>
+		{hoch.map(([a, b]) => <line x1={xA} y1={ys[a]} x2={xA} y2={ys[b]} class="mk-linie-gold" />)}
+		{normal.map(([a, b]) => (b - a === 1 ? <line x1={xB} y1={ys[a]} x2={xB} y2={ys[b]} class="mk-linie-gold" /> : <path d={sBogen(a, b)} class="mk-linie-gold" />))}
+		{ys.map((y, i) => <circle cx={xA} cy={y} r="7" class="mk-knoten" />)}
+		{ys.map((y, i) => <circle cx={xB} cy={y} r="7" class={inNormal.has(i) ? 'mk-knoten' : 'mk-knoten-leer'} />)}
+		{glieder.map((g, i) => <text x="170" y={ys[i] + 5} text-anchor="middle" class={inNormal.has(i) ? 'mk-beschriftung' : 'mk-beschriftung mk-leise-text'}>{g}</text>)}
+	</svg>
+
+	<Fragment slot="unterschrift">
+		Gold heißt: wird dokumentiert. Bei hohem Schutzbedarf sind Zugehörigkeit und Abhängigkeit der Assets zum Geschäftsprozess zu dokumentieren; die Abhängigkeiten
+		dienen dabei als Orientierung, entscheidend ist, dass die wesentlichen nachvollziehbar dokumentiert sind. Bei normalem Schutzbedarf nennt der Standard ein Minimum
+		und verlangt die Zugehörigkeit zum Geschäftsprozess nicht.
+	</Fragment>
+</MethodikAbb>
+
+
+<style is:global>
+	.mk-abb .mk-knoten {
+		fill: var(--sl-color-accent);
+		stroke: var(--sl-color-bg);
+		stroke-width: 3;
+	}
+	.mk-abb .mk-knoten-leer {
+		fill: var(--sl-color-bg);
+		stroke: var(--sl-color-gray-3);
+		stroke-width: 1;
+		stroke-dasharray: 3 3;
+	}
+	.mk-abb .mk-titel {
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-style: italic;
+		font-size: 22px;
+		fill: var(--sl-color-white);
+	}
+	.mk-abb .mk-titel-klein {
+		font-size: 20px;
+	}
+</style>

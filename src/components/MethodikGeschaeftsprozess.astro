@@ -1,0 +1,133 @@
+---
+// "Ist das ein Geschäftsprozess?" (Standard 300-1, Anhang 2): vier Kriterien als Tore auf einer Linie, am Ende das
+// Formular mit den fünf Angaben, die man mindestens dokumentiert. Gold trägt nur der Weg, der alle vier Tore passiert.
+// Die Kriterien und Angaben stehen in src/lib/methodik-fakten.json (Feld "geschaeftsprozess"), in eigenen Worten.
+// Rahmen: MethodikAbb.astro.
+import fakten from '../lib/methodik-fakten.json';
+import { umbrechen } from '../lib/zeichnen';
+import MethodikAbb from './MethodikAbb.astro';
+
+const { kriterien, felder, hinweis } = fakten.geschaeftsprozess;
+const ziffer = ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf'];
+const gross = (s: string) => s[0].toUpperCase() + s.slice(1);
+
+// ---- breit -------------------------------------------------------------------------------------------------------
+const xs = kriterien.map((_, i) => 96 + i * 120);
+const yL = 196;
+const kartX = 564;
+const kartB = 316;
+const zeileH = 50;
+const kartY = yL - (felder.length * zeileH + 36) / 2;
+const kartH = felder.length * zeileH + 36;
+const breitH = Math.max(yL + 120, kartY + kartH + 16);
+const hinweisZeilen = umbrechen(hinweis, 44);
+
+// ---- schmal ------------------------------------------------------------------------------------------------------
+const sx = 24;
+const sy0 = 46;
+const sd = 84;
+const ys = kriterien.map((_, i) => sy0 + i * sd);
+const sKartY = ys[ys.length - 1] + 74;
+const sZeile = 56;
+const hinweisSchmal = umbrechen(hinweis, 44);
+const schmalH = sKartY + 36 + felder.length * sZeile + 34 + hinweisSchmal.length * 19;
+---
+
+<MethodikAbb id="geschaeftsprozess">
+	<Fragment slot="titel">
+		{gross(ziffer[kriterien.length])} Kriterien machen einen Ablauf zum Geschäftsprozess, {ziffer[felder.length]} Angaben dokumentieren ihn.
+	</Fragment>
+
+	<svg class="mk-breit" viewBox={`0 0 880 ${breitH}`} aria-labelledby="mkg-t mkg-d">
+		<title id="mkg-t">Wann ein Ablauf ein Geschäftsprozess ist und wie er mindestens dokumentiert wird</title>
+		<desc id="mkg-d">
+			Ein Ablauf gilt als Geschäftsprozess, wenn er vier Kriterien erfüllt: {kriterien.map((k) => `${k.kurz} (${k.text})`).join('; ')}. Mindestens
+			zu dokumentieren sind fünf Angaben: {felder.map((f) => `${f.name} (${f.text})`).join('; ')}. {hinweis}
+		</desc>
+
+		<circle cx="22" cy={yL} r="6" class="mk-punkt-tinte" />
+		<text x="22" y={yL + 30} text-anchor="middle" class="mk-beschriftung">Ablauf</text>
+		<path d={`M28,${yL} H${kartX - 6}`} class="mk-linie-gold" />
+		<path d={`M${kartX - 14},${yL - 6} L${kartX - 4},${yL} L${kartX - 14},${yL + 6}`} class="mk-linie-gold" />
+
+		{
+			kriterien.map((k, i) => {
+				const kopf = umbrechen(k.kurz, 14);
+				const text = umbrechen(k.text, 17);
+				return (
+					<g>
+						<line x1={xs[i] - 7} y1={yL - 22} x2={xs[i] - 7} y2={yL + 22} class="mk-kontur" />
+						<line x1={xs[i] + 7} y1={yL - 22} x2={xs[i] + 7} y2={yL + 22} class="mk-kontur" />
+						<text x={xs[i]} y={yL - 108} text-anchor="middle" class="mk-beschriftung mk-stark">
+							{kopf.map((z, j) => <tspan x={xs[i]} dy={j === 0 ? 0 : 20}>{z}</tspan>)}
+						</text>
+						<text x={xs[i]} y={yL - 108 + kopf.length * 20 + 4} text-anchor="middle" class="mk-leise-text">
+							{text.map((z, j) => <tspan x={xs[i]} dy={j === 0 ? 0 : 18}>{z}</tspan>)}
+						</text>
+					</g>
+				);
+			})
+		}
+
+		<g>
+			{hinweisZeilen.map((z, i) => <text x={xs[kriterien.length - 1] + 8} y={yL + 64 + i * 19} text-anchor="end" class="mk-leise-text">{z}</text>)}
+		</g>
+
+		<rect x={kartX} y={kartY} width={kartB} height={kartH} class="mk-leer mk-kontur" />
+		<text x={kartX + 16} y={kartY + 24} class="mk-kursiv-klein">Mindestens zu dokumentieren</text>
+		<line x1={kartX} y1={kartY + 36} x2={kartX + kartB} y2={kartY + 36} class="mk-haar" />
+		{
+			felder.map((f, i) => (
+				<g>
+					{i > 0 && <line x1={kartX} y1={kartY + 36 + i * zeileH} x2={kartX + kartB} y2={kartY + 36 + i * zeileH} class="mk-haar" />}
+					<text x={kartX + 16} y={kartY + 36 + i * zeileH + 22} class="mk-beschriftung mk-stark">{f.name}</text>
+					<text x={kartX + 16} y={kartY + 36 + i * zeileH + 41} class="mk-leise-text">{f.text}</text>
+				</g>
+			))
+		}
+	</svg>
+
+	<svg class="mk-schmal" viewBox={`0 0 340 ${schmalH}`} aria-labelledby="mkg-t2 mkg-d2">
+		<title id="mkg-t2">Wann ein Ablauf ein Geschäftsprozess ist und wie er mindestens dokumentiert wird</title>
+		<desc id="mkg-d2">
+			Vier Kriterien: {kriterien.map((k) => `${k.kurz} (${k.text})`).join('; ')}. Fünf Angaben: {felder.map((f) => `${f.name} (${f.text})`).join('; ')}. {hinweis}
+		</desc>
+		<circle cx={sx} cy="14" r="6" class="mk-punkt-tinte" />
+		<text x={sx + 16} y="19" class="mk-beschriftung">Ablauf</text>
+		<path d={`M${sx},22 V${sKartY - 14}`} class="mk-linie-gold" />
+		<path d={`M${sx - 6},${sKartY - 22} L${sx},${sKartY - 12} L${sx + 6},${sKartY - 22}`} class="mk-linie-gold" />
+		{
+			kriterien.map((k, i) => (
+				<g>
+					<line x1={sx - 14} y1={ys[i] - 7} x2={sx + 14} y2={ys[i] - 7} class="mk-kontur" />
+					<line x1={sx - 14} y1={ys[i] + 7} x2={sx + 14} y2={ys[i] + 7} class="mk-kontur" />
+					<text x={sx + 34} y={ys[i] - 2} class="mk-beschriftung mk-stark">{k.kurz}</text>
+					<text x={sx + 34} y={ys[i] + 18} class="mk-leise-text">
+						{umbrechen(k.text, 32).map((z, j) => <tspan x={sx + 34} dy={j === 0 ? 0 : 18}>{z}</tspan>)}
+					</text>
+				</g>
+			))
+		}
+		<rect x="0" y={sKartY} width="340" height={36 + felder.length * sZeile} class="mk-leer mk-kontur" />
+		<text x="16" y={sKartY + 24} class="mk-kursiv-klein">Mindestens zu dokumentieren</text>
+		<line x1="0" y1={sKartY + 36} x2="340" y2={sKartY + 36} class="mk-haar" />
+		{
+			felder.map((f, i) => (
+				<g>
+					{i > 0 && <line x1="0" y1={sKartY + 36 + i * sZeile} x2="340" y2={sKartY + 36 + i * sZeile} class="mk-haar" />}
+					<text x="16" y={sKartY + 36 + i * sZeile + 24} class="mk-beschriftung mk-stark">{f.name}</text>
+					<text x="16" y={sKartY + 36 + i * sZeile + 44} class="mk-leise-text">{f.text}</text>
+				</g>
+			))
+		}
+		{hinweisSchmal.map((z, i) => <text x="0" y={sKartY + 36 + felder.length * sZeile + 30 + i * 19} class="mk-leise-text">{z}</text>)}
+	</svg>
+
+	<Fragment slot="unterschrift">
+		Ein Ablauf gilt als Geschäftsprozess, wenn alle vier Kriterien zutreffen. Wie genau und in welcher Form man ihn dokumentiert, ist frei; der Standard
+		verlangt weder ein umfassendes Prozessmanagement noch eine ausführliche Prozessdokumentation.
+	</Fragment>
+</MethodikAbb>
+
+<style is:global>
+</style>

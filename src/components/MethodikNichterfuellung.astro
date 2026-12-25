@@ -1,0 +1,181 @@
+---
+// Ablauf nach Kapitel 4.1.2 des Standards: was für eine nicht erfüllte Anforderung je nach Modalverb vorgesehen ist.
+// Eigene Zeichnung im Stil einer Bauzeichnung (arbeit/DESIGN-methodik.md), Schwester des Paketflusses: der Katalog als
+// Balken, daraus drei Bänder nach Modalverb (die Zahlen kommen aus src/data/methodik-zahlen.json), rechts der Ablauf.
+// Gold trägt nur der Zweig, der zu einer Risikobetrachtung führt.
+// Neutralität (arbeit/methodik-seitenauftraege.md): Der Titel nennt das Kapitel, es gibt keine zusammengeführte
+// Entscheidung aus mehreren Kapiteln, "dauerhaft" steht nie allein, und der Hinweis sagt, was hier nicht eingezeichnet ist.
+// Inhalte des Ablaufs: src/lib/methodik-fakten.json (Feld "nichterfuellung").
+import fakten from '../lib/methodik-fakten.json';
+import { umbrechen } from '../lib/zeichnen';
+import zahlen from '../data/methodik-zahlen.json';
+import MethodikAbb from './MethodikAbb.astro';
+
+const { aeste, vorweg, hinweis, kapitel } = fakten.nichterfuellung;
+const mv = zahlen.modalverben;
+const gesamt = zahlen.gesamt;
+const de = (n: number) => n.toLocaleString('de-DE');
+const reihenfolge = ['KANN', 'SOLLTE', 'MUSS'] as const;
+
+// ---- breit: Balken, Bänder, Ablauf -------------------------------------------------------------------------------
+const G = 3;
+const H = 300;
+const top = 34;
+const einheit = (H - 2 * G) / gesamt;
+const hoehen = { KANN: mv.KANN * einheit, SOLLTE: mv.SOLLTE * einheit, MUSS: mv.MUSS * einheit };
+const yBalken = { KANN: top, SOLLTE: top + hoehen.KANN + G, MUSS: top + hoehen.KANN + G + hoehen.SOLLTE + G };
+const barX = 0;
+const barB = 22;
+const zielX = 240;
+const mitte = (barX + barB + zielX) / 2;
+const band = (y1: number, h: number, y2: number) =>
+	`M${barX + barB},${y1} C${mitte},${y1} ${mitte},${y2} ${zielX},${y2} L${zielX},${y2 + h} C${mitte},${y2 + h} ${mitte},${y1 + h} ${barX + barB},${y1 + h} Z`;
+
+// Blöcke rechts: je Ast Bedingung (fett) und Folgen
+const zeilenH = 23;
+const blockX = 410;
+let y = top + 8;
+const blöcke = aeste.map((a) => {
+	const bz = a.bedingung ? umbrechen(a.bedingung, 62) : [];
+	const fz = a.folgen.flatMap((t) => umbrechen(t, 62));
+	const zeilen = bz.length + fz.length;
+	const b = { ...a, bz, fz, y, zeilen, h: zeilen * zeilenH };
+	y += b.h + 34;
+	return b;
+});
+const hinweisBreit = umbrechen(hinweis, 100);
+const breitH = Math.max(top + H, y) + 30 + hinweisBreit.length * 22;
+// Zielposition der Bänder: die Höhe des Bandes, am Anfang der jeweiligen Blockgruppe
+const mitteY = (v: string) => {
+	const bs = blöcke.filter((b) => b.verb === v);
+	return (bs[0].y + bs[bs.length - 1].y + bs[bs.length - 1].h) / 2;
+};
+
+// ---- schmal ------------------------------------------------------------------------------------------------------
+const sw = 340;
+const sEinheit = (sw - 2 * G) / gesamt;
+const sBreite = { KANN: mv.KANN * sEinheit, SOLLTE: mv.SOLLTE * sEinheit, MUSS: mv.MUSS * sEinheit };
+const sX = { KANN: 0, SOLLTE: sBreite.KANN + G, MUSS: sBreite.KANN + G + sBreite.SOLLTE + G };
+let sy = 104;
+const sBlöcke = aeste.map((a, i) => {
+	const kopf = i === 0 || aeste[i - 1].verb !== a.verb;
+	const b = umbrechen(a.bedingung ?? '', 38);
+	const f = a.folgen.flatMap((t) => umbrechen(t, 38));
+	const zeilen = (a.bedingung ? b.length : 0) + f.length;
+	const yKopf = kopf ? sy : null;
+	if (kopf) sy += 34;
+	const blk = { ...a, kopf, yKopf, y: sy, bz: a.bedingung ? b : [], fz: f, h: zeilen * 21 };
+	sy += blk.h + 22;
+	return blk;
+});
+const schmalH = sy + 70;
+---
+
+<MethodikAbb id="ablauf">
+	<Fragment slot="titel">Kapitel {kapitel} sieht je nach Modalverb drei verschiedene Wege vor.</Fragment>
+
+	<svg class="mk-breit" viewBox={`0 0 880 ${breitH}`} aria-labelledby="mkn-t mkn-d">
+		<title id="mkn-t">Ablauf nach Kapitel {kapitel} für eine nicht erfüllte Anforderung</title>
+		<desc id="mkn-d">
+			{vorweg} Danach richtet sich das Vorgehen nach dem Modalverb. {aeste
+				.map((a) => `${a.verb}${a.bedingung ? `, ${a.bedingung}` : ''}: ${a.folgen.join(' ')}`)
+				.join(' ')} {hinweis}
+		</desc>
+
+		{
+			reihenfolge.map((v) => (
+				<g>
+					<rect x={barX} y={yBalken[v]} width={barB} height={hoehen[v]} class="mk-leer mk-kontur" />
+					<path d={band(yBalken[v], hoehen[v], mitteY(v) - hoehen[v] / 2)} class="mk-band" />
+				</g>
+			))
+		}
+
+		{
+			reihenfolge.map((v) => (
+				<g>
+					<text x={zielX + 22} y={mitteY(v) - 4} class="mk-verb">{v}</text>
+					<text x={zielX + 22} y={mitteY(v) + 20} class="mk-leise-text">{de(mv[v])} im Katalog</text>
+				</g>
+			))
+		}
+
+		{
+			blöcke.map((b) => (
+				<g>
+					<line x1={blockX - 14} y1={b.y - 12} x2={blockX - 14} y2={b.y + b.h - 8} class={b.gold ? 'mk-linie-gold' : 'mk-leit'} />
+					{b.bz.map((z, i) => <text x={blockX} y={b.y + 4 + i * zeilenH} class="mk-beschriftung mk-stark">{z}</text>)}
+					{
+						b.fz.map((z, i) => (
+							<text x={blockX} y={b.y + 4 + (b.bz.length + i) * zeilenH} class={b.gold && i === 0 ? 'mk-beschriftung mk-goldtext' : 'mk-beschriftung'}>
+								{z}
+							</text>
+						))
+					}
+				</g>
+			))
+		}
+
+		<text x="0" y="16" class="mk-leise-text">{vorweg}</text>
+		{hinweisBreit.map((z, i) => <text x="0" y={breitH - 18 - (hinweisBreit.length - 1 - i) * 22} class="mk-leise-text">{z}</text>)}
+	</svg>
+
+	<svg class="mk-schmal" viewBox={`0 0 ${sw} ${schmalH}`} aria-labelledby="mkn-t2 mkn-d2">
+		<title id="mkn-t2">Ablauf nach Kapitel {kapitel} für eine nicht erfüllte Anforderung</title>
+		<desc id="mkn-d2">
+			{vorweg} {aeste.map((a) => `${a.verb}${a.bedingung ? `, ${a.bedingung}` : ''}: ${a.folgen.join(' ')}`).join(' ')} {hinweis}
+		</desc>
+		<text x="0" y="14" class="mk-leise-text">{vorweg.length > 46 ? vorweg.slice(0, vorweg.lastIndexOf(' ', 44)) : vorweg}</text>
+		<text x="0" y="34" class="mk-leise-text">{vorweg.length > 46 ? vorweg.slice(vorweg.lastIndexOf(' ', 44) + 1) : ''}</text>
+		{
+			reihenfolge.map((v) => (
+				<g>
+					<rect x={sX[v]} y="48" width={sBreite[v]} height="22" class="mk-leer mk-kontur" />
+					<text x={sX[v] + sBreite[v] / 2} y="63" text-anchor="middle" class="mk-balkenbeschriftung">{v}</text>
+				</g>
+			))
+		}
+		{
+			sBlöcke.map((b) => (
+				<g>
+					{b.kopf && (
+						<g>
+							<text x="0" y={(b.yKopf ?? 0) + 6} class="mk-verb mk-verb-klein">{b.verb}</text>
+							<text x="340" y={(b.yKopf ?? 0) + 6} text-anchor="end" class="mk-leise-text">{de(mv[b.verb as 'KANN' | 'SOLLTE' | 'MUSS'])} im Katalog</text>
+						</g>
+					)}
+					<line x1="0" y1={b.y - 8} x2="0" y2={b.y + b.h - 12} class={b.gold ? 'mk-linie-gold' : 'mk-leit'} />
+					{b.bz.map((z, i) => <text x="14" y={b.y + 8 + i * 21} class="mk-beschriftung mk-stark">{z}</text>)}
+					{b.fz.map((z, i) => <text x="14" y={b.y + 8 + (b.bz.length + i) * 21} class={b.gold && i === 0 ? 'mk-beschriftung mk-goldtext' : 'mk-beschriftung'}>{z}</text>)}
+				</g>
+			))
+		}
+		{umbrechen(hinweis, 44).map((z, i) => <text x="0" y={schmalH - 56 + i * 20} class="mk-leise-text">{z}</text>)}
+	</svg>
+
+	<Fragment slot="unterschrift">
+		Die Bänder zeigen, wie sich die {de(gesamt)} Anforderungen des Katalogs auf die Modalverben verteilen. Gold ist der Zweig, der zu einer Risikobetrachtung führt.
+	</Fragment>
+</MethodikAbb>
+
+
+<style is:global>
+	.mk-abb .mk-band {
+		fill: var(--sl-color-gray-3);
+		fill-opacity: 0.16;
+		stroke: var(--sl-color-gray-4);
+		stroke-width: 1;
+	}
+	.mk-abb .mk-verb {
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-size: 28px;
+		fill: var(--sl-color-white);
+	}
+	.mk-abb .mk-verb-klein {
+		font-size: 24px;
+	}
+	.mk-abb .mk-balkenbeschriftung {
+		font-size: 12px;
+		fill: var(--sl-color-gray-1);
+	}
+</style>

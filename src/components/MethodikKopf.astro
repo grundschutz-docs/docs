@@ -1,0 +1,111 @@
+---
+// Kopf jeder Seite im Methodik-Bereich: Entwurfshinweis, Brotkrumen und Steckbrief (wo steht das im
+// Standard, in welcher Praktik des Katalogs, in welcher PDCA-Phase). Alles kommt aus
+// src/lib/methodik-fakten.json; hier steht kein Fachtext, damit eine Tatsache nur einmal gepflegt wird.
+import fakten from '../lib/methodik-fakten.json';
+
+interface Props {
+	seite: string; // slug aus fakten.seiten ('' = Überblick)
+}
+const { seite } = Astro.props;
+const eintrag = fakten.seiten.find((s) => s.slug === seite);
+if (!eintrag) throw new Error(`MethodikKopf: unbekannte Seite "${seite}"`);
+
+const basis = fakten.basis;
+const schritte = (eintrag.schritte ?? []).map((nr) => fakten.schritte.find((s) => s.nr === nr)!);
+const phasen = [...new Set(schritte.map((s) => s.pdca))];
+const praktiken = [...new Set(schritte.flatMap((s) => s.praktiken))];
+const kapitel = eintrag.kapitel ?? [];
+const istHub = eintrag.art === 'hub';
+---
+
+{
+	fakten.entwurf && (
+		<aside class="mk-entwurf" role="note">
+			<strong>Entwurf.</strong> Dieser Bereich ist nicht veröffentlicht und noch nicht gegengelesen.
+		</aside>
+	)
+}
+
+{
+	!istHub && (
+		<nav class="mk-krumen" aria-label="Brotkrumen">
+			<a href={basis}>Methodik</a>
+			<span aria-hidden="true"> › </span>
+			<span>{eintrag.titel}</span>
+		</nav>
+	)
+}
+
+{
+	!istHub && (phasen.length > 0 || kapitel.length > 0) && (
+		<dl class="mk-steckbrief">
+			{phasen.length > 0 && (
+				<div>
+					<dt>Phase</dt>
+					<dd>{phasen.join(' und ')}</dd>
+				</div>
+			)}
+			{kapitel.length > 0 && (
+				<div>
+					<dt>Im Standard</dt>
+					<dd>{kapitel.map((k) => (/^\d/.test(k) ? `Kapitel ${k}` : k)).join(', ')}</dd>
+				</div>
+			)}
+			{praktiken.length > 0 && (
+				<div>
+					<dt>Im Katalog, unsere Zuordnung</dt>
+					<dd>
+						{praktiken.map((p, i) => (
+							<>
+								{i > 0 && ', '}
+								<a href={`/grundschutzpp/${p.toLowerCase()}/`}>{p}</a>
+							</>
+						))}
+					</dd>
+				</div>
+			)}
+		</dl>
+	)
+}
+
+<style>
+	/* Ein Entwurfshinweis soll auffallen, aber nicht schreien: Haarlinie und ein Gold-Streifen, kein Farbfeld. */
+	.mk-entwurf {
+		margin: 0 0 1.25rem;
+		padding: 0.5rem 0.9rem;
+		border-left: 3px solid var(--sl-color-accent);
+		color: var(--sl-color-gray-1);
+		font-size: var(--sl-text-sm);
+	}
+	.mk-krumen {
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-2);
+		margin-bottom: 0.75rem;
+	}
+	/* Kein Kasten: zwei feine Linien, die Werte in der Schrift der Überschriften. Starlight setzt Abstände für Fließtext
+	   (.sl-markdown-content ... + ...), im Steckbrief gelten unsere, darum !important. */
+	.mk-steckbrief {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 3rem;
+		margin: 0 0 2rem;
+		padding: 0.9rem 0 1rem;
+		border-block: 1px solid var(--sl-color-gray-5);
+	}
+	.mk-steckbrief > div {
+		margin: 0 !important;
+	}
+	.mk-steckbrief dt {
+		margin: 0 !important;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-2);
+	}
+	.mk-steckbrief dd {
+		margin: 0.1rem 0 0 !important;
+		padding: 0;
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-size: var(--sl-text-lg);
+		color: var(--sl-color-white);
+	}
+</style>

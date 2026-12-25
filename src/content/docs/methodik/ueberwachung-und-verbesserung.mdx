@@ -1,0 +1,181 @@
+---
+title: "Schritt 4 und 5: Überwachung und Verbesserung"
+description: "Schritt 4 und 5 der Methodik Grundschutz++: wie du das ISMS prüfst und bewertest, Abweichungen behandelst und Verbesserungen in den Umsetzungsplan bringst."
+---
+
+import MethodikKopf from '../../../components/MethodikKopf.astro';
+import MethodikUeberwachung from '../../../components/MethodikUeberwachung.astro';
+
+<MethodikKopf seite="ueberwachung-und-verbesserung" />
+
+## Ziel
+
+Schritt 4 prüft, ob dein ISMS (dein Informationssicherheitsmanagementsystem) wirkt, und liefert eine Grundlage für Entscheidungen über Verbesserungen (5). Schritt 5 behandelt, was dabei auffällt: Nicht-Konformitäten, Verbesserungspotenziale, einen Plan für Korrekturen und die Prüfung, ob sie gewirkt haben (6). Kapitel 6 nennt außerdem die Zuweisung von Zuständigkeiten, die Nachverfolgung des Umsetzungsfortschritts und ein Verfahren für Compliance-Verstöße, also Verstöße gegen gesetzliche und vertragliche Vorgaben (6; in unserer Lesart die Vorgaben, die 2.2 beim Compliance-Management nennt). Die Teilkapitel 6.1 bis 6.4 haben dazu keinen eigenen Abschnitt.
+
+Der Standard sagt, die Überwachung solle regelmäßig und anlassbezogen laufen, und nennt dafür Messungen und Bewertungen, Auditprogramme und Managementbewertungen (5).
+
+Der Standard erklärt einige Fachwörter nicht, die auf dieser Seite vorkommen: Compliance-Verstöße, Auditprogramm, Detektion, Monitoring, Incident Response, Best-Practice und Stakeholder (den wir mit „interessierte Parteien“ gleichsetzen). Unsere Erklärungen dazu geben das allgemeine Verständnis der Wörter wieder und sind keine Aussagen des Standards.
+
+In unserer Ordnung fließen die Ergebnisse von Schritt 5 in zwei Richtungen zurück. Schritt 5 nimmt seinen Plan in den Umsetzungsplan auf (6.3) und berücksichtigt Schwachstellen, Bedrohungen, Nicht-Konformitäten und Verbesserungspotenziale in der Risikobetrachtung (6). Schritt 4 verweist in 5.4 für Schwachstellen und neu auftretende Bedrohungen ebenfalls auf die Risikobetrachtung. Kapitel 5 nennt keinen Weg in den Umsetzungsplan. Nach 5.1 beeinflusst die Leistungsbewertung aber die Entscheidungen über die künftige Realisierung des ISMS; in unserer Lesart ist das ein Verweis auf Schritt 3.
+
+## Eingaben
+
+In unserer Lesart brauchst du die Ergebnisse von [Schritt 2](/methodik/anforderungsanalyse/) und [Schritt 3](/methodik/realisierung/): ein Anforderungspaket, einen Umsetzungsstatus und einen Umsetzungsplan. Die Kapitel 5 und 6 nennen selbst, was sie heranziehen:
+
+- Bei der Managementbewertung sind Audits, Sicherheitsvorfälle, der Status der Risikobehandlung und Änderungen in der Bedrohungslage zu berücksichtigen. Alle sieben Aspekte stehen unten bei der Managementbewertung (5.3).
+- Die Validierung der Anforderungen sollte Änderungen im Informationsverbund, Anpassungen an den Anforderungen der Stand-der-Technik-Bibliothek (die nach 3.4.1 die Anforderungen enthält) und an verwendeten Blaupausen sowie Änderungen in der Methodik umfassen. Alle Aspekte stehen unten bei der Validierung (5.5).
+- Nach 6.1 besteht eine Abweichung, wenn Anforderungen nicht im vorgesehenen Maß erfüllt sind. In unserer Lesart ist das der Einstieg in den Umgang mit Nicht-Konformitäten. Wie der Standard sie in Schritt 3 behandelt, steht auf der Seite [Nicht erfüllte Anforderungen](/methodik/nichterfuellung/).
+
+## Was zu tun ist
+
+Die Kapitel 5 und 6 sind in den Modalverben gemischt. Ein Modalverb zeigt, ob etwas sein muss, sein sollte oder sein kann. Es steht deshalb an jedem Teilschritt im Satz, so wie der Standard es setzt; Sätze ohne Modalverb sind Aussagen des Standards. Die Aufteilung in Teilschritte folgt den Kapiteln. Die Kapitel 5 und 6 legen keine feste Reihenfolge der Teilkapitel fest; in 5.2, 6.3 und 6.4 setzen einzelne Sätze eine Folge voraus.
+
+Die Zeichnung zeigt, welche Gruppen von Teilschritten ineinander übergehen und wohin die Ergebnisse von Schritt 5 führen. Die Wege zwischen einzelnen Teilschritten zeigt sie nicht, weil der Standard sie nicht festlegt.
+
+<MethodikUeberwachung />
+
+### Die Leistung des ISMS bewerten
+
+Zur Überprüfung der Wirksamkeit des ISMS und seiner Ziele ist eine Leistungsbewertung erforderlich. Sie unterstützt einen ausgewogenen und zielgerichteten Ressourceneinsatz und zeigt, wie weit das ISMS gekommen ist (5.1). Die Leistungsbewertung sollte der Institutionsleitung nachvollziehbar vorgelegt werden. Sie beeinflusst die Entscheidungen über die künftige Realisierung des ISMS (5.1).
+
+Wie du sie gestaltest, ist dir überlassen. Der Standard begründet das damit, dass einheitliche Vorgaben zur Leistungsbewertung noch ausstehen (5.1).
+
+Einen Termin für die Leistungsbewertung nennt Kapitel 5.1 nicht. Der [Zeitplan](/grundschutzpp/zeitplan/) in diesem Projekt gibt den Meilensteinplan des BSI wieder (Stand Dezember 2026, von uns am 24.12.2026 abgerufen). Der Zeitplan nennt zum 26.02.2027, dass das Konzept zur Leistungsmessung des ISMS in die Methodik integriert ist und angewendet werden kann, und zum 31.03.2027, dass jede Anforderung aus den Methodik-Praktiken Leistungskennzahlen zur Leistungsmessung hat. Das sind Angaben des BSI zu seinem Plan und keine Aussage von Kapitel 5.1. Ob sich „Leistungsmessung“ im Plan und „Leistungsbewertung“ im Standard auf dasselbe beziehen, können wir nicht belegen.
+
+### Das interne Audit planen und durchführen
+
+Das interne Auditprogramm ist der Rahmen für die internen Audits der Institution. Planung und Umsetzung des Programms gewährleisten nach dem Standard eine kontinuierliche Überprüfung. Der Schwerpunkt liegt nicht darauf, Nichtkonformitäten aufzuspüren, sondern Verbesserungspotenziale aufzuzeigen. Das interne Audit dient der Selbstkontrolle und gibt einen Überblick über die Erfüllung der Anforderungen und die vorhandenen Risiken (5.2).
+
+**Planung (5.2.1).** Bei der Planung sind zunächst die Auditprogrammziele festzulegen. Die Ziele sollten unter anderem berücksichtigen:
+
+- die Anforderungen an die Informationssicherheit,
+- die Leistungsfähigkeit der Detektion (der Erkennung von Vorfällen) und der Sicherheitsvorfallbehandlung,
+- die identifizierten Informationssicherheitsrisiken der Institution,
+- Merkmale und Anforderungen der Prozesse,
+- den Reifegrad des ISMS,
+- die Ergebnisse vorangegangener Audits.
+
+Im nächsten Schritt müssen die Risiken des Auditprogramms ermittelt und bewertet werden, die das Erreichen der Ziele beeinflussen können. Unter anderem müssen Maßnahmen getroffen werden, um die Anforderungen an Vertraulichkeit und Informationssicherheit der Institution oder der relevanten interessierten Parteien (Stakeholder) im Audit ausdrücklich zu berücksichtigen (5.2.1).
+
+Das Ausmaß des Programms sollte zu den Zielen passen und die Regelmäßigkeit und den Umfang der einzelnen Audits bestimmen. Dafür sollten Aspekte berücksichtigt werden, darunter die Zahl der Informationssysteme und Standorte, die Komplexität des ISMS und die Bedeutung der Informationssicherheitsrisiken. Bei den finanziellen und zeitlichen Ressourcen sollten mindestens bestimmte Aspekte berücksichtigt werden, darunter die notwendigen Audittätigkeiten, die Auditmethoden und die Verfügbarkeit von Audit-Personal. Insbesondere sollte dem Auditteam ausreichend Zeit gegeben werden, die Wirksamkeit der Maßnahmen gegen wesentliche Risiken zu überprüfen (5.2.1).
+
+**Durchführung (5.2.2).** Audits können vor Ort, remote oder als Kombination von beidem ausgeführt werden. Auf Basis von Kriterien sollte festgelegt werden, welche Anteile vor Ort und welche remote laufen. Die Auswahl des Auditteams sollte Objektivität und Unparteilichkeit sicherstellen und die nötige Kompetenz berücksichtigen, ausdrücklich auch das Verständnis von Informationssicherheitsrisikomanagement und Informationssicherheitsmanagement.
+
+Dem Auditteamleiter sollte für das einzelne Audit die Verantwortung samt den nötigen Ressourcen zugewiesen werden. Ihm sollten außerdem unter anderem Ziele, Kriterien, Dokumente und Informationen, Umfang, Methoden und Zeitrahmen übermittelt werden (5.2.2).
+
+Nach dem Audit sollten folgende Tätigkeiten durchgeführt werden (5.2.2):
+
+- Planung und Umsetzung der Maßnahmen zu den Auditfeststellungen,
+- Prüfung und Freigabe des Auditberichts,
+- Evaluation der Auditprogrammziele,
+- Festlegung notwendiger nachfolgender Audittätigkeiten,
+- Verteilung des Auditberichts an relevante interessierte Parteien,
+- Berichterstattung der Auditergebnisse an die Leitungsebene (5.2.2 sagt „Leitungsebene“; in unserer Lesart ist das die Institutionsleitung).
+
+Auditaufzeichnungen wie Berichte, Zeitpläne und Nachweise sollten gepflegt und abgelegt werden. Im Kontext des Auditprogramms sollten außerdem die Zeitpläne und ihre Einhaltung, die Leistungen und die Eignung des Auditteams, die Bewertung der obersten Leitung und die Angemessenheit der Dokumentation beurteilt werden. Verbesserungen sollten identifiziert und umgesetzt werden; sie können die Auditkriterien, die Ziele oder das Auditprogramm betreffen (5.2.2).
+
+### Die Institutionsleitung bewertet das ISMS
+
+Bei der Managementbewertung prüft die Institutionsleitung, ob das ISMS geeignet, angemessen und wirksam ist. Grundlage ist der Managementbericht (5.3). Folgende Aspekte sind zu berücksichtigen (5.3):
+
+- Ergebnisse von Audits,
+- Ergebnisse der Leistungsbewertung des ISMS,
+- Sicherheitsvorfälle,
+- Status der Risikobehandlung,
+- Änderungen in der Institution oder in der Bedrohungslage,
+- Status früherer Managemententscheidungen,
+- Regelmäßigkeit der Bewertung.
+
+Die Institutionsleitung übernimmt damit sichtbar Verantwortung für das ISMS und dessen regelmäßige Verbesserung (5.3).
+
+Wer den Managementbericht schreibt und was genau darin steht, sagt das Kapitel nicht. Die sieben Aspekte sind die Angaben des Standards zum Inhalt der Bewertung.
+
+### Vorfälle, Schwachstellen und neue Bedrohungen überwachen
+
+Für das Monitoring, die laufende Beobachtung der Informationssicherheit, werden Methoden zur Vorfallerkennung benötigt (5.4). Drei Verfahren müssen im Rahmen des Monitorings verankert werden (5.4):
+
+1. ein Verfahren zur Erkennung von Sicherheitsvorfällen, das die frühzeitige Identifikation und Meldung ermöglicht; es kann je nach Größe und Komplexität der Institution von manuellen Prozessen bis zu automatisierten Systemen reichen,
+2. ein Verfahren für den Umgang mit Schwachstellen und ihre Berücksichtigung in der Risikobetrachtung; es sollte Identifikation, Bewertung, Behandlung und Nachverfolgung umfassen,
+3. ein Verfahren für die Erfassung neu auftretender Bedrohungen, für die Reaktion darauf und für ihre Berücksichtigung in der Risikobetrachtung.
+
+Die Monitoring-Daten sollten systematisch ausgewertet und genutzt werden, darunter für Kennzahlen und Berichte, zur Früherkennung von Sicherheitsrisiken, für die Incident Response (die Reaktion auf Sicherheitsvorfälle; 5.2.1 nennt sie „Sicherheitsvorfallbehandlung“, und in unserer Lesart meinen beide Wörter dasselbe) und für die Verbesserung des ISMS (5.4).
+
+### Die Anforderungen validieren
+
+Eine regelmäßige Validierung der Anforderungen ist nach dem Standard für die Aufrechterhaltung des Sicherheitsniveaus wichtig. Sie gewährleistet, dass die gewählten Anforderungen für den Informationsverbund (die Gesamtheit der Assets, 3.1) weiterhin angemessen und aktuell sind (5.5). Sie sollte folgende Aspekte umfassen (5.5):
+
+- Änderungen im Informationsverbund,
+- Abstimmung mit den zuständigen Organisationseinheiten und Rollen,
+- Anpassungen an den Anforderungen der Stand-der-Technik-Bibliothek,
+- Anpassungen an verwendeten Blaupausen (vorgefertigten Katalogen für ein Anwendungsszenario, siehe [Schritt 2](/methodik/anforderungsanalyse/)),
+- Änderungen in der Methodik,
+- gegebenenfalls Anpassung an das bestehende Anforderungspaket.
+
+Der Standard sagt bei Bibliothek, Blaupausen und Anforderungspaket „Anpassung“. Ob damit Änderungen an diesen Dingen gemeint sind oder das Anpassen des ISMS an sie, geht aus dem Wortlaut nicht hervor.
+
+Die Ergebnisse der Validierung sollten dokumentiert und in die kontinuierliche Verbesserung des ISMS einbezogen werden (5.5).
+
+### Nicht-Konformitäten erfassen und auswerten
+
+Sind Anforderungen nicht im vorgesehenen Maß erfüllt, besteht eine Abweichung. Der Standard nennt Abweichungen und Nicht-Konformitäten in 6.1 nebeneinander. Er sieht Abweichungen als wichtige Indikatoren für Verbesserungspotenziale und sagt, dass sie systematisch erfasst und überprüft werden (6.1). Das Kapitel setzt dafür kein eigenes Modalverb. Die Überprüfung umfasst:
+
+- die Erfassung und Dokumentation aller identifizierten Nicht-Konformitäten,
+- eine Ursachenanalyse, die auch die zugrunde liegenden Ursachen findet (Root-Cause-Analysis),
+- die Bewertung von Wahrscheinlichkeit und Auswirkung eines erneuten Auftretens,
+- die Frage, ob ähnliche Nicht-Konformitäten in anderen Bereichen der Institution bestehen oder auftreten könnten,
+- die Frage, ob die Nicht-Konformität auf systemische Schwächen im ISMS hinweist und grundlegende Anpassungen erforderlich sind,
+- das Ableiten von Korrekturvorschlägen (alles 6.1).
+
+Die Einleitung von Kapitel 6 nennt noch einen Punkt: Zur kontinuierlichen Verbesserung gehört auch, die Nicht-Konformitäten in der Risikobetrachtung zu berücksichtigen. Dasselbe sagt sie für die Verbesserungspotenziale (6).
+
+### Verbesserungspotenziale finden und bewerten
+
+Um weitere Verbesserungspotenziale zu erkennen, kann nach 6.2 so vorgegangen werden: Bewertung der Bedrohungslage, Bewertung von Effektivität und Effizienz des Umsetzungsplans, Analyse von Auditergebnissen, Identifikation möglicher Prozessoptimierungen und Best-Practice-Lösungen (bewährter Verfahren), Auswertung von Sicherheitsvorfällen und Berücksichtigung von Vorschlägen der Mitarbeitenden. Das Kapitel gibt diese Punkte als Möglichkeit an.
+
+Die Bewertung der Verbesserungspotenziale sollte das Potenzial zur Risikoreduktion, den zu erwartenden Ressourcenaufwand, die strategische Bedeutung für die Informationssicherheitsziele, mögliche Synergien mit anderen Verbesserungsmaßnahmen oder Projekten und die Nachhaltigkeit der Verbesserung berücksichtigen (6.2).
+
+### Einen Korrektur- und Verbesserungsplan aufstellen
+
+Die Korrektur- und Verbesserungsvorschläge müssen in einen Korrektur- und Verbesserungsplan eingebettet werden, damit systematisch vorgegangen werden kann (6.3). Bei der Erstellung sollte nach drei Aspekten priorisiert werden: nach den zur Verfügung stehenden Ressourcen, nach Quick-Wins und nach dem größten Verbesserungspotenzial (6.3). Der Standard erklärt „Quick-Wins“ nicht; gemeint sind üblicherweise Maßnahmen, die mit wenig Aufwand schnell etwas bewirken. Die Einleitung von Kapitel 6 nennt die Priorisierung risikoorientiert (6).
+
+Der Plan wird in den Umsetzungsplan aufgenommen (6.3). In unserer Lesart sind das zwei Stufen: erst der eigene Plan, dann der Umsetzungsplan.
+
+### Die Evaluation prüft, ob die Maßnahmen wirken
+
+Bei der Evaluation werden die umgesetzten Maßnahmen auf ihre Effektivität überprüft. Der Standard hält es für wichtig sicherzustellen, dass die Maßnahmen geeignet sind, die zugrunde liegende Anforderung zu erfüllen (6.4). Dafür sollten vier Aspekte berücksichtigt werden (6.4):
+
+1. die Definition klarer, messbarer Kriterien für die Wirksamkeit jeder Maßnahme,
+2. die Durchführung gezielter Tests, Audits oder Überprüfungen nach Abschluss der Umsetzung,
+3. die Bewertung, ob die identifizierten Nicht-Konformitäten tatsächlich beseitigt und die angestrebten Verbesserungen erreicht wurden,
+4. die Dokumentation der Ergebnisse der Evaluation.
+
+## Ergebnis
+
+Die Kapitel 5 und 6 legen für diese Schritte kein festes Ergebnisdokument je Teilschritt fest; sie nennen aber einen Korrektur- und Verbesserungsplan (6.3). Der Managementbericht ist nach 5.3 die Grundlage der Managementbewertung. In unserer Ordnung gehört zum Ergebnis, was die Kapitel an Vorliegendem nennen oder nahelegen:
+
+- eine Leistungsbewertung, die der Institutionsleitung nachvollziehbar vorgelegt werden sollte (5.1),
+- Auditberichte und die weiteren Auditaufzeichnungen (5.2.2),
+- das Ergebnis der Managementbewertung (5.3),
+- die verankerten Verfahren zu Vorfällen, Schwachstellen und neuen Bedrohungen sowie ausgewertete Monitoring-Daten (5.4),
+- dokumentierte Ergebnisse der Validierung (5.5),
+- erfasste und analysierte Nicht-Konformitäten mit Korrekturvorschlägen (6.1),
+- ein Korrektur- und Verbesserungsplan, aufgenommen in den Umsetzungsplan (6.3),
+- dokumentierte Ergebnisse der Evaluation (6.4).
+
+Außerdem nennt der Standard als Ergebnis von Schritt 5: Schwachstellen und geänderte Bedrohungslagen werden identifiziert, in der Risikobetrachtung berücksichtigt und lösen einen Zyklus der Risikobetrachtung aus (6). Mehr dazu steht auf der Seite [Risikobetrachtung](/methodik/risikobetrachtung/).
+
+## Stolpersteine
+
+**In Kapitel 5 gibt es keine Zahlen für „regelmäßig“.** Kapitel 5 spricht an mehreren Stellen von Regelmäßigkeit, so bei der Überwachung (5), beim Ausmaß des Auditprogramms (5.2.1), bei der Managementbewertung (5.3) und bei der Validierung (5.5), nennt aber kein Intervall. Auch eine Definition, wie groß eine Änderung im Informationsverbund oder in der Institution sein muss, damit sie eine Prüfung auslöst, steht in den Kapiteln 5 und 6 nicht. Für die Risikobetrachtung nennt Kapitel 4.2.3 eine Überprüfung mindestens jährlich sowie bei wesentlichen Änderungen; auch dort wird „wesentlich“ nicht definiert. Unser Rat: Lege die Abstände selbst fest und dokumentiere sie, damit ein Audit sie prüfen kann.
+
+**Das interne Audit zielt auf Verbesserungspotenziale.** Kapitel 5.2 setzt den Schwerpunkt auf Verbesserungspotenziale und nicht auf das Aufspüren von Nichtkonformitäten. Daraus folgt in unserer Lesart: Ein Audit, das nur eine Mängelliste liefert, verfehlt den Schwerpunkt des Kapitels.
+
+**Nach 5.1 stehen einheitliche Vorgaben zur Leistungsbewertung noch aus.** Das Kapitel lässt dir die Ausgestaltung (5.1). Unser Rat: Halte fest, wie du die Leistung bewertest, damit du das Verfahren später mit den Vorgaben des BSI vergleichen kannst. Der Termin im Zeitplan steht oben im Abschnitt zur Leistungsbewertung.
+
+**Die Ergebnisse von Schritt 5 gehen in zwei Richtungen.** Ein Korrekturvorschlag kommt zuerst in den Korrektur- und Verbesserungsplan und von dort in den Umsetzungsplan (6.3). Die Risikobetrachtung berücksichtigt nach der Einleitung von Kapitel 6 Schwachstellen und geänderte Bedrohungslagen sowie Nicht-Konformitäten und Verbesserungspotenziale (6). Die Zeichnung zeigt beide Wege.
+
+## Im Standard und im Katalog
+
+Im Standard behandelt Kapitel 5 den Schritt 4 (Leistungsbewertung 5.1, internes Auditprogramm 5.2 mit Planung 5.2.1 und Umsetzung 5.2.2, Managementbewertungen 5.3, Monitoring 5.4, Validierung 5.5) und Kapitel 6 den Schritt 5 (Nicht-Konformitäten 6.1, Verbesserungspotenziale 6.2, Korrektur- und Verbesserungsplan 6.3, Evaluation 6.4). Die Zeichnung auf dieser Seite ist unsere eigene. Wie der Standard Begriffe wie Anforderungspaket und Sicherheitsniveau verwendet, erklärt das [Glossar](/methodik/glossar/).
+
+Im Katalog gehören zu Schritt 4 die Praktik [PERF](/grundschutzpp/perf/) und zu Schritt 5 die Praktik [VRB](/grundschutzpp/vrb/). Einstiege sind [PERF.1](/grundschutzpp/perf/#PERF.1) (Leistungsbewertung), [PERF.3](/grundschutzpp/perf/#PERF.3) (Audits), [PERF.4](/grundschutzpp/perf/#PERF.4) (Managementbewertungen), [PERF.5](/grundschutzpp/perf/#PERF.5) (Monitoring), [VRB.2](/grundschutzpp/vrb/#VRB.2) (Nicht-Konformitäten), [VRB.3](/grundschutzpp/vrb/#VRB.3) (Verbesserungspotenziale), [VRB.5](/grundschutzpp/vrb/#VRB.5) (Korrektur- und Verbesserungsplan) und [VRB.6](/grundschutzpp/vrb/#VRB.6) (Wirksamkeitsprüfung). Diese Zuordnung ist unsere; die Kapitel 5 und 6 nennen die Praktiken nicht. PERF.2 und VRB.7 behandeln Compliance-Management; wir ordnen sie hier keinem Teilschritt zu.

@@ -1,0 +1,288 @@
+---
+// Spickzettel: die Methodik auf einer Seite, als Blatt mit Haarlinien (druckfreundlich, ohne Farbe lesbar). Drei Blöcke:
+// die fünf Schritte, die drei Auslöser einer Risikobetrachtung, die vier Wege bei einer nicht erfüllten Anforderung nach Modalverb
+// (derselbe Inhalt wie die Zeichnung auf der Seite Nicht erfüllte Anforderungen, klein). Gold trägt nur der Weg, der eine
+// Risikobetrachtung auslöst. Alles kommt aus src/lib/methodik-fakten.json; hier steht kein Fachtext. Rahmen: MethodikAbb.astro.
+// Sicherheitsniveaus fehlen bewusst: Die Aussage dazu ist noch nicht gegen den Standard abgesichert.
+import fakten from '../lib/methodik-fakten.json';
+import MethodikAbb from './MethodikAbb.astro';
+
+const { schritte, nichterfuellung, risiko, umsetzung } = fakten;
+const ziffer = ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf'];
+const gross = (s: string) => s[0].toUpperCase() + s.slice(1);
+const wege = nichterfuellung.aeste;
+const massnahme = umsetzung.stationen.find((s) => s.kap === '4.3')!;
+---
+
+<p class="mk-druck">
+	<button type="button" class="mk-druckknopf" data-spickzettel-drucken>Spickzettel drucken</button>
+	<span class="mk-druck-hinweis">Gedruckt wird nur das Blatt auf einer A4-Seite, ohne Menü und ohne den Text drumherum.</span>
+</p>
+
+<MethodikAbb id="spickzettel">
+	<Fragment slot="titel">
+		{gross(ziffer[schritte.length])} Schritte, {ziffer[risiko.ausloeser.length]} Auslöser, {ziffer[wege.length]} Wege bei einer nicht erfüllten Anforderung: die Methodik auf einer Seite.
+	</Fragment>
+
+	<div class="mk-blatt">
+		<section class="mk-teil mk-schritte" aria-labelledby="sp-schritte">
+			<h2 id="sp-schritte" class="mk-kursiv-h">Die Schritte</h2>
+			<ol>
+				{
+					schritte.map((s) => (
+						<li>
+							<span class="mk-s-nr">{s.nr}</span>
+							<span><strong>{s.titel}</strong><br /><span class="mk-s-meta">{s.pdca}, Kapitel {s.kapitel}</span></span>
+						</li>
+					))
+				}
+			</ol>
+		</section>
+
+		<section class="mk-teil mk-ausloeser" aria-labelledby="sp-ausloeser">
+			<h2 id="sp-ausloeser" class="mk-kursiv-h">Eine eigene Risikobetrachtung folgt, wenn</h2>
+			<ul>
+				{
+					risiko.ausloeser.map((a) => (
+						<li>
+							<span class="mk-s-nr">{a.nr}</span>
+							<span>{a.text}<br /><span class="mk-s-meta">Kapitel {a.quelle}</span></span>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<section class="mk-teil mk-wege" aria-labelledby="sp-wege">
+			<h2 id="sp-wege" class="mk-kursiv-h">Nicht erfüllt, je nach Modalverb (Kapitel {nichterfuellung.kapitel})</h2>
+			<div class="mk-wege-raster">
+				{
+					wege.map((w) => (
+						<div class={`mk-weg${w.gold ? ' mk-weg-gold' : ''}`}>
+							<p class="mk-weg-verb">{w.verb}</p>
+							<p class="mk-s-meta mk-weg-bed">{w.name ?? w.bedingung ?? ''}</p>
+							<ul>{w.folgen.map((f) => <li>{f}</li>)}</ul>
+						</div>
+					))
+				}
+			</div>
+		</section>
+
+		<section class="mk-teil mk-plan" aria-labelledby="sp-plan">
+			<h2 id="sp-plan" class="mk-kursiv-h">Im Umsetzungsplan</h2>
+			<p>Je Maßnahme (Kapitel {massnahme.kap}): {massnahme.notiz.replace('je Maßnahme: ', '')}. {umsetzung.pruefung.text} (Kapitel {umsetzung.pruefung.kap}).</p>
+		</section>
+	</div>
+
+	<Fragment slot="unterschrift">
+		{nichterfuellung.hinweis}
+	</Fragment>
+</MethodikAbb>
+
+<script>
+	// Kein onclick im HTML: die Content-Security-Policy (scripts/csp.mjs) blockiert Inline-Handler.
+	for (const knopf of document.querySelectorAll('[data-spickzettel-drucken]')) knopf.addEventListener('click', () => window.print());
+</script>
+
+<style is:global>
+	.mk-druck {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 1rem;
+		margin: 1.5rem 0 0 !important;
+	}
+	.mk-druckknopf {
+		padding: 0.45rem 1rem;
+		border: 1px solid var(--sl-color-gray-3);
+		border-radius: 0.25rem;
+		background: none;
+		color: var(--sl-color-white);
+		font: inherit;
+		font-size: var(--sl-text-sm);
+		cursor: pointer;
+	}
+	.mk-druckknopf:hover {
+		border-color: var(--sl-color-accent);
+	}
+	.mk-druck-hinweis {
+		color: var(--sl-color-gray-2);
+		font-size: var(--sl-text-sm);
+	}
+	.mk-abb .mk-blatt {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		border: 1px solid var(--sl-color-gray-4);
+		font-size: var(--sl-text-sm);
+	}
+	/* Starlight schiebt jedem Geschwister einen Abstand nach oben; im Blatt regeln wir die Abstände selbst */
+	.mk-abb .mk-blatt > *,
+	.mk-abb .mk-teil > *,
+	.mk-abb .mk-wege-raster > *,
+	.mk-abb .mk-weg > *,
+	.mk-abb .mk-teil li {
+		margin-top: 0 !important;
+	}
+	.mk-abb .mk-teil {
+		padding: 1.1rem 1.25rem 1.2rem;
+		border-top: 1px solid var(--sl-color-gray-4);
+		break-inside: avoid;
+	}
+	.mk-abb .mk-schritte,
+	.mk-abb .mk-ausloeser {
+		border-top: 0;
+	}
+	.mk-abb .mk-ausloeser {
+		border-left: 1px solid var(--sl-color-gray-4);
+	}
+	.mk-abb .mk-wege,
+	.mk-abb .mk-plan {
+		grid-column: 1 / -1;
+	}
+	.mk-abb .mk-kursiv-h {
+		margin: 0 0 0.8rem !important;
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-style: italic;
+		font-weight: 400;
+		font-size: var(--sl-text-lg);
+		line-height: 1.25;
+		color: var(--sl-color-white);
+	}
+	.mk-abb .mk-teil ol,
+	.mk-abb .mk-teil ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.mk-abb .mk-schritte li,
+	.mk-abb .mk-ausloeser li {
+		display: grid;
+		grid-template-columns: 2rem minmax(0, 1fr);
+		column-gap: 0.5rem;
+		margin: 0 0 0.6rem !important;
+		line-height: 1.35;
+	}
+	.mk-abb .mk-s-nr {
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-size: var(--sl-text-xl);
+		line-height: 1.1;
+		font-variant-numeric: lining-nums;
+		color: var(--sl-color-white);
+	}
+	.mk-abb .mk-s-meta {
+		color: var(--sl-color-gray-2);
+		font-size: var(--sl-text-xs);
+	}
+	.mk-abb .mk-wege-raster {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 0 1.25rem;
+	}
+	.mk-abb .mk-weg {
+		padding-top: 0.6rem;
+		border-top: 1px solid var(--sl-color-gray-4);
+	}
+	.mk-abb .mk-weg-gold {
+		border-top: 2px solid var(--sl-color-accent);
+	}
+	@media (min-width: 48.01rem) {
+		.mk-abb .mk-weg-bed {
+			min-height: 2.7em;
+		}
+	}
+	.mk-abb .mk-weg p {
+		margin: 0 !important;
+	}
+	.mk-abb .mk-weg-verb {
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-size: var(--sl-text-lg);
+		color: var(--sl-color-white);
+	}
+	.mk-abb .mk-weg ul {
+		padding-top: 0.5rem !important;
+	}
+	.mk-abb .mk-weg li {
+		margin: 0 0 0.35rem !important;
+		line-height: 1.35;
+	}
+	.mk-abb .mk-plan p {
+		margin: 0 !important;
+	}
+	@media (max-width: 48rem) {
+		.mk-abb .mk-wege-raster {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.mk-abb .mk-weg {
+			margin-bottom: 0.8rem;
+		}
+	}
+	@media (max-width: 40rem) {
+		.mk-abb .mk-blatt {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.mk-abb .mk-ausloeser {
+			border-left: 0;
+			border-top: 1px solid var(--sl-color-gray-4);
+		}
+	}
+	/* Ausdruck: Auf der Spickzettel-Seite erscheint nur das Blatt, auf einer Seite im Hochformat (Seitengröße und Ränder bestimmt der Druckdialog).
+	   Menü, Kopf, Fußzeile und der Text drumherum fallen weg; das Blatt behält die breite Anordnung
+	   (die Druckbreite ist schmaler als 48rem). */
+	@media print {
+		body:has(.mk-blatt) .sl-markdown-content > :not(.mk-abb),
+		body:has(.mk-blatt) .content-panel > .sl-container > h1,
+		body:has(.mk-blatt) .content-panel:has(> .sl-container > h1) + .content-panel .mk-entwurf {
+			display: none !important;
+		}
+		.mk-abb:has(.mk-blatt) {
+			margin: 0;
+			break-inside: avoid;
+		}
+		.mk-abb:has(.mk-blatt) .mk-abb-titel {
+			margin: 0 0 0.6rem;
+			font-size: 15pt;
+		}
+		.mk-abb:has(.mk-blatt) figcaption {
+			margin-top: 0.5rem;
+		}
+		.mk-abb:has(.mk-blatt) .mk-abb-text {
+			font-size: 8pt;
+			line-height: 1.35;
+		}
+		.mk-abb:has(.mk-blatt) .mk-schild {
+			font-size: 7pt;
+		}
+		.mk-abb:has(.mk-blatt) .mk-schild > div {
+			padding: 0.2rem 0.5rem 0.25rem;
+		}
+		.mk-abb .mk-blatt {
+			font-size: 9.5pt;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		}
+		.mk-abb .mk-teil {
+			padding: 0.5rem 0.7rem 0.55rem;
+		}
+		.mk-abb .mk-ausloeser {
+			border-left: 1px solid var(--sl-color-gray-4);
+			border-top: 0;
+		}
+		.mk-abb .mk-wege-raster {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			gap: 0 0.8rem;
+		}
+		.mk-abb .mk-weg {
+			margin-bottom: 0;
+		}
+		.mk-abb .mk-weg-bed {
+			min-height: 2.7em;
+		}
+		.mk-abb .mk-weg li {
+			hyphens: auto;
+			overflow-wrap: break-word;
+			font-size: 9.5pt;
+		}
+		.mk-druck {
+			display: none !important;
+		}
+	}
+</style>

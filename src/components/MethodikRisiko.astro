@@ -1,0 +1,162 @@
+---
+// Die 35 Mindestkriterien der Risikobetrachtung (Standard 300-1, Anhang 3) als Lineal: ein Teilstrich je Kriterium,
+// nach den vier Phasen des Anhangs und der Gruppe der phasenübergreifenden Anforderungen gegliedert. Die Teilstriche 32 bis 34 sind gold: Die drei Auslöser einer eigenen
+// Risikobetrachtung (2.11) sind selbst Kriterien. Die Nummern sind laut Anhang keine Reihenfolge, darum ohne Pfeile.
+// Phasen und Auslöser stehen in src/lib/methodik-fakten.json (Feld "risiko"). Die Titel der Kriterien stehen hier nicht
+// (BSI-Text, den wir nicht nachbilden); die Seite verweist auf den Anhang.
+import fakten from '../lib/methodik-fakten.json';
+import { umbrechen } from '../lib/zeichnen';
+import MethodikAbb from './MethodikAbb.astro';
+
+const { anzahl, phasen, ausloeser, kapitel } = fakten.risiko;
+const nrAusl = new Set(ausloeser.map((a) => a.nr));
+const ziffer = ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf'];
+
+// ---- breit -------------------------------------------------------------------------------------------------------
+const x0 = 40;
+const schritt = 800 / anzahl;
+const xm = (nr: number) => x0 + (nr - 0.5) * schritt; // Mitte des Teilstrichs
+const xl = (nr: number) => x0 + (nr - 1) * schritt; // linke Kante
+const xr = (nr: number) => x0 + nr * schritt; // rechte Kante
+const yR = 214;
+const rH = 30;
+const yMass = yR + rH + 22;
+const breitH = yMass + 70;
+const zeilen = [...ausloeser].reverse(); // oben der letzte, damit sich die Leitlinien nicht kreuzen
+const yText = (i: number) => 40 + i * 44;
+const textEnde = xm(ausloeser[0].nr) - 34;
+
+// ---- schmal ------------------------------------------------------------------------------------------------------
+const sw = 340;
+const sSchritt = sw / anzahl;
+const sxm = (nr: number) => (nr - 0.5) * sSchritt;
+const sR = 6;
+const sH = 26;
+const sMass = sR + sH + 18;
+const sListe = sMass + 50;
+const sAusl = ausloeser.map((a) => ({ ...a, zeilen: umbrechen(a.text, 33) }));
+let yAus = sListe + phasen.length * 28 + 26;
+const sAuslPos = sAusl.map((a) => {
+	const y = yAus;
+	yAus += a.zeilen.length * 21 + 16;
+	return { ...a, y };
+});
+const schmalH = yAus;
+---
+
+<MethodikAbb id="lineal">
+	<Fragment slot="titel">
+		{ziffer[ausloeser.length][0].toUpperCase() + ziffer[ausloeser.length].slice(1)} Auslöser führen zu einer eigenen Risikobetrachtung. Sie sind selbst Mindestkriterien: die Nummern {ausloeser[0].nr} bis {ausloeser[ausloeser.length - 1].nr} von {anzahl}.
+	</Fragment>
+
+	<svg class="mk-breit" viewBox={`0 0 880 ${breitH}`} aria-labelledby="mkr-t mkr-d">
+		<title id="mkr-t">Die {anzahl} Mindestkriterien der Risikobetrachtung und die drei Auslöser</title>
+		<desc id="mkr-d">
+			Anhang 3 des Standards nennt {anzahl} Mindestkriterien in vier Phasen und einer Gruppe phasenübergreifender Anforderungen: {phasen.map((p) => `${p.name} (${p.von} bis ${p.bis})`).join(', ')}. Die
+			Kriterien {ausloeser.map((a) => a.nr).join(', ')} sind die drei Auslöser: {ausloeser.map((a) => a.text).join('; ')}.
+		</desc>
+
+		{
+			zeilen.map((a, i) => (
+				<g>
+					<text x={textEnde} y={yText(i)} text-anchor="end" class="mk-beschriftung">
+						<tspan class="mk-ziffer mk-ziffer-gold">{a.nr}</tspan><tspan dx="10">{a.text}</tspan>
+					</text>
+					<text x={textEnde} y={yText(i) + 19} text-anchor="end" class="mk-leise-text">Kapitel {a.quelle}</text>
+					<polyline points={`${textEnde + 8},${yText(i) - 5} ${xm(a.nr)},${yText(i) - 5} ${xm(a.nr)},${yR}`} class="mk-leit-gold" />
+				</g>
+			))
+		}
+
+		{
+			Array.from({ length: anzahl }, (_, k) => k + 1).map((nr) => (
+				<rect x={xl(nr) + 2} y={yR} width={schritt - 4} height={rH} class={nrAusl.has(nr) ? 'mk-gold' : 'mk-leer mk-kontur'} />
+			))
+		}
+
+		{
+			phasen.map((p) => (
+				<g>
+					<g class="mk-mass">
+						<line x1={xl(p.von) + 2} y1={yMass} x2={xr(p.bis) - 2} y2={yMass} />
+						<line x1={xl(p.von) + 2} y1={yMass - 5} x2={xl(p.von) + 2} y2={yMass + 5} />
+						<line x1={xr(p.bis) - 2} y1={yMass - 5} x2={xr(p.bis) - 2} y2={yMass + 5} />
+					</g>
+					<text x={p.von === phasen[phasen.length - 1].von ? xr(p.bis) - 2 : (xl(p.von) + xr(p.bis)) / 2} y={yMass + 30} text-anchor={p.von === phasen[phasen.length - 1].von ? 'end' : 'middle'} class="mk-beschriftung">
+						{p.name}
+					</text>
+					<text x={p.von === phasen[phasen.length - 1].von ? xr(p.bis) - 2 : (xl(p.von) + xr(p.bis)) / 2} y={yMass + 52} text-anchor={p.von === phasen[phasen.length - 1].von ? 'end' : 'middle'} class="mk-leise-text">
+						{p.bis - p.von + 1} Kriterien
+					</text>
+				</g>
+			))
+		}
+	</svg>
+
+	<svg class="mk-schmal" viewBox={`0 0 ${sw} ${schmalH}`} aria-labelledby="mkr-t2 mkr-d2">
+		<title id="mkr-t2">Die {anzahl} Mindestkriterien der Risikobetrachtung und die drei Auslöser</title>
+		<desc id="mkr-d2">
+			{anzahl} Mindestkriterien in vier Phasen und einer Gruppe phasenübergreifender Anforderungen: {phasen.map((p) => `${p.name} (${p.von} bis ${p.bis})`).join(', ')}. Die Kriterien
+			{ausloeser.map((a) => a.nr).join(', ')} sind die drei Auslöser: {ausloeser.map((a) => a.text).join('; ')}.
+		</desc>
+		{
+			Array.from({ length: anzahl }, (_, k) => k + 1).map((nr) => (
+				<rect x={(nr - 1) * sSchritt + 1} y={sR} width={sSchritt - 2} height={sH} class={nrAusl.has(nr) ? 'mk-gold' : 'mk-leer mk-kontur'} />
+			))
+		}
+		{
+			phasen.map((p) => (
+				<g>
+					<g class="mk-mass">
+						<line x1={(p.von - 1) * sSchritt + 1} y1={sMass} x2={p.bis * sSchritt - 1} y2={sMass} />
+						<line x1={(p.von - 1) * sSchritt + 1} y1={sMass - 5} x2={(p.von - 1) * sSchritt + 1} y2={sMass + 5} />
+						<line x1={p.bis * sSchritt - 1} y1={sMass - 5} x2={p.bis * sSchritt - 1} y2={sMass + 5} />
+					</g>
+					<text x={((p.von - 1) * sSchritt + p.bis * sSchritt) / 2} y={sMass + 22} text-anchor="middle" class="mk-bereich">
+						{p.von === p.bis ? p.von : `${p.von}–${p.bis}`}
+					</text>
+				</g>
+			))
+		}
+		{
+			phasen.map((p, i) => (
+				<text x="0" y={sListe + i * 28} class="mk-beschriftung">
+					<tspan class="mk-ziffer mk-ruhig">{p.bis - p.von + 1}</tspan><tspan dx="9">{p.name}</tspan>
+				</text>
+			))
+		}
+		{
+			sAuslPos.map((a) => (
+				<text x="0" y={a.y} class="mk-beschriftung">
+					<tspan class="mk-ziffer mk-ziffer-gold">{a.nr}</tspan>
+					<tspan x="34">{a.zeilen[0]}</tspan>
+					{a.zeilen.slice(1).map((z) => <tspan x="34" dy="21">{z}</tspan>)}
+				</text>
+			))
+		}
+	</svg>
+
+	<Fragment slot="unterschrift">
+		Ein Teilstrich je Mindestkriterium, geordnet nach den vier Phasen des Anhangs und der Gruppe der phasenübergreifenden Anforderungen. Die Nummern dienen laut Standard nur der Verweisung und sind keine Reihenfolge.
+		Die Titel der Kriterien stehen im Standard.
+	</Fragment>
+</MethodikAbb>
+
+
+<style is:global>
+	.mk-abb .mk-leit-gold {
+		fill: none;
+		stroke: var(--sl-color-accent);
+		stroke-width: 1;
+	}
+	.mk-abb .mk-ziffer-gold {
+		fill: var(--sl-color-accent);
+	}
+	.mk-abb .mk-ruhig {
+		fill: var(--sl-color-gray-1);
+	}
+	.mk-abb .mk-bereich {
+		font-size: 12px;
+		fill: var(--sl-color-gray-2);
+	}
+</style>

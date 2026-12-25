@@ -1,0 +1,87 @@
+---
+// Die fünf Entscheidungen der Institutionsleitung (Standard 300-1, Kapitel 2.10): Die Arbeitsebene bereitet Vorlagen vor,
+// die Leitung legt fest oder gibt frei. Gold trägt nur die Klammer über allen fünf: Die Verantwortung ist nicht delegierbar.
+// Inhalte in src/lib/methodik-fakten.json (Feld "entscheidungen"). Rahmen: MethodikAbb.astro.
+import fakten from '../lib/methodik-fakten.json';
+import { umbrechen } from '../lib/zeichnen';
+import MethodikAbb from './MethodikAbb.astro';
+
+const { punkte, leitung } = fakten.entscheidungen;
+const ziffer = ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf'];
+const gross = (s: string) => s[0].toUpperCase() + s.slice(1);
+
+// ---- breit -------------------------------------------------------------------------------------------------------
+const xs = punkte.map((_, i) => 80 + i * 180);
+const leitungZeilen = umbrechen(leitung, 58);
+const yK = 72;
+const yMitte = 206;
+
+// ---- schmal ------------------------------------------------------------------------------------------------------
+const sy0 = 84;
+const sd = 66;
+const schmalH = sy0 + punkte.length * sd - 36;
+---
+
+<MethodikAbb id="entscheidungen">
+	<Fragment slot="titel">
+		Unter anderem diese {ziffer[punkte.length]} Entscheidungen liegen bei der Institutionsleitung, und die Verantwortung dafür kann sie nicht delegieren.
+	</Fragment>
+
+	<svg class="mk-breit" viewBox="0 0 880 316" aria-labelledby="mke2-t mke2-d">
+		<title id="mke2-t">Die fünf Entscheidungen der Institutionsleitung</title>
+		<desc id="mke2-d">
+			Der Institutionsleitung werden Entscheidungsvorlagen vorgelegt. Sie trägt die für das ISMS relevanten Entscheidungen und gibt sie frei, die
+			Verantwortung kann nicht delegiert werden. Die Liste ist nicht abschließend. Sie legt fest oder gibt frei: {punkte.map((p) => `${p.verb} ${p.was}`).join(', ')}.
+		</desc>
+
+		<g>
+			<line x1={xs[0] - 50} y1={yK} x2={xs[xs.length - 1] + 50} y2={yK} class="mk-linie-gold" />
+			<line x1={xs[0] - 50} y1={yK} x2={xs[0] - 50} y2={yK + 12} class="mk-linie-gold" />
+			<line x1={xs[xs.length - 1] + 50} y1={yK} x2={xs[xs.length - 1] + 50} y2={yK + 12} class="mk-linie-gold" />
+			<text x={(xs[0] + xs[xs.length - 1]) / 2} y={yK - 16 - (leitungZeilen.length - 1) * 19} text-anchor="middle" class="mk-beschriftung mk-stark">
+					{leitungZeilen.map((z, j) => <tspan x={(xs[0] + xs[xs.length - 1]) / 2} dy={j === 0 ? 0 : 19}>{z}</tspan>)}
+				</text>
+		</g>
+
+		{
+			punkte.map((p, i) => (
+				<g>
+					<line x1={xs[i]} y1={yK + 12} x2={xs[i]} y2={yK + 26} class="mk-leit" />
+					<line x1={xs[i]} y1={yK + 66} x2={xs[i]} y2={yMitte - 34} class="mk-leit" />
+					<text x={xs[i]} y={yK + 50} text-anchor="middle" class="mk-kursiv">{p.verb}</text>
+					<text x={xs[i]} y={yMitte - 4} text-anchor="middle" class="mk-beschriftung mk-stark">
+						{umbrechen(p.was, 16).map((z, j) => <tspan x={xs[i]} dy={j === 0 ? 0 : 20}>{z}</tspan>)}
+					</text>
+					<text x={xs[i]} y={yMitte + 44} text-anchor="middle" class="mk-leise-text">Kapitel {p.kap}</text>
+				</g>
+			))
+		}
+		<text x="0" y="310" class="mk-leise-text">Der Leitung werden dazu Entscheidungsvorlagen vorgelegt.</text>
+	</svg>
+
+	<svg class="mk-schmal" viewBox={`0 0 340 ${schmalH}`} aria-labelledby="mke2-t2 mke2-d2">
+		<title id="mke2-t2">Die fünf Entscheidungen der Institutionsleitung</title>
+		<desc id="mke2-d2">
+			Die Institutionsleitung legt fest oder gibt frei: {punkte.map((p) => `${p.verb} ${p.was}`).join(', ')}. Die Verantwortung kann nicht delegiert werden.
+		</desc>
+		{umbrechen(leitung, 40).map((z, i) => <text x="14" y={18 + i * 20} class="mk-beschriftung mk-stark">{z}</text>)}
+		<line x1="0" y1="8" x2="0" y2={sy0 + punkte.length * sd - 30} class="mk-linie-gold" />
+		{
+			punkte.map((p, i) => (
+				<g>
+					<text x="14" y={sy0 + i * sd + 8} class="mk-kursiv">{p.verb}</text>
+					<text x="124" y={sy0 + i * sd + 8} class="mk-beschriftung mk-stark">{p.was}</text>
+					<text x="124" y={sy0 + i * sd + 30} class="mk-leise-text">Kapitel {p.kap}</text>
+				</g>
+			))
+		}
+	</svg>
+
+	<Fragment slot="unterschrift">
+		Nach Kapitel {fakten.entscheidungen.kapitel} werden der Institutionsleitung Entscheidungsvorlagen „insbesondere“ zu diesen Themen vorgelegt; die Liste ist nicht abschließend.
+		Die Verantwortung für die Umsetzung eines ISMS bleibt bei ihr. Die Kapitel unter den Punkten sagen, wo der Standard den jeweiligen Inhalt beschreibt.
+	</Fragment>
+</MethodikAbb>
+
+<style is:global>
+</style>

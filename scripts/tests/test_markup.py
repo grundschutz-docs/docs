@@ -13,6 +13,8 @@ Gepruft wird gegen einen fertigen Build (dist/, oder Pfad in DIST), ueber alle S
    .pill-tip ist vom Suchindex ausgenommen.
 5. Jede ID unter "Betrifft" auf einer Befund-Seite ist ein Link (Anforderung, Vergleichsseite oder
    "Bausteine ohne Zuordnung"), nicht nur Code.
+7. Seitenleiste: kein Link im <summary> (verschachtelte Interaktion, axe nested-interactive), und der Kopf der
+   Methodik-Gruppe ist ein Link auf die Uebersicht, auf ihr mit aria-current="page" (Sidebar.astro).
 4. Die englische Seite zu NIS2 (/en/operating-in-germany/) ist von jeder englischen Seite aus ueber
    den Footer erreichbar, von deutschen Seiten aus nicht (dort gibt es sie nicht).
 """
@@ -36,6 +38,8 @@ class Pruefer(HTMLParser):
         self.pillen_mit_tabindex = 0
         self.tips_im_index = 0
         self.export_result_live = False
+        self.links_im_summary = 0
+        self.gruppenlinks = []  # (href, aria-current) der Links mit Klasse gruppenlink
         self.count_in_live = None
 
     def handle_starttag(self, tag, attrs):
@@ -62,6 +66,10 @@ class Pruefer(HTMLParser):
             self.count_in_live = any(
                 "aria-live" in attrs_ or attrs_.get("role") == "status" for _, attrs_ in self.stack
             )
+        if tag == "a" and any(t == "summary" for t, _ in self.stack):
+            self.links_im_summary += 1
+        if tag == "a" and "gruppenlink" in classes:
+            self.gruppenlinks.append((a.get("href"), a.get("aria-current")))
         if tag not in VOID:
             self.stack.append((tag, a))
 
@@ -106,6 +114,27 @@ class GebautesHtml(unittest.TestCase):
         im_index = {s: p.tips_im_index for s, p in self.seiten.items() if p.tips_im_index}
         self.assertEqual(im_index, {})
         self.assertGreater(sum(1 for s in self.seiten if s.startswith("grundschutzpp/")), 15)
+
+
+    def test_seitenleiste_kein_link_im_summary(self):
+        falsch = {s: p.links_im_summary for s, p in self.seiten.items() if p.links_im_summary}
+        self.assertEqual(falsch, {})
+
+    def test_methodik_gruppe_ist_ein_link_auf_die_uebersicht(self):
+        for seite, ziel, aktuell in (("methodik/index.html", "/methodik/", "page"),
+                                     ("methodik/glossar/index.html", "/methodik/", None),
+                                     ("en/methodik/index.html", "/en/methodik/", "page")):
+            with self.subTest(seite=seite):
+                self.assertEqual(self.seiten[seite].gruppenlinks, [(ziel, aktuell)])
+
+    def test_gegenprobe_link_im_summary(self):
+        # Ohne diesen Test fiele ein kaputter Zaehler nie auf.
+        p = Pruefer()
+        p.feed("<details><summary><a href='/x/'>x</a></summary></details>")
+        self.assertEqual(p.links_im_summary, 1)
+        q = Pruefer()
+        q.feed("<a href='/x/' class='large gruppenlink'>x</a><details><summary>x</summary></details>")
+        self.assertEqual((q.links_im_summary, q.gruppenlinks), (0, [("/x/", None)]))
 
 
 class EnglischeNavigation(unittest.TestCase):

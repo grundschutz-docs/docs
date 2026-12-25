@@ -1,0 +1,20 @@
+---
+/**
+ * Seitenleiste (überschreibt die von Starlight), damit der Kopf einer Gruppe auch eine Seite sein kann.
+ *
+ * Starlights Gruppen sind reine Aufklapper: Ein Klick auf "Methodik" öffnet nur die Liste, die Überblicksseite
+ * liegt als erster Eintrag darunter. Hier gilt: Trägt der erste Eintrag einer Gruppe in astro.config.mjs das
+ * Attribut `data-gruppenkopf`, wird sein Link zur Beschriftung der Gruppe, und der Eintrag selbst steht nicht
+ * noch einmal in der Liste. Der Pfeil klappt weiter auf und zu. Alles andere (Zustand merken, mobiles Menü,
+ * Fußbereich) bleibt Starlights eigener Code.
+ */
+import MobileMenuFooter from 'virtual:starlight/components/MobileMenuFooter';
+import SidebarPersister from '@astrojs/starlight/components/SidebarPersister.astro';
+import SeitenleisteListe from './SeitenleisteListe.astro';
+
+const { sidebar } = Astro.locals.starlightRoute;
+---
+
+<SidebarPersister><SeitenleisteListe sublist={sidebar} /></SidebarPersister>
+
+<div class="md:sl-hidden"><MobileMenuFooter /></div>

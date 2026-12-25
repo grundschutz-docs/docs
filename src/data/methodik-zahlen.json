@@ -1,0 +1,417 @@
+{
+	"stand": "2026-12-18",
+	"gesamt": 1014,
+	"modalverben": {
+		"MUSS": 150,
+		"SOLLTE": 637,
+		"KANN": 227
+	},
+	"niveaus": {
+		"KANN": {
+			"erhöht": 227
+		},
+		"MUSS": {
+			"normal-SdT": 150
+		},
+		"SOLLTE": {
+			"erhöht": 3,
+			"normal-SdT": 634
+		}
+	},
+	"sollte_erhoeht": [
+		"BES.1.4",
+		"DET.4.13.1",
+		"REA.2.5"
+	],
+	"zielobjektkategorien": {
+		"anzahl": 39,
+		"wurzelknoten": 7,
+		"ebenen": 4
+	},
+	"paket": {
+		"methodik": 95,
+		"risiko": 4,
+		"ohne_kategorie": 269,
+		"mit_kategorie": 646
+	},
+	"kategorien": [
+		{
+			"name": "Administrierende",
+			"eltern": "Mitarbeitende",
+			"ebene": 3,
+			"direkt": 9,
+			"geerbt": 93,
+			"anwendbar": 102
+		},
+		{
+			"name": "Anwendungen",
+			"eltern": null,
+			"ebene": 1,
+			"direkt": 81,
+			"geerbt": 0,
+			"anwendbar": 81
+		},
+		{
+			"name": "Archiv",
+			"eltern": "Räume",
+			"ebene": 3,
+			"direkt": 2,
+			"geerbt": 66,
+			"anwendbar": 68
+		},
+		{
+			"name": "Cloud-Dienste",
+			"eltern": "Outsourcing",
+			"ebene": 4,
+			"direkt": 9,
+			"geerbt": 99,
+			"anwendbar": 108
+		},
+		{
+			"name": "Dateiserver",
+			"eltern": "Anwendungen",
+			"ebene": 2,
+			"direkt": 3,
+			"geerbt": 81,
+			"anwendbar": 84
+		},
+		{
+			"name": "Daten",
+			"eltern": "Informationen",
+			"ebene": 2,
+			"direkt": 35,
+			"geerbt": 5,
+			"anwendbar": 40
+		},
+		{
+			"name": "Dienstleistungen",
+			"eltern": "Einkäufe",
+			"ebene": 2,
+			"direkt": 31,
+			"geerbt": 39,
+			"anwendbar": 70
+		},
+		{
+			"name": "DNS-Server",
+			"eltern": "Anwendungen",
+			"ebene": 2,
+			"direkt": 5,
+			"geerbt": 81,
+			"anwendbar": 86
+		},
+		{
+			"name": "Einkäufe",
+			"eltern": null,
+			"ebene": 1,
+			"direkt": 39,
+			"geerbt": 0,
+			"anwendbar": 39
+		},
+		{
+			"name": "E-Mail",
+			"eltern": "Interpersonelle Kommunikation",
+			"ebene": 3,
+			"direkt": 14,
+			"geerbt": 91,
+			"anwendbar": 105
+		},
+		{
+			"name": "Externe Netzanschlüsse",
+			"eltern": "Netze",
+			"ebene": 2,
+			"direkt": 16,
+			"geerbt": 34,
+			"anwendbar": 50
+		},
+		{
+			"name": "Faxanwendungen",
+			"eltern": "Anwendungen",
+			"ebene": 2,
+			"direkt": 3,
+			"geerbt": 81,
+			"anwendbar": 84
+		},
+		{
+			"name": "Führungskräfte",
+			"eltern": "Mitarbeitende",
+			"ebene": 3,
+			"direkt": 2,
+			"geerbt": 93,
+			"anwendbar": 95
+		},
+		{
+			"name": "Gebäude",
+			"eltern": "Standorte",
+			"ebene": 2,
+			"direkt": 2,
+			"geerbt": 60,
+			"anwendbar": 62
+		},
+		{
+			"name": "Hostsysteme",
+			"eltern": "IT-Systeme",
+			"ebene": 2,
+			"direkt": 9,
+			"geerbt": 97,
+			"anwendbar": 106
+		},
+		{
+			"name": "Informationen",
+			"eltern": null,
+			"ebene": 1,
+			"direkt": 5,
+			"geerbt": 0,
+			"anwendbar": 5
+		},
+		{
+			"name": "Institutionsleitung",
+			"eltern": "Führungskräfte",
+			"ebene": 4,
+			"direkt": 1,
+			"geerbt": 95,
+			"anwendbar": 96
+		},
+		{
+			"name": "Interne Netzsegmente",
+			"eltern": "Netze",
+			"ebene": 2,
+			"direkt": 3,
+			"geerbt": 34,
+			"anwendbar": 37
+		},
+		{
+			"name": "Interpersonelle Kommunikation",
+			"eltern": "Anwendungen",
+			"ebene": 2,
+			"direkt": 10,
+			"geerbt": 81,
+			"anwendbar": 91
+		},
+		{
+			"name": "IT-Produkte",
+			"eltern": "Einkäufe",
+			"ebene": 2,
+			"direkt": 14,
+			"geerbt": 39,
+			"anwendbar": 53
+		},
+		{
+			"name": "IT-Systeme",
+			"eltern": null,
+			"ebene": 1,
+			"direkt": 97,
+			"geerbt": 0,
+			"anwendbar": 97
+		},
+		{
+			"name": "Mitarbeitende",
+			"eltern": "Nutzende",
+			"ebene": 2,
+			"direkt": 12,
+			"geerbt": 81,
+			"anwendbar": 93
+		},
+		{
+			"name": "Mobile Endgeräte",
+			"eltern": "IT-Systeme",
+			"ebene": 2,
+			"direkt": 15,
+			"geerbt": 97,
+			"anwendbar": 112
+		},
+		{
+			"name": "Netze",
+			"eltern": null,
+			"ebene": 1,
+			"direkt": 34,
+			"geerbt": 0,
+			"anwendbar": 34
+		},
+		{
+			"name": "Nutzende",
+			"eltern": null,
+			"ebene": 1,
+			"direkt": 81,
+			"geerbt": 0,
+			"anwendbar": 81
+		},
+		{
+			"name": "Office-Anwendungen",
+			"eltern": "Anwendungen",
+			"ebene": 2,
+			"direkt": 2,
+			"geerbt": 81,
+			"anwendbar": 83
+		},
+		{
+			"name": "Outsourcing",
+			"eltern": "Dienstleistungen",
+			"ebene": 3,
+			"direkt": 29,
+			"geerbt": 70,
+			"anwendbar": 99
+		},
+		{
+			"name": "Räume",
+			"eltern": "Standorte",
+			"ebene": 2,
+			"direkt": 6,
+			"geerbt": 60,
+			"anwendbar": 66
+		},
+		{
+			"name": "Räume für technische Infrastruktur",
+			"eltern": "Räume",
+			"ebene": 3,
+			"direkt": 3,
+			"geerbt": 66,
+			"anwendbar": 69
+		},
+		{
+			"name": "Serverräume",
+			"eltern": "Räume für technische Infrastruktur",
+			"ebene": 4,
+			"direkt": 4,
+			"geerbt": 69,
+			"anwendbar": 73
+		},
+		{
+			"name": "Standorte",
+			"eltern": null,
+			"ebene": 1,
+			"direkt": 60,
+			"geerbt": 0,
+			"anwendbar": 60
+		},
+		{
+			"name": "TK-Anwendungen",
+			"eltern": "Anwendungen",
+			"ebene": 2,
+			"direkt": 9,
+			"geerbt": 81,
+			"anwendbar": 90
+		},
+		{
+			"name": "Verzeichnisdienste",
+			"eltern": "Anwendungen",
+			"ebene": 2,
+			"direkt": 3,
+			"geerbt": 81,
+			"anwendbar": 84
+		},
+		{
+			"name": "Virtualisierungslösungen",
+			"eltern": "Anwendungen",
+			"ebene": 2,
+			"direkt": 4,
+			"geerbt": 81,
+			"anwendbar": 85
+		},
+		{
+			"name": "VK-Anwendungen",
+			"eltern": "TK-Anwendungen",
+			"ebene": 3,
+			"direkt": 5,
+			"geerbt": 90,
+			"anwendbar": 95
+		},
+		{
+			"name": "Webanwendungen",
+			"eltern": "Webserver",
+			"ebene": 3,
+			"direkt": 4,
+			"geerbt": 87,
+			"anwendbar": 91
+		},
+		{
+			"name": "Webbrowser",
+			"eltern": "Anwendungen",
+			"ebene": 2,
+			"direkt": 14,
+			"geerbt": 81,
+			"anwendbar": 95
+		},
+		{
+			"name": "Webserver",
+			"eltern": "Anwendungen",
+			"ebene": 2,
+			"direkt": 6,
+			"geerbt": 81,
+			"anwendbar": 87
+		},
+		{
+			"name": "WLANs",
+			"eltern": "Interne Netzsegmente",
+			"ebene": 3,
+			"direkt": 4,
+			"geerbt": 37,
+			"anwendbar": 41
+		}
+	],
+	"beispiel": {
+		"assets": [
+			{
+				"kategorie": "Serverräume",
+				"standard": 39,
+				"erhoeht": 34
+			},
+			{
+				"kategorie": "Webanwendungen",
+				"standard": 67,
+				"erhoeht": 24
+			},
+			{
+				"kategorie": "Mobile Endgeräte",
+				"standard": 72,
+				"erhoeht": 40
+			},
+			{
+				"kategorie": "Cloud-Dienste",
+				"standard": 78,
+				"erhoeht": 30
+			},
+			{
+				"kategorie": "Externe Netzanschlüsse",
+				"standard": 39,
+				"erhoeht": 11
+			},
+			{
+				"kategorie": "Dateiserver",
+				"standard": 62,
+				"erhoeht": 22
+			},
+			{
+				"kategorie": "Gebäude",
+				"standard": 35,
+				"erhoeht": 27
+			},
+			{
+				"kategorie": "Mitarbeitende",
+				"standard": 80,
+				"erhoeht": 13
+			},
+			{
+				"kategorie": "E-Mail",
+				"standard": 79,
+				"erhoeht": 26
+			},
+			{
+				"kategorie": "IT-Systeme",
+				"standard": 67,
+				"erhoeht": 30
+			}
+		],
+		"summe": {
+			"standard": 618,
+			"erhoeht": 257
+		},
+		"vereinigung": {
+			"standard": 382,
+			"erhoeht": 150
+		},
+		"ohne_kategorie": {
+			"standard": 322,
+			"erhoeht": 46
+		}
+	}
+}

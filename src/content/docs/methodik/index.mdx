@@ -1,0 +1,112 @@
+---
+title: "Methodik: So wendest du Grundschutz++ an"
+description: "Der BSI-Standard 300-1 in fünf Schritten: vier Einstiege, der Ablauf auf einen Blick und Links auf die Seiten zu jedem Schritt und zum Katalog."
+prev: false
+---
+
+import MethodikKopf from '../../../components/MethodikKopf.astro';
+import MethodikKreislauf from '../../../components/MethodikKreislaufNeu.astro';
+import MethodikWirkungskette from '../../../components/MethodikWirkungskette.astro';
+
+<MethodikKopf seite="" />
+
+> Das ist eine Lesehilfe, keine Auskunft und keine Rechtsberatung. Maßgeblich ist der [BSI-Standard 300-1](https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/BSI_Standards/standard_300-1.pdf?__blob=publicationFile) selbst. Kapitelangaben wie „(3.4)“ oder „Kapitel 5“ beziehen sich auf ihn. Schritt 1 steht im Standard in Kapitel 2, Schritt 5 in Kapitel 6.
+
+## In 60 Sekunden
+
+In unserer Lesart sagt der Katalog, **was** eine Institution umsetzen soll, und die Methodik sagt, **wie** sie dorthin kommt. Die Methodik ist der BSI-Standard 300-1 „Methodik Grundschutz++“. Mit ihr baust du ein Informationssicherheitsmanagementsystem (ISMS) auf und entwickelst es weiter (Kapitel 1). Die Abkürzung ISMS löst der Standard nicht selbst auf, die Auflösung ist unsere.
+
+Der Standard beschreibt dafür fünf Schritte. Sie folgen dem PDCA-Zyklus aus den Phasen Plan, Do, Check und Act. Alle fünf Schritte durchlaufen einen Kreislauf zur iterativen Verbesserung, also zur schrittweisen Verbesserung durch Wiederholung (Kapitel 1). Zuerst klärst du, was das ISMS abdeckt (Kapitel 2). Aus dem Katalog entsteht dann ein individuelles Anforderungspaket für deinen Informationsverbund (3.4). Der Informationsverbund ist die Gesamtheit der Assets, die du betrachtest (3.1). Die Realisierung überführt die Anforderungen in einen Umsetzungsplan (Kapitel 4). Danach überwachst du das ISMS (Kapitel 5) und verbesserst es (Kapitel 6).
+
+Version 1.0 richtet sich laut Standard in erster Linie an „Early Adopters“, also erfahrene Institutionen, die Grundschutz++ früh einführen wollen. Ihre Erfahrungen werden in die weitere Entwicklung einfließen (Kapitel 1). Daraus folgt in unserer Lesart: Der Standard kann sich ändern, und wer neu einsteigt, sollte das einplanen.
+
+## Wo fange ich an?
+
+Je nach Lage gibt es vier Einstiege (unsere Ordnung). Such dir den aus, der zu deiner Lage passt.
+
+- **Du baust ein ISMS auf.** Starte mit [Schritt 1](/methodik/erhebung-und-planung/). Für die erstmalige Einführung empfiehlt der Standard, mit dem wichtigsten Geschäftsprozess der höchsten Schutzbedarfskategorie anzufangen. Danach sind nacheinander alle Geschäftsprozesse des Anwendungsbereichs zu untersuchen (2.6).
+- **Du willst aus dem Katalog dein Anforderungspaket machen.** Das ist [Schritt 2](/methodik/anforderungsanalyse/). In unserer Lesart braucht Schritt 2 Ergebnisse aus Schritt 1, zum Beispiel die Geschäftsprozesse und ihren Schutzbedarf.
+- **Du willst wissen, ob du eine Risikobetrachtung brauchst.** Die Seite [Risikobetrachtung](/methodik/risikobetrachtung/) nennt die Auslöser und beschreibt den Ablauf.
+- **Du bereitest eine Schulung oder Beratung vor.** Das [Glossar](/methodik/glossar/) erklärt die Begriffe, der [Spickzettel](/methodik/spickzettel/) fasst die Seiten auf einem Blatt zum Ausdrucken zusammen.
+
+## Die fünf Schritte
+
+Die Zeichnung zeigt die fünf Schritte in ihren vier Phasen. Jede Station führt auf die Seite des Schritts.
+
+<MethodikKreislauf />
+
+Der Katalog ordnet seine Anforderungen thematisch in Praktiken (Kapitel 3). Bei jedem Schritt unten nennen wir die Praktiken, die zu ihm passen. Die Zuordnung ist unsere. In den Kapiteln 2 bis 6 des Standards wird keine Praktik einem Schritt zugeordnet.
+
+## Wie die Schritte zusammenhängen und wann eine explizite Risikobetrachtung erforderlich ist
+
+Die Zeichnung zeigt, welches Ergebnis in den nächsten Schritt eingeht und an welchen Stellen eine Risikobetrachtung ausgelöst werden kann.
+
+<MethodikWirkungskette />
+
+Kapitel 2.11 nennt drei Auslöser, bei denen eine explizite Risikobetrachtung erforderlich ist:
+
+- Ein Geschäftsprozess hat bei mindestens einem Schutzziel einen hohen Schutzbedarf. In unserer Lesart meinen „Schutzziel“ (2.11) und „Grundwert“ (2.6) dasselbe: Vertraulichkeit, Integrität oder Verfügbarkeit.
+- Ein für den Informationsverbund relevantes Asset wird von den bestehenden Zielobjektkategorien und ihren Anforderungen nicht hinreichend abgedeckt. Ein Asset ist ein Wert der Institution, den ein Geschäftsprozess braucht, etwa eine Anwendung oder ein Raum (3.1).
+- Eine anwendbare SOLLTE-Anforderung wird auf absehbare Zeit oder endgültig nicht erfüllt.
+
+Was bei nicht erfüllten Anforderungen gilt, steht auf der Seite [Nicht erfüllte Anforderungen](/methodik/nichterfuellung/).
+
+Schritt 5 wirkt auf frühere Schritte zurück. Der Korrektur- und Verbesserungsplan wird in den Umsetzungsplan aufgenommen (6.3). Schwachstellen und geänderte Bedrohungslagen, die Schritt 5 aufdeckt, lösen einen Zyklus der Risikobetrachtung aus (Kapitel 6).
+
+## Schritt 1: Erhebung und Planung
+
+Die Institutionsleitung legt fest, welche Bereiche das ISMS abdecken soll und welche nicht (Kapitel 2). Kapitel 2 behandelt zum Beispiel Anwendungsbereich, Geschäftsprozesse mit Schutzbedarf, Informationssicherheitsleitlinie und Rollen (2.3 bis 2.8). Die Institutionsleitung legt den Anwendungsbereich fest und gibt unter anderem den Schutzbedarf und die Leitlinie frei (2.3 und 2.10). Ihre Verantwortung für das ISMS kann nicht delegiert werden (2.10). In diesem Schritt werden die Aktivitäten aus den Kapiteln 4 und 5 der DIN EN ISO/IEC 27001 durchgeführt (Kapitel 2). Im Katalog passt die Praktik [GC (Governance und Compliance)](/grundschutzpp/gc/). Mehr dazu findest du auf der Seite [Schritt 1](/methodik/erhebung-und-planung/).
+
+## Schritt 2: Anforderungsanalyse
+
+Du grenzt den Informationsverbund ab, erfasst seine Assets und ordnest sie Zielobjektkategorien zu, den standardisierten Klassen des Katalogs. Daraus entsteht das individuelle Anforderungspaket (Kapitel 3 und 3.4). Die Methodik-Anforderungen gelten für alle Institutionen und sind verpflichtend auf jeden Informationsverbund anzuwenden. Ein individuelles Vorgehen ist dafür nicht vorgesehen (3.4.1). Der Schritt umfasst die Aktivitäten aus den Kapiteln 6 und 10 der DIN EN ISO/IEC 27001 (Kapitel 3). Im Katalog passt die Praktik [STM (Strukturmodellierung)](/grundschutzpp/stm/). Mehr dazu findest du auf der Seite [Schritt 2](/methodik/anforderungsanalyse/).
+
+Auch Blaupausen gehören in diesen Schritt. Eine Blaupause ist ein vorgefertigter Katalog von Anforderungen, der auf ein Anwendungsszenario zugeschnitten ist. Für bestimmte Institutionen kann es verpflichtende Blaupausen geben (3.3).
+
+## Schritt 3: Realisierung
+
+Du ermittelst, welche Anforderungen des Pakets schon erfüllt sind (4.1). Für die nicht erfüllten richtet sich das Weitere nach dem Modalverb der Anforderung, also nach MUSS, SOLLTE oder KANN (4.1.2). Liegt einer der drei Auslöser vor, führst du eine Risikobetrachtung durch (2.11 und 4.2). Dann planst du die Umsetzung, legst Zuständigkeiten und Fristen fest und verfolgst den Fortschritt (4.3 bis 4.5). Im Katalog passen die Praktiken [UMS (Umsetzung)](/grundschutzpp/ums/), [RRM (Rahmenwerk des Risikomanagements)](/grundschutzpp/rrm/) und [RBT (Risikobehandlung)](/grundschutzpp/rbt/). Mehr dazu findest du auf der Seite [Schritt 3](/methodik/realisierung/).
+
+## Schritt 4 und 5: Überwachen und verbessern
+
+Schritt 4 behandelt:
+
+- die Bewertung der Leistung des ISMS (5.1),
+- das interne Auditprogramm (5.2),
+- Managementbewertungen durch die Institutionsleitung (5.3),
+- Monitoring-Methoden, Methoden, die vor allem der Erkennung von Vorfällen dienen und Verfahren für Schwachstellen und neue Bedrohungen einschließen (5.4), und
+- die regelmäßige Validierung der Anforderungen, also die Prüfung, ob die gewählten Anforderungen für den Informationsverbund weiterhin angemessen und aktuell sind (5.5).
+
+Einheitliche Vorgaben zur Leistungsbewertung stehen in Version 1.0 noch aus. Deshalb sind die Institutionen laut 5.1 frei in der Ausgestaltung.
+
+Schritt 5 behandelt Nicht-Konformitäten. Nach 6.1 besteht eine Abweichung, wenn eine Anforderung nicht im vorgesehenen Maß erfüllt wird. In unserer Lesart meint „Nicht-Konformität“ hier dasselbe. Er bewertet Verbesserungspotenziale (6.2), fasst Korrekturen und Verbesserungen in einen Plan (6.3) und prüft, ob die umgesetzten Maßnahmen wirken (6.4). Im Katalog passen die Praktiken [PERF (Monitoring-Evaluation)](/grundschutzpp/perf/) und [VRB (Verbesserung)](/grundschutzpp/vrb/). Mehr dazu findest du auf der Seite zu den [Schritten 4 und 5](/methodik/ueberwachung-und-verbesserung/).
+
+## Themen im Detail
+
+- [Risikobetrachtung: wann und wie](/methodik/risikobetrachtung/)
+- [Nicht erfüllte Anforderungen](/methodik/nichterfuellung/)
+- [Geschäftsprozesse erfassen und dokumentieren](/methodik/geschaeftsprozesse/)
+- [Ein durchgehendes Beispiel](/methodik/beispiel/): eine erfundene Organisation durch alle fünf Schritte
+- [Glossar](/methodik/glossar/)
+- [Spickzettel zum Ausdrucken](/methodik/spickzettel/)
+- [Alle Zeichnungen](/methodik/zeichnungen/)
+
+## Was diese Seiten sind und was nicht
+
+Wir sind nicht Teil des BSI und nicht mit ihm verbunden. Quelle ist der BSI-Standard 300-1, © Bundesamt für Sicherheit in der Informationstechnik 2026. Zusammenfassungen sind sinngemäß, nennen das Kapitel, und wörtliche Zitate stehen in Anführungszeichen. Das PDF bieten wir nicht an, wir verlinken es nur. Es gelten die [Nutzungsbedingungen des BSI](https://www.bsi.bund.de/DE/Service/Nutzungsbedingungen/Nutzungsbedingungen_node.html).
+
+Aussagen über den Standard nennen das Kapitel. Eigene Ordnung und eigene Folgerungen kennzeichnen wir als solche, zum Beispiel mit „in unserer Lesart“. Die Zuordnung der Praktiken zu den Schritten und die Zeichnungen sind unsere. Die Zeichnungen sind nicht die Abbildungen des Standards.
+
+## Was wir nicht geprüft haben
+
+- **Die Abbildungen des Standards.** Die Abbildungen 1, 2 und 6 haben wir gelesen, die Abbildungen 3 bis 5 kennen wir nur über ihre Bildunterschriften. Aussagen über Abläufe und Hierarchien stützen wir auf den Fließtext; wo wir uns auf eine Abbildung beziehen, sagen wir es.
+- **Pflichten aus dem Gesetz.** Dafür sind diese Seiten die falsche Quelle. Einen Einstieg für Geschäftsführung bietet die Seite [Für Geschäftsführung](/rollen/geschaeftsfuehrung/).
+- **Blaupausen.** Kapitel 3.3 beschreibt sie nur allgemein. Ob die weiteren Kataloge der BSI-Bibliothek Blaupausen im Sinne von 3.3 sind, sagt er nicht.
+- **Spätere Fassungen des Standards.** Wir lesen Version 1.0, deren Änderungshistorie den 20.10.2026 nennt.
+- **Jede Stelle, an der Katalog und Standard auseinanderliegen.** Was wir gefunden haben, halten wir als [Befunde](/befunde/) fest.
+
+## Quellen
+
+- [BSI-Standard 300-1 „Methodik Grundschutz++“, Version 1.0](https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/BSI_Standards/standard_300-1.pdf?__blob=publicationFile) (PDF, 42 Seiten, Stand 20.10.2026)
+- [BSI-Pressemitteilung vom 26.10.2026](https://www.bsi.bund.de/DE/Service-Navi/Presse/Alle-Meldungen-News/Meldungen/2026/BSI-Standard_300-1_261026.html)
+- [BSI Stand-der-Technik-Bibliothek](https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek), Quelle des Anwenderkatalogs Grundschutz++, auf dessen Anforderungen unsere Links zeigen

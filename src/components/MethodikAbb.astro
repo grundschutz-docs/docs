@@ -1,0 +1,263 @@
+---
+// Der gemeinsame Rahmen aller Zeichnungen im Methodik-Bereich (arbeit/DESIGN-methodik.md): Bildtitel als Antwortsatz,
+// die Zeichnung, eine Unterschrift und ein Planschild (Zeichnungsnummer, Quelle, Stand). Hier stehen auch Strichstärken
+// und Schriftgrößen, damit keine Zeichnung abdriftet: zwei Linienstärken (Haarlinie 1 px, Linie 2 px für das Eine,
+// das die Zeichnung sagt), drei Schriftgrößen (Beschriftung 15, Anmerkung 14, Bildtitel 24), Zahlen in Fraunces.
+// Nummer und Quelle kommen aus src/lib/methodik-fakten.json (Feld "zeichnungen"), der Stand aus dem Generator.
+import fakten from '../lib/methodik-fakten.json';
+import zahlen from '../data/methodik-zahlen.json';
+
+interface Props {
+	id: keyof typeof fakten.zeichnungen;
+}
+const { id } = Astro.props;
+const z = fakten.zeichnungen[id];
+if (!z) throw new Error(`MethodikAbb: unbekannte Zeichnung "${id}"`);
+const stand = zahlen.stand.split('-').reverse().join('.');
+---
+
+<figure class="mk-abb" id={`abbildung-${z.nr}`}>
+	<p class="mk-abb-titel"><slot name="titel" /></p>
+	<div class="mk-abb-bild"><slot /></div>
+	<figcaption>
+		<span class="mk-abb-text"><slot name="unterschrift" /></span>
+		<dl class="mk-schild">
+			<div><dt>Zeichnung</dt><dd>{z.nr}</dd></div>
+			<div><dt>Quelle</dt><dd>{z.quelle}</dd></div>
+			{z.katalog && <div><dt>Katalog</dt><dd>Stand {stand}</dd></div>}
+			<div><dt>Urheber</dt><dd>eigene Zeichnung</dd></div>
+		</dl>
+	</figcaption>
+</figure>
+
+<style is:global>
+	.mk-abb {
+		margin: 3rem 0;
+	}
+	.mk-abb-titel {
+		margin: 0 0 1.5rem;
+		max-width: 38rem;
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-size: var(--sl-text-2xl);
+		line-height: 1.3;
+		color: var(--sl-color-white);
+	}
+	.mk-abb .mk-zahl {
+		color: var(--sl-color-accent);
+		font-variant-numeric: lining-nums;
+	}
+	.mk-abb .mk-zahl-ruhig {
+		color: var(--sl-color-gray-2);
+	}
+	.mk-abb-bild {
+		margin: 0;
+	}
+	.mk-abb svg {
+		display: block;
+		width: 100%;
+		height: auto;
+		overflow: visible;
+	}
+	.mk-abb .mk-schmal {
+		display: none;
+		max-width: 24rem;
+	}
+	@media (max-width: 40rem) {
+		.mk-abb .mk-breit {
+			display: none;
+		}
+		.mk-abb .mk-schmal {
+			display: block;
+		}
+	}
+
+	/* Linien: Haarlinie 1 px für alles, Linie 2 px für das Eine, das die Zeichnung sagt. Die Strichstärke skaliert nie. */
+	.mk-abb svg line,
+	.mk-abb svg path,
+	.mk-abb svg rect,
+	.mk-abb svg circle,
+	.mk-abb svg polyline {
+		vector-effect: non-scaling-stroke;
+	}
+	.mk-abb .mk-haar {
+		stroke: var(--sl-color-gray-4);
+		stroke-width: 1;
+		fill: none;
+	}
+	.mk-abb .mk-kontur {
+		stroke: var(--sl-color-gray-3);
+		stroke-width: 1;
+	}
+	.mk-abb .mk-strich {
+		stroke: var(--sl-color-gray-3);
+		stroke-width: 1;
+		stroke-dasharray: 4 4;
+	}
+	.mk-abb .mk-leit {
+		stroke: var(--sl-color-gray-4);
+		stroke-width: 1;
+		fill: none;
+	}
+	.mk-abb .mk-mass line {
+		stroke: var(--sl-color-gray-3);
+		stroke-width: 1;
+	}
+	.mk-abb .mk-leer {
+		fill: none;
+	}
+	.mk-abb .mk-gold {
+		fill: var(--sl-color-accent);
+	}
+	.mk-abb .mk-gold-leicht {
+		fill: var(--sl-color-accent);
+		fill-opacity: 0.22;
+	}
+	.mk-abb .mk-kontur-gold {
+		stroke: var(--sl-color-accent);
+		stroke-width: 1;
+	}
+	.mk-abb .mk-linie-gold {
+		stroke: var(--sl-color-accent);
+		stroke-width: 2;
+		fill: none;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.mk-abb .mk-leise {
+		opacity: 0.8;
+	}
+
+	/* Schrift: Beschriftung 15, Anmerkung 14, Zahlen und Titel in Fraunces */
+	.mk-abb svg text {
+		font-family: var(--sl-font);
+	}
+	.mk-abb .mk-beschriftung {
+		font-size: 15px;
+		fill: var(--sl-color-gray-1);
+	}
+	.mk-abb .mk-stark {
+		fill: var(--sl-color-white);
+		font-weight: 600;
+	}
+	.mk-abb .mk-leise-text {
+		fill: var(--sl-color-gray-2);
+		font-size: 14px;
+	}
+	.mk-abb .mk-goldtext {
+		fill: var(--sl-color-text-accent);
+		font-weight: 600;
+	}
+	.mk-abb .mk-ziffer {
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-size: 19px;
+		font-variant-numeric: lining-nums tabular-nums;
+		fill: var(--sl-color-white);
+	}
+	.mk-abb .mk-gross {
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-size: 56px;
+		font-variant-numeric: lining-nums;
+		fill: var(--sl-color-accent);
+	}
+	.mk-abb .mk-gross-ruhig {
+		fill: var(--sl-color-gray-1);
+	}
+	.mk-abb .mk-klein {
+		font-family: var(--sl-font);
+		font-size: 16px;
+		fill: var(--sl-color-gray-2);
+	}
+
+	/* Zeichen der Stationen und Gruppen: eine Definition für alle Zeichnungen (früher je Komponente, dabei fehlte einmal der Punkt) */
+	.mk-abb .mk-punkt-tinte {
+		fill: var(--sl-color-gray-1);
+		stroke: var(--sl-color-bg);
+		stroke-width: 3;
+	}
+	.mk-abb .mk-nr-gross {
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-size: 26px;
+		font-variant-numeric: lining-nums;
+		fill: var(--sl-color-white);
+	}
+	.mk-abb .mk-nr {
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-size: 22px;
+		font-variant-numeric: lining-nums;
+		fill: var(--sl-color-white);
+	}
+	.mk-abb .mk-name {
+		font-size: 16px;
+		font-weight: 600;
+		fill: var(--sl-color-white);
+	}
+	.mk-abb .mk-name.mk-eng {
+		font-size: 14px;
+	}
+	.mk-abb .mk-kursiv,
+	.mk-abb .mk-kursiv-klein {
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-style: italic;
+		font-size: 22px;
+		fill: var(--sl-color-white);
+	}
+	.mk-abb .mk-kursiv-klein {
+		font-size: 19px;
+	}
+	.mk-abb .mk-modal {
+		font-style: italic;
+	}
+
+	/* Unterschrift und Planschild */
+	.mk-abb figcaption {
+		margin-top: 1.25rem;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 1rem 2rem;
+	}
+	.mk-abb-text {
+		flex: 1 1 22rem;
+		max-width: 40rem;
+		font-size: var(--sl-text-sm);
+		line-height: 1.5;
+		color: var(--sl-color-gray-2);
+	}
+	.mk-schild {
+		display: flex;
+		margin: 0 0 0 auto !important;
+		border: 1px solid var(--sl-color-gray-4);
+		font-size: var(--sl-text-xs);
+	}
+	.mk-schild > div {
+		margin: 0 !important;
+		padding: 0.35rem 0.8rem 0.4rem;
+		border-left: 1px solid var(--sl-color-gray-4);
+	}
+	.mk-schild > div:first-child {
+		border-left: 0;
+	}
+	.mk-schild dt {
+		margin: 0 !important;
+		color: var(--sl-color-gray-2);
+		font-weight: 400;
+		line-height: 1.3;
+	}
+	.mk-schild dd {
+		margin: 0 !important;
+		padding: 0;
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-white);
+		line-height: 1.3;
+	}
+	@media (max-width: 40rem) {
+		.mk-schild {
+			flex-wrap: wrap;
+		}
+		.mk-schild > div:nth-child(3) {
+			border-left: 0;
+		}
+	}
+</style>

@@ -1,0 +1,130 @@
+---
+title: "Schritt 2: Anforderungsanalyse"
+description: "Schritt 2 der Methodik Grundschutz++: vom Informationsverbund über Assets und Zielobjektkategorien zum individuellen Anforderungspaket."
+---
+
+import MethodikKopf from '../../../components/MethodikKopf.astro';
+import MethodikKetten from '../../../components/MethodikKetten.astro';
+import MethodikPaketfluss from '../../../components/MethodikPaketfluss.astro';
+import MethodikVererbung from '../../../components/MethodikVererbung.astro';
+import zahlen from '../../../data/methodik-zahlen.json';
+
+<MethodikKopf seite="anforderungsanalyse" />
+
+## Ziel
+
+Am Ende dieses Schritts hast du ein Anforderungspaket: die Liste aller Anforderungen, die für deinen Informationsverbund gelten (3.4). Das Paket ist die Ausgangslage für [Schritt 3, die Realisierung](/methodik/realisierung/).
+
+Dazu grenzt du zuerst ab, was zum Informationsverbund gehört, und erfasst seine Assets. Dann ordnest du die Assets Zielobjektkategorien zu, den Klassen, nach denen der Katalog seine Anforderungen ordnet (3). Aus der Zuordnung ergibt sich, was für dich gilt.
+
+## Eingaben
+
+Du brauchst die Ergebnisse aus [Schritt 1](/methodik/erhebung-und-planung/): den Anwendungsbereich des ISMS (des Informationssicherheitsmanagementsystems), die Geschäftsprozesse (2.5) und ihren Schutzbedarf (2.6). Die Reihenfolge, in der du Assets erfasst, richtet sich nach der Priorisierung aus der Schutzbedarfsfeststellung (3.2). Der Schutzbedarf spielt noch an zwei Stellen mit: Wie genau du Abhängigkeiten dokumentierst, hängt von ihm ab (3.2), und du beachtest ihn, wenn du das Sicherheitsniveau der Anforderungen auswählst (3.4.2).
+
+Dazu kommen der Katalog und, falls es passende gibt, Blaupausen. Eine Blaupause ist ein vorgefertigter Katalog für ein bestimmtes Anwendungsszenario, in dem die Parameter schon feststehen (3.3). Im Katalog trägt jede Anforderung eines der Modalverben MUSS, SOLLTE oder KANN; der Standard behandelt sie in 4.1.2. Was das für nicht erfüllte Anforderungen bedeutet, steht auf der Seite [Nicht erfüllte Anforderungen](/methodik/nichterfuellung/).
+
+## Was zu tun ist
+
+Die Teilschritte folgen den Kapiteln 3.1 bis 3.5 des Standards. Die Aufteilung unten ist unsere Ordnung.
+
+### Den Informationsverbund abgrenzen
+
+Ein Informationsverbund ist die Gesamtheit der infrastrukturellen, organisatorischen, personellen und technischen Assets. Er kann den ganzen Anwendungsbereich umfassen oder nur Teile davon. Der Anwendungsbereich legt den formalen und organisatorischen Umfang des ISMS fest. Der Informationsverbund bildet ihn inhaltlich und technisch ab. Ein Anwendungsbereich kann mehrere Informationsverbünde enthalten (3.1).
+
+Assets sind alle materiellen und immateriellen Werte, die ein betrachteter Geschäftsprozess braucht, zum Beispiel Anwendungen, IT-Systeme oder Räume. Um sie zu finden, musst du für die betrachteten Geschäftsprozesse vier Fragen beantworten und die Antworten dokumentieren (3.1):
+
+1. Welche Bereiche, Rollen und Personen gehören zum Prozess?
+2. Welche Anwendungen, Systeme und Netze gehören zum Verbund, wo verlaufen die technischen Grenzen, und wie sind die Schnittstellen zu externen Systemen gestaltet?
+3. Welche Standorte, Gebäude und Räume gehören dazu?
+4. Was betreibst du selbst, was lagerst du aus, und welche Cloud-Dienste nutzt du?
+
+Die Schnittstellen zu externen Prozessen und Systemen oder zu anderen Informationsverbünden musst du eindeutig dokumentieren, organisatorisch, technisch und infrastrukturell. Für die Dokumentation kannst du auf vorhandene Assetregister und Systemdaten zurückgreifen (3.1).
+
+### Die Assets und ihre Abhängigkeiten erfassen
+
+Jetzt hältst du fest, welche Assets es gibt und wovon sie abhängen. Assets mit ähnlichen Eigenschaften und gleichem Einsatzzweck darfst du gruppieren. Wie ausführlich du dokumentierst, hängt vom Schutzbedarf des Geschäftsprozesses ab (3.2). Unsere Zeichnung stellt die Abhängigkeiten als Ketten dar und zeigt beide Fälle nebeneinander.
+
+<MethodikKetten />
+
+Bei hohem Schutzbedarf musst du dokumentieren, welche Assets zum Geschäftsprozess gehören und wie sie vom Geschäftsprozess abhängen. Die Abhängigkeiten sind dabei eine Orientierung; entscheidend ist, dass du die wesentlichen nachvollziehbar festhältst. Die Dokumentation ist unter anderem für die spätere Risikobetrachtung erforderlich. Diese läuft auf der Ebene des Geschäftsprozesses und entlang des Ressourcenpfades (so nennt es der Standard, ohne den Begriff im Text zu erklären). Bestehende Quellen wie CMDB, Netzpläne oder Service Maps darfst du nutzen, die Darstellung ist frei wählbar (3.2). Mehr zur Risikobetrachtung steht auf der Seite [Risikobetrachtung](/methodik/risikobetrachtung/).
+
+Bei normalem Schutzbedarf musst du weder die Zugehörigkeit zum Geschäftsprozess noch die Abhängigkeit vom Prozess dokumentieren. Mindestens diese Abhängigkeiten dokumentierst du aber: zwischen Anwendungen und IT-Systemen (physisch und virtuell) sowie zwischen IT-Systemen und Räumen (3.2).
+
+Wie du Geschäftsprozesse selbst erfasst, steht auf der Seite [Geschäftsprozesse erfassen und dokumentieren](/methodik/geschaeftsprozesse/).
+
+### Blaupausen prüfen
+
+Blaupausen sind auf Anwendungsszenarien zugeschnitten und geben die Parameter vor. Du kannst sie Gruppen von Assets oder einzelnen Assets zuordnen und Anforderungen aus mehreren Blaupausen beziehen. Aus ihnen entsteht das Anforderungspaket deiner Institution. Für bestimmte Institutionen kann es verpflichtende Blaupausen geben, sonst prüfst du die Auswahl im Einzelfall (3.3).
+
+Der Standard nennt dabei drei Punkte. Du dokumentierst Auswahl samt Version, Zuordnung und etwaige Anpassungen nachvollziehbar. Deckt eine Blaupause den Sachverhalt nicht vollständig ab, ergänzt du sie um weitere Blaupausen oder zusätzliche Anforderungen. Und ändern sich Informationsverbund oder Blaupausen, überprüfst du die Auswahl und passt sie an, wo nötig (alles 3.3). Blaupausen sind eine Vorauswahl; wie ihre Anforderungen mit den Bestandteilen des Pakets aus 3.4.3 zusammenspielen, regelt der Standard nicht ausdrücklich.
+
+Welche Blaupausen es gibt, sagt der Standard nicht; Kapitel 3.3 beschreibt sie nur allgemein. Im Verzeichnis `control_layer` der BSI-Bibliothek liegen neben dem Anwenderkatalog Grundschutz++ weitere Kataloge, darunter zu Lieferkettensicherheit, WLAN und Webservern (Stand {zahlen.stand.split('-').reverse().join('.')}). Ob das die Blaupausen aus Kapitel 3.3 sind, sagt der Standard nicht. Wir haben das BSI per E-Mail danach gefragt.
+
+### Das Anforderungspaket zusammenstellen
+
+Der Katalog kennt drei Arten von Anforderungen (3.4). Unsere Zeichnung zeigt, wie sie sich zum Paket verhalten.
+
+<MethodikPaketfluss />
+
+Die erste Art stammt aus den Methodik-Praktiken. Diese Anforderungen beziehen sich auf keine Zielobjektkategorie, gelten für den ganzen Informationsverbund und bilden die Kapitel 4 bis 10 der ISO/IEC 27001 ab (3.4). Sie gelten für alle Institutionen, ein individuelles Vorgehen ist nicht vorgesehen (3.4.1). Die zweite Art sind die technischen und organisatorischen Anforderungen ohne Zielobjektkategorie. Auch sie nimmst du verpflichtend ins Paket auf (3.4, 3.4.1). Bei diesen beiden Arten entscheidest du also nicht über die Aufnahme: Der Standard nennt sie verpflichtend.
+
+Die dritte Art hängt an Zielobjektkategorien und gilt, soweit deine Assets diesen Kategorien zugeordnet sind (3.4). Sie entsteht erst durch deine Zuordnung.
+
+Eine Besonderheit des Katalogs: Abbildung 2 des Standards ordnet die Praktik RISK den Methodik-Praktiken zu; im Fließtext des Standards kommt RISK nicht vor. Im Katalog (Stand {zahlen.stand.split('-').reverse().join('.')}) stehen diese Anforderungen nicht mehr in der Methodik-Praktik RISK, sondern in den Praktiken [RRM](/grundschutzpp/rrm/) und [RBT](/grundschutzpp/rbt/) mit dem Schwerpunkt Risiko. Ihre Kennungen beginnen weiter mit RISK. Die Praktiken RRM und RBT nennt der Standard 300-1 in Version 1.0 weder im Text noch in Abbildung 2. Das sind {zahlen.paket.risiko} Anforderungen. Im Katalog haben sie keine Zielobjektkategorie. Daraus folgt in unserer Lesart: Du nimmst sie in jedem Fall ins Anforderungspaket auf (3.4.1).
+
+#### Assets Zielobjektkategorien zuordnen
+
+Die Zuordnung ergibt die Anforderungen für deine Assets. Die Kategorien stehen in einer Hierarchie aus Elternknoten und Kindknoten, und jede hat eine Definition, die dir beim Zuordnen hilft (Anhang 1). Der Standard geht davon aus, dass sich alle Assets der Institution mindestens einer Kategorie zuordnen lassen (3.4.2, Anhang 1). Das BSI stellt die {zahlen.zielobjektkategorien.anzahl} Kategorien auch als [CSV-Datei](https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/blob/main/documentation/namespaces/target_object_categories.csv) bereit. Die Kategorien stehen in einer Hierarchie aus {zahlen.zielobjektkategorien.wurzelknoten} Wurzelknoten (Kategorien ohne Elternknoten) und {zahlen.zielobjektkategorien.ebenen} Ebenen. Abbildung 6 des Standards nennt dieselben Zahlen für Anzahl, Wurzelknoten und Ebenen.
+
+Die Hierarchie vererbt: Ordnest du ein Asset einer Kategorie zu, gehören auch alle übergeordneten Kategorien dazu, und mit ihnen deren Anforderungen. Die höchste Stufe eines Kategoriestrangs enthält zumeist Anforderungen mit konzeptionellem Charakter, etwa ein Verfahren zu verankern (3.4.2).
+
+<MethodikVererbung />
+
+Anforderungen, die mehreren Assets mit denselben Zielobjektkategorien zugeordnet sind, kommen nur einmal ins Paket (3.4).
+
+Sind alle Assets eines Geschäftsprozesses zugeordnet, ergeben sich daraus die Anforderungen für diesen Prozess. Dabei beachtest du seinen Schutzbedarf, um das Sicherheitsniveau auszuwählen: „normal-SdT“ oder „erhöht“. (SdT steht für Stand der Technik; der Standard führt die Abkürzung nicht ausdrücklich ein, spricht aber in Anhang 3 vom Sicherheitsniveau „Stand der Technik“.) Anforderungen mit dem Niveau „erhöht“ tragen das Modalverb KANN und sind optional. Du kannst sie in der Risikobetrachtung heranziehen, um weitere Maßnahmen zu finden, etwa bei einem erhöhten Risiko. Ob „erhöht“ bei hohem Schutzbedarf zusätzlich zu „normal-SdT“ gilt oder an dessen Stelle tritt, sagt der Standard nicht eindeutig (3.4.2).
+
+Im Katalog (Stand {zahlen.stand.split('-').reverse().join('.')}, {zahlen.gesamt.toLocaleString('de-DE')} Anforderungen) verteilen sich Modalverb und Sicherheitsniveau so:
+
+| Modalverb | Anzahl | Niveau |
+|---|---|---|
+| MUSS | {zahlen.niveaus.MUSS['normal-SdT']} | normal-SdT |
+| SOLLTE | {zahlen.niveaus.SOLLTE['normal-SdT']} | normal-SdT |
+| SOLLTE | {zahlen.niveaus.SOLLTE['erhöht']} | erhöht |
+| KANN | {zahlen.niveaus.KANN['erhöht']} | erhöht |
+
+Die SOLLTE-Anforderungen mit dem Niveau „erhöht“ sind {zahlen.sollte_erhoeht.map((id, i) => <>{i > 0 && (i === zahlen.sollte_erhoeht.length - 1 ? ' und ' : ', ')}<a href={`/grundschutzpp/${id.split('.')[0].toLowerCase()}/#${id}`}>{id}</a></>)}. Das ist eine Beobachtung am Katalog. Kapitel 3.4.2 sagt, Anforderungen mit dem Niveau „erhöht“ beinhalteten das Modalverb KANN. Diese tragen SOLLTE. Unser Rat: Behandle sie nicht automatisch als optional, wenn du nach dem Niveau filterst. Mehr dazu im [Befund](/befunde/drei-sollte-mit-stufe-erhoeht/).
+
+#### Eigene Anforderungen ergänzen
+
+Lässt sich ein Asset mit den vorhandenen Anforderungen nicht hinreichend abbilden, solltest du ergänzende Anforderungen entwickeln. Dasselbe gilt für Verpflichtungen aus Schritt 1, zum Beispiel aus dem Compliance-Management oder der Stakeholder-Analyse. Du entwickelst die Anforderung (etwa im Rahmen einer Risikobetrachtung), formulierst sie im Format des Katalogs und nimmst sie ins Paket auf (3.4.3).
+
+### Parameter festlegen
+
+Manche Anforderungen enthalten Parameter, variable Stellen wie „regelmäßig“. Sie zeigen Spielraum und lassen sich für automatisierte Prüfungen nutzen (3.5). Nach 3.4 legst du die Parameter bei der Erstellung des Pakets fest, sofern keine festgeschriebenen vorliegen, etwa durch eine Blaupause. Nach 3.5 werden sie bei oder nach der Erstellung konkretisiert. So schneidest du das Paket auf deine Institution zu.
+
+## Ergebnis
+
+Das Anforderungspaket besteht aus allen Methodik-Anforderungen, allen weiteren Anforderungen ohne Zielobjektkategorie, den Anforderungen der Kategorien, denen deine Assets zugeordnet sind, und den Anforderungen, die du ergänzt hast (3.4.1, 3.4.3). Anforderungen, die mehreren Assets mit denselben Kategorien zugeordnet sind, stehen nur einmal darin (3.4). Die Parameter sind festgelegt oder noch zu konkretisieren, soweit keine Blaupause sie vorgibt (3.4, 3.5).
+
+In unserer Ordnung gehören außerdem die dokumentierten Assets mit ihren Abhängigkeiten, die Zuordnung zu den Zielobjektkategorien und gegebenenfalls die Auswahl der Blaupausen mit Version zum Ergebnis dieses Schritts; der Standard legt kein Ergebnisdokument fest (3.2, 3.3).
+
+Mit dem Paket beginnt [Schritt 3](/methodik/realisierung/): Du ermittelst zuerst den Umsetzungsstatus der Anforderungen (4.1). In Schritt 3 werden die Anforderungen in einen Umsetzungsplan überführt (4).
+
+## Stolpersteine
+
+**Bei hohem Schutzbedarf zählen die wesentlichen Abhängigkeiten.** Der Standard nennt die dokumentierten Abhängigkeiten eine Orientierung und verlangt, dass die wesentlichen nachvollziehbar dokumentiert sind (3.2). Daraus folgt in unserer Lesart: Es kommt auf die wesentlichen Abhängigkeiten an, nicht auf eine bestimmte Darstellung, und eine Kette allein genügt nicht, wenn wesentliche Abhängigkeiten fehlen.
+
+**Das Minimum bei normalem Schutzbedarf darfst du überschreiten.** Der Standard nennt Anwendungen und IT-Systeme sowie IT-Systeme und Räume als Mindestmaß (3.2). Dass du mehr dokumentieren darfst, folgt aus dem Wort „mindestens“.
+
+**Eine Kategorie bringt die Anforderungen ihrer Elternknoten mit.** Ordnest du ein Asset zu, kommen die Anforderungen der übergeordneten Kategorien dazu (3.4.2). Unser Rat: Wirkt das Paket größer als erwartet, schau zuerst dort nach.
+
+**Welche Sicherheitsstufe für dich gilt, ist nicht eindeutig geregelt.** 3.4.2 verbindet den Schutzbedarf des Prozesses mit der Auswahl des Niveaus, sagt aber nicht, ob „erhöht“ zusätzlich oder stattdessen gilt. Unser Rat: Die Annahme, die du triffst, solltest du schriftlich festhalten.
+
+**Das Paket kann Lücken haben.** Wird ein relevantes Asset durch die bestehenden Kategorien und ihre Anforderungen nicht hinreichend abgedeckt, verlangt der Standard eine explizite Risikobetrachtung (2.11). Unserer Lesart nach kommt hier das Ergänzen eigener Anforderungen ins Spiel (3.4.3). Wie die Risikobetrachtung dann abläuft, steht auf der Seite [Risikobetrachtung](/methodik/risikobetrachtung/).
+
+## Im Standard und im Katalog
+
+Im Standard behandelt Kapitel 3 diesen Schritt: Informationsverbund (3.1), Assets (3.2), Blaupausen (3.3), Anforderungspaket (3.4 bis 3.4.3) und Parameter (3.5). Die Abbildungen 3 und 4 des Standards zeigen die Abhängigkeiten, Abbildung 5 den Prozess zum Paket und Abbildung 6 die Hierarchie der Zielobjektkategorien. Die Definitionen der Kategorien stehen in Anhang 1. Die Zeichnungen auf dieser Seite sind unsere eigenen. Wie der Standard die Begriffe verwendet, erklärt das [Glossar](/methodik/glossar/).
+
+Im Katalog gehört zu diesem Schritt die Praktik [STM](/grundschutzpp/stm/). Einstiege sind [STM.1.1](/grundschutzpp/stm/#STM.1.1), [STM.1.2](/grundschutzpp/stm/#STM.1.2) und [STM.5.1](/grundschutzpp/stm/#STM.5.1) sowie die Gruppe STM.2.1 mit [STM.2.1.2](/grundschutzpp/stm/#STM.2.1.2) bis [STM.2.1.7](/grundschutzpp/stm/#STM.2.1.7). Die Zuordnung der Praktik zum Schritt ist unsere; Kapitel 3 nennt sie nicht. Die Zielobjektkategorien mit ihren Anforderungen findest du unter [Zielobjekte](/zielobjekte/).

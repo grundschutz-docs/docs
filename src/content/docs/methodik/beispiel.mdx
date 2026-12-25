@@ -1,0 +1,194 @@
+---
+title: "Ein durchgehendes Beispiel"
+description: "Eine erfundene Organisation geht durch die fünf Schritte der Methodik Grundschutz++."
+---
+
+import MethodikKopf from '../../../components/MethodikKopf.astro';
+import MethodikBeispiel from '../../../components/MethodikBeispiel.astro';
+
+<MethodikKopf seite="beispiel" />
+
+## Tannenhof ist erfunden, die Regeln sind die des Standards
+
+Die Tannenhof Pflegedienste gGmbH gibt es nicht. Sie ist ein erfundener ambulanter Pflegedienst mit 60 Beschäftigten an einem Standort. Alle Angaben zu ihr sind ausgedacht, auch die Anforderungen, die sie nicht erfüllt. Das Beispiel ist unser eigenes. Wo eine Entscheidung nur zum Beispiel gehört, steht dahinter „Annahme im Beispiel“.
+
+Die Seite führt Tannenhof durch die fünf Schritte der Methodik. Jede Regel steht mit ihrem Kapitel in Klammern. Wo der Standard etwas offenlässt, benennen wir das. Tannenhof entscheidet nicht, ob das Sicherheitsniveau „erhöht“ zusätzlich oder stattdessen gilt (3.4.2). Beim Serverraum geben wir eine Lesart an (3.2).
+
+Die genannten Anforderungen stammen mit ihrer Kennung aus dem Katalog. Fachwörter erklärt das [Glossar](/methodik/glossar/). Die Schritte selbst beschreiben [Schritt 1](/methodik/erhebung-und-planung/), [Schritt 2](/methodik/anforderungsanalyse/), [Schritt 3](/methodik/realisierung/) und die Seite [Schritt 4 und 5](/methodik/ueberwachung-und-verbesserung/).
+
+## Schritt 1: Zwei Prozesse, und nur einer hat hohen Schutzbedarf
+
+Die Geschäftsführung von Tannenhof ist die Institutionsleitung (Annahme im Beispiel). Sie legt als Anwendungsbereich die ganze gGmbH fest (2.3). Innerhalb davon identifiziert und dokumentiert Tannenhof zwei Geschäftsprozesse (2.5): die Pflegedokumentation und die Dienstplanung. Wie du einen Prozess erfasst, steht auf der Seite [Geschäftsprozesse erfassen und dokumentieren](/methodik/geschaeftsprozesse/).
+
+Für jeden Prozess ermittelt und dokumentiert Tannenhof den Schutzbedarf je Grundwert (im Standard auch Schutzziel genannt), also für Vertraulichkeit, Integrität und Verfügbarkeit (2.6). Das Ergebnis (Annahme im Beispiel):
+
+| Geschäftsprozess | Vertraulichkeit | Integrität | Verfügbarkeit |
+|---|---|---|---|
+| Pflegedokumentation | hoch | normal | normal |
+| Dienstplanung | normal | normal | normal |
+
+Der Standard gibt zwei Schutzbedarfskategorien vor: normal (die Auswirkungen sind begrenzt und überschaubar) und hoch (die Auswirkungen können beträchtlich sein). Eigene weitere Kategorien kann eine Institution definieren; Tannenhof tut das nicht (2.6). Als Hilfe für einen hohen Schutzbedarf nennt der Standard unter anderem das Szenario, dass das informationelle Selbstbestimmungsrecht beeinträchtigt wird und das zu einem erheblichen Reputationsschaden führt (2.6). Tannenhof begründet damit die hohe Vertraulichkeit, denn die Pflegedokumentation enthält Gesundheitsdaten von Patientinnen und Patienten. Bei Integrität und Verfügbarkeit schätzt Tannenhof die Auswirkungen als begrenzt ein, weil sich ein Ausfall von einem Tag mit Papierformularen überbrücken lässt (Annahme im Beispiel).
+
+Der Standard empfiehlt bei der erstmaligen Implementierung, mit dem wichtigsten Geschäftsprozess aus der höchsten Schutzbedarfskategorie zu beginnen. Das ist hier die Pflegedokumentation. Die Dienstplanung folgt, denn nach und nach sind alle Prozesse des Anwendungsbereichs zu untersuchen (2.6). Die Freigabe des Schutzbedarfs nennt der Standard unter anderem als Thema einer Entscheidungsvorlage an die Leitung (2.10); bei Tannenhof gibt die Geschäftsführung ihn frei.
+
+Aus der hohen Vertraulichkeit folgt eine Pflicht: Hat ein Prozess bei mindestens einem Schutzziel hohen Schutzbedarf, ist eine eigene, explizite Risikobetrachtung erforderlich (2.11, Anhang 3, Mindestkriterium 32). Für die Dienstplanung löst der Schutzbedarf keine eigene Risikobetrachtung aus: Bei normalem Schutzbedarf muss Tannenhof keine durchführen, weil dem Katalog schon die allgemeine Risikobetrachtung des BSI zugrunde liegt (2.11).
+
+Bevor Tannenhof Risiken betrachtet, schafft es die Voraussetzungen dafür (2.11): Es legt fest, wie viel Risiko es eingehen will (Risikoappetit) und ab wann ein Risiko hinnehmbar ist (Risikoakzeptanzkriterien). Es wählt ein Verfahren mit den Mindestkriterien aus Anhang 3 und bestimmt die Rollen, darunter den Risikoeigentümer, also die für ein Risiko zuständige Person. Die Geschäftsführung autorisiert diesen Rahmen. Einzelheiten beschreibt die Seite [Risikobetrachtung](/methodik/risikobetrachtung/).
+
+## Schritt 2: Aus zehn Assets und ihren Kategorien entsteht das Anforderungspaket
+
+### Zehn Assets dienen den beiden Prozessen
+
+Das Anforderungspaket (kurz: Paket) enthält alle Anforderungen, die für den Informationsverbund relevant sind (3.4). Der Informationsverbund kann den gesamten Anwendungsbereich umfassen (3.1); bei Tannenhof tut er das. Tannenhof fragt für jeden Prozess, welche Anwendungen, Systeme, Räume und Personen dazugehören und was es selbst betreibt oder auslagert (3.1). Das ergibt zehn Assets, also Werte, die die Prozesse brauchen (Annahme im Beispiel). Auch die Pflegekräfte zählen dazu: Personelle Assets gehören zum Informationsverbund (3.1).
+
+Einige Assets zeigen Regeln des Standards:
+
+- **Der Serverraum der Zentrale** dient beiden Prozessen. Er ist ein einziges Asset.
+- **Die Tablets der Pflegekräfte** sind eine Gruppe. Ähneln sich Eigenschaften und Einsatzzweck von Assets, ist eine Gruppierung möglich (3.2).
+- **Der Dienstplan im Cloud-Dienst** liegt bei einem externen Anbieter; Auslagerung und Cloud-Dienste gehören zu den Fragen aus 3.1.
+- **Der Dokumentenscanner** ist ein Altgerät.
+
+Die Zeichnung zeigt die zehn Assets mit Kategorie, Prozessen und der Zahl der Anforderungen je Kategorie, getrennt nach Sicherheitsniveau. Rechts steht, was daraus im Paket wird.
+
+<MethodikBeispiel />
+
+### Die Pflegedokumentation wird tiefer dokumentiert als die Dienstplanung
+
+Wie ausführlich Tannenhof die Assets dokumentiert, hängt vom Schutzbedarf des Prozesses ab (3.2). Bei der Pflegedokumentation (hoher Schutzbedarf) muss Tannenhof dokumentieren, welche Assets zum Prozess gehören und wie sie von ihm abhängen. Die Abhängigkeiten dienen als Orientierung; entscheidend ist, dass Tannenhof die wesentlichen nachvollziehbar festhält. Tannenhof schreibt auf: Die Tablets greifen über den Internetanschluss auf die Pflege-Software zu, die im Serverraum der Zentrale betrieben wird. Der Scanner legt Papierunterlagen in der Pflege-Software ab (Annahme im Beispiel).
+
+Bei der Dienstplanung (normaler Schutzbedarf) muss Tannenhof weder die Zugehörigkeit zum Prozess noch die Abhängigkeit vom Prozess dokumentieren. Mindestens dokumentiert es die Abhängigkeiten zwischen Anwendungen und IT-Systemen sowie zwischen IT-Systemen und Räumen (3.2). Im Beispiel ist das unter anderem: Der Dateiserver der Verwaltung steht im Serverraum (Annahme im Beispiel).
+
+Der Serverraum dient beiden Prozessen. Kapitel 3.2 beschreibt die Tiefe je Prozess und nennt nicht ausdrücklich, was für ein Asset mit zwei Prozessen gilt. Daraus folgt in unserer Lesart: Für die Beziehung des Serverraums zur Pflegedokumentation gilt die Tiefe für hohen Schutzbedarf, für die Beziehung zur Dienstplanung genügt das Minimum.
+
+### Die Zuordnung zu einer Kategorie bringt die Anforderungen der Elternknoten mit
+
+Anschließend ordnet Tannenhof jedes Asset einer Zielobjektkategorie zu, einer Klasse, nach der der Katalog seine Anforderungen ordnet (3, 3.2). Die Kategorien stehen in einer Hierarchie. Die hierarchisch höheren Kategorien heißen im Standard Elternknoten, die untergeordneten Kindknoten. Ordnest du ein Asset einer Kategorie zu, sind ihm auch die Elternknoten zuzuordnen, und alle zugeordneten Kategorien sind mit Anforderungen hinterlegt (3.4.2).
+
+Der **Dienstplan im Cloud-Dienst** gehört zur Kategorie [Cloud-Dienste](/zielobjekte/cloud-dienste/). Sie steht in den Katalogdaten unter Outsourcing, und dieses unter [Dienstleistungen](/zielobjekte/dienstleistungen/). Damit gelten für den Cloud-Dienst auch die Anforderungen der Kategorie Dienstleistungen, zum Beispiel [DLS.1.1](/grundschutzpp/dls/#DLS.1.1). Sie verlangt mit dem Modalverb MUSS (das Modalverb gibt an, wie verbindlich eine Anforderung ist) ein Verfahren zur Steuerung und geordneten Beendigung von Dienstleistungsverträgen.
+
+Die **Tablets** gehören zur Kategorie [Mobile Endgeräte](/zielobjekte/mobile-endgeraete/), und diese steht in den Katalogdaten unter [IT-Systeme](/zielobjekte/it-systeme/). Der **Scanner** ist in unserer Zuordnung ein IT-System (Annahme im Beispiel); die Definition der Kategorie in Anhang 1 („Informationstechnische Systeme zur elektronischen Datenverarbeitung“) passt auf ihn. Beide Assets bringen deshalb die Anforderungen der Kategorie IT-Systeme mit, zum Beispiel [KONF.8.1.1](/grundschutzpp/konf/#KONF.8.1.1) (Automatische Sicherheitsupdates).
+
+### Eine Anforderung, die mehreren Assets zugeordnet wird, steht nur einmal im Paket
+
+Anforderungen, die mehreren Assets und denselben Zielobjektkategorien zugeordnet werden, sind nur einmalig im Paket zu berücksichtigen (3.4). Daraus folgt in unserer Lesart: KONF.8.1.1 gehört zu den Tablets und zum Scanner und steht im Paket einmal. Auch die Anforderungen des Serverraums zählen einmal, obwohl er zwei Prozessen dient.
+
+Zum Paket gehören außerdem die Anforderungen ohne Zielobjektkategorie, unter ihnen die Methodik-Anforderungen. Sie sind für jeden Informationsverbund verbindlich; Tannenhof entscheidet darüber nicht (3.4, 3.4.1). Das Paket ist die Ausgangslage für Schritt 3 (3.4).
+
+### Welches Sicherheitsniveau für Tannenhof gilt, bleibt offen
+
+Der Katalog unterscheidet die Sicherheitsniveaus „normal-SdT“ (SdT steht für Stand der Technik) und „erhöht“. Nach 3.4.2 beinhalten Anforderungen mit dem Niveau „erhöht“ das Modalverb KANN und sind optional zu erfüllen. Du kannst sie in der Risikobetrachtung heranziehen, um weitere Maßnahmen zu finden.
+
+Ob „erhöht“ zusätzlich zu „normal-SdT“ gilt oder an dessen Stelle tritt, sagt Kapitel 3.4.2 nicht eindeutig. Tannenhof entscheidet das nicht und zeigt beide Niveaus getrennt. Für den Serverraum, der Prozesse mit hohem und normalem Schutzbedarf bedient, beschreibt Kapitel 3.4.2 die Auswahl je Prozess und nennt nichts ausdrücklich.
+
+### Parameter konkretisiert Tannenhof bei oder nach der Erstellung des Pakets
+
+Manche Anforderungen enthalten Parameter, variable Stellen wie „regelmäßig“. Fehlen festgeschriebene Parameter, etwa aus einer Blaupause (einem vorgefertigten Katalog), legt Tannenhof sie bei der Erstellung des Pakets fest (3.4). Kapitel 3.5 sagt, dass Parameter bei oder nach der Erstellung konkretisiert werden. Zwei Beispiele aus [DLS](/grundschutzpp/dls/):
+
+- [DLS.1.2](/grundschutzpp/dls/#DLS.1.2) verlangt, die Verfahren und Regelungen „regelmäßig“ und anlassbezogen zu überprüfen. Tannenhof setzt „jährlich“ ein (Annahme im Beispiel).
+- [DLS.1.1.2](/grundschutzpp/dls/#DLS.1.1.2) verlangt, die Aufgaben des Verfahrens zuständigen Personen oder Rollen zuzuweisen. Tannenhof setzt die Verwaltungsleitung und die Dienstplanerin ein (Annahme im Beispiel).
+
+## Schritt 3: Tannenhof prüft den Status und bewertet, was fehlt
+
+### Der Umsetzungsstatus kennt drei Werte
+
+Tannenhof ermittelt für jede Anforderung des Pakets den Umsetzungsstatus und überprüft ihn vollständig. Er kann „erfüllt“, „nicht erfüllt“ oder „nicht anwendbar“ lauten (4.1.1).
+
+Zunächst prüft Tannenhof die Anforderungen mit dem Sicherheitsniveau normal-SdT und dokumentiert für jede den Status (4.1.2).
+
+### Eine Komponente, die es nicht gibt, kann eine Anforderung nicht anwendbar machen
+
+Die Anforderung [ARCH.5.1.5](/grundschutzpp/arch/#ARCH.5.1.5) der Kategorie Externe Netzanschlüsse hat das Modalverb SOLLTE und verlangt, Split Tunneling zu blockieren. Die Erläuterung im Katalog beschreibt Split Tunneling als VPN-Verbindung eines Clients zum internen Netz, bei der nur ein Teil des Datenverkehrs durch das VPN läuft. Tannenhof betreibt keinen VPN-Zugang: Die Pflege-Software und der Dienstplan werden im Browser über das Internet genutzt (Annahme im Beispiel).
+
+Kapitel 4.1.1 nennt zwei Fälle, in denen eine Anforderung als „nicht anwendbar“ gelten kann: Sie kann funktional nicht erfüllt werden, oder die zugrunde liegende Komponente existiert nicht im Informationsverbund. Hier trifft der zweite Fall zu. Für jede nicht anwendbare Anforderung ist eine Begründung zu dokumentieren (4.1.1). Kapitel 4.1.1 ordnet „nicht anwendbar“ keinem Modalverb zu. Wie der Standard nicht erfüllte Anforderungen behandelt, steht auf der Seite [Nicht erfüllte Anforderungen](/methodik/nichterfuellung/).
+
+### Eine nicht erfüllte MUSS-Anforderung verlangt Maßnahmen, eine Ausnahme ist nicht möglich
+
+Tannenhof hat mit dem Anbieter des Cloud-Dienstes einen Vertrag, aber kein Verfahren, um die Einhaltung der Sicherheitsvereinbarungen zu kontrollieren oder den Vertrag geordnet zu beenden (Annahme im Beispiel). Damit sind DLS.1.1 und die drei Anforderungen darunter, [DLS.1.1.1](/grundschutzpp/dls/#DLS.1.1.1) (Dokumentation), DLS.1.1.2 (Zuweisung der Aufgaben) und [DLS.1.1.3](/grundschutzpp/dls/#DLS.1.1.3) (Bekanntgabe), nicht erfüllt. Alle vier haben das Modalverb MUSS.
+
+MUSS-Anforderungen sind verpflichtend. Für nicht erfüllte legt Tannenhof Maßnahmen zu ihrer Erfüllung fest. Eine Risikobetrachtung kann die Erfüllung nicht ersetzen, und eine Ausnahmegenehmigung oder Risikoakzeptanz ist nicht möglich (4.1.2). Die Maßnahmen stehen im Umsetzungsplan weiter unten.
+
+### Ein Altgerät erfüllt eine SOLLTE-Anforderung auf absehbare Zeit nicht
+
+Der Dokumentenscanner ist ein Altgerät aus der Zeit vor der digitalen Pflegedokumentation. Für ihn liefert der Hersteller Sicherheitsupdates nur über einen kostenpflichtigen Wartungsvertrag. Tannenhof schließt ihn nicht ab, weil es den Scanner in zwei Jahren ersetzen will (Annahme im Beispiel). Damit ist KONF.8.1.1 (SOLLTE, Sicherheitsupdates automatisch installieren) für dieses Gerät nicht erfüllt.
+
+Wir lesen die Anforderung als anwendbar: Der Scanner existiert, und die Anforderung ließe sich erfüllen, wenn Tannenhof den Wartungsvertrag abschlösse.
+
+Kapitel 4.1.2 verlangt, jede nicht erfüllte SOLLTE-Anforderung als temporär oder dauerhaft einzuordnen. Tannenhof ordnet sie als dauerhafte Nichterfüllung im Sinne von 4.1.2 ein: Die Anforderung wird auf absehbare Zeit nicht erfüllt. Wie lang „absehbare Zeit“ ist, sagt Kapitel 4.1.2 nicht; Tannenhof legt für diesen Fall die zwei Jahre bis zum Ersatz zugrunde (Annahme im Beispiel).
+
+Für die dauerhafte Nichterfüllung ist eine Risikobetrachtung durchzuführen (4.1.2, Anhang 3, Mindestkriterium 34). Tannenhof geht so vor:
+
+1. **Identifizieren.** Tannenhof identifiziert die Risiken, die sich aus der Nichterfüllung ergeben (4.1.2). Es muss dabei die elementaren Gefährdungen berücksichtigen, die der Anforderung zugeordnet sind (Anhang 3, Mindestkriterium 17). Der Katalog ordnet KONF.8.1.1 die Gefährdungen G 0.18 (Fehlplanung oder fehlende Anpassung) und G 0.28 (Software-Schwachstellen oder -Fehler) zu.
+2. **Zuweisen.** Das Risiko weist Tannenhof einem Risikoeigentümer zu. Sofern nichts anderes festgelegt ist, ist das der Geschäftsprozesseigentümer, also die für den Prozess verantwortliche Person (4.2.1). Das ist hier die Verantwortliche der Pflegedokumentation, weil nur diese den Scanner nutzt (Annahme im Beispiel).
+3. **Bewerten.** Tannenhof schätzt Eintrittshäufigkeit und Schadensauswirkung ein, ermittelt das Risikoniveau und gleicht es mit den Risikoakzeptanzkriterien ab (4.2.2).
+4. **Behandeln.** Tannenhof legt eine Behandlungsoption fest, also wie es mit dem Risiko umgeht, und, wo es das Risiko reduzieren will, die Sicherheitsmaßnahmen (4.2.3). Im Beispiel entscheidet es sich für Reduktion: Der Scanner wird in ein eigenes Netzsegment ohne Internetzugang gestellt und darf nur in einen festgelegten Ordner scannen (Annahme im Beispiel).
+5. **Freigeben.** Die nach der Behandlung verbleibenden Risiken heißen Restrisiken. Tannenhof legt sie der Geschäftsführung zur Freigabe vor (4.1.2, Anhang 3, Mindestkriterium 30).
+
+Die Risikobetrachtung überprüft Tannenhof mindestens jährlich sowie bei wesentlichen Änderungen (4.2.3).
+
+Nach 4.1.2 ist die dauerhafte Nichterfüllung die Ausnahme. Häufen sich solche Fälle bei SOLLTE-Anforderungen, kann dies dazu führen, dass der Stand der Technik insgesamt nicht erreicht wird.
+
+### Die Pflegedokumentation hat eine eigene Risikobetrachtung
+
+Für die Pflegedokumentation führt Tannenhof wegen der hohen Vertraulichkeit eine Risikobetrachtung durch (2.11, Anhang 3, Mindestkriterium 32). Die Risiken identifiziert es vorrangig auf Ebene des Geschäftsprozesses (4.2.1). Betrifft ein Risiko mehrere Prozesse, wählt Tannenhof aus den betroffenen Geschäftsprozesseigentümern einen federführenden Risikoeigentümer aus (4.2.1). Das betrifft hier Risiken am Serverraum, weil er beiden Prozessen dient (Annahme im Beispiel).
+
+### Der Umsetzungsplan verknüpft Maßnahmen mit Anforderungen
+
+Aus dem Paket entsteht ein Umsetzungsplan (4.3). Für die nicht erfüllten MUSS-Anforderungen legt Tannenhof eine Maßnahme fest: das Verfahren zur Dienstleistersteuerung schreiben, die Aufgaben der Verwaltungsleitung und der Dienstplanerin zuweisen und beide informieren (Annahme im Beispiel). Diese Maßnahme adressiert vier Anforderungen. Tannenhof muss deshalb alle vier Zuordnungen ausweisen (4.3).
+
+Für jede Maßnahme hält es mindestens die Anforderung, das Datum der Umsetzung oder Überprüfung und die dokumentierende oder prüfende Person fest (4.3). Die Institutionsleitung gibt das Vorgehen frei, weil sie die Ressourcen bereitstellen muss (4.4). Den Fortschritt muss Tannenhof kontinuierlich nachhalten (4.5).
+
+## Schritt 4: Das interne Audit stellt eine Nicht-Konformität fest
+
+Inzwischen ist das Verfahren der Dienstleistersteuerung geschrieben und freigegeben (Annahme im Beispiel). Tannenhof plant ein internes Auditprogramm mit Zielen. Ein Beispiel nennt der Standard selbst: nachzuweisen, dass die Maßnahmen den Anforderungen entsprechen (5.2.1).
+
+Bei der Auswahl des Auditteams sollte Tannenhof die Objektivität und Unparteilichkeit des Audits sicherstellen (5.2.2). Deshalb prüft eine Mitarbeiterin aus dem Qualitätsmanagement, die an der Umsetzung nicht beteiligt war (Annahme im Beispiel).
+
+Kapitel 5.2 legt den Fokus des internen Audits auf Verbesserungspotenziale. Daraus folgt in unserer Lesart, dass eine Feststellung trotzdem möglich ist: Kapitel 6.1 beschreibt, wie Tannenhof mit Abweichungen umgeht.
+
+Die Auditorin befragt die Verwaltungsleitung und die Dienstplanerin zum neuen Verfahren. Beide kennen das Verfahren nicht; es liegt zwar als freigegebenes Dokument vor, wurde aber nie bekannt gegeben (Annahme im Beispiel). Die Anforderung DLS.1.1.3 verlangt, die zuständigen Personen oder Rollen zu informieren, und ist damit nicht im vorgesehenen Maß erfüllt. Nach Kapitel 6.1 besteht damit eine Abweichung, die der Standard auch Nicht-Konformität nennt.
+
+Nach dem Audit sollten unter anderem Maßnahmen zur Behandlung der Auditfeststellungen geplant und umgesetzt, der Auditbericht geprüft und freigegeben und die Auditergebnisse an die Leitungsebene (so das Wort in 5.2.2) berichtet werden. Berichte zu Nichtkonformitäten und zu den Maßnahmen sollten gepflegt und abgelegt werden (5.2.2).
+
+## Schritt 5: Tannenhof sucht die Ursache, korrigiert und prüft die Wirksamkeit
+
+Tannenhof erfasst und dokumentiert die Nicht-Konformität und überprüft sie (6.1). Die Überprüfung umfasst außerdem (6.1):
+
+- **Ursache.** Die Ursachenanalyse (Root-Cause-Analysis) fragt nach der unmittelbaren und nach der zugrunde liegenden Ursache. Unmittelbar fehlte die Information an die Verwaltungsleitung und die Dienstplanerin. Die zugrunde liegende Ursache ist eine andere: Die Maßnahme galt als abgeschlossen, sobald das Dokument freigegeben war. Das Abschlusskriterium der Maßnahme verlangte keinen Nachweis der Bekanntgabe (Annahme im Beispiel).
+- **Wiederauftreten.** Tannenhof bewertet, wie wahrscheinlich ein erneutes Auftreten ist und welche Folgen es hätte.
+- **Andere Bereiche.** Tannenhof prüft, ob dieselbe Lücke in anderen Bereichen von Tannenhof besteht.
+- **Systemische Schwäche.** Weil die Lücke im Abschlusskriterium liegt, weist die Nicht-Konformität bei Tannenhof auf eine Schwäche im ISMS (dem Managementsystem für Informationssicherheit) selbst hin (Annahme im Beispiel). Kapitel 6.1 nennt die Analyse, ob grundlegende Anpassungen des ISMS erforderlich sind.
+- **Korrekturvorschläge.** Tannenhof leitet sie aus der Nicht-Konformität ab.
+
+Die Korrekturvorschläge müssen in einen Korrektur- und Verbesserungsplan eingebettet werden (6.3). Bei der Priorisierung sollten drei Aspekte berücksichtigt werden: die verfügbaren Ressourcen, Quick-Wins (in 4.3 „mit hoher Wirksamkeit“) und das größte Verbesserungspotenzial. Der Plan wird in den Umsetzungsplan aufgenommen (6.3). Bei Tannenhof stehen zwei Einträge im Plan (Annahme im Beispiel):
+
+1. Das Verfahren der Dienstleistersteuerung der Verwaltungsleitung und der Dienstplanerin bekannt geben, mit Termin und Bestätigung der Kenntnisnahme.
+2. Das Abschlusskriterium aller Maßnahmen um einen Wirksamkeitsnachweis ergänzen.
+
+Danach prüft Tannenhof, ob die Maßnahmen wirken. Kapitel 6.4 nennt dafür Aspekte, die berücksichtigt werden sollten:
+
+- klare, messbare Kriterien für die Wirksamkeit jeder Maßnahme,
+- gezielte Tests, Audits oder Überprüfungen nach Abschluss der Umsetzung,
+- die Bewertung, ob die Nicht-Konformitäten tatsächlich beseitigt sind,
+- die Dokumentation der Ergebnisse.
+
+Als Wirksamkeitskriterium gilt im Beispiel: Drei Monate nach der Bekanntgabe befragt Tannenhof beide zuständigen Personen. Sie nennen, wer im Verfahren wofür zuständig ist, und bestätigen die Kenntnisnahme schriftlich (Annahme im Beispiel).
+
+Kapitel 6 nennt die Berücksichtigung von Nicht-Konformitäten in der Risikobetrachtung. Daraus folgt in unserer Lesart: Tannenhof prüft, ob die Feststellung ein Risiko seiner bisherigen Risikobetrachtung verändert.
+
+## Welche Regel welcher Fall zeigt
+
+| Regel | Fall bei Tannenhof | Kapitel |
+|---|---|---|
+| Hoher Schutzbedarf löst eine eigene Risikobetrachtung aus | Pflegedokumentation | 2.6, 2.11 |
+| Dokumentationstiefe der Abhängigkeiten | Pflegedokumentation, Dienstplanung | 3.2 |
+| Anforderungen einmal im Paket | Serverraum, KONF.8.1.1 | 3.4 (Lesart) |
+| Elternknoten | Cloud-Dienste, Mobile Endgeräte | 3.4.2 |
+| Sicherheitsniveau „erhöht“ | offen | 3.4.2 |
+| „Nicht anwendbar“ | ARCH.5.1.5 | 4.1.1 |
+| Nicht erfülltes MUSS | DLS.1.1 bis DLS.1.1.3 | 4.1.2 |
+| Nicht erfülltes SOLLTE auf absehbare Zeit | Scanner | 4.1.2, Anhang 3 (30, 34) |
+| Feststellung bis Wirksamkeitskriterium | DLS.1.1.3 | 5.2, 6.1, 6.3, 6.4 |
+
+## Im Standard und im Katalog
+
+Die Anforderungen DLS.1.1 bis DLS.1.1.3 und DLS.1.2 stehen in der Praktik [DLS](/grundschutzpp/dls/), ARCH.5.1.5 in [ARCH](/grundschutzpp/arch/) und KONF.8.1.1 in [KONF](/grundschutzpp/konf/). Die Kategorien mit ihren Anforderungen findest du unter [Zielobjekte](/zielobjekte/).

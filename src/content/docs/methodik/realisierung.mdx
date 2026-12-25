@@ -1,0 +1,137 @@
+---
+title: "Schritt 3: Realisierung"
+description: "Schritt 3 der Methodik Grundschutz++: Umsetzungsstatus ermitteln, nicht erfüllte Anforderungen bewerten, Risiken betrachten, Umsetzung planen und verfolgen."
+---
+
+import MethodikKopf from '../../../components/MethodikKopf.astro';
+import MethodikRueckkopplung from '../../../components/MethodikRueckkopplung.astro';
+
+<MethodikKopf seite="realisierung" />
+
+## Ziel
+
+Am Ende dieses Schritts hast du einen Umsetzungsplan. Der Standard beschreibt ihn als priorisierte Reihenfolge der Anforderungen mit den Maßnahmen, die dafür umzusetzen sind (4).
+
+Zuerst stellst du fest, welche Anforderungen deines Pakets schon erfüllt sind (4.1). Für nicht erfüllte Anforderungen bewertest du, wie es weitergeht, und betrachtest bei Bedarf Risiken (4.1.2, 4.2). Danach planst du Maßnahmen, legst Zuständigkeiten und Fristen fest und verfolgst den Fortschritt (4.3 bis 4.5).
+
+## Eingaben
+
+Du brauchst das Anforderungspaket aus [Schritt 2](/methodik/anforderungsanalyse/). Der Umsetzungsstatus wird für die Anforderungen dieses Pakets ermittelt (4.1).
+
+Für die Risikobetrachtung brauchst du außerdem die Vorgaben, die du in der Initiierung der Risikobetrachtung getroffen hast, also in [Schritt 1](/methodik/erhebung-und-planung/) (4.2). Die Initiierung schafft nach Kapitel 2.11 die strategischen, methodischen und organisatorischen Voraussetzungen für die Risikobetrachtung. Wann eine Risikobetrachtung nötig wird, erklärt die Seite [Risikobetrachtung](/methodik/risikobetrachtung/).
+
+## Was zu tun ist
+
+Die Teilschritte folgen den Kapiteln 4.1 bis 4.5 des Standards. Unsere Zeichnung zeigt sie nacheinander. Die Risikobetrachtung steht darin als eigene Station, die nicht in jedem Fall stattfindet. Außerdem zeigt die Zeichnung, wie Ergebnisse aus Schritt 5 in den Umsetzungsplan zurückfließen. Die Reihenfolge der Stationen ist die Gliederung des Standards; ob du Teile parallel bearbeitest, sagt Kapitel 4 nicht.
+
+Einige Fachwörter erklären wir auf dieser Seite in unseren Worten, weil der Standard sie nicht ausdrücklich definiert: Modalverb, mitigiert, Risikoeigentümer, Risikoregister, Risikoakzeptanzkriterien und Quick-Wins.
+
+<MethodikRueckkopplung />
+
+### Den Umsetzungsstatus ermitteln
+
+Der Umsetzungsstatus ist der Ausgangspunkt der Umsetzung. Er zeigt, welche Anforderungen schon erfüllt sind und wo Handlungsbedarf besteht (4.1). Das Verfahren dafür sollte strukturiert sein, damit alle Anforderungen konsistent bewertet werden. Als mögliche Verfahren nennt der Standard Interviews und Dokumentenprüfungen bis hin zu automatisierten Konfigurationsprüfungen und technischen Scans (4.1).
+
+Für jede Anforderung muss der aktuelle Status vollständig überprüft werden. Er kann „erfüllt“, „nicht erfüllt“ oder „nicht anwendbar“ lauten. „Nicht anwendbar“ kann eine Anforderung sein, wenn sie funktional nicht erfüllt werden kann oder wenn die Komponente, auf die sie sich bezieht, im Informationsverbund nicht existiert. Für jede nicht anwendbare Anforderung musst du eine Begründung dokumentieren (4.1.1).
+
+Für den Status gibt es auf dieser Website eine Excel-Tabelle mit Spalten für den Soll-Ist-Abgleich: den [Export für Excel](/export/). Das ist ein Angebot dieser Website.
+
+### Nicht erfüllte Anforderungen bewerten
+
+Nach der Ermittlung musst du zunächst die Anforderungen mit dem Sicherheitsniveau normal-SdT prüfen. SdT steht für Stand der Technik; der Standard löst die Abkürzung nicht selbst auf. Den Status jeder betrachteten Anforderung dokumentierst du. Welche Anforderungen danach folgen, nennt Kapitel 4.1.2 nicht. Ist eine Anforderung nicht erfüllt, richtet sich das weitere Vorgehen nach ihrem Modalverb (4.1.2). Modalverb heißt hier das Wort, das die Verbindlichkeit einer Anforderung angibt: MUSS, SOLLTE oder KANN. Die Einzelheiten stehen auf der Seite [Nicht erfüllte Anforderungen](/methodik/nichterfuellung/).
+
+KANN-Anforderungen müssen nicht unbedingt berücksichtigt werden, ihre Umsetzung ist optional (4.1.2).
+
+MUSS-Anforderungen sind verpflichtend. Für nicht erfüllte MUSS-Anforderungen musst du Maßnahmen zu deren Erfüllung festlegen. Eine Risikobetrachtung kann die Erfüllung nicht ersetzen, und eine Ausnahmegenehmigung oder Risikoakzeptanz ist nicht möglich (4.1.2).
+
+Für jede nicht erfüllte SOLLTE-Anforderung musst du die Nichterfüllung als temporär oder dauerhaft einordnen (4.1.2).
+
+Wie der Standard nicht erfüllte Anforderungen behandelt, steht auf der Seite [Nicht erfüllte Anforderungen](/methodik/nichterfuellung/).
+
+### Risiken betrachtest du, wenn einer der drei Auslöser vorliegt
+
+Die Risikobetrachtung durchläufst du nicht in jedem Fall (2.11). Der Standard nennt drei Auslöser für eine explizite Risikobetrachtung (2.11, Anhang 3, Mindestkriterien 32 bis 34):
+
+- Ein Geschäftsprozess hat bei mindestens einem Schutzziel einen hohen Schutzbedarf.
+- Ein für den Informationsverbund relevantes Asset wird durch die bestehenden Zielobjektkategorien und ihre Anforderungen nicht hinreichend abgedeckt.
+- Eine anwendbare SOLLTE-Anforderung wird auf absehbare Zeit oder endgültig nicht erfüllt werden (in 2.11 „dauerhafte Nichterfüllung“).
+
+Bei normalem Schutzbedarf brauchst du nach Kapitel 2.11 keine eigene Risikobetrachtung durchzuführen. Als Grund nennt das Kapitel die allgemeine Risikobetrachtung des BSI, die dem Anwenderkatalog schon zugrunde liegt. Unsere Lesart: Das gilt, solange weder der zweite noch der dritte Auslöser vorliegt. Kapitel 2.11 sagt das nicht ausdrücklich.
+
+In Kapitel 2.11 steht unter der eigenen Überschrift „Restrisiko“, also nicht in der Liste der Auslöser: Für SOLLTE-Anforderungen, die in der Umsetzungsplanung enthalten, aber noch nicht erfüllt sind, muss eine Restrisikobetrachtung durchgeführt werden. Wie sich das zur fehlenden eigenen Risikobetrachtung bei normalem Schutzbedarf verhält, sagt das Kapitel nicht.
+
+Die Risikobetrachtung besteht aus Identifikation, Bewertung und Behandlung (4.2). In der Identifikation weist du jedes Risiko einem Risikoeigentümer zu, also der Person, die für das Risiko zuständig ist, und dokumentierst es im Risikoregister, dem Verzeichnis der Risiken. Sofern nichts anderes festgelegt ist, ist der Geschäftsprozesseigentümer zugleich Risikoeigentümer (4.2.1).
+
+In der Bewertung schätzt du Eintrittshäufigkeit und Schadensauswirkung ein, ermittelst das Risikoniveau und gleichst es mit den Risikoakzeptanzkriterien ab, den Maßstäben dafür, welches Risiko hinnehmbar ist (4.2.2). In der Behandlung legst du je Risiko eine Behandlungsoption fest und, wo ein Risiko reduziert werden soll, die nötigen Sicherheitsmaßnahmen. Die Restrisiken werden der Institutionsleitung zur Freigabe vorgelegt (4.2.3). Den Ablauf im Einzelnen beschreibt die Seite [Risikobetrachtung](/methodik/risikobetrachtung/).
+
+Die Risikobetrachtung wird mindestens jährlich sowie bei wesentlichen Änderungen überprüft und bei Bedarf aktualisiert (4.2.3).
+
+### Die Umsetzung planen
+
+Aus den Anforderungen des Pakets entsteht ein strukturierter Umsetzungsplan. Die Umsetzungsplanung umfasst die Festlegung konkreter Maßnahmen für jede Anforderung und die Priorisierung dieser Maßnahmen. Für die Priorisierung nennt der Standard Beispiele: Aufwand der zugrundeliegenden Anforderung, Synergien zwischen Maßnahmen, Höhe der Risiken, strategische Bedeutung und Quick-Wins, also schnell umsetzbare Maßnahmen mit hoher Wirksamkeit. Grundsätzlich empfiehlt er, die Anforderungen der Elternknoten im Anforderungspaket in der Umsetzung zu priorisieren (4.3). Elternknoten sind die hierarchisch höheren Knoten der Zielobjektkategorien (3.4.2).
+
+Du musst die Maßnahmen mit den Anforderungen verknüpfen, die sie adressieren. Für jede Anforderung muss eindeutig erkennbar sein, welche Maßnahmen ihr zugeordnet sind. Betrifft eine Maßnahme mehrere Anforderungen, musst du alle Zuordnungen ausweisen. Bestehende Abhängigkeiten zwischen Anforderungen und Maßnahmen musst du ebenfalls kenntlich machen (4.3).
+
+Für jede umzusetzende Maßnahme musst du mindestens drei Angaben festhalten: die zugehörige Anforderung, das Datum der Umsetzung oder Überprüfung und die dokumentierende beziehungsweise prüfende Person. Nachweise, die du zur Beurteilung heranziehst, musst du der Maßnahme eindeutig zuordnen. Erfolgt die Überprüfung automatisiert, musst du das eingesetzte Werkzeug, den Zeitpunkt der Prüfung und das Prüfergebnis dokumentieren. Erzeugt das Werkzeug einen Prüfbericht oder einen vergleichbaren Nachweis, musst du ihn der Maßnahme und der Anforderung zuordnen (4.3).
+
+Ändert sich die Zuordnung einer Maßnahme, ihr Umsetzungsstand oder das Ergebnis einer Überprüfung, musst du die Dokumentation entsprechend aktualisieren. Frühere Feststellungen und Änderungen sollten nachvollziehbar bleiben. Dafür empfiehlt der Standard eine Historie, aus der mindestens Zeitpunkt, verantwortliche Person und eingesetztes Werkzeug hervorgehen. Das Verfahren zur Umsetzungsplanung sollte für deine Institution angemessen und auf ihre Gegebenheiten und Prozesse abgestimmt sein (4.3).
+
+Zu vielen Anforderungen nennt der Katalog einen Dokumenttyp, in dem das Ergebnis festzuhalten ist. Die Übersicht steht unter [Dokumente im Katalog](/dokumente/).
+
+### Zuständigkeiten und Fristen festlegen
+
+Der Umsetzungsplan legt Zuständigkeiten und Fristen für die Umsetzung fest. Sie sollten in geeigneter Form dokumentiert werden, beispielsweise in einem Projektmanagement- oder Ticketsystem. Insbesondere bei komplexeren Maßnahmen kann es sinnvoll sein, eine fachliche und eine operative Zuständigkeit zu definieren und bei Bedarf Teilaufgaben mit eigenen Verantwortlichkeiten und Fristen zu bilden (4.4).
+
+Zu beachten sind fünf Aspekte (4.4):
+
+- klare Zuständigkeiten vergeben
+- sich mit den betroffenen Bereichen abstimmen
+- die erforderlichen Ressourcen bereitstellen
+- die erforderlichen Kompetenzen der zuständigen Personen sicherstellen
+- realistische Fristen setzen
+
+Das Vorgehen ist von der Institutionsleitung freizugeben, weil sie die erforderlichen Ressourcen bereitstellen muss (4.4).
+
+### Den Fortschritt verfolgen
+
+Der Fortschritt des Umsetzungsplans muss kontinuierlich nachgehalten werden, damit Abweichungen früh erkannt und behandelt werden. Einen möglichen Interessenkonflikt zwischen der Person, die umsetzt, und der Person, die den Fortschritt verfolgt, musst du durch eine angemessene Rollenverteilung verhindern (4.5).
+
+Die Fortschrittsverfolgung sollte folgende Elemente umfassen (4.5):
+
+- ein Verfahren für die systematische Nachverfolgung der Maßnahmenumsetzung
+- die Dokumentation des aktuellen Umsetzungsstands und etwaiger Abweichungen
+- eine frühzeitige Identifikation von Hindernissen oder Verzögerungen
+- mögliche Eskalationspfade für Maßnahmen, die nicht planmäßig umgesetzt werden können
+- regelmäßige Statusberichte an Verantwortliche und das Management (zum Beispiel im Managementbericht)
+- eine mögliche Anpassung des Umsetzungsplans
+
+Du solltest die Fortschrittsverfolgung in regelmäßigen Abständen durchführen und den aktuellen Status jeder Maßnahme transparent dokumentieren (4.5). Der Umsetzungsplan sollte als „lebendes Dokument“ betrachtet werden, das regelmäßig überprüft und angepasst wird (4.5).
+
+Schritt 5 liefert weitere Eingaben: Die identifizierten Korrektur- und Verbesserungsvorschläge müssen in einen Korrektur- und Verbesserungsplan eingebettet werden, und dieser Plan wird in den Umsetzungsplan aufgenommen (6.3). Näheres steht auf der Seite [Überwachung und Verbesserung](/methodik/ueberwachung-und-verbesserung/).
+
+## Ergebnis
+
+Am Ende liegen folgende Dinge vor. Kapitel 4 nennt den Umsetzungsplan als Ergebnis und legt kein Dokument mit festem Aufbau fest (Mindestangaben je Maßnahme nennt 4.3); die Aufzählung ist unsere Ordnung nach den Kapiteln 4.1 bis 4.5 und nicht vollständig.
+
+- der dokumentierte Umsetzungsstatus jeder betrachteten Anforderung des Pakets (4.1.1, 4.1.2),
+- die Einordnung der nicht erfüllten SOLLTE-Anforderungen und festgelegte Maßnahmen für nicht erfüllte MUSS-Anforderungen (4.1.2),
+- bei einem Auslöser: die Risikobetrachtung mit den Restrisiken, die der Institutionsleitung zur Freigabe vorgelegt wurden (4.2.3),
+- der Umsetzungsplan mit priorisierten Maßnahmen, ihrer Zuordnung zu Anforderungen und den Mindestangaben je Maßnahme (4.3),
+- Zuständigkeiten und Fristen; das Vorgehen dafür hat die Institutionsleitung freigegeben (4.4),
+- ein laufendes Verfahren, das den Fortschritt verfolgt (4.5).
+
+## Stolpersteine
+
+**UMS.1.1 nennt den Status „nicht anwendbar“ zurzeit nicht.** UMS.1.1 sagt, der Umsetzungsstatus könne „grundsätzlich nur“ „umgesetzt“ oder „nicht umgesetzt“ sein; Kapitel 4.1.1 des Standards nennt drei Werte. Wir haben das als [Befund](/befunde/umsetzungsstatus-und-herabstufung-katalog-und-standard/) festgehalten. Das BSI hat uns am 5. November 2026 per E-Mail geantwortet, der Unterschied sei nicht bewusst vorgesehen und gehe auf eine Asynchronität zwischen den Anforderungen und dem Standard 300-1 zurück; es arbeite das zeitnah auf, danach sollten die Zustände in UMS.1.1 denen des Standards entsprechen. Das ist eine Auskunft per E-Mail, der Katalog war laut Befund noch nicht geändert. Unser Rat: Solange das so ist, stütze dich bei „nicht anwendbar“ auf den Standard und dokumentiere die Begründung (4.1.1). Prüfe den Stand im Befund, bevor du dich darauf verlässt.
+
+**Autorisierung durch die Risikoeigentümer und Freigabe durch die Institutionsleitung stehen in 4.2.3 und 4.4.** Die Umsetzungsplanung für die beschlossenen Maßnahmen autorisieren die zuständigen Risikoeigentümer, die Restrisiken gibt die Institutionsleitung frei (4.2.3). Das Vorgehen für Zuständigkeiten und Fristen gibt ebenfalls die Institutionsleitung frei (4.4). Ob 4.2.3 und 4.4 dieselbe Planung meinen, sagen beide Kapitel nicht. Der Hinweis zu Mindestkriterium 31 (Anhang 3) ordnet die Autorisierung durch den Risikoeigentümer der Risikobehandlung zu; die weitere Planung, Steuerung und Umsetzung der Maßnahmen erfolge im Rahmen der Umsetzung (UMS).
+
+**Was eine wesentliche Änderung ist, definieren Kapitel 4.2.3 und Anhang 3 nicht.** Kapitel 4.2.3 und Mindestkriterium 35 verlangen die Überprüfung der Risikobetrachtung bei wesentlichen Änderungen, ohne den Begriff zu erklären. Unser Rat: Lege für deine Institution fest, was du als wesentlich behandelst, und halte es schriftlich fest.
+
+**Unser Hinweis: In kleinen Institutionen ist die Rollenverteilung nach 4.5 eine Frage der Besetzung.** Kapitel 4.5 sagt nichts über kleine Institutionen. Es verlangt, einen Interessenkonflikt zwischen Umsetzung und Fortschrittsverfolgung durch eine angemessene Rollenverteilung zu verhindern, und nennt dafür keine feste Lösung.
+
+## Im Standard und im Katalog
+
+Im Standard behandelt Kapitel 4 diesen Schritt: Umsetzungsstatus (4.1 bis 4.1.2), Risikobetrachtung (4.2 bis 4.2.3), Umsetzungsplanung und Priorisierung (4.3), Zuständigkeiten und Fristen (4.4) und Fortschrittsverfolgung (4.5). Hinzu kommen die Initiierung der Risikobetrachtung (2.11), die Mindestkriterien (Anhang 3) und der Korrektur- und Verbesserungsplan (6.3). Die Zeichnung auf dieser Seite ist unsere eigene. Wie der Standard die Begriffe verwendet, erklärt das [Glossar](/methodik/glossar/).
+
+Im Katalog gehört zu diesem Schritt die Praktik [UMS](/grundschutzpp/ums/): [UMS.1.1](/grundschutzpp/ums/#UMS.1.1) und [UMS.1.2](/grundschutzpp/ums/#UMS.1.2) zum Status, [UMS.2.1](/grundschutzpp/ums/#UMS.2.1) und [UMS.2.2](/grundschutzpp/ums/#UMS.2.2) zur Planung, [UMS.3.1](/grundschutzpp/ums/#UMS.3.1) und [UMS.4.1](/grundschutzpp/ums/#UMS.4.1) zu Zuständigen und Fristen, [UMS.5.1](/grundschutzpp/ums/#UMS.5.1) und [UMS.5.2](/grundschutzpp/ums/#UMS.5.2) zum Ausnahmemanagement sowie [UMS.6.1](/grundschutzpp/ums/#UMS.6.1) und [UMS.6.2](/grundschutzpp/ums/#UMS.6.2) zur Fortschrittsverfolgung. Für die Risikobetrachtung gibt es die Praktiken [RRM](/grundschutzpp/rrm/) und [RBT](/grundschutzpp/rbt/). Die Zuordnung der Praktiken zum Schritt ist unsere; Kapitel 4 nennt sie nicht.
