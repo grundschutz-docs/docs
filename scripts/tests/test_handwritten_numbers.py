@@ -67,6 +67,12 @@ class HandgeschriebeneZahlen(unittest.TestCase):
         self.assertIn("1004", meldungen[0])
         self.assertIn("1014", meldungen[0])
 
+    def test_veraltete_zahl_im_befund_wird_gefunden(self):
+        self.edit("befunde/satzmuster-anforderungen.mdx", "1.014 Anforderungen", "1.000 Anforderungen")
+        self.edit("befunde/dokumenttypen-katalog-und-csv.mdx", "für 1 von 974", "für 2 von 962")
+        meldungen = self.problems()
+        self.assertEqual(len(meldungen), 2, meldungen)
+
     def test_zahlen_der_rollenseiten_kommen_aus_den_daten(self):
         # "sechs Praktiken" (ISB, seit 2026-12-18 sieben: Methodik und Risiko), "14 Themenfelder" (Devs) und "47 Stück" (ISB, Gefaehrdungen) standen bis
         # 2026-12-15 fest im Generatortext und brauchten deshalb einen Eintrag in handwritten_claims(). Jetzt

@@ -6334,6 +6334,10 @@ def handwritten_claims(f):
         ("befunde/aenderungsprotokoll-ueber-id-statt-uuid.mdx", r"keine\s+entfallen,\s+(\d+)\s+mit\s+anderer\s+ID,\s+(\d+)\s+IDs\s+mit\s+anderer\s+UUID",
          [s(f["cl_umnummeriert"]), s(f["cl_neu_vergeben"])]),
         ("befunde/aenderungsprotokoll-ueber-id-statt-uuid.mdx", r"Parameter\s+neu\s+vergeben\s+\(bei\s+(\d+)\s+Anforderungen\)", [s(f["cl_param_uuid_anforderungen"])]),
+        # Bis 2026-12-27 ohne Eintrag, deshalb standen dort noch "alle 1.000" und "2 von 962".
+        ("befunde/satzmuster-anforderungen.mdx", r"Betroffen sind damit alle\s+([\d.]+) Anforderungen", [de(f["gesamt"])]),
+        ("befunde/dokumenttypen-katalog-und-csv.mdx", r"Das geht für (\d+) von ([\d.]+) Anforderungen nicht über den Namen",
+         [s(f["dokument_unbekannt"]), de(f["mit_dokument"])]),
         ("befunde/drei-sollte-mit-stufe-erhoeht.mdx", r"\(Version (\d{4}-\d\d-\d\d), ([\d.]+) Anforderungen\)",
          [_DatumBis(f["stand_iso"], str), de(f["gesamt"])]),
         ("befunde/drei-sollte-mit-stufe-erhoeht.mdx", r"\| MUSS \| normal-SdT \| (\d+) \|", [s(f["muss_normal"])]),
