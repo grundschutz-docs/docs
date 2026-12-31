@@ -1002,6 +1002,8 @@ mobile-starlight-toc a,
 }
 
 .stat-chip {
+	/* Starlight gibt Geschwistern im Inhalt oben 1rem Abstand; im Raster rutschen Kachel 2 und 3 damit nach unten. */
+	margin-top: 0 !important;
 	display: flex;
 	flex-direction: column;
 	gap: 0.4rem;

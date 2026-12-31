@@ -247,6 +247,12 @@ if (image) {
 	.hero-suche h1::after {
 		margin-inline: auto;
 	}
+	/* Unter 50rem ist der Hero zentriert, die Goldlinie dann auch. */
+	@media (max-width: 49.99rem) {
+		.hero h1::after {
+			margin-inline: auto;
+		}
+	}
 	:global(html:has([data-su]:not([data-leer]))) .hero-suche {
 		position: absolute;
 		width: 1px;
