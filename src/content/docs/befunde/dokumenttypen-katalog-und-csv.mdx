@@ -112,8 +112,8 @@ Das ist eine Auskunft per E-Mail, keine veröffentlichte Fassung.
 
 ## Nachprüfen
 
-Mit einem Klon der Stand-der-Technik-Bibliothek, Commit `dc44ea4` vom
-23. November 2026, sowie `jq` und `python3`. In `bash` ausführen.
+Mit einem Klon der Stand-der-Technik-Bibliothek, Commit `6f7bfa3` vom
+18. Dezember 2026, sowie `jq` und `python3`. In `bash` ausführen.
 
 ```sh
 F='control_layer/Grundschutz++/Grundschutz++-resolved_catalog.json'
@@ -127,17 +127,17 @@ jq -r '.. | objects | select(has("id") and has("parts"))
 # Begriffe der Tabelle (erste Spalte)
 python3 -c 'import csv; [print(r["Begriff"].strip()) for r in csv.DictReader(open("'$C'", encoding="utf-8"))]' | sort -u > csv.txt
 
-wc -l < katalog.txt                      # 962 Anforderungen mit Dokument
-sort -u katalog.txt | wc -l              # 57 verschiedene Namen
+wc -l < katalog.txt                      # 974 Anforderungen mit Dokument
+sort -u katalog.txt | wc -l              # 58 verschiedene Namen
 
 # im Katalog verwendet, in der Tabelle nicht vorhanden
 comm -23 <(sort -u katalog.txt) csv.txt  # Risikobetrachtung
 
 # Anforderungen, die daran hängen
 grep -cxF -- 'Risikobetrachtung' katalog.txt
-# 2
+# 1
 
-# in der Tabelle vorhanden, im Katalog nie verwendet (8 Begriffe)
+# in der Tabelle vorhanden, im Katalog nie verwendet (7 Begriffe)
 comm -13 <(sort -u katalog.txt) csv.txt
 ```
 
@@ -146,7 +146,8 @@ Dass der Katalog auf diese Tabelle verweist, steht an jedem
 `…/documentation/namespaces/documentation_guidelines.csv`.
 
 Den Stand vom 22. Oktober 2026 (9 Namen, 168 Anforderungen) zeigen dieselben Befehle
-mit dem Commit `160c177` vom 23. Oktober 2026.
+mit dem Commit `160c177` vom 23. Oktober 2026, den vom 23. November 2026 (1 Name, 2 Anforderungen)
+mit `dc44ea4`.
 
 ## Warum wichtig
 
