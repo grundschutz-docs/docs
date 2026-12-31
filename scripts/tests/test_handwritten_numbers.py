@@ -60,12 +60,12 @@ class HandgeschriebeneZahlen(unittest.TestCase):
         self.assertEqual(self.problems(), [])
 
     def test_falsche_zahl_im_text_wird_gefunden(self):
-        self.edit("daten/rag.mdx", "mit allen 1014 Anforderungen", "mit allen 1004 Anforderungen")
+        self.edit("daten/rag.mdx", "mit allen 1.014 Anforderungen", "mit allen 1.004 Anforderungen")
         meldungen = self.problems()
         self.assertEqual(len(meldungen), 1, meldungen)
         self.assertIn("daten/rag.mdx", meldungen[0])
-        self.assertIn("1004", meldungen[0])
-        self.assertIn("1014", meldungen[0])
+        self.assertIn("1.004", meldungen[0])
+        self.assertIn("1.014", meldungen[0])
 
     def test_veraltete_zahl_im_befund_wird_gefunden(self):
         self.edit("befunde/satzmuster-anforderungen.mdx", "1.014 Anforderungen", "1.000 Anforderungen")

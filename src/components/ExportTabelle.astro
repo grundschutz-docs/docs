@@ -304,7 +304,7 @@ const EFFORT = ['0', '1', '2', '3', '4', '5'];
 		if (!payload) return;
 		const n = select(payload.anforderungen).length;
 		const total = payload.anforderungen.length;
-		countEl.textContent = n === total ? `Alle ${total} Anforderungen` : `${n} von ${total} Anforderungen`;
+		countEl.textContent = n === total ? `Alle ${total.toLocaleString('de-DE')} Anforderungen` : `${n.toLocaleString('de-DE')} von ${total.toLocaleString('de-DE')} Anforderungen`;
 		downloadBtn.disabled = n === 0;
 		xlsxBtn.disabled = n === 0;
 		for (const b of [copyMdBtn, copyRichBtn, saveMdBtn]) b.disabled = n === 0;
