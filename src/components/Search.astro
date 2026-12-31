@@ -558,6 +558,8 @@ const resultTemplate = `
 		font-size: var(--sl-text-sm);
 	}
 	.gs-weiter a {
+		/* Ausserhalb von .sl-markdown-content faerbt Starlight keine Links: ohne dies das Blau des Browsers */
+		color: var(--sl-color-text-accent);
 		text-underline-offset: 0.2em;
 	}
 	@layer starlight.core {
