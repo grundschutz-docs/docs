@@ -6120,6 +6120,9 @@ def handwritten_catalog_facts(catalog, mapping_data, stats):
         "sollte_normal": zaehler[("SOLLTE", "normal-SdT")],
         "sollte_erhoeht": zaehler[("SOLLTE", "erhöht")],
         "kann_erhoeht": zaehler[("KANN", "erhöht")],
+        # Befund "GC.5.1.1": MUSS mit Aufwandsstufe ueber 0, obwohl die Skala MUSS nicht bewertet.
+        "muss_gesamt": muss_gesamt,
+        "muss_mit_aufwand": sum(1 for c in controls if verb(c) == "MUSS" and prop_value(c, "effort_level") != "0"),
         "sollte_gesamt": zaehler[("SOLLTE", "normal-SdT")] + zaehler[("SOLLTE", "erhöht")],
         # "Alle N MUSS gehoeren zu normal-SdT": die Aussage gilt nur, solange das stimmt.
         "muss_alle_normal": str(muss_gesamt) if muss_gesamt == zaehler[("MUSS", "normal-SdT")] else "nicht alle normal-SdT",
@@ -6356,6 +6359,7 @@ def handwritten_claims(f):
         ("befunde/satzmuster-anforderungen.mdx", r"Betroffen sind damit alle\s+([\d.]+) Anforderungen", [de(f["gesamt"])]),
         ("befunde/dokumenttypen-katalog-und-csv.mdx", r"Das geht für (\d+) von ([\d.]+) Anforderungen nicht über den Namen",
          [s(f["dokument_unbekannt"]), de(f["mit_dokument"])]),
+        ("befunde/gc-5-1-1-aufwand.mdx", r"tragen (\d+) der (\d+) MUSS-Anforderungen", [s(f["muss_mit_aufwand"]), s(f["muss_gesamt"])]),
         ("befunde/drei-sollte-mit-stufe-erhoeht.mdx", r"\(Version (\d{4}-\d\d-\d\d), ([\d.]+) Anforderungen\)",
          [_DatumBis(f["stand_iso"], str), de(f["gesamt"])]),
         ("befunde/drei-sollte-mit-stufe-erhoeht.mdx", r"\| MUSS \| normal-SdT \| (\d+) \|", [s(f["muss_normal"])]),

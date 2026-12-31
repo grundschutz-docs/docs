@@ -1,12 +1,12 @@
 ---
 title: GC.5.1.1 ist eine MUSS-Anforderung mit Aufwandsstufe
-description: GC.5.1.1 ist MUSS und trägt Aufwandsstufe 3. Das widerspricht der veröffentlichten Definition der Aufwandsskala, nach der MUSS nicht bewertet wird.
+description: GC.5.1.1 ist MUSS und trägt Aufwandsstufe 3, seit dem 18. Dezember 2026 auch GC.3.1.4. Nach der veröffentlichten Definition der Aufwandsskala wird MUSS nicht bewertet.
 befund:
   typ: fakt
   bereich: bsi
   status: offen
   gefunden: 2026-10-01
-  betrifft: [GC.5.1, GC.5.1.1, GC.5.1.2]
+  betrifft: [GC.5.1, GC.5.1.1, GC.5.1.2, GC.3.1.4]
   quelle: Grundschutz++-resolved_catalog.json
 ---
 
@@ -17,15 +17,26 @@ import BefundMeta from '../../../components/BefundMeta.astro';
 	bereich="bsi"
 	status="offen"
 	gefunden={new Date('2026-10-01')}
-	betrifft={['GC.5.1', 'GC.5.1.1', 'GC.5.1.2']}
+	betrifft={['GC.5.1', 'GC.5.1.1', 'GC.5.1.2', 'GC.3.1.4']}
 	quelle="Grundschutz++-resolved_catalog.json"
 />
 
-**Hinweis vom 27. Dezember 2026:** Tabelle und Zählung unten beschreiben den
-Katalogstand vom 22. Oktober 2026. Im Stand vom 18. Dezember 2026 haben sich die
-Zahlen geändert, die Seite wird dafür überarbeitet. `GC.5.1.1` ist auch dort
-MUSS mit Aufwandsstufe 3 und heißt jetzt „Festlegung einer
-Informationssicherheitsstrategie“.
+## Nachtrag: Seit dem 18. Dezember 2026 sind es zwei
+
+Im Katalogstand vom 18. Dezember 2026 (Commit `91e640d`) tragen 2 der 150 MUSS-Anforderungen
+eine Aufwandsstufe über 0:
+
+| ID | Titel | Pflichtgrad | Aufwand |
+| --- | --- | --- | --- |
+| `GC.5.1.1` | Festlegung einer Informationssicherheitsstrategie | MUSS | 3 |
+| `GC.3.1.4` | Prävention von Verstößen | MUSS | 3 |
+
+`GC.5.1.1` hieß vorher „Festlegung einer Sicherheitsstrategie“, sonst ist der Fall
+unverändert. `GC.3.1.4` war bis dahin SOLLTE mit Aufwandsstufe 3. Mit diesem Stand
+wurde daraus MUSS, die Aufwandsstufe blieb. Aufwandsstufe 0 kommt weiterhin nur
+bei MUSS vor.
+
+Der Befund darunter beschreibt den Stand vom 22. Oktober 2026.
 
 ## Befund (Stand 22. Oktober 2026)
 
@@ -61,14 +72,15 @@ Das entspricht der Definition von MUSS aus `modal_verbs.csv`: eine
 Anforderung, die „unbedingt erfüllt werden muss“. Eine MUSS-Anforderung mit
 einer Aufwandsbewertung widerspricht damit der eigenen Begriffsbestimmung.
 
-Praktisch trifft es Auswertungen: „Aufwand 0 bedeutet Pflicht" ist ein
+Praktisch trifft es Auswertungen: „Aufwand 0 bedeutet Pflicht“ ist ein
 naheliegender Filter in jedem ISMS-Werkzeug und in jeder Auswertung über den
 Katalog. Wer so filtert, verliert `GC.5.1.1`, also die Anforderung, eine
-grundlegende Strategie gemeinsam mit der Institutionsleitung festzulegen.
+grundlegende Strategie gemeinsam mit der Institutionsleitung festzulegen, und
+seit dem 18. Dezember 2026 auch `GC.3.1.4`.
 
 ## Vorschlag
 
-Entweder `GC.5.1.1` auf Aufwandsstufe 0 setzen, oder — falls
+Entweder `GC.5.1.1` und `GC.3.1.4` auf Aufwandsstufe 0 setzen, oder — falls
 die Bewertung beabsichtigt ist — in der Dokumentation der Aufwandsskala
 festhalten, dass MUSS-Anforderungen bewertet sein *können*. Aktuell ist beides
 nicht miteinander vereinbar.
