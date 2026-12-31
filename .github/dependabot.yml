@@ -12,6 +12,16 @@ updates:
     groups:
       npm-minor-patch:
         update-types: ["minor", "patch"]
+    # Fontsource 6 is held back (checked 2026-12-31, look again in March 2027). Its unicode-range lists no longer
+    # cover U+2011 (non-breaking hyphen) and U+202F (narrow no-break space) in Karla, Fraunces and JetBrains Mono,
+    # so the browser draws them in a system font. The build stays green: check these characters before lifting this.
+    ignore:
+      - dependency-name: "@fontsource-variable/fraunces"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@fontsource-variable/jetbrains-mono"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@fontsource-variable/karla"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
