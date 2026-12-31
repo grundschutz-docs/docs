@@ -274,9 +274,9 @@ TIMELINE = [
         "26.02. – 31.03.2027", False,
     ),
     (
-        # Der Meilensteinplan des BSI nennt "2027 ff." ohne Datum. Als Einzeltag eingetragen, wie das Ende
-        # der Zertifizierbarkeit unten: nie ein Banner, und "laeuft" nur an diesem einen Tag, nicht dauerhaft,
-        # denn das BSI nennt weder Beginn noch Ende. Angezeigt wird range_text.
+        # Der Meilensteinplan des BSI nennt "2027 ff." ohne Datum. Der Tag hier ist nur ein Platzhalter:
+        # nie ein Banner und nie "laeuft" (OHNE_BSI_DATUM), denn das BSI nennt weder Beginn noch Ende.
+        # Angezeigt wird range_text.
         date(2027, 1, 1), date(2027, 1, 1),
         "Internationalisierung des GS++ und Integration anderer Managementsysteme",
         "Das BSI nennt dafür kein Datum, nur „2027 ff.“.",
@@ -1655,12 +1655,16 @@ def datum_en(tt_mm_jjjj):
     return f"{tag} {namen[monat - 1]} {jahr}"
 
 
-def render_timeline(lang="de"):
-    today = date.today()
+# Eintraege, fuer die das BSI kein Datum nennt: start/end in TIMELINE sind Platzhalter, "laeuft" waere erfunden.
+OHNE_BSI_DATUM = {"2027 ff."}
+
+
+def render_timeline(lang="de", today=None):
+    today = today or date.today()
     lines = ['<ul class="status-timeline">']
     en = lang == "en"
     for start, end, label_de, detail_de, label_en, detail_en, range_text, _banner in TIMELINE:
-        is_current = start <= today and (end is None or today <= end)
+        is_current = range_text not in OHNE_BSI_DATUM and start <= today and (end is None or today <= end)
         status = ' data-current="true"' if is_current else ""
         badge = f'<span class="status-badge">{"ongoing" if en else "läuft"}</span>' if is_current else ""
         if en:
