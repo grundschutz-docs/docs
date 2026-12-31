@@ -3,6 +3,23 @@
 @import '@fontsource-variable/karla';
 @import '@fontsource-variable/jetbrains-mono';
 
+/* Pfeile aus eigener Mini-Schrift (design/pfeile-schrift.py): Karla und Fraunces haben keine, jedes System lieferte
+   sonst seine eigene Form. Gleicher Familienname, damit kein Schriftstapel geaendert werden muss. */
+@font-face {
+	font-family: 'Karla Variable';
+	src: url('../assets/fonts/pfeile.woff2?no-inline') format('woff2');
+	font-weight: 200 800;
+	font-display: swap;
+	unicode-range: U+2190, U+2192, U+2194;
+}
+@font-face {
+	font-family: 'Fraunces Variable';
+	src: url('../assets/fonts/pfeile.woff2?no-inline') format('woff2');
+	font-weight: 100 900;
+	font-display: swap;
+	unicode-range: U+2190, U+2192, U+2194;
+}
+
 :root {
 	--sl-font: 'Karla Variable', system-ui, sans-serif;
 	--sl-font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;

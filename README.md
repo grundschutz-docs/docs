@@ -258,6 +258,7 @@ pages are hand-written for foreign companies operating in Germany.
 - **`reader/read_freigabe.py`** is an unchanged copy from
   [`grundschutz-docs/catalog`](https://github.com/grundschutz-docs/catalog), Copyright (c) 2026 Bruno Deanoz,
   under the Apache License 2.0; its text is in [`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt).
+- **Arrow font**: `src/assets/fonts/pfeile.woff2` is drawn by `design/pfeile-schrift.py`; both are MIT.
 - **Where the catalog comes from**: the site is built from a state of the BSI's catalog that
   `grundschutz-docs/catalog` released; `src/data/upstream.json` names it (`freigabe`, the BSI commit, `fb1`).
 - **Catalog content** (the Grundschutz++ text rendered under
