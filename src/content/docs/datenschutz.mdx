@@ -20,6 +20,8 @@ export const tracking =
 	(process.env.PLAUSIBLE_SCRIPT_URL?.trim()
 		? 'Diese Website nutzt Plausible Analytics, ein datenschutzfreundliches, selbst gehostetes Analyse-Tool. Plausible verwendet keine Cookies und erstellt keine personenbezogenen Nutzerprofile. Erfasst werden ausschließlich aggregierte, anonymisierte Daten (z. B. Seitenaufrufe, Referrer, grober Gerätetyp); die IP-Adresse wird zur Berechnung eindeutiger Besucher nur kurzzeitig verarbeitet und nicht gespeichert. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Reichweitenmessung und Performance-Optimierung). Da die Instanz selbst gehostet wird, findet keine Datenübermittlung an Dritte oder in Drittländer statt.'
 		: 'Diese Website setzt keine Cookies und keine Analyse- oder Tracking-Werkzeuge ein.');
+// Wird die Reichweite gemessen, gilt das Widerspruchsrecht auch dafür (gleiche Rechtsgrundlage).
+export const reichweite = Boolean(process.env.PLAUSIBLE_SCRIPT_URL?.trim());
 export const authority =
 	process.env.OPERATOR_AUTHORITY?.trim() ||
 	'[Zuständige Landesdatenschutzbehörde eintragen.]';
@@ -48,7 +50,7 @@ export const formularHost = formular ? new URL(formular).host : null;
 
 ## 3. Server-Logfiles
 
-Beim Aufruf dieser Website erfasst der Webserver automatisch technische Zugriffsdaten, die dein Browser übermittelt (sogenannte Server-Logfiles). Dazu gehören typischerweise:
+Beim Aufruf dieser Website übermittelt dein Browser automatisch technische Zugriffsdaten an den Server. Dazu gehören typischerweise:
 
 - IP-Adresse
 - Datum und Uhrzeit der Anfrage
@@ -56,7 +58,7 @@ Beim Aufruf dieser Website erfasst der Webserver automatisch technische Zugriffs
 - verweisende URL (Referrer)
 - Browsertyp und Betriebssystem
 
-Diese Daten dienen ausschließlich dem sicheren und stabilen Betrieb der Website (Erkennung von Störungen und Missbrauch) und werden nicht mit anderen Datenquellen zusammengeführt. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse am sicheren Betrieb). {logs}
+Einen Teil davon speichert der Server in Protokollen (sogenannten Server-Logfiles). Die Daten dienen ausschließlich dem sicheren und stabilen Betrieb der Website (Erkennung von Störungen und Missbrauch) und werden nicht mit anderen Datenquellen zusammengeführt. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse am sicheren Betrieb). {logs}
 
 ## 4. Cookies und Tracking
 
@@ -85,7 +87,7 @@ Wende dich dazu an die oben genannte Kontakt-E-Mail-Adresse.
 
 ### Widerspruchsrecht
 
-Du kannst aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit Widerspruch gegen eine Verarbeitung deiner personenbezogenen Daten einlegen, die auf Art. 6 Abs. 1 lit. f DSGVO beruht (berechtigtes Interesse). Das betrifft die Server-Logfiles (Abschnitt 3){formular && ' und das Rückmeldeformular (Abschnitt 9)'}. Schreib dazu an die oben genannte Kontakt-E-Mail-Adresse. Wir verarbeiten die Daten dann nicht mehr, es sei denn, wir können zwingende schutzwürdige Gründe nachweisen, die deine Interessen, Rechte und Freiheiten überwiegen, oder die Verarbeitung dient der Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen.
+Du kannst aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit Widerspruch gegen eine Verarbeitung deiner personenbezogenen Daten einlegen, die auf Art. 6 Abs. 1 lit. f DSGVO beruht (berechtigtes Interesse). Das betrifft die Server-Logfiles (Abschnitt 3){reichweite && (formular ? ', die Reichweitenmessung (Abschnitt 4)' : ' und die Reichweitenmessung (Abschnitt 4)')}{formular && ' und das Rückmeldeformular (Abschnitt 9)'}. Schreib dazu an die oben genannte Kontakt-E-Mail-Adresse. Wir verarbeiten die Daten dann nicht mehr, es sei denn, wir können zwingende schutzwürdige Gründe nachweisen, die deine Interessen, Rechte und Freiheiten überwiegen, oder die Verarbeitung dient der Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen.
 
 ## 8. Beschwerderecht bei der Aufsichtsbehörde {#beschwerderecht-bei-der-aufsichtsbehoerde}
 

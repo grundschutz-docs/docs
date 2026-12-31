@@ -1,6 +1,6 @@
 ---
 title: "Grundschutz++ für Sprachmodelle: der Katalog zum Nachschlagen"
-description: Grundschutz++ als JSONL-Datei mit allen 1014 Anforderungen für RAG und eigene Assistenten, mit Skript für Qdrant. Läuft lokal, deine Fragen bleiben bei dir.
+description: Grundschutz++ als JSONL-Datei mit allen 1.014 Anforderungen für RAG und eigene Assistenten, mit Skript für Qdrant. Läuft lokal, deine Fragen bleiben bei dir.
 head:
   # Dataset-Auszeichnung für Googles Datensatzsuche. creator ist die
   # GitHub-Organisation, die die JSONL-Datei erzeugt und pflegt, nicht das
@@ -15,7 +15,7 @@ head:
     content: >-
       {"@context":"https://schema.org","@type":"Dataset",
       "name":"Grundschutz++-Katalog als JSONL, eine Anforderung je Zeile",
-      "description":"Alle 1014 Anforderungen des BSI-Katalogs Grundschutz++ mit Pflichtgrad, Sicherheitsstufe, Aufwand, Gefährdungen und Tags als JSONL-Datei, ohne Embeddings, zum Einbetten in eine Vektordatenbank.",
+      "description":"Alle 1.014 Anforderungen des BSI-Katalogs Grundschutz++ mit Pflichtgrad, Sicherheitsstufe, Aufwand, Gefährdungen und Tags als JSONL-Datei, ohne Embeddings, zum Einbetten in eine Vektordatenbank.",
       "url":"https://grundschutz-docs.de/daten/rag/","inLanguage":"de",
       "isAccessibleForFree":true,
       "license":"https://creativecommons.org/licenses/by-sa/4.0/",
@@ -32,7 +32,7 @@ head:
 
 Ein Sprachmodell antwortet darauf selbstsicher, ob es die Antwort kennt oder nicht. Bei Sicherheitsanforderungen ist das ein Problem, denn eine falsche Antwort klingt genauso überzeugend wie eine richtige.
 
-Wer deshalb selbst im Katalog nachschlägt, hat das zweite Problem: Er weiß nicht, wo es steht. Das Wort „Penetrationstest“ kommt in elf Anforderungen vor, verteilt auf vier Praktiken: Beschaffung, Detektion, Dienstleistersteuerung und Tests. Wer nur im Kapitel „Tests“ sucht, sieht einen Teil davon. Bei 1014 Anforderungen in 21 Praktiken liegt ein Thema selten an einer Stelle, und man sieht nur den Winkel, aus dem man gefragt hat.
+Wer deshalb selbst im Katalog nachschlägt, hat das zweite Problem: Er weiß nicht, wo es steht. Das Wort „Penetrationstest“ kommt in elf Anforderungen vor, verteilt auf vier Praktiken: Beschaffung, Detektion, Dienstleistersteuerung und Tests. Wer nur im Kapitel „Tests“ sucht, sieht einen Teil davon. Bei 1.014 Anforderungen in 21 Praktiken liegt ein Thema selten an einer Stelle, und man sieht nur den Winkel, aus dem man gefragt hat.
 
 Beides lässt sich angehen, wenn der Katalog als Daten vorliegt. Ein Assistent schlägt dann zuerst nach und antwortet auf Grundlage dieser Textstellen, nicht aus dem Gedächtnis des Modells. Das nennt man RAG (*Retrieval-Augmented Generation*). Gesucht wird nach der Bedeutung der Frage, nicht nach dem Kapitel. Jeder Treffer kommt mit ID und Link zur lesbaren Seite, du kannst ihn also gegenlesen.
 

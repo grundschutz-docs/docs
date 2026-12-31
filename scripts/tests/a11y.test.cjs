@@ -55,6 +55,14 @@ const STATES = [
 		await page.click('.export-mehr summary');
 		await page.waitForSelector('.export-mehr[open] .export-mehr-liste');
 	}],
+	// Den Knopf gibt es nur unter 50rem; am Desktop ist der Zustand die Startseite selbst.
+	['Handy-Menü', '/', async (page) => {
+		const knopf = page.locator('.handy-menue summary');
+		if (await knopf.isVisible()) {
+			await knopf.click();
+			await page.waitForSelector('.handy-menue[open] .handy-menue-inhalt');
+		}
+	}],
 	['Suchdialog', '/', async (page) => {
 		await page.click('site-search button');
 		await page.waitForSelector('site-search dialog[open]');

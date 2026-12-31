@@ -11,6 +11,7 @@
 // stattdessen zusätzlich in der bestehenden mittleren "Suche"-Zelle, die
 // die Suche selbst nicht voll ausfüllt (reiner Such-Button, keine
 // Vollbreite-Eingabe).
+import { Icon } from '@astrojs/starlight/components';
 import config from 'virtual:starlight/user-config';
 
 import LanguageSelect from 'virtual:starlight/components/LanguageSelect';
@@ -24,6 +25,10 @@ import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
 // Katalog und der Vergleich gibt es nur auf Deutsch (hreflang sagt das der Hilfstechnik).
 const isEnglish = Astro.currentLocale === 'en';
 const prefix = isEnglish ? '/en' : '';
+
+// Seiten ohne Seitenleiste (Startseite, Suche, 404, Rechtsseiten) bekommen von Starlight keinen Menüknopf. Unter 50rem
+// fehlten dort deshalb Navigation, Farbschema und Sprache. Sie bekommen ein eigenes kleines Menü.
+const { hasSidebar } = Astro.locals.starlightRoute;
 
 const shouldRenderSearch =
 	config.pagefind || config.components.Search !== '@astrojs/starlight/components/Search.astro';
@@ -73,6 +78,29 @@ const shouldRenderSearch =
 		<ThemeSelect />
 		<LanguageSelect />
 	</div>
+	{
+		!hasSidebar && (
+			<details class="handy-menue md:sl-hidden print:hidden">
+				<summary aria-label={isEnglish ? 'Menu' : 'Menü'}>
+					<Icon name="bars" />
+				</summary>
+				<div class="handy-menue-inhalt">
+					<nav aria-label={isEnglish ? 'Menu' : 'Menü'}>
+						<a href="/grundschutzpp/" hreflang="de">{isEnglish ? 'Catalog (German)' : 'Katalog'}</a>
+						<a href="/vergleich/" hreflang="de">{isEnglish ? 'Comparison old and new (German)' : 'Vergleich: Alt und Neu'}</a>
+						<a href={`${prefix}/methodik/`}>{isEnglish ? 'Methodology' : 'Methodik'}</a>
+						<a href={`${prefix}/grundschutzpp/zeitplan/`}>{isEnglish ? 'Status & timeline' : 'Status & Zeitplan'}</a>
+						<a href={`${prefix}/befunde/`}>{isEnglish ? 'Findings' : 'Befunde'}</a>
+						<a href={`${prefix}/ueber/`}>{isEnglish ? 'About' : 'Über diese Seite'}</a>
+					</nav>
+					<div class="handy-menue-schalter">
+						<ThemeSelect />
+						<LanguageSelect />
+					</div>
+				</div>
+			</details>
+		)
+	}
 </div>
 
 <script>
@@ -97,6 +125,19 @@ const shouldRenderSearch =
 		// einmal, vor dem ersten Zeichnen; bis dahin gilt der Startwert der Starlight-Variable.
 		new ResizeObserver(setHeight).observe(header);
 	}
+
+	// Das Menü geht ohne JavaScript auf und zu. Hier nur das Übliche dazu: Escape und ein Tipp daneben schließen es.
+	const menue = document.querySelector<HTMLDetailsElement>('.handy-menue');
+	if (menue) {
+		document.addEventListener('keydown', (e) => {
+			if (e.key !== 'Escape' || !menue.open) return;
+			menue.open = false;
+			menue.querySelector('summary')?.focus();
+		});
+		document.addEventListener('click', (e) => {
+			if (menue.open && !menue.contains(e.target as Node)) menue.open = false;
+		});
+	}
 </script>
 
 <style>
@@ -110,6 +151,57 @@ const shouldRenderSearch =
 		.quicknav {
 			display: none;
 		}
+	}
+
+	/* Knopf wie Starlights eigener Menüknopf auf den Seiten mit Seitenleiste. */
+	.handy-menue {
+		flex-shrink: 0;
+	}
+	.handy-menue summary {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: var(--sl-menu-button-size);
+		height: var(--sl-menu-button-size);
+		border-radius: 50%;
+		background-color: var(--sl-color-white);
+		color: var(--sl-color-black);
+		cursor: pointer;
+		list-style: none;
+	}
+	:global([data-theme='light']) .handy-menue summary {
+		background-color: var(--sl-color-black);
+		color: var(--sl-color-white);
+		box-shadow: var(--sl-shadow-md);
+	}
+	.handy-menue summary::-webkit-details-marker {
+		display: none;
+	}
+	/* Bezug ist die Kopfleiste (position: fixed), nicht der Knopf: so nutzt das Menü ihre ganze Breite. */
+	.handy-menue-inhalt {
+		position: absolute;
+		inset-inline: 0;
+		top: calc(100% + 0.5rem);
+		max-height: calc(100dvh - var(--banner-height) - var(--sl-nav-height) - 2rem);
+		overflow-y: auto;
+		padding: 0.75rem 1.25rem 1.25rem;
+		border: 1px solid var(--sl-color-hairline);
+		border-radius: 1rem;
+		background-color: var(--sl-color-bg);
+		box-shadow: var(--sl-shadow-lg);
+	}
+	.handy-menue-inhalt nav a {
+		display: block;
+		padding-block: 0.7rem;
+		border-bottom: 1px solid var(--sl-color-hairline);
+		color: var(--sl-color-white);
+		text-decoration: none;
+	}
+	.handy-menue-schalter {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		padding-top: 1rem;
 	}
 
 	@layer starlight.core {

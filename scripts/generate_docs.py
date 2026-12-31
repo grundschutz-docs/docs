@@ -2852,7 +2852,7 @@ def check_invariants(catalog, control_index, muss_controls, by_baustein):
             f"{gf_rows} MUSS-Zeilen auf der Geschaeftsfuehrungs-Seite, "
             f"aber {len(muss_controls)} MUSS-Anforderungen im Katalog"
         )
-    if gf.exists() and f"{len(muss_controls)} von {len(all_controls)} " not in gf.read_text():
+    if gf.exists() and f"{len(muss_controls)} von {_tausender(len(all_controls), '.')} " not in gf.read_text():
         problems.append(
             f"Die Ueberschrift der GF-Seite nennt nicht "
             f"'{len(muss_controls)} von {len(all_controls)}'"
@@ -3135,7 +3135,7 @@ def render_geschaeftsfuehrung_page(management, themenfelder, groups_by_id):
         "- **Betroffen?** Das hängt von Größe und Sektor ab "
         "([Tabelle unten](#bin-ich-ueberhaupt-betroffen)). Betreiber kritischer "
         "Anlagen und einige weitere Einrichtungen gelten unabhängig von der "
-        "Größe als besonders wichtig.\n"
+        "Größe als besonders wichtig oder wichtig.\n"
         "- **Pflicht der Geschäftsleitung:** Die Geschäftsleitung besonders "
         "wichtiger und wichtiger Einrichtungen muss die "
         "Risikomanagementmaßnahmen nach § 30 BSIG umsetzen, ihre Umsetzung "
@@ -3151,7 +3151,7 @@ def render_geschaeftsfuehrung_page(management, themenfelder, groups_by_id):
         "und zwar nach den Regeln des Gesellschaftsrechts; nicht automatisch "
         "gegenüber Dritten (Beweislast und Dokumentation: "
         "[Details](#haftung)).\n"
-        f"- **Im Katalog:** **{total_muss} von {total} Anforderungen im gesamten "
+        f"- **Im Katalog:** **{total_muss} von {_tausender(total, '.')} Anforderungen im gesamten "
         f"Katalog sind MUSS** — uneingeschränkt zu erfüllen, unabhängig von der "
         f"individuellen Risikobereitschaft (RFC2119 / DIN 820-2:2022, Anhang H). "
         f"Das ist die Teilmenge, die aus Governance-Sicht zuerst zählt.\n\n",
@@ -3165,7 +3165,17 @@ def render_geschaeftsfuehrung_page(management, themenfelder, groups_by_id):
         "Kategorien nach § 28 BSIG.\n\n"
         "**Unabhängig von der Größe besonders wichtig** sind Betreiber:innen "
         "kritischer Anlagen (KRITIS), qualifizierte Vertrauensdiensteanbieter, "
-        "Top-Level-Domain-Registries und DNS-Diensteanbieter.\n\n"
+        "Top-Level-Domain-Registries und DNS-Diensteanbieter "
+        "(§ 28 Abs. 1 Nr. 1 und 2 BSIG).\n\n"
+        # Ergaenzt 2026-12-31: vorher hiess es, fuer alle ausser den Genannten entschieden Groesse und Sektor.
+        # § 28 Abs. 2 Nr. 1 und 2 erfasst aber auch diese beiden Gruppen ohne Mindestgroesse.
+        "**Unabhängig von der Größe mindestens wichtig** sind alle übrigen "
+        "Vertrauensdiensteanbieter (§ 28 Abs. 2 Nr. 1 BSIG) sowie Anbieter öffentlich "
+        "zugänglicher Telekommunikationsdienste und Betreiber öffentlicher "
+        "Telekommunikationsnetze (§ 28 Abs. 2 Nr. 2 BSIG). Die Telekommunikationsanbieter "
+        "gelten ab 50 Beschäftigten **oder** bei über 10 Mio. € Jahresumsatz und "
+        "über 10 Mio. € Jahresbilanzsumme als besonders wichtig (§ 28 Abs. 1 Nr. 3 BSIG). "
+        "Für sie gelten viele der Pflichten aber nicht, siehe „Ausnahmen“ unten.\n\n"
         "Für alle anderen entscheiden Größe und Sektor. Wie die Kriterien "
         "verknüpft sind, steht in den Spaltenköpfen: es zählt die Beschäftigtenzahl **oder** beide "
         "Finanzkennzahlen zusammen.\n\n"
@@ -3214,8 +3224,10 @@ def render_geschaeftsfuehrung_page(management, themenfelder, groups_by_id):
         "dieser Ausnahme.\n\n"
         "**Ausnahmen.** Die §§ 30, 31, 32, 35, 36, 38 und 39 BSIG gelten nicht "
         "für Finanzunternehmen im Sinne von Art. 2 Abs. 2 DORA und bestimmte "
-        "weitere Einrichtungen (§ 28 Abs. 5–7 BSIG). Prüfe das für deine "
-        "Branche.\n\n"
+        "weitere Einrichtungen, darunter Betreiber öffentlicher "
+        "Telekommunikationsnetze und Anbieter öffentlich zugänglicher "
+        "Telekommunikationsdienste (§ 28 Abs. 5–7 BSIG, mit Rückausnahmen). "
+        "Prüfe das für deine Branche.\n\n"
         "Ob deine Einrichtung betroffen ist, bewertest du selbst; das BSI "
         "teilt es nicht mit (BSI-FAQ).\n\n"
         "*Primärquellen: [§§ 28, 59 BSIG](https://www.gesetze-im-internet.de/bsig_2025/BJNR12D0B0025.html), "
@@ -3305,7 +3317,7 @@ def render_isb_page(management, groups_by_id):
     reihenfolge = PDCA_SEQUENCE + [gid for gid, _, _, _ in management if gid not in PDCA_SEQUENCE]
     for gid, title, slug, summary in sorted(management, key=lambda m: reihenfolge.index(m[0])):
         count = len(list(collect_controls(groups_by_id[gid])))
-        entries.append((gid, title, slug, f"{summary} ({count} Anforderungen)"))
+        entries.append((gid, title, slug, f"{summary} ({count} {'Anforderung' if count == 1 else 'Anforderungen'})"))
 
     nodes_prop, risk_prop = render_pdca_cycle_prop(management, groups_by_id)
 
@@ -3558,7 +3570,7 @@ def render_devs_page(themenfelder, groups_by_id, catalog):
         for gid in group_ids:
             title, slug, summary = by_id[gid]
             count = len(list(collect_controls(groups_by_id[gid])))
-            out.append((gid, title, slug, f"{summary} ({count} Anforderungen)"))
+            out.append((gid, title, slug, f"{summary} ({count} {'Anforderung' if count == 1 else 'Anforderungen'})"))
         return out
 
     tabellen, ohne_anzahl = devs_zieltabellen(catalog)
@@ -4192,6 +4204,7 @@ def collect_tag_index(catalog):
 def render_themen_page(catalog, control_index, tags_by_id):
     by_tag, tagged, total_by_practice, tagged_by_practice = collect_tag_index(catalog)
     total = sum(total_by_practice.values())
+    total_de = _tausender(total, ".")
 
     slugs = {}
     for name in by_tag:
@@ -4244,14 +4257,14 @@ def render_themen_page(catalog, control_index, tags_by_id):
     lines = [
         "---\n",
         f"title: {yaml_quote('Themen im Katalog')}\n",
-        f"description: {yaml_quote(f'Die {len(by_tag)} Themen-Tags des BSI-Katalogs mit den zugeordneten Anforderungen, von Lieferketten bis Passwortrichtlinie. Die Tags erfassen {len(tagged)} von {total} Anforderungen.')}\n",
+        f"description: {yaml_quote(f'Die {len(by_tag)} Themen-Tags des BSI-Katalogs mit den zugeordneten Anforderungen, von Lieferketten bis Passwortrichtlinie. Die Tags erfassen {len(tagged)} von {total_de} Anforderungen.')}\n",
         "---\n\n",
         pagefind_section("Themen"),
         "Das BSI versieht einen Teil der Anforderungen mit Themen-Tags. Diese Seite "
         "sammelt sie: je Thema die zugeordneten Anforderungen mit Pflichtgrad. "
         "Dieselben Tags stehen als Pillen an den Anforderungen und als Filter in "
         "der Suche.\n",
-        f"**Vollständig ist das nicht.** Nur {len(tagged)} von {total} Anforderungen "
+        f"**Vollständig ist das nicht.** Nur {len(tagged)} von {total_de} Anforderungen "
         f"tragen überhaupt einen Tag, und sehr ungleich verteilt: der Anteil je "
         f"Praktik reicht von {low_value} % ({low}) bis {high_value} % ({high}). "
         "Dass eine Anforderung bei einem Thema fehlt, heißt deshalb nicht, dass "
@@ -4842,7 +4855,7 @@ def render_gefaehrdung_pages(catalog, control_index):
         "---\n\n",
         pagefind_section("Gefährdung"),
         f"Der Katalog ordnet jeder Anforderung null bis mehrere der {len(definitionen)} elementaren Gefährdungen ({bereich}) "
-        f"zu, insgesamt {insgesamt} Zuordnungen bei {len(controls)} Anforderungen. Diese Seiten "
+        f"zu, insgesamt {_tausender(insgesamt, '.')} Zuordnungen bei {_tausender(len(controls), '.')} Anforderungen. Diese Seiten "
         "drehen das um: je Gefährdung die Definition des BSI und die Anforderungen, die der Katalog ihr zuordnet."
         + unbenutzt_satz
         + "\n",
@@ -4868,6 +4881,7 @@ def render_vergleich_index(by_baustein, baustein_links):
         by_layer.setdefault(baustein_id.split(".")[0], []).append((baustein_id, entries))
 
     total = sum(len(entries) for entries in by_baustein.values())
+    total_de = _tausender(total, ".")
     rel_counts = {}
     for entries in by_baustein.values():
         for _, rel, _ in entries:
@@ -4881,7 +4895,7 @@ def render_vergleich_index(by_baustein, baustein_links):
     lines = [
         "---\n",
         f"title: {yaml_quote('Vergleich: Altes Kompendium ↔ Grundschutz++')}\n",
-        f"description: {yaml_quote(f'Für {len(by_baustein)} Bausteine des IT-Grundschutz-Kompendiums (Edition 2023) die Nachfolge-Anforderungen im Grundschutz++-Katalog – {total} Zuordnungen aus der Mapping-Datei des BSI (Entwurf).')}\n",
+        f"description: {yaml_quote(f'Für {len(by_baustein)} Bausteine des IT-Grundschutz-Kompendiums (Edition 2023) die Nachfolge-Anforderungen im Grundschutz++-Katalog – {total_de} Zuordnungen aus der Mapping-Datei des BSI (Entwurf).')}\n",
         "---\n",
         "\n",
         VERGLEICH_FILTER_IMPORT,
@@ -4892,7 +4906,7 @@ def render_vergleich_index(by_baustein, baustein_links):
         "dem Kompendium arbeitet, will wissen: Was wird aus meiner Anforderung? "
         "Das BSI hat dafür eine Mapping-Datei veröffentlicht "
         "(`ITGS-to-GS++-mapping_collection.json`). Diese Seite macht sie lesbar: "
-        f"{total} Zuordnungen von alten Teilanforderungen zu Grundschutz++-Anforderungen, "
+        f"{total_de} Zuordnungen von alten Teilanforderungen zu Grundschutz++-Anforderungen, "
         f"sortiert nach den {len(by_baustein)} Bausteinen, für die das BSI "
         f"Zuordnungen angibt (von {len(baustein_links)} Bausteinen im Kompendium; "
         f"für die übrigen {len(baustein_links) - len(by_baustein)} gibt es keine, "
@@ -5696,7 +5710,7 @@ def check_gefaehrdungen(catalog):
     zeilen = re.findall(r'<tr data-slug="([^"]+)">.*?<td>(\d+)</td><td>(\d+)</td></tr>', index)
     if {(sl, int(n), int(m)) for sl, n, m in zeilen} != {(gefaehrdung_slug(t), len(i), muss[t]) for t, i in erwartet.items()}:
         problems.append("Uebersicht: Zeilen, Anzahl oder MUSS weichen vom Katalogtext ab")
-    if f"insgesamt {gesamt} Zuordnungen" not in index:
+    if f"insgesamt {_tausender(gesamt, '.')} Zuordnungen" not in index:
         problems.append(f"Uebersicht nennt nicht {gesamt} Zuordnungen")
     # "Des BSI" = alle Zeilen von basethreats.csv, hier mit csv.reader gelesen statt ueber
     # load_basethreat_definitions(). Jede definierte Gefaehrdung hat eine Seite oder wird als unbenutzt genannt.
@@ -6287,6 +6301,7 @@ def changelog_facts():
 def handwritten_claims(f):
     """(Datei, Muster, erwartete Gruppen): was die Seiten ueber den Katalog behaupten."""
     de = lambda n: _tausender(n, ".")
+    en = lambda n: _tausender(n, ",")
     wd = lambda n: _ZAHLWORT["de"][n]
     we = lambda n: _ZAHLWORT["en"][n]
     s = str
@@ -6299,8 +6314,10 @@ def handwritten_claims(f):
          [de(f["mit_dokument"]), s(f["dokument_unbekannt"])]),
         # Die Aussage gilt nur, wenn wirklich alle Anforderungen des Risikomanagements keine Kategorie tragen.
         # daten/rag.mdx
-        ("daten/rag.mdx", r"mit allen (\d+) Anforderungen", [s(f["gesamt"])]),
-        ("daten/rag.mdx", r"Bei (\d+) Anforderungen in (\d+) Praktiken", [s(f["gesamt"]), s(f["praktiken"])]),
+        ("daten/rag.mdx", r"mit allen ([\d.]+) Anforderungen", [de(f["gesamt"])]),
+        # Strukturierte Daten im Seitenkopf: bis 2026-12-31 ohne Eintrag.
+        ("daten/rag.mdx", r"Alle ([\d.]+) Anforderungen des BSI-Katalogs", [de(f["gesamt"])]),
+        ("daten/rag.mdx", r"Bei ([\d.]+) Anforderungen in (\d+) Praktiken", [de(f["gesamt"]), s(f["praktiken"])]),
         ("daten/rag.mdx", r"kommt in (\w+) Anforderungen vor, verteilt auf (\w+) Praktiken",
          [wd(f["pentest_anforderungen"]), wd(f["pentest_praktiken"])]),
         ("daten/rag.mdx", r"Bei (\d+) Anforderungen steht die ID der alten", [s(f["mit_vorgaenger"])]),
@@ -6310,8 +6327,9 @@ def handwritten_claims(f):
          [f["muss_alle_normal"], f["kann_alle_erhoeht"]]),
         ("daten/rag.mdx", r"und (\d+) Bausteine haben noch keine", [s(f["bausteine_ohne_zuordnung"])]),
         # en/daten/rag.mdx
-        ("en/daten/rag.mdx", r"with all (\d+) requirements", [s(f["gesamt"])]),
-        ("en/daten/rag.mdx", r"With (\d+) requirements in (\d+) practices", [s(f["gesamt"]), s(f["praktiken"])]),
+        ("en/daten/rag.mdx", r"with all ([\d,]+) requirements", [en(f["gesamt"])]),
+        ("en/daten/rag.mdx", r"All ([\d,]+) requirements of the BSI", [en(f["gesamt"])]),
+        ("en/daten/rag.mdx", r"With ([\d,]+) requirements in (\d+) practices", [en(f["gesamt"]), s(f["praktiken"])]),
         ("en/daten/rag.mdx", r"appears in (\w+) requirements, spread over (\w+) practices",
          [we(f["pentest_anforderungen"]), we(f["pentest_praktiken"])]),
         ("en/daten/rag.mdx", r"For (\d+) requirements, the ID of the old", [s(f["mit_vorgaenger"])]),

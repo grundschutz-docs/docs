@@ -1,0 +1,98 @@
+---
+title: Die Geschäftsführungs-Seite ließ zwei Gruppen aus, für die das BSIG keine Mindestgröße kennt
+description: Ein eigener Fehler — nach unserer Seite entschieden bei nichtqualifizierten Vertrauensdiensten und bei Telekommunikationsanbietern Größe und Sektor. Nach § 28 BSIG sind sie unabhängig von der Größe mindestens wichtige Einrichtungen.
+befund:
+  typ: fakt
+  bereich: website
+  status: behoben
+  gefunden: 2026-12-31
+  behoben: 2026-12-31
+  betrifft: []
+  quelle: https://www.gesetze-im-internet.de/bsig_2025/__28.html
+  meldung:
+    kanal: Eigener Fehler, behoben im selben Repository
+    datum: 2026-12-31
+---
+
+import BefundMeta from '../../../components/BefundMeta.astro';
+
+<BefundMeta
+	typ="fakt"
+	bereich="website"
+	status="behoben"
+	gefunden={new Date('2026-12-31')}
+	behoben={new Date('2026-12-31')}
+	quelle="https://www.gesetze-im-internet.de/bsig_2025/__28.html"
+	meldung={{ kanal: 'Eigener Fehler, behoben im selben Repository', datum: new Date('2026-12-31') }}
+/>
+
+Dieser Befund betrifft nicht das BSI, sondern diese Seite: den Abschnitt, mit
+dem eine Geschäftsleitung einordnet, ob ihre Einrichtung unter das BSI-Gesetz
+fällt. Er ist keine Rechtsberatung.
+
+## Befund
+
+Die Seite [Für Geschäftsführung](/rollen/geschaeftsfuehrung/#bin-ich-ueberhaupt-betroffen)
+zählte vier Gruppen auf, die unabhängig von ihrer Größe als besonders wichtig
+gelten: Betreiber kritischer Anlagen, qualifizierte Vertrauensdiensteanbieter,
+Top-Level-Domain-Registries und DNS-Diensteanbieter. Danach stand:
+
+> Für alle anderen entscheiden Größe und Sektor.
+
+Die Tabelle darunter begann bei 50 Beschäftigten oder über 10 Mio. € Umsatz und
+Bilanzsumme. Für zwei Gruppen stimmt das nicht:
+
+| Gruppe | Nach unserer Seite | Nach § 28 BSIG |
+|---|---|---|
+| Vertrauensdiensteanbieter, die nicht qualifiziert sind | nach Größe und Sektor | wichtig, ohne Mindestgröße (Abs. 2 Nr. 1) |
+| Anbieter öffentlich zugänglicher Telekommunikationsdienste und Betreiber öffentlicher Telekommunikationsnetze | nach Größe und Sektor, besonders wichtig ab 250 Beschäftigten | mindestens wichtig, ohne Mindestgröße (Abs. 2 Nr. 2); besonders wichtig schon ab 50 Beschäftigten oder bei jeweils über 10 Mio. € Umsatz und Bilanzsumme (Abs. 1 Nr. 3) |
+
+## Auswirkung
+
+Ein kleiner Anbieter aus einer der beiden Gruppen konnte aus der Seite
+schließen, er sei nicht betroffen. Tatsächlich muss er sich zum Beispiel beim
+BSI registrieren (§ 33 Abs. 1 BSIG).
+
+Bei der Telekommunikation ist die Folge kleiner als bei den Vertrauensdiensten:
+Nach § 28 Abs. 5 BSIG gelten für diese Anbieter viele Pflichten des Gesetzes
+nicht, darunter die §§ 30, 32 und 38, mit Rückausnahmen. Auch das stand nicht
+ausdrücklich auf der Seite. Sie sprach nur von „bestimmten weiteren
+Einrichtungen“.
+
+Ob jemand die Seite so gelesen hat, wissen wir nicht. Eine Meldung dazu ist uns
+nicht bekannt.
+
+## Wie der Fehler entstand und warum er unbemerkt blieb
+
+Die Aufzählung war von Anfang an unvollständig: Schon die erste Fassung vom
+29. September 2026 nannte nur die vier Gruppen und ließ für alles Übrige die
+Größe entscheiden. Am 1. Oktober 2026 wurden die Schwellen aus dem Fließtext in
+eine Tabelle überführt, ohne die Aufzählung noch einmal mit dem Gesetz
+abzugleichen.
+
+- **Quelle genannt, aber nicht vollständig abgeglichen.** Die Seite verlinkte § 28 BSIG.
+  Die genannten Gruppen und Schwellen stimmten. Was fehlte, fällt nur auf,
+  wenn man das Gesetz Nummer für Nummer gegen die Seite liest.
+- **Die englische Seite war weiter.** „Operating in Germany“
+  nennt seit dem 14. Oktober 2026 die nichtqualifizierten Vertrauensdienste als
+  wichtig und weist auf eigene Schwellen für die Telekommunikation hin. Die
+  deutsche Seite wurde dabei nicht nachgezogen.
+- **Die automatischen Prüfungen sehen so etwas nicht.** Sie rechnen Zahlen aus
+  dem Katalog nach. Ob eine Aussage über ein Gesetz vollständig ist, prüfen sie
+  nicht.
+
+Aufgefallen ist es am 31. Dezember 2026 bei einer Durchsicht der ganzen Website.
+
+## Korrektur
+
+Die Seite nennt jetzt beide Gruppen mit Absatz und Nummer, dazu die eigenen
+Schwellen der Telekommunikation und ihre Ausnahme nach § 28 Abs. 5 BSIG.
+Abgeglichen wurde mit dem Wortlaut des § 28 BSIG und mit der FAQ des BSI zu
+NIS-2.
+
+## Was offen bleibt
+
+Eine automatische Prüfung für Rechtsaussagen gibt es weiterhin nicht. Die Regel
+für die Pflege lautet deshalb: Ändert sich eine Aussage zum BSIG, werden die
+deutsche und die englische Seite zusammen gegen den Gesetzestext gelesen, und
+zwar auch darauf, was fehlt.
