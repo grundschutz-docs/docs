@@ -1172,8 +1172,12 @@ mobile-starlight-toc a,
 	/* Auf dem Handy darf auch ein langer Name umbrechen ("Rechenzentrumsraum"), sonst ragt die
 	   Tabelle ueber den Rand. */
 	.zahlen-tabelle td:first-child {
+		/* Die Namen bekommen den freien Platz, die Zahlenspalten nur, was sie brauchen. */
+		width: 100%;
 		overflow-wrap: anywhere;
 		hyphens: auto;
+		/* keine Reste von zwei Buchstaben ("Sicherheitsorganisati-on") */
+		hyphenate-limit-chars: 12 5 5;
 	}
 	.zahlen-tabelle th:not(:first-child),
 	.zahlen-tabelle td:not(:first-child) {
