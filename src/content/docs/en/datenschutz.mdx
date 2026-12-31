@@ -25,6 +25,8 @@ export const authority =
 export const logsEn = process.env.OPERATOR_LOGS_EN?.trim();
 export const logsDe = process.env.OPERATOR_LOGS?.trim();
 export const logs = logsEn || logsDe || 'Log files are deleted automatically once the retention period configured at the hosting provider expires.';
+// If traffic is measured, the right to object covers it too (same legal basis).
+export const analytics = Boolean(process.env.PLAUSIBLE_SCRIPT_URL?.trim());
 export const form = feedbackUrl();
 export const formHost = form ? new URL(form).host : null;
 
@@ -54,7 +56,7 @@ controls.
 
 ## 3. Server log files
 
-When you access this website, the web server automatically records technical access data transmitted by your browser (so-called server log files). This typically includes:
+When you access this website, your browser automatically sends technical access data to the server. This typically includes:
 
 - IP address
 - date and time of the request
@@ -62,7 +64,7 @@ When you access this website, the web server automatically records technical acc
 - referring URL (referrer)
 - browser type and operating system
 
-This data is used exclusively to ensure the secure and stable operation of the website (detecting faults and abuse) and is not combined with other data sources. The legal basis is Art. 6(1)(f) GDPR (legitimate interest in secure operation). {logs}
+The server stores part of it in logs (so-called server log files). The data is used exclusively to ensure the secure and stable operation of the website (detecting faults and abuse) and is not combined with other data sources. The legal basis is Art. 6(1)(f) GDPR (legitimate interest in secure operation). {logs}
 {!logsEn && logsDe && (
 	<em> (German — not yet translated. Set <code>OPERATOR_LOGS_EN</code> in <code>.env</code> to replace this.)</em>
 )}
@@ -97,7 +99,7 @@ To exercise these, contact the email address given above.
 
 ### Right to object
 
-On grounds relating to your particular situation, you can object at any time to processing of your personal data that is based on Art. 6(1)(f) GDPR (legitimate interests). This concerns the server log files (section 3){form && ' and the feedback form (section 9)'}. Write to the email address given above. We will then stop processing the data, unless we can demonstrate compelling legitimate grounds that override your interests, rights and freedoms, or the processing serves the establishment, exercise or defence of legal claims.
+On grounds relating to your particular situation, you can object at any time to processing of your personal data that is based on Art. 6(1)(f) GDPR (legitimate interests). This concerns the server log files (section 3){analytics && (form ? ', the traffic measurement (section 4)' : ' and the traffic measurement (section 4)')}{form && ' and the feedback form (section 9)'}. Write to the email address given above. We will then stop processing the data, unless we can demonstrate compelling legitimate grounds that override your interests, rights and freedoms, or the processing serves the establishment, exercise or defence of legal claims.
 
 ## 8. Right to lodge a complaint with a supervisory authority {#right-to-complain}
 
