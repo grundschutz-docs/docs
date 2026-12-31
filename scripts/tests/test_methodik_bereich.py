@@ -133,8 +133,8 @@ class Bereich(unittest.TestCase):
 
     def test_offenes_risiko_geht_an_die_institutionsleitung(self):
         """4.1.1: Das noch nicht mitigierte Risiko eingeplanter Anforderungen wird der Institutionsleitung mitgeteilt, sie
-        traegt es. 2.11: Sie gibt das identifizierte Risiko frei. Ging beim Umbau am 2026-12-25 auf den deutschen Seiten
-        verloren (Befund methodik-offenes-risiko-institutionsleitung)."""
+        traegt es. 2.11: Sie gibt das identifizierte Risiko frei. Fehlte seit dem Umbau am 2026-12-25 auf den deutschen
+        Seiten (Befund methodik-offenes-risiko-institutionsleitung)."""
         docs = Path(__file__).resolve().parents[2] / "src" / "content" / "docs"
         for name in ("nichterfuellung", "realisierung", "beispiel"):
             text = (docs / "methodik" / f"{name}.mdx").read_text(encoding="utf-8")
