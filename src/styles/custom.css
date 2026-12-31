@@ -290,9 +290,11 @@ button.sl-menu-button {
    ein gezielter Override von aussen, kein Komponenten-Kopieren noetig. */
 mobile-starlight-toc nav {
 	top: calc(var(--banner-height) + var(--sl-nav-height) - 1px);
+	/* Die Kopfleiste schwebt um --glass-gap tiefer; ohne diesen Abstand verdeckt sie den oberen Rand des Knopfs. */
+	padding-top: var(--glass-gap);
 }
 mobile-starlight-toc .dropdown {
-	max-height: calc(85vh - var(--banner-height) - var(--sl-nav-height) - var(--sl-mobile-toc-height));
+	max-height: calc(85vh - var(--banner-height) - var(--sl-nav-height) - var(--glass-gap) - var(--sl-mobile-toc-height));
 }
 
 .main-frame {

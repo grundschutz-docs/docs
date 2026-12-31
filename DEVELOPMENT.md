@@ -181,7 +181,7 @@ pw.chromium.launch = (o = {}) => launch({ ...o, executablePath: process.env.CHRO
 
 | Test | What it checks |
 |---|---|
-| `a11y.test.cjs` | axe-core, WCAG 2.0 to 2.2 A and AA plus best practice, light and dark, 1280 and 390 px, four states after interaction |
+| `a11y.test.cjs` | axe-core, WCAG 2.0 to 2.2 A and AA plus best practice, light and dark, 1280 and 390 px, plus the states after interaction listed in `STATES` |
 | `target-size.test.cjs` | WCAG 2.5.8 in Lighthouse's desktop window (1350x940) on the pages of the Lighthouse configuration, and the export form shifted in 21 steps |
 | `reflow-320.test.cjs` | no sideways scrolling at 320 and 360 px on all practice pages and one page per group |
 | `pillen-tooltip-breite.test.cjs` | the page does not scroll sideways at any width from 800 to 1500 px on seven practice pages (the tooltips of the pills used to reach over the edge), and the tooltip of the rightmost pill stays inside the window when it is open |
@@ -190,6 +190,7 @@ pw.chromium.launch = (o = {}) => launch({ ...o, executablePath: process.env.CHRO
 | `toc-folgt.test.cjs` | the "Auf dieser Seite" list scrolls along with the page |
 | `layout-rechte-leiste.test.cjs` | width and position of the right bar at five window widths |
 | `export-filter-ueberlauf.test.cjs` | the filters of the export page: no text sticks out of its entry and no entries overlap at 320 to 2560 px; a counter-check without the fix must find overflow |
+| `handy-menue.test.cjs` | at 320 and 390 px, pages without a sidebar have a menu with links, colour scheme and language, and the header does not cover the "Auf dieser Seite" button |
 | `label-in-name.test.cjs` | WCAG 2.5.3: the accessible name of each control contains its visible text (axe runs this rule only as experimental) |
 | `baustein-sprung.test.cjs` | the module field on the start page: suggestions while typing, keyboard use, nothing below it moves |
 | `csp.test.cjs` | no content security policy violation on 14 page types, with search (WebAssembly), suggestions, print button and theme switch; a page with one hash removed must report one |
