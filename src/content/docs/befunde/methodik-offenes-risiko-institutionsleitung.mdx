@@ -1,0 +1,83 @@
+---
+title: Auf den Methodikseiten fehlte, dass die Leitung offene Risiken tragen muss
+description: Ein eigener Fehler — beim Umbau der Methodik am 25. Dezember 2026 ging auf den deutschen Seiten eine Pflicht aus Kapitel 4.1.1 des BSI-Standards 300-1 verloren.
+befund:
+  typ: fakt
+  bereich: website
+  status: behoben
+  gefunden: 2026-12-31
+  behoben: 2026-12-31
+  betrifft: []
+  quelle: BSI-Standard 300-1, Version 1.0, Kapitel 4.1.1 und 2.11
+  meldung:
+    kanal: Eigener Fehler, behoben im selben Repository
+    datum: 2026-12-31
+---
+
+import BefundMeta from '../../../components/BefundMeta.astro';
+
+<BefundMeta
+	typ="fakt"
+	bereich="website"
+	status="behoben"
+	gefunden={new Date('2026-12-31')}
+	behoben={new Date('2026-12-31')}
+	quelle="BSI-Standard 300-1, Version 1.0, Kapitel 4.1.1 und 2.11"
+	meldung={{ kanal: 'Eigener Fehler, behoben im selben Repository', datum: new Date('2026-12-31') }}
+/>
+
+Dieser Befund betrifft nicht das BSI, sondern diese Seite: die Erklärung, was bei
+einer nicht erfüllten Anforderung zu tun ist.
+
+## Befund
+
+Eine Anforderung kann noch nicht erfüllt, ihre Umsetzung aber schon geplant sein.
+Kapitel 4.1.1 des BSI-Standards 300-1 verlangt dafür zweierlei: Das noch nicht
+geminderte Risiko muss identifiziert und der Institutionsleitung mitgeteilt werden,
+und die Institutionsleitung muss es tragen.
+
+Auf den deutschen Seiten [Nicht erfüllte Anforderungen](/methodik/nichterfuellung/)
+und [Realisierung](/methodik/realisierung/) fehlte das seit dem 25. Dezember 2026.
+Zur vorübergehend nicht erfüllten SOLLTE-Anforderung stand dort nur, dass sie
+begründet werden muss und keine Risikobetrachtung auslöst.
+
+Ebenfalls unvollständig war die Regel zum Restrisiko aus Kapitel 2.11: Die Seite
+Realisierung nannte die Restrisikobetrachtung, aber nicht, dass die
+Institutionsleitung das identifizierte Risiko freigeben muss. Auf der Seite zu nicht
+erfüllten Anforderungen fehlte der Absatz ganz.
+
+## Auswirkung
+
+Wer nur diese Seiten las, konnte schließen, bei einer eingeplanten Anforderung
+genüge eine Begründung. Die Mitteilung an die Leitung wäre dann unterblieben.
+
+Ob jemand danach gearbeitet hat, wissen wir nicht. Eine Meldung dazu ist uns nicht
+bekannt.
+
+## Wie der Fehler entstand und warum er unbemerkt blieb
+
+Die alte Methodikseite nannte beide Regeln. Am 25. Dezember 2026 wurde aus der einen
+Seite ein Bereich mit einer Seite je Schritt ([#197](https://github.com/grundschutz-docs/docs/pull/197)),
+und dabei gingen sie verloren.
+
+- **Eine Spur blieb stehen.** Die Seite Realisierung kündigte eine Erklärung des Worts
+  „mitigiert“ an, das im Text nicht mehr vorkam.
+- **Die Zeichnung wies nur darauf hin.** Unter dem Ablauf stand, dass sich auch 4.1.1
+  und 2.11 äußern, aber nicht, was dort steht.
+- **Die englische Seite war vollständig.** Die [Übersicht auf Englisch](/en/methodik/)
+  nannte beide Regeln die ganze Zeit.
+- **Die automatischen Prüfungen sahen es nicht.** Sie rechnen Zahlen nach und prüfen
+  Links, aber nicht, ob eine Pflicht des Standards fehlt.
+
+Aufgefallen ist es am 31. Dezember 2026, als die Seiten Kapitel für Kapitel gegen den
+Standard gelesen wurden.
+
+## Korrektur
+
+Beide Seiten, die [Übersicht](/methodik/) und das [Beispiel](/methodik/beispiel/)
+nennen die Pflicht jetzt, der Hinweis unter der Zeichnung und auf dem Spickzettel
+auch. Danach wurde die alte Seite nach weiteren Pflichten durchgesehen, die beim
+Umbau verloren gegangen sein könnten. Gefunden wurden keine.
+
+Ein Test prüft jetzt, dass die beiden Regeln auf den Seiten stehen. Er schützt nur
+diese beiden.
