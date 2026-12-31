@@ -3076,7 +3076,7 @@ def render_aufwand_section(aufwand):
         f"Der Katalog gewichtet Anforderungen nach Aufwand (Skala 0–5), aber "
         f"nicht dort, wo man es zuerst vermutet: **{muss_unbewertet} der "
         f"{muss_gesamt} MUSS-Anforderungen tragen die Stufe 0 — „wird nicht "
-        f"bewertet\".** Was ohnehin zwingend ist, wird nicht nach Aufwand "
+        f"bewertet“.** Was ohnehin zwingend ist, wird nicht nach Aufwand "
         f"gewichtet. Eine Kostenschätzung für den Pflichtteil lässt sich aus "
         f"dem Katalog also nicht ableiten.\n\n"
         '<div class="table-scroll" tabindex="0">\n<table class="bsig-table">\n'
@@ -3243,13 +3243,13 @@ def render_geschaeftsfuehrung_page(management, themenfelder, groups_by_id):
         "§ 38 Abs. 2 BSIG verweist auf das jeweils geltende Gesellschaftsrecht: "
         "Haftung bei Pflichtverletzung ist zunächst **Innenhaftung gegenüber "
         "der eigenen Einrichtung**, nicht automatisch gegenüber Dritten. Für "
-        "die GmbH gilt § 43 GmbHG (\"Sorgfalt eines ordentlichen "
-        "Geschäftsmannes\", gesamtschuldnerische Haftung, Verjährung 5 "
+        "die GmbH gilt § 43 GmbHG („Sorgfalt eines ordentlichen "
+        "Geschäftsmannes“, gesamtschuldnerische Haftung, Verjährung 5 "
         "Jahre), für die AG § 93 AktG.\n\n"
         "Nach § 93 AktG liegt keine Pflichtverletzung vor, "
-        "wenn das Vorstandsmitglied \"bei einer unternehmerischen Entscheidung "
+        "wenn das Vorstandsmitglied „bei einer unternehmerischen Entscheidung "
         "vernünftigerweise annehmen durfte, auf der Grundlage angemessener "
-        "Information zum Wohle der Gesellschaft zu handeln\" (Business "
+        "Information zum Wohle der Gesellschaft zu handeln“ (Business "
         "Judgment Rule, Abs. 1 Satz 2).\n\n"
         "Bei Streit über die Sorgfalt trifft die Vorstandsmitglieder die "
         "Beweislast (§ 93 Abs. 2 Satz 2 AktG), eine nachvollziehbare "
@@ -6120,6 +6120,9 @@ def handwritten_catalog_facts(catalog, mapping_data, stats):
         "sollte_normal": zaehler[("SOLLTE", "normal-SdT")],
         "sollte_erhoeht": zaehler[("SOLLTE", "erhöht")],
         "kann_erhoeht": zaehler[("KANN", "erhöht")],
+        # Befund "GC.5.1.1": MUSS mit Aufwandsstufe ueber 0, obwohl die Skala MUSS nicht bewertet.
+        "muss_gesamt": muss_gesamt,
+        "muss_mit_aufwand": sum(1 for c in controls if verb(c) == "MUSS" and prop_value(c, "effort_level") != "0"),
         "sollte_gesamt": zaehler[("SOLLTE", "normal-SdT")] + zaehler[("SOLLTE", "erhöht")],
         # "Alle N MUSS gehoeren zu normal-SdT": die Aussage gilt nur, solange das stimmt.
         "muss_alle_normal": str(muss_gesamt) if muss_gesamt == zaehler[("MUSS", "normal-SdT")] else "nicht alle normal-SdT",
@@ -6356,6 +6359,7 @@ def handwritten_claims(f):
         ("befunde/satzmuster-anforderungen.mdx", r"Betroffen sind damit alle\s+([\d.]+) Anforderungen", [de(f["gesamt"])]),
         ("befunde/dokumenttypen-katalog-und-csv.mdx", r"Das geht für (\d+) von ([\d.]+) Anforderungen nicht über den Namen",
          [s(f["dokument_unbekannt"]), de(f["mit_dokument"])]),
+        ("befunde/gc-5-1-1-aufwand.mdx", r"tragen (\d+) der (\d+) MUSS-Anforderungen", [s(f["muss_mit_aufwand"]), s(f["muss_gesamt"])]),
         ("befunde/drei-sollte-mit-stufe-erhoeht.mdx", r"\(Version (\d{4}-\d\d-\d\d), ([\d.]+) Anforderungen\)",
          [_DatumBis(f["stand_iso"], str), de(f["gesamt"])]),
         ("befunde/drei-sollte-mit-stufe-erhoeht.mdx", r"\| MUSS \| normal-SdT \| (\d+) \|", [s(f["muss_normal"])]),

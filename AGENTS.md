@@ -32,6 +32,8 @@ Legal and BSI statements need a primary source (BSIG, BSI FAQ, EU text); the BSI
 of use, not under CC BY-SA (see the licence line in `Footer.astro`).
 When a statement about the BSIG changes, read the German and the English page together against the text of the law, also for
 what is missing (see `befunde/groessenunabhaengige-einrichtungen-gf-seite.mdx`).
+The same goes for the methodology pages and BSI Standard 300-1: before restructuring a page, list the duties it states and check
+afterwards that each one is still there (see `befunde/methodik-offenes-risiko-institutionsleitung.mdx`).
 
 ## Identifiers and cross-checks
 

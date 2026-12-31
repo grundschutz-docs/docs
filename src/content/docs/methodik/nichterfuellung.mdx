@@ -1,6 +1,6 @@
 ---
 title: "Nicht erfüllte Anforderungen: MUSS, SOLLTE, KANN"
-description: "Was Kapitel 4.1 des Standards zu nicht erfüllten Anforderungen sagt: Status, nicht anwendbar, Vorgehen nach KANN, SOLLTE und MUSS."
+description: "Was Kapitel 4.1 des Standards zu nicht erfüllten Anforderungen sagt: Status, offenes Risiko, Vorgehen nach KANN, SOLLTE und MUSS."
 ---
 
 import MethodikKopf from '../../../components/MethodikKopf.astro';
@@ -17,6 +17,17 @@ Für jede Anforderung des Pakets musst du den aktuellen Umsetzungsstatus vollst�
 „Nicht anwendbar“ kann eine Anforderung sein, wenn sie funktional nicht erfüllt werden kann oder wenn die Komponente, auf die sie sich bezieht, im Informationsverbund nicht existiert. Für jede nicht anwendbare Anforderung musst du eine Begründung dokumentieren (4.1.1).
 
 Kapitel 4.1.1 ordnet „nicht anwendbar“ keinem Modalverb zu und lässt damit offen, ob das nur für SOLLTE- und KANN-Anforderungen gilt oder auch für MUSS-Anforderungen. Wir entscheiden das hier nicht. Unser Rat: Halte die Begründung so fest, dass ein Dritter sie nachvollziehen kann, und kläre die Frage zu MUSS-Anforderungen, bevor du eine als nicht anwendbar einstufst.
+
+## Das Risiko offener Anforderungen teilst du der Institutionsleitung mit
+
+Kapitel 4.1.1 unterscheidet danach, ob eine nicht erfüllte Anforderung in der Umsetzungsplanung berücksichtigt ist:
+
+- **Berücksichtigt, aber noch nicht erfüllt:** Du musst das noch nicht mitigierte Risiko identifizieren und der Institutionsleitung mitteilen. Mitigiert heißt: durch Maßnahmen gemindert. Das Risiko, das durch die nicht erfüllte Anforderung besteht, muss die Institutionsleitung tragen.
+- **Dauerhaft nicht erfüllt:** Kapitel 4.1.1 setzt in Klammern dazu „nicht in der Umsetzungsplanung berücksichtigt“. Dann musst du eine Risikobetrachtung durchführen.
+
+Ein Modalverb nennt Kapitel 4.1.1 dabei nicht. In unserer Lesart gilt die Mitteilung deshalb auch für eine MUSS-Anforderung, die eingeplant, aber noch nicht erfüllt ist. Verpflichtend bleibt sie trotzdem (4.1.2).
+
+Kapitel 2.11 verlangt unter der Überschrift „Restrisiko“ für SOLLTE-Anforderungen, die in der Umsetzungsplanung enthalten, aber noch nicht erfüllt sind, eine Restrisikobetrachtung. Das identifizierte Risiko muss die Institutionsleitung freigeben. Nach Kapitel 4.1.2 löst eine temporäre Nichterfüllung dagegen keine Risikobetrachtung aus. Wie sich beide Stellen zueinander verhalten, sagt der Standard nicht. Unser Rat: Halte zu jeder eingeplanten, noch nicht erfüllten Anforderung das offene Risiko fest und lege es der Institutionsleitung vor.
 
 ## Nach Kapitel 4.1.2 richtet sich das Vorgehen bei Nichterfüllung nach dem Modalverb
 
@@ -40,7 +51,7 @@ KANN-Anforderungen müssen nach 4.1.2 nicht unbedingt berücksichtigt werden; ih
 
 Du musst die Nichterfüllung einer SOLLTE-Anforderung als temporär oder dauerhaft einordnen (4.1.2). Die Risikobetrachtung umfasst Risikoidentifikation, Risikobewertung und Risikobehandlung (4.2).
 
-Temporär ist die Nichterfüllung, wenn die Anforderung derzeit noch nicht erfüllt ist, ihre Erfüllung aber vorgesehen ist und zu einem absehbaren späteren Zeitpunkt erfolgen soll. Du musst sie mit einer stichhaltigen Begründung dokumentieren. Sie löst keine Risikobetrachtung aus (4.1.2). Eine Frist, bis zu der der spätere Zeitpunkt eintreten muss, nennt Kapitel 4.1.2 nicht.
+Temporär ist die Nichterfüllung, wenn die Anforderung derzeit noch nicht erfüllt ist, ihre Erfüllung aber vorgesehen ist und zu einem absehbaren späteren Zeitpunkt erfolgen soll. Du musst sie mit einer stichhaltigen Begründung dokumentieren. Sie löst keine Risikobetrachtung aus (4.1.2). Das offene Risiko teilst du der Institutionsleitung trotzdem mit (4.1.1). Eine Frist, bis zu der der spätere Zeitpunkt eintreten muss, nennt Kapitel 4.1.2 nicht.
 
 Dauerhaft ist die Nichterfüllung nach Kapitel 4.1.2, wenn die Anforderung auf absehbare Zeit oder endgültig nicht erfüllt wird. Dann musst du eine Risikobetrachtung durchführen. Dabei identifizierst und bewertest du die Risiken, die sich aus der Nichterfüllung ergeben. Die Risiken, die nach der Risikobehandlung verbleiben, heißen Restrisiken. Du legst sie der Institutionsleitung zur Freigabe vor (4.1.2).
 
@@ -68,6 +79,6 @@ Nach Kapitel 4.1.2 ist die dauerhafte Nichterfüllung die Ausnahme. Häufen sich
 
 ## Im Standard und im Katalog
 
-Im Standard behandeln die Kapitel 4.1 (Verfahren zur Ermittlung), 4.1.1 (Ermittlung des Umsetzungsstatus) und 4.1.2 (Bewertung fehlender Umsetzungen) diese Seite. Hinzu kommen 2.11 (Initiierung der Risikobetrachtung), 4.2 (Durchführung der Risikobetrachtung), 3.4.2 (Sicherheitsniveau „erhöht“) und Anhang 3 mit den Mindestkriterien 8, 22, 23, 27 bis 30 und 34 und Anhang 4 mit dem Sicherheitsniveau Stand der Technik. Die Zeichnung auf dieser Seite ist unsere eigene.
+Im Standard behandeln die Kapitel 4.1 (Verfahren zur Ermittlung), 4.1.1 (Ermittlung des Umsetzungsstatus) und 4.1.2 (Bewertung fehlender Umsetzungen) diese Seite. Hinzu kommen 2.11 (Initiierung der Risikobetrachtung, darin „Restrisiko“), 4.2 (Durchführung der Risikobetrachtung), 3.4.2 (Sicherheitsniveau „erhöht“) und Anhang 3 mit den Mindestkriterien 8, 22, 23, 27 bis 30 und 34 und Anhang 4 mit dem Sicherheitsniveau Stand der Technik. Die Zeichnung auf dieser Seite ist unsere eigene.
 
 Der Katalog gliedert seine Anforderungen thematisch in Praktiken (Kapitel 3, Einleitung). Zu diesem Schritt gehört die Praktik [UMS](/grundschutzpp/ums/): [UMS.1.1](/grundschutzpp/ums/#UMS.1.1) zur Ermittlung des Umsetzungsstatus, [UMS.1.2](/grundschutzpp/ums/#UMS.1.2) zur Bewertung des Restrisikos sowie [UMS.5.1](/grundschutzpp/ums/#UMS.5.1) und [UMS.5.2](/grundschutzpp/ums/#UMS.5.2) zur Autorisierung und Dokumentation von Ausnahmen. UMS.5.1 spricht dabei von Ausnahmegenehmigungen für Verpflichtungen bei Zielkonflikten. Die Zuordnung zu dieser Seite ist unsere; Kapitel 4.1 nennt sie nicht.

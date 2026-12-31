@@ -29,7 +29,7 @@ import BefundMeta from '../../../components/BefundMeta.astro';
 
 ## Befund
 
-Die [Daten für Sprachmodelle](/daten/rag/) entstehen jeden Tag neu aus dem Katalog des BSI. Mit dem Stand vom
+Die [Daten für Sprachmodelle](/daten/rag/) entstanden damals jeden Tag neu, direkt aus dem Katalog des BSI. Mit dem Stand vom
 18. Dezember 2026 hat das BSI die Form seiner Daten geändert: Jede Gruppe und jede Anforderung bekam eine UUID als
 `id`, die lesbare Kennung wie `GC.1.1` steht seitdem in einem anderen Feld. Der Export las weiter `id`.
 
@@ -83,4 +83,6 @@ Die Datei vor der Korrektur liegt in der Geschichte des Repositorys, Commit `a0b
 - Wer die Datei zwischen dem 18. und dem 20. Dezember kopiert hat, hat die falsche Fassung. Wir wissen nicht, wer das
   ist, und können niemanden direkt benachrichtigen.
 - Die Prüfung vor dem Schreiben fängt diesen Fehler und ähnliche ab, aber nicht jede künftige Formänderung des BSI.
-  Dafür soll der Export den Formwächter von catalog nutzen; das ist noch nicht umgesetzt.
+  Dafür gibt es den Formwächter von catalog. Seit dem Abend des 20. Dezember 2026 liest der Export die Daten nicht mehr
+  direkt beim BSI, sondern nur aus einem Stand, den catalog geprüft und ein Mensch freigegeben hat
+  ([rag #14](https://github.com/grundschutz-docs/rag/pull/14)).
