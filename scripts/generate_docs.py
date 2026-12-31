@@ -4710,7 +4710,7 @@ def render_dokument_pages(catalog, control_index, params_by_id, basethreats_by_i
         f"description: {yaml_quote(f'Die {len(dokumente)} Dokumenttypen, die der Grundschutz++-Katalog nennt, mit der Beschreibung des BSI und den Anforderungen dahinter.')}\n",
         "---\n\n",
         pagefind_section("Dokument"),
-        f"Bei {mit_dokument} von {len(controls)} Anforderungen nennt der Katalog einen Dokumenttyp, in dem das "
+        f"Bei {mit_dokument} von {_tausender(len(controls), '.')} Anforderungen nennt der Katalog einen Dokumenttyp, in dem das "
         f"Ergebnis festzuhalten ist, insgesamt {len(dokumente)} verschiedene. Diese Seiten ordnen sie: je Typ die "
         "Beschreibung des BSI und die Anforderungen, die ihn nennen.\n",
         "**Was „Dokumentiert in“ bedeutet:** der Dokumenttyp, in dem das Ergebnis festgehalten wird. Es ist kein "
@@ -5810,8 +5810,8 @@ def check_dokumente(catalog):
     if {k: v for k, v in uebersicht.items()} != {k: [len(e["ids"]), e["muss"]] for k, e in erwartet.items()}:
         problems.append("Dokument-Uebersicht weicht vom Rohkatalog ab")
     gesamt = sum(e[0] for e in uebersicht.values())
-    m = re.search(r"Bei (\d+) von (\d+) Anforderungen nennt der Katalog einen Dokumenttyp, .*?insgesamt (\d+) verschiedene", text, re.S)
-    if not m or (int(m.group(1)), int(m.group(2)), int(m.group(3))) != (gesamt, len(rumpf), len(erwartet)):
+    m = re.search(r"Bei (\d+) von ([\d.]+) Anforderungen nennt der Katalog einen Dokumenttyp, .*?insgesamt (\d+) verschiedene", text, re.S)
+    if not m or (int(m.group(1)), m.group(2), int(m.group(3))) != (gesamt, _tausender(len(rumpf), "."), len(erwartet)):
         problems.append(f"Einleitung der Dokument-Uebersicht nennt {m.groups() if m else 'nichts'}, erwartet {(gesamt, len(rumpf), len(erwartet))}")
 
     # --- Zusammenspiel mit den Zielobjekten (ADR-0012) -----------------------------------------
