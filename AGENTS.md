@@ -30,6 +30,8 @@ The methodology pages (`methodik/`) take the other way: they type no catalog fig
 Do not type a catalog figure into those pages; extend the JSON and its test instead.
 Legal and BSI statements need a primary source (BSIG, BSI FAQ, EU text); the BSI standard 300-1 is under the BSI terms
 of use, not under CC BY-SA (see the licence line in `Footer.astro`).
+When a statement about the BSIG changes, read the German and the English page together against the text of the law, also for
+what is missing (see `befunde/groessenunabhaengige-einrichtungen-gf-seite.mdx`).
 
 ## Identifiers and cross-checks
 
