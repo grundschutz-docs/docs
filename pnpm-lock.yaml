@@ -192,8 +192,8 @@ importers:
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource-variable/karla':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.0
       astro:
         specifier: ^7.5.3
         version: 7.5.3(@types/node@24.19.0)(esbuild@0.28.2)(yaml@2.9.1)
@@ -668,8 +668,8 @@ packages:
   '@fontsource-variable/jetbrains-mono@5.3.1':
     resolution: {integrity: sha512-vMT6GZLekHGSS+WxmiIcIiA7rStudDPKVMNezDVonS/8cVB12vyF0bhGAHWWBJuTq4c8VYf36/N+eMLhlPsQBg==}
 
-  '@fontsource-variable/karla@5.3.1':
-    resolution: {integrity: sha512-reS3z+36H38CD5XPT/n/KYe/M0Zp059q/3BQss81GTGsG0jT3ipM4+9DwjOiQyP9vCn4XklbPfHgco1DqHHk7w==}
+  '@fontsource-variable/karla@6.0.0':
+    resolution: {integrity: sha512-+hJBmtY+ZUENIyzf0/F6FKSi/qSA5zKV6f1IN+T63RFPpdv4bQsg5u60RTnJdp2gFJb2RsRLV5HU6NUcACfKyw==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2599,7 +2599,7 @@ snapshots:
 
   '@fontsource-variable/jetbrains-mono@5.3.1': {}
 
-  '@fontsource-variable/karla@5.3.1': {}
+  '@fontsource-variable/karla@6.0.0': {}
 
   '@img/colour@1.1.0': {}
 
