@@ -181,7 +181,7 @@ pw.chromium.launch = (o = {}) => launch({ ...o, executablePath: process.env.CHRO
 
 | Test | What it checks |
 |---|---|
-| `a11y.test.cjs` | axe-core, WCAG 2.0 to 2.2 A and AA plus best practice, light and dark, 1280 and 390 px, plus the states after interaction listed in `STATES` |
+| `a11y.test.cjs` | axe-core, WCAG 2.0 to 2.2 A and AA plus best practice, light and dark, 1280 and 390 px, plus the states after interaction listed in `STATES`; the four variants run at the same time. `test_a11y_seiten.py` fails when a page is missing from its list |
 | `target-size.test.cjs` | WCAG 2.5.8 in Lighthouse's desktop window (1350x940) on the pages of the Lighthouse configuration, and the export form shifted in 21 steps |
 | `reflow-320.test.cjs` | no sideways scrolling at 320 and 360 px on all practice pages and one page per group |
 | `pillen-tooltip-breite.test.cjs` | the page does not scroll sideways at any width from 800 to 1500 px on seven practice pages (the tooltips of the pills used to reach over the edge), and the tooltip of the rightmost pill stays inside the window when it is open |
