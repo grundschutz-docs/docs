@@ -31,6 +31,18 @@ Anforderungen von Grundschutz++ zuordnet. Beim genauen Lesen der Datei fielen
 drei Dinge auf, die für den Umgang mit den Zuordnungen wichtig sind. Dieser
 Befund beschreibt, was in der Datei steht. Er bewertet das BSI nicht.
 
+## Nachtrag vom 1. Januar 2027
+
+Am 18. Dezember 2026 hat das BSI die Datei noch einmal neu veröffentlicht (Commit
+`91e640d`, eigener Stand 11. Dezember 2026). Sie ist weiter ein Entwurf, und 17
+Bausteine fehlen weiterhin. Quellen, Beziehungstypen und die UUIDs der Ziele sind in
+allen 1.185 Einträgen gleich geblieben. Bei 67 Einträgen passt die lesbare ID des Ziels
+seitdem nicht mehr zur UUID
+([eigener Befund](/befunde/mapping-datei-veraltete-kennungen/)).
+
+An unsere Nachfrage vom 19. Oktober haben wir das BSI am 1. Januar 2027 erinnert. Eine
+Antwort darauf liegt uns bis dahin nicht vor.
+
 ## Nachtrag vom 9. Dezember 2026
 
 Am 8. Dezember 2026 hat das BSI eine neue Fassung der Datei veröffentlicht
@@ -68,8 +80,8 @@ Antwort erhalten.
    (Datensicherungskonzept) und CON.6 (Löschen und Vernichten). Die Liste mit
    allen 17 steht unter [Vergleich](/vergleich/#ohne-zuordnung).
 3. **Bei 156 von 1.185 Zuordnungen steht `relationship_defaulted: true`.** Alle
-   156 haben den Beziehungstyp „überschneidet sich mit“, den schwächsten der
-   fünf Typen. Wir lesen das so, dass der Typ dort nicht einzeln bewertet,
+   156 haben den Beziehungstyp „überschneidet sich mit“, nach unserer Einschätzung
+   der Typ, der von den fünf am wenigsten aussagt. Wir lesen das so, dass der Typ dort nicht einzeln bewertet,
    sondern als Standardwert gesetzt wurde. Eine Beschreibung der Eigenschaft
    haben wir in der Stand-der-Technik-Bibliothek nicht gefunden; das ist
    unsere Lesart, keine Aussage des BSI.
@@ -78,7 +90,7 @@ Antwort erhalten.
 
 Mit einem Klon der Stand-der-Technik-Bibliothek und `jq`, Stand der
 Bibliothek zum Zeitpunkt der Prüfung: Commit `a128311` vom 1. Oktober 2026.
-Die Befehle gelten für diesen Commit, nicht für die Fassung aus dem Nachtrag.
+Die Befehle gelten für diesen Commit, nicht für die Fassungen aus den Nachträgen.
 
 ```sh
 F=control_layer/Mappings/IT-GS2023-zu-GSpp/ITGS-to-GS++-mapping_collection.json
@@ -133,4 +145,4 @@ korrekt und kein Fehler. Der Fehler lag bei uns: Die Seite nannte die Datei
   die Datei zunächst unverändert. Am 30. Oktober 2026 (Commit `c3f3785`) war
   sie byte-gleich mit dem Stand vom 23. Oktober, die letzte Änderung im
   BSI-Repository war am 27. Juli 2026 (Umstrukturierung des Repositorys), ihr
-  eigener Stand der 21. Juli 2026. Zur Änderung vom 8. Dezember siehe den Nachtrag.
+  eigener Stand der 21. Juli 2026. Zu den Änderungen vom 8. und 18. Dezember siehe die Nachträge.
