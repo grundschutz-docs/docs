@@ -360,4 +360,9 @@ const datum = new Intl.DateTimeFormat('de-DE', { dateStyle: 'long' });
 	.befund-details code {
 		font-size: 0.9em;
 	}
+
+	/* not-content nimmt Starlights Linkfarbe weg; ohne diese Regel steht hier das Blau des Browsers. */
+	.befund-details a {
+		color: var(--sl-color-text-accent);
+	}
 </style>

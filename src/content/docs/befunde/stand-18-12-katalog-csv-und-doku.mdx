@@ -1,0 +1,92 @@
+---
+title: "Stand vom 18. Dezember 2026: Katalog, CSV und Doku passen an drei Stellen nicht zusammen"
+description: Im Anwenderkatalog vom 18.12.2026 folgt die Sortierung der Praktiken ab ASST nicht der practices.csv (RBT und PERS haben beide 8), ein Parameter hat noch eine ID der alten Form, und vier Anforderungen nennen eine entfallene Praktik.
+befund:
+  typ: fakt
+  bereich: bsi
+  status: gemeldet
+  gefunden: 2026-12-18
+  betrifft: [RISK.1.1, RISK.1.3, RISK.1.5, RISK.1.10]
+  quelle: https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/blob/main/control_layer/Grundschutz++/Grundschutz++-resolved_catalog.json
+  meldung:
+    kanal: E-Mail an das Team Stand der Technik (BSI), Kopie an das Service Center
+    datum: 2027-01-01
+---
+
+import BefundMeta from '../../../components/BefundMeta.astro';
+
+<BefundMeta
+	typ="fakt"
+	bereich="bsi"
+	status="gemeldet"
+	gefunden={new Date('2026-12-18')}
+	betrifft={['RISK.1.1', 'RISK.1.3', 'RISK.1.5', 'RISK.1.10']}
+	quelle="https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek/blob/main/control_layer/Grundschutz++/Grundschutz++-resolved_catalog.json"
+	meldung={{ kanal: 'E-Mail an das Team Stand der Technik (BSI), Kopie an das Service Center', datum: new Date('2027-01-01') }}
+/>
+
+Am 18. Dezember 2026 hat das BSI den Anwenderkatalog in einer neuen Form veröffentlicht: Die `id` jedes Elements ist
+jetzt eine UUID, die lesbare Kennung steht im Prop `label`, und es gibt einen neuen Schwerpunkt „Risiko“ mit den
+Praktiken RRM und RBT. Dieser Befund beschreibt drei Stellen, an denen der neue Stand nicht zu den anderen Dateien
+des BSI passt. Er bewertet das BSI nicht. Einiges spricht dafür, dass der Umbau noch nicht abgeschlossen ist: Die
+Praktiken RBU und RUDK sind angekündigt, aber noch nicht im Katalog.
+
+## Befund
+
+**1. Die Sortierung der Praktiken folgt ab ASST nicht der `practices.csv`.** Die Praktiken tragen im Katalog ein Prop
+`sort-id`, laut Dokumentation des BSI ein „Sortierschlüssel“. Die `practices.csv` des BSI nennt je Praktik eine
+„Nummerierung“ und hält die Plätze 7 und 9 für RBU und RUDK frei. RRM und RBT haben im Katalog die Nummer aus der CSV,
+die Praktiken ab ASST sind dagegen ohne diese Lücken weitergezählt:
+
+| Praktik | `sort-id` im Katalog | Nummerierung in der CSV |
+|---|---|---|
+| RRM | 6 | 6 |
+| RBT | **8** | 8 |
+| ASST | 7 | 10 |
+| PERS | **8** | 11 |
+| BES bis DEV (12 Praktiken) | 9 bis 20 | 12 bis 23 |
+
+RBT und PERS haben damit dieselbe `sort-id`. Wer die Praktiken nach `sort-id` sortiert, bekommt ASST vor RBT, eine
+andere Reihenfolge als in der Datei und in der CSV. Die ersten fünf Praktiken (GC bis PERF) stimmen überein.
+
+**2. Ein Parameter hat noch eine ID der alten Form.** Laut Dokumentation (`OSCAL-Felder-BSI.md`) ist das Zielbild für
+Parameter die `id` `_<uuid>`, und das Prop `alt-identifier` ist „gleich der UUID in der `id`“. Das gilt für alle
+Parameter bis auf einen: Der Parameter von RISK.1.1 hat die `id` `risk.1.1-prm1`. Sein `alt-identifier` ist eine
+UUID (`b85addde-…`), die in der `id` nicht vorkommt. Der Anforderungstext verweist über `risk.1.1-prm1` auf ihn.
+
+**3. Vier Anforderungen nennen eine entfallene Praktik.** RISK.1.1, RISK.1.3 und RISK.1.5 stehen unter der Praktik
+RRM („Rahmenwerk des Risikomanagements“), RISK.1.10 unter RBT („Risikobehandlung“). Ihr Prop `practice` lautet bei
+allen vier „Risikomanagement“. So hieß die Praktik RISK, die es seit diesem Stand nicht mehr gibt. Auch die Kennungen
+beginnen noch mit „RISK“.
+
+## Nachprüfen
+
+Mit einem Klon der Stand-der-Technik-Bibliothek, Commit `6d4a2b8` vom 18. Dezember 2026 (Katalog zuletzt geändert in
+`91e640d`, `practices.csv` in `6f7bfa3`), `jq` und Python.
+
+```sh
+F=control_layer/Grundschutz++/Grundschutz++-resolved_catalog.json
+
+# 1. sort-id je Praktik im Katalog ...
+jq -r '.catalog.groups[] | [(.props[] | select(.name=="label").value),
+       (.props[] | select(.name=="sort-id").value)] | @tsv' $F
+# ... und Nummerierung in der CSV
+python3 -c 'import csv; [print(r["Kürzel"], r["Nummerierung"]) for r in
+  csv.DictReader(open("documentation/namespaces/practices.csv", encoding="utf-8"))]'
+
+# 2. Parameter, deren id nicht die Form _<uuid> hat
+jq -r '.. | objects | select(has("params")) | .params[]
+       | select(.id | startswith("_") | not) | .id' $F
+# risk.1.1-prm1
+
+# 3. Anforderungen direkt unter einer Praktik ...
+jq -r '.catalog.groups[] | (.props[] | select(.name=="label").value) as $p | .controls[]?
+       | (.props[] | select(.name=="label").value) | "\(.) steht unter \($p)"' $F
+# ... und ihr Prop practice
+jq -r '.. | objects | select(has("class") and has("parts"))
+       | (.props[] | select(.name=="label").value) as $l | .parts[] | select(.name=="statement")
+       | .props[]? | select(.name=="practice" and .value=="Risikomanagement") | $l' $F
+```
+
+Die Beschreibung von `sort-id` („Sortierschlüssel“) und von `alt-identifier` bei Parametern steht in
+`documentation/datamodel/OSCAL-Felder-BSI.md`.
