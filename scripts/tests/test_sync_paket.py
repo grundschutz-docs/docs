@@ -55,6 +55,14 @@ class SyncPaket(unittest.TestCase):
         self.assertTrue((self.root / "src/content/docs/eigene-seite.mdx").exists())
         self.assertTrue((self.root / "README.md").exists())
 
+    def test_pull_request_nennt_den_zielbranch(self):
+        """Der Job "pr" checkt einen Commit aus. create-pull-request bricht dann ohne "base" ab (Issue #217)."""
+        text = (ECHT / ".github" / "workflows" / "sync-catalog.yml").read_text(encoding="utf-8")
+        schritt = text.split("uses: peter-evans/create-pull-request@")
+        self.assertEqual(len(schritt), 2, "genau ein Schritt mit create-pull-request erwartet")
+        eingaben = schritt[1].split("\n      - name:")[0]
+        self.assertRegex(eingaben, r"(?m)^          base: main$")
+
     def paket(self, name, typ=tarfile.REGTYPE, linkname=""):
         tar = self.tmp / "boese.tar"
         with tarfile.open(tar, "w") as tf:

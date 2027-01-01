@@ -201,6 +201,8 @@ jobs:
 
             Review the diff before merging — read it, don't just trust that CI
             passed (see CONTRIBUTING.md, "Green isn't the same as right").
+          # This job checks out a commit, not a branch. Without "base" the action stops (issue #217).
+          base: main
           branch: sync/upstream-catalog
           # The generator also writes rollen/, vergleich/, and src/data/
           # (landing.json, status.json) — not just grundschutzpp/. Those
