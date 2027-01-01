@@ -1,0 +1,83 @@
+---
+title: Standard 300-1 beschreibt den Umgang mit nicht erfüllten SOLLTE-Anforderungen in drei Kapiteln nicht gleichlautend
+description: 4.1.1, 4.1.2 und 2.11 nennen für eine noch nicht erfüllte, aber geplante SOLLTE-Anforderung ein Risiko, das der Leitung mitzuteilen ist, eine temporäre Nichterfüllung ohne Risikobetrachtung und eine Restrisikobetrachtung. Der Standard sagt nicht, wie sich das zueinander verhält.
+befund:
+  typ: beobachtung
+  bereich: bsi
+  status: gemeldet
+  gefunden: 2026-12-25
+  betrifft: []
+  quelle: https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/BSI_Standards/standard_300-1.pdf?__blob=publicationFile
+  meldung:
+    kanal: E-Mail an das Referat S 13 (BSI), Kopie an das Postfach IT-Grundschutz
+    datum: 2027-01-01
+---
+
+import BefundMeta from '../../../components/BefundMeta.astro';
+
+<BefundMeta
+	typ="beobachtung"
+	bereich="bsi"
+	status="gemeldet"
+	gefunden={new Date('2026-12-25')}
+	quelle="https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/BSI_Standards/standard_300-1.pdf?__blob=publicationFile"
+	meldung={{ kanal: 'E-Mail an das Referat S 13 (BSI), Kopie an das Postfach IT-Grundschutz', datum: new Date('2027-01-01') }}
+/>
+
+Wir halten das als Beobachtung fest, nicht als Fehler: Es kann sein, dass die drei
+Stellen Verschiedenes meinen und sich ergänzen. Der Standard sagt es nur nicht.
+Dieser Befund bewertet das BSI nicht.
+
+## Befund
+
+Drei Kapitel des Standards 300-1 (Version 1.0) äußern sich dazu, was bei einer
+nicht erfüllten Anforderung zu tun ist, die schon in der Umsetzungsplanung steht.
+
+- **4.1.1 (Seite 18):** Für Anforderungen, die „nicht erfüllt“, aber bereits in der
+  Umsetzungsplanung berücksichtigt sind, ist das noch nicht mitigierte Risiko zu
+  identifizieren und an die Institutionsleitung mitzuteilen. Die Institutionsleitung
+  muss es tragen. Der Absatz unterscheidet nicht, ob es um MUSS-, SOLLTE- oder
+  KANN-Anforderungen geht.
+- **4.1.2 (Seiten 18 und 19):** Bei SOLLTE-Anforderungen ist die Nichterfüllung als
+  temporär oder dauerhaft einzuordnen. Eine temporäre Nichterfüllung liegt vor, wenn
+  die Erfüllung vorgesehen ist und zu einem absehbaren späteren Zeitpunkt erfolgen
+  soll. Sie ist mit einer stichhaltigen Begründung zu dokumentieren und „löst keine
+  Risikobetrachtung aus“.
+- **2.11, Abschnitt „Restrisiko“ (Seite 11):** Für SOLLTE-Anforderungen, die in der
+  Umsetzungsplanung enthalten, aber noch nicht erfüllt sind, muss eine
+  Restrisikobetrachtung durchgeführt werden. Die Institutionsleitung muss das
+  identifizierte Risiko freigeben.
+
+**Was der Standard nicht sagt**
+
+1. Ob eine temporäre Nichterfüllung (4.1.2) derselbe Fall ist wie eine SOLLTE-Anforderung,
+   die „in der Umsetzungsplanung berücksichtigt“ (4.1.1) oder „enthalten“ (2.11) ist.
+   Dafür spricht, dass 4.1.1 „dauerhaft“ mit „nicht in der Umsetzungsplanung
+   berücksichtigt“ erläutert. Ausdrücklich steht es nicht da.
+2. Ob die Mitteilung des Risikos an die Institutionsleitung (4.1.1) und die
+   Restrisikobetrachtung mit Freigabe (2.11) dasselbe sind oder zwei Schritte.
+3. Wie sich die Restrisikobetrachtung (2.11) zu dem Satz verhält, eine temporäre
+   Nichterfüllung löse keine Risikobetrachtung aus (4.1.2).
+
+## Nachprüfen
+
+```sh
+pdftotext -layout standard_300-1.pdf standard.txt
+
+# 4.1.1 und 4.1.2 (Seiten 18 und 19)
+grep -n -A4 "noch „nicht erfüllt“, aber bereits" standard.txt
+grep -n -A4 "Eine temporäre Nichterfüllung liegt vor" standard.txt
+
+# 2.11, Abschnitt "Restrisiko" (Seite 11)
+grep -n -A3 "^Restrisiko" standard.txt
+```
+
+## Warum wichtig
+
+Wer ein ISMS nach Grundschutz++ aufbaut, hat für eine geplante, noch nicht erfüllte
+SOLLTE-Anforderung drei Hinweise, die zusammen nicht eindeutig sagen, welche
+Dokumentation und welche Freigabe nötig sind: nur eine Begründung, eine Mitteilung an
+die Leitung oder eine Restrisikobetrachtung mit Freigabe. Das betrifft den Aufbau
+eines zertifizierbaren ISMS. Bis zur Klärung geben wir die drei Kapitel auf der
+Seite [Nicht erfüllte Anforderungen](/methodik/nichterfuellung/) nebeneinander
+wieder. Was wir dort raten, ist unser Rat und keine Regel des Standards.
