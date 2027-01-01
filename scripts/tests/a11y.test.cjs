@@ -15,15 +15,17 @@ const { chromium } = require('playwright');
 const dist = path.resolve(process.argv[2] ?? 'dist');
 const axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
-// Je ein Vertreter jedes Seitentyps, dazu alle Seiten mit eigenem Bauteil.
+// Alle einzeln angelegten Seiten und je Ordner gleich gebauter Seiten (Befunde, Bausteine, ...) die Uebersicht
+// und mindestens eine Einzelseite. test_a11y_seiten.py meldet, wenn hier eine fehlt oder doppelt steht.
 const PAGES = [
-	'/', '/en/', '/export/', '/methodik/', '/methodik/erhebung-und-planung/', '/methodik/anforderungsanalyse/', '/methodik/realisierung/', '/methodik/risikobetrachtung/', '/methodik/geschaeftsprozesse/', '/methodik/beispiel/', '/methodik/glossar/', '/methodik/spickzettel/', '/methodik/zeichnungen/', '/en/methodik/', '/daten/rag/', '/en/daten/rag/', '/daten/', '/en/daten/', '/en/daten/catalog/', '/ueber/', '/aenderungen/', '/neu/', '/en/neu/',
+	'/', '/en/', '/export/', '/methodik/', '/methodik/erhebung-und-planung/', '/methodik/anforderungsanalyse/', '/methodik/realisierung/', '/methodik/risikobetrachtung/', '/methodik/geschaeftsprozesse/', '/methodik/beispiel/', '/methodik/glossar/', '/methodik/spickzettel/', '/methodik/zeichnungen/', '/methodik/nichterfuellung/', '/methodik/ueberwachung-und-verbesserung/', '/en/methodik/', '/daten/rag/', '/en/daten/rag/', '/daten/', '/en/daten/', '/en/daten/catalog/', '/ueber/', '/aenderungen/', '/neu/', '/en/neu/',
 	'/rollen/geschaeftsfuehrung/', '/rollen/isb/', '/rollen/devs/',
 	'/grundschutzpp/zeitplan/', '/grundschutzpp/stm/', '/grundschutzpp/gc/', '/grundschutzpp/konf/', '/grundschutzpp/themen/',
 	'/zielobjekte/', '/zielobjekte/webserver/', '/dokumente/', '/dokumente/detektionskonzept/',
 	'/vergleich/', '/vergleich/sys-1-1/', '/vergleich/isms-1/', '/befunde/', '/befunde/mapping-datei-ist-entwurf/',
 	'/en/operating-in-germany/', '/impressum/', '/404.html', '/en/404/', '/en/befunde/',
-	'/id-check/', '/gefaehrdungen/', '/grundschutzpp/', '/grenzen/', '/datenschutz/', '/vergleich/', '/barrierefreiheit/',
+	'/id-check/', '/gefaehrdungen/', '/grundschutzpp/', '/gefaehrdungen/g-0-18/', '/grenzen/', '/datenschutz/', '/barrierefreiheit/',
+	'/schulung-und-pruefung/', '/en/schulung-und-pruefung/', '/en/ueber/', '/en/grenzen/', '/en/datenschutz/', '/en/impressum/', '/en/grundschutzpp/zeitplan/',
 	'/was-fehlt-dir/', '/en/was-fehlt-dir/', '/suche/', '/daten/catalog/',
 ];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
@@ -90,45 +92,48 @@ function serve() {
 	return new Promise((resolve) => server.listen(0, () => resolve(server)));
 }
 
+const problems = [];
+let checked = 0;
+
+async function pruefe(page, wo) {
+	await page.evaluate(axeSource);
+	const result = await page.evaluate((tags) => axe.run(document, { runOnly: { type: 'tag', values: tags } }), TAGS);
+	checked += 1;
+	for (const v of result.violations) {
+		problems.push(`${wo}: ${v.id} [${v.impact}] x${v.nodes.length}, z. B. ${v.nodes[0].target.join(' ')}`);
+	}
+}
+
+// Desktop und Handy-Breite: auf dem Handy laufen Tabellen ueber und werden scrollbar.
+async function pruefeVariante(browser, port, [theme, viewport]) {
+	const name = `${theme}/${viewport.width}`;
+	const context = await browser.newContext({ viewport, colorScheme: theme });
+	const page = await context.newPage();
+	for (const url of PAGES) {
+		const res = await page.goto(`http://localhost:${port}${url}`);
+		if (!res || (res.status() !== 200 && url !== '/404.html')) {
+			problems.push(`${name} ${url}: Seite nicht erreichbar (${res?.status()})`);
+			continue;
+		}
+		await page.waitForLoadState('networkidle');
+		await pruefe(page, `${name} ${url}`);
+	}
+	for (const [zustand, url, schritte] of STATES) {
+		await page.goto(`http://localhost:${port}${url}`);
+		await page.waitForLoadState('networkidle');
+		await schritte(page);
+		await pruefe(page, `${name} Zustand ${zustand}`);
+	}
+	await context.close();
+}
+
 (async () => {
 	const server = await serve();
 	const browser = await chromium.launch();
-	const problems = [];
-	let checked = 0;
 	try {
-		// Desktop und Handy-Breite: auf dem Handy laufen Tabellen ueber und werden scrollbar.
-		for (const [theme, viewport] of VARIANTS) {
-			const context = await browser.newContext({ viewport, colorScheme: theme });
-			const page = await context.newPage();
-			for (const url of PAGES) {
-				const res = await page.goto(`http://localhost:${server.address().port}${url}`);
-				if (!res || (res.status() !== 200 && url !== '/404.html')) {
-					problems.push(`${theme}/${viewport.width} ${url}: Seite nicht erreichbar (${res?.status()})`);
-					continue;
-				}
-				await page.waitForLoadState('networkidle');
-				await page.evaluate(axeSource);
-				const result = await page.evaluate((tags) =>
-					axe.run(document, { runOnly: { type: 'tag', values: tags } }), TAGS,
-				);
-				checked += 1;
-				for (const v of result.violations) {
-					problems.push(`${theme}/${viewport.width} ${url}: ${v.id} [${v.impact}] x${v.nodes.length}, z. B. ${v.nodes[0].target.join(' ')}`);
-				}
-			}
-			for (const [name, url, schritte] of STATES) {
-				await page.goto(`http://localhost:${server.address().port}${url}`);
-				await page.waitForLoadState('networkidle');
-				await schritte(page);
-				await page.evaluate(axeSource);
-				const result = await page.evaluate((tags) => axe.run(document, { runOnly: { type: 'tag', values: tags } }), TAGS);
-				checked += 1;
-				for (const v of result.violations) {
-					problems.push(`${theme}/${viewport.width} Zustand ${name}: ${v.id} [${v.impact}] x${v.nodes.length}, z. B. ${v.nodes[0].target.join(' ')}`);
-				}
-			}
-			await context.close();
-		}
+		// Die vier Varianten laufen gleichzeitig, jede in einem eigenen Browserkontext: nacheinander brauchte der
+		// Lauf fast sechs Minuten. Kein zweiter CI-Job, weil der Name "browser (accessibility)" eine Pflichtpruefung ist.
+		await Promise.all(VARIANTS.map((variante) => pruefeVariante(browser, server.address().port, variante)));
 	} finally {
 		await browser.close();
 		server.close();

@@ -67,7 +67,7 @@ Lessons from the wrong mapping targets (see the finding
 
 ## Accessibility
 
-Target WCAG 2.2 AA, AAA where cheap. `a11y.test.cjs` runs axe on a fixed list of pages and interaction states (`STATES`) in four variants (add new page types to the list).
+Target WCAG 2.2 AA, AAA where cheap. `a11y.test.cjs` runs axe on a fixed list of pages and interaction states (`STATES`) in four variants (add new pages to the list; `test_a11y_seiten.py` fails when one is missing).
 Colour tokens: do not use `--sl-color-accent` for small text in the light theme (3.6:1); `--sl-color-gray-3` is tuned
 for 7:1, see the comments in `src/styles/custom.css`. Wide tables and code blocks are made keyboard-reachable by
 `ScrollBereiche.astro`; do not wrap them by hand.
