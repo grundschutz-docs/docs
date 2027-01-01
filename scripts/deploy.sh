@@ -53,21 +53,50 @@ RSYNC=(rsync -az --checksum --delete
 	--exclude=/.env --exclude=/.env.production --exclude=/docker-compose.yml
 	"$TMP/" "$DEPLOY_HOST:$DEPLOY_DIR")
 
-if [ "$DRY_RUN" = 1 ]; then
-	echo "==> Probelauf: was sich auf dem Server aendern wuerde (nichts wird geschrieben)"
-	"${RSYNC[@]}" --dry-run --itemize-changes
-	exit 0
-fi
-
-echo "==> Syncing to $DEPLOY_HOST:$DEPLOY_DIR"
-"${RSYNC[@]}"
-
 # Befehl im Deploy-Verzeichnis auf dem Server. Die Shell dort liest die Zeile ein zweites Mal: den Pfad mit
 # printf %q maskieren, damit ein Leerzeichen oder ";" darin nicht zu einem anderen Befehl wird.
 remote() {
 	# shellcheck disable=SC2029 # gewollt: Pfad und Befehl werden hier eingesetzt, nicht auf dem Server
 	ssh "$DEPLOY_HOST" "cd $(printf '%q' "$DEPLOY_DIR") && $1"
 }
+
+# Rueckfall: das Image des laufenden Containers, nicht ":latest", denn das kann nach einem abgebrochenen Deploy schon
+# ein anderes sein. Aus demselben Grund nennt der Name den Commit, der das Image abloest, und nicht den, den es
+# enthalten soll: DEPLOYED_COMMIT auf dem Server ist dann schon der neue.
+# Ein Fehler hier (Server nicht erreichbar) bricht ab, bevor sich etwas aendert; nur "es laeuft nichts" ist erlaubt.
+CONTAINER=$(remote "docker compose ps -q grundschutz-docs")
+RUECKFALL=""
+if [ -n "$CONTAINER" ]; then
+	[[ "$CONTAINER" =~ ^[0-9a-f]+$ ]] || { echo "Unerwartete Container-ID: $CONTAINER" >&2; exit 1; }
+	ALTES_IMAGE=$(remote "docker inspect -f '{{.Image}}' $CONTAINER")
+	IMAGE_NAME=$(remote "docker inspect -f '{{.Config.Image}}' $CONTAINER")
+	RUECKFALL="grundschutz-docs-rueckfall:$(date +%Y-%m-%d-%H%M)-vor-$(git rev-parse --short=7 "$COMMIT")"
+fi
+
+if [ "$DRY_RUN" = 1 ]; then
+	echo "==> Rueckfall-Image waere: ${RUECKFALL:-keins, es laeuft kein Container}"
+	echo "==> Probelauf: was sich auf dem Server aendern wuerde (nichts wird geschrieben)"
+	"${RSYNC[@]}" --dry-run --itemize-changes
+	exit 0
+fi
+
+# Alte Rueckfall-Images loescht das Skript nicht: das bleibt eine bewusste Entscheidung.
+if [ -n "$RUECKFALL" ]; then
+	echo "==> Keeping the running image as $RUECKFALL"
+	remote "docker tag $ALTES_IMAGE $RUECKFALL"
+else
+	echo "==> No running container, so there is no image to keep"
+fi
+
+# Zurueck ohne neuen Build. Gezeigt, wenn die Seite nach dem Umschalten nicht stabil antwortet, und am Ende.
+rueckweg() {
+	[ -n "$RUECKFALL" ] || return 0
+	echo "    Zurueck zum vorigen Stand, auf $DEPLOY_HOST in $DEPLOY_DIR:"
+	echo "    docker tag $RUECKFALL $IMAGE_NAME && docker compose up -d --no-build"
+}
+
+echo "==> Syncing to $DEPLOY_HOST:$DEPLOY_DIR"
+"${RSYNC[@]}"
 
 echo "==> Building image (old container keeps serving until this succeeds)"
 remote "docker compose build"
@@ -105,6 +134,7 @@ done
 if [ "$stable" -lt 3 ]; then
 	echo "    !! nicht stabil erreichbar:${failed:- (zuletzt alle 200, aber nicht dreimal hintereinander)}"
 	echo "    !! Container pruefen (docker ps / docker logs grundschutz-docs auf $DEPLOY_HOST)"
+	rueckweg
 	exit 1
 fi
 for path in $PATHS_TO_CHECK; do
@@ -112,3 +142,4 @@ for path in $PATHS_TO_CHECK; do
 done
 echo "    ($stable Pruefrunden hintereinander ohne Fehler)"
 echo "==> Done: $(git log -1 --format='%h' "$COMMIT") ist live"
+rueckweg
