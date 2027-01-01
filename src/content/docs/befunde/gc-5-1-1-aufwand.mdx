@@ -4,10 +4,13 @@ description: GC.5.1.1 ist MUSS und trägt Aufwandsstufe 3, seit dem 18. Dezember
 befund:
   typ: fakt
   bereich: bsi
-  status: offen
+  status: gemeldet
   gefunden: 2026-10-01
   betrifft: [GC.5.1, GC.5.1.1, GC.5.1.2, GC.3.1.4]
   quelle: Grundschutz++-resolved_catalog.json
+  meldung:
+    kanal: E-Mail an das Referat S 13 (BSI), Kopie an das Postfach IT-Grundschutz
+    datum: 2027-01-01
 ---
 
 import BefundMeta from '../../../components/BefundMeta.astro';
@@ -15,10 +18,11 @@ import BefundMeta from '../../../components/BefundMeta.astro';
 <BefundMeta
 	typ="fakt"
 	bereich="bsi"
-	status="offen"
+	status="gemeldet"
 	gefunden={new Date('2026-10-01')}
 	betrifft={['GC.5.1', 'GC.5.1.1', 'GC.5.1.2', 'GC.3.1.4']}
 	quelle="Grundschutz++-resolved_catalog.json"
+	meldung={{ kanal: 'E-Mail an das Referat S 13 (BSI), Kopie an das Postfach IT-Grundschutz', datum: new Date('2027-01-01') }}
 />
 
 ## Nachtrag: Seit dem 18. Dezember 2026 sind es zwei
