@@ -86,6 +86,21 @@ class BannerPhase(unittest.TestCase):
             self.assertIsNot(self.g.banner_phase(tag), eintrag)
             tag += timedelta(days=30)
 
+    def test_meilenstein_ohne_datum_steht_nie_als_laeuft(self):
+        # Bis 2027-01-01 war der Platzhalter-Tag im Generator zugleich der Tag, an dem die Zeitleiste "läuft" zeigte.
+        self.assertLessEqual(self.g.OHNE_BSI_DATUM, {e[6] for e in self.g.TIMELINE}, "Eintrag umbenannt?")
+        for lang, wort in (("de", "Internationalisierung"), ("en", "Internationalisation")):
+            tag = date(2026, 12, 31)
+            while tag <= date(2031, 12, 31):
+                zeile = [z for z in self.g.render_timeline(lang, tag).splitlines() if wort in z]
+                self.assertEqual(len(zeile), 1, (lang, tag))
+                self.assertNotIn("data-current", zeile[0], (lang, tag))
+                self.assertNotIn("status-badge", zeile[0], (lang, tag))
+                tag += timedelta(days=1)
+        # Gegenseite: mit Datum des BSI bleibt die Anzeige.
+        zeile = next(z for z in self.g.render_timeline("de", date(2027, 1, 1)).splitlines() if "<strong>Zertifizierbar<" in z)
+        self.assertIn("status-badge", zeile)
+
 
 if __name__ == "__main__":
     unittest.main()

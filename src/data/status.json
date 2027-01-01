@@ -1,9 +1,9 @@
 {
-	"phase": "Phase nach der Veröffentlichung von BSI-Standard 300-1",
-	"bis": "12/2026",
-	"detail": "Das BSI hat die Methodik am 26.10.2026 als BSI-Standard 300-1 veröffentlicht.",
-	"phase_en": "phase after the publication of BSI Standard 300-1",
-	"detail_en": "The BSI published the methodology as BSI Standard 300-1 on 26 October 2026.",
+	"phase": "Phase nach dem Beginn der Zertifizierbarkeit",
+	"bis": "03/2027",
+	"detail": "Laut Meilensteinplan des BSI ist Grundschutz++ ab dem 01.01.2027 zertifizierbar.",
+	"phase_en": "phase after certification opens",
+	"detail_en": "According to the BSI's milestone plan, Grundschutz++ is certifiable from 1 January 2027.",
 	"wechsel": [
 		{
 			"ab": "2026-04-01",
